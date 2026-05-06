@@ -33,15 +33,17 @@ requirements:
     - setuptools_scm[toml] ~=8.0
     - numpy >=2.0,<3
     - fftw
+    - pip
   run:
+    - pip
     - python {{PY_VER}}*
     - pandas ~=2.2
     - seaborn ~=0.13
     - pydantic ~=2.9
     - numpy >=2.0
     - pint ~=0.24
-    - martinpdes::pymiesim
-    - martinpdes::mpsplots
+    - martinpdes::pymiesim ==5.1.0
+    - martinpdes::mpsplots >=1.8.9
     - martinpdes::typedunit
 
 about:

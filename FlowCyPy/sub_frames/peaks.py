@@ -1,6 +1,7 @@
 from typing import Any, List, Optional, Tuple, Union
 
 import matplotlib.pyplot as plt
+import MPSPlots
 from MPSPlots import helper
 import numpy
 import pandas as pd
@@ -15,7 +16,11 @@ from TypedUnit import Quantity
 
 class PeakDataFrame(pd.DataFrame):
     """
-    A subclass of pandas DataFrame for handling peak data with custom plotting.
+    DataFrame subclass storing detector peak metrics indexed by detector and segment.
+
+    The row index is a three-level ``MultiIndex`` with the levels
+    ``("Detector", "SegmentID", "PeakID")``. Columns store peak features such
+    as ``Index``, ``Height``, ``Width``, or ``Area``.
     """
 
     @property
@@ -24,6 +29,16 @@ class PeakDataFrame(pd.DataFrame):
         return self.__class__
 
     def __init__(self, dataframe: pd.DataFrame, **kwargs):
+        """Initialize a peak dataframe wrapper.
+
+        Parameters
+        ----------
+        dataframe : pd.DataFrame
+            Dataframe containing peak metrics indexed by detector, segment, and
+            peak identifier.
+        **kwargs
+            Additional keyword arguments forwarded to ``pandas.DataFrame``.
+        """
         super().__init__(dataframe, **kwargs)
 
     @classmethod
@@ -177,36 +192,47 @@ class PeakDataFrame(pd.DataFrame):
 
     def plot(self, **kwargs) -> Any:
         """
-        Dispatch plotting to 2D or 3D methods based on provided kwargs.
+        Dispatch peak plotting to the appropriate dimensionality.
+
+        Parameters
+        ----------
+        **kwargs
+            Plot arguments forwarded to :meth:`plot_hist`, :meth:`plot_2d`, or
+            :meth:`plot_3d`. The presence of ``y`` selects 2D plotting and the
+            presence of ``z`` selects 3D plotting.
+
+        Returns
+        -------
+        Any
+            Figure, or figure and axes pair, returned by the selected plotting
+            method.
         """
         if "z" in kwargs:
-            self.plot_3d(**kwargs)
-            return plt.show()
+            return self.plot_3d(**kwargs)
 
         if "y" in kwargs:
-            self.plot_2d(**kwargs)
-            return plt.show()
+            figure, _ = self.plot_2d(**kwargs)
+            return figure
 
-        self.hist(**kwargs)
-        return plt.show()
+        return self.plot_hist(**kwargs)
 
     def standard_deviation(
         self, detector_name: str, metrics: str | slice = slice(None)
     ):
         """
-        Calculate the standard deviation of the specified detector's signal.
+        Calculate the standard deviation of selected peak metrics.
 
         Parameters
         ----------
         detector_name : str
-            The name of the detector for which to calculate the standard deviation.
+            Detector name used to select the peak rows.
         metrics : str or slice, optional
-            The metrics to consider for the standard deviation calculation. Defaults to all metrics.
+            Metric name or slice selecting the metric columns to aggregate.
 
         Returns
         -------
         Any
-            The standard deviation of the signal in the specified units.
+            Standard deviation for the selected metrics.
         """
         sub_frame = self.loc[detector_name, metrics]
 
@@ -216,19 +242,20 @@ class PeakDataFrame(pd.DataFrame):
         self, detector_name: str, metrics: str | slice = slice(None)
     ):
         """
-        Calculate the robust standard deviation of the specified detector's signal.
+        Estimate the robust standard deviation of selected peak metrics.
 
         Parameters
         ----------
         detector_name : str
-            The name of the detector for which to calculate the robust standard deviation.
+            Detector name used to select the peak rows.
         metrics : str or slice, optional
-            The metrics to consider for the standard deviation calculation. Defaults to all metrics.
+            Metric name or slice selecting the metric columns to aggregate.
 
         Returns
         -------
         Any
-            The robust standard deviation of the signal in the specified units.
+            Median absolute deviation scaled to a normal-equivalent standard
+            deviation for the selected metrics.
         """
         sub_frame = self.loc[detector_name, metrics]
 
@@ -236,17 +263,19 @@ class PeakDataFrame(pd.DataFrame):
 
     def mean(self, detector_name: str, metrics: str | slice = slice(None)):
         """
-        Calculate the mean of the specified detector's signal.
+        Calculate the mean of selected peak metrics.
 
         Parameters
         ----------
         detector_name : str
-            The name of the detector for which to calculate the mean.
+            Detector name used to select the peak rows.
+        metrics : str or slice, optional
+            Metric name or slice selecting the metric columns to aggregate.
 
         Returns
         -------
         Any
-            The mean of the signal in the specified units.
+            Mean value for the selected metrics.
         """
         sub_frame = self.loc[detector_name, metrics]
         return sub_frame.mean(axis=0)
@@ -255,19 +284,20 @@ class PeakDataFrame(pd.DataFrame):
         self, columns: List[str], rows: List[str]
     ) -> Tuple[pd.DataFrame, List[Any]]:
         """
-        Extract sub-dataframe for given rows and columns with Pint unit conversion.
+        Extract a detector subset and convert each column to a compact display unit.
 
         Parameters
         ----------
         columns : list
-            List of column names.
+            Metric columns to keep.
         rows : list
-            List of row identifiers.
+            Detector index entries to keep.
 
         Returns
         -------
         tuple
-            A tuple with the sub-dataframe and a list of units.
+            Tuple containing the converted dataframe and the chosen units for
+            each selected column.
         """
         df = self.loc[rows, columns].copy()
         unit_list = []
@@ -286,17 +316,106 @@ class PeakDataFrame(pd.DataFrame):
 
         return df, unit_list
 
+    def _get_axis_label(
+        self,
+        axis_key: tuple[str, str],
+        unit: Any = None,
+    ) -> str:
+        """Build a display label for a detector-feature axis."""
+        detector_name, feature_name = axis_key
+        base_label = f"{detector_name} | {feature_name}"
+
+        if unit is None:
+            return base_label
+
+        return f"{base_label} [{unit:~P}]"
+
+    def _hide_marginal_axis_ticks(self, ax: plt.Axes) -> None:
+        """Hide ticks and tick labels for a marginal histogram axis."""
+        ax.tick_params(
+            axis="both",
+            which="both",
+            bottom=False,
+            top=False,
+            left=False,
+            right=False,
+            labelbottom=False,
+            labeltop=False,
+            labelleft=False,
+            labelright=False,
+            length=0,
+        )
+
+        for tick_label in (*ax.get_xticklabels(), *ax.get_yticklabels()):
+            tick_label.set_visible(False)
+
+        for tick_line in (*ax.get_xticklines(), *ax.get_yticklines()):
+            tick_line.set_visible(False)
+
+    def _get_marginal_bins(
+        self,
+        values: np.ndarray,
+        scale: str,
+        bin_count: int = 40,
+    ) -> np.ndarray | int:
+        """Return histogram bins appropriate for linear or log axes."""
+        if scale != "log":
+            return bin_count
+
+        positive_values = values[values > 0]
+
+        if positive_values.size == 0:
+            raise ValueError("No positive data points remain for a log-scaled axis.")
+
+        minimum_value = positive_values.min()
+        maximum_value = positive_values.max()
+
+        if np.isclose(minimum_value, maximum_value):
+            return np.geomspace(minimum_value / 1.1, maximum_value * 1.1, 3)
+
+        return np.geomspace(minimum_value, maximum_value, bin_count)
+
+    def _get_plot_series(
+        self,
+        axis_key: tuple[str, str],
+        clip_value: str | Quantity = None,
+    ) -> tuple[pd.Series, Any]:
+        """Return one plotted feature series and its compact display unit."""
+        series = self.loc[axis_key].sort_index()
+        series = self.clip_data(signal=series, clip_value=clip_value)
+
+        if not hasattr(series, "pint"):
+            return series, None
+
+        if len(series) == 0:
+            return series, None
+
+        unit = series.max().to_compact().units
+        series = series.pint.to(unit)
+
+        return series, unit
+
     @helper.post_mpl_plot
-    def hist(
+    def plot_hist(
         self,
         x: tuple[str, str],
         kde: bool = False,
-        bins: Optional[int] = "auto",
+        bins: Optional[int] = 50,
         color: Optional[Union[str, dict]] = None,
+        xscale: str = "linear",
+        yscale: str = "linear",
+        figure_size: tuple[float, float] = (6, 6),
+        save_as: str | None = None,
+        title: str | None = None,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
+        xlim: tuple[float, float] | None = None,
+        ylim: tuple[float, float] | None = None,
+        binrange: Optional[tuple] = None,
         clip_data: Optional[Union[str, Any]] = None,
     ) -> plt.Figure:
         """
-        Plot a histogram distribution for a given column using Seaborn, with an option to remove extreme values.
+        Plot a histogram distribution for one detector-feature pair.
 
         Parameters
         ----------
@@ -304,10 +423,22 @@ class PeakDataFrame(pd.DataFrame):
             The column name to plot (eg. ('forward', 'Height')).
         kde : bool, optional
             Whether to overlay a KDE curve (default: False).
-        bins : Optional[int], optional
-            Number of bins for the histogram (default: 'auto', letting Seaborn decide).
+        bins : int | sequence, default=50
+            Histogram bin count or explicit bin edges.
         color : Optional[Union[str, dict]], optional
             Color specification for the plot (default: None).
+        xscale, yscale : {"linear", "log"}, default="linear"
+            Axis scales used for the histogram.
+        figure_size : tuple[float, float], default=(6, 6)
+            Figure size in inches.
+        save_as : str | None, optional
+            Optional output path used to save the figure.
+        title, xlabel, ylabel : str | None, optional
+            Optional explicit labels overriding the defaults.
+        xlim, ylim : tuple[float, float] | None, optional
+            Optional axis limits.
+        binrange : tuple | None, optional
+            Explicit histogram range passed to seaborn.
         clip_data : Optional[Union[str, Any]], optional
             If provided, removes data above a threshold. If a string ending with '%' (e.g., "20%") is given,
             values above the corresponding quantile (e.g. the top 20% of values) are excluded.
@@ -318,53 +449,117 @@ class PeakDataFrame(pd.DataFrame):
         plt.Figure
             The histogram figure.
         """
-        if len(self) == 1:
-            return
+        with plt.style.context(MPSPlots.styles.scientific):
+            figure, ax = plt.subplots(1, 1, figsize=figure_size)
 
-        detector_name, feature = x
+            if xscale not in {"linear", "log"}:
+                raise ValueError(
+                    f"Unsupported xscale: {xscale!r}. Expected 'linear' or 'log'."
+                )
 
-        figure, ax = plt.subplots(ncols=1, nrows=1)
+            if yscale not in {"linear", "log"}:
+                raise ValueError(
+                    f"Unsupported yscale: {yscale!r}. Expected 'linear' or 'log'."
+                )
 
-        ax.set_ylabel(f"{detector_name} : {feature}  [count]")
+            series, unit = self._get_plot_series(x, clip_value=clip_data)
+            values = np.asarray(series, dtype=float)
 
-        kde = False
+            valid_mask = np.isfinite(values)
 
-        data = self.loc[x].sort_index()
+            if xscale == "log":
+                valid_mask &= values > 0
 
-        data = self.clip_data(signal=data, clip_value=clip_data)
+            values = values[valid_mask]
 
-        sns.histplot(x=data, ax=ax, kde=kde, bins=bins, color=color)
+            if values.size == 0:
+                raise ValueError("No valid data points remain after scale filtering.")
 
-        return figure
+            hist_bins = bins
+
+            if isinstance(bins, int):
+                hist_bins = self._get_marginal_bins(values, xscale, bin_count=bins)
+
+            sns.histplot(
+                x=values,
+                ax=ax,
+                kde=kde,
+                bins=hist_bins,
+                color=color,
+                binrange=binrange,
+                edgecolor="black",
+                linewidth=1.0,
+            )
+
+            detector_name, feature_name = x
+            ax.set_xlabel(xlabel or self._get_axis_label(x, unit=unit))
+            ax.set_ylabel(ylabel or "Counts")
+            ax.set_title(title or f"Distribution of {detector_name} | {feature_name}")
+            ax.set_xscale(xscale)
+            ax.set_yscale(yscale)
+
+            if xlim is not None:
+                ax.set_xlim(xlim)
+
+            if ylim is not None:
+                ax.set_ylim(ylim)
+
+            if save_as is not None:
+                figure.savefig(save_as)
+
+            return figure
+
+    @helper.post_mpl_plot
+    def hist(self, *args, **kwargs) -> plt.Figure:
+        """Call :meth:`plot_hist` using the legacy histogram API.
+
+        Parameters
+        ----------
+        *args
+            Positional arguments forwarded to :meth:`plot_hist`.
+        **kwargs
+            Keyword arguments forwarded to :meth:`plot_hist`.
+
+        Returns
+        -------
+        plt.Figure
+            Histogram figure returned by :meth:`plot_hist`.
+        """
+        return self.plot_hist(*args, **kwargs)
 
     def plot_2d(
         self,
         x: tuple[str, str],
         y: tuple[str, str],
-        plot_type: str = "scatter",
-        bandwidth_adjust: float = 0.8,
+        alpha: float = 0.8,
         xscale: str = "linear",
         yscale: str = "linear",
+        marginal_nbins: int = 40,
+        figure_size: tuple[float, float] = (6, 6),
+        save_as: str | None = None,
+        title: str | None = None,
+        xlabel: str | None = None,
+        ylabel: str | None = None,
         xlim: tuple[float, float] | None = None,
         ylim: tuple[float, float] | None = None,
+        plot_type: str = "scatter",
+        bandwidth_adjust: float = 0.8,
         color_scale: str = "linear",
         figure: plt.Figure | None = None,
         ax: plt.Axes | None = None,
-        figsize: tuple[float, float] = (9, 8),
-        show_marginals: bool = False,
+        figsize: tuple[float, float] | None = None,
+        show_marginals: bool = True,
         show_colorbar: bool = True,
         show_scatter: bool = False,
         fill: bool = False,
-        scatter_alpha: float = 0.5,
+        scatter_alpha: float | None = None,
         scatter_size: float = 20,
         kde_alpha: float = 0.7,
         hexbin_grid_size: int = 30,
         hexbin_min_count: int = 1,
         hexbin_reduce_function=None,
         cmap: str = "Blues",
-        title: str = "",
-        xlabel: str | None = None,
-        ylabel: str | None = None,
+        clip_data: Optional[Union[str, Any]] = None,
     ) -> tuple[plt.Figure, plt.Axes]:
         """
         Plot the joint distribution of one feature against another for two channels.
@@ -431,22 +626,39 @@ class PeakDataFrame(pd.DataFrame):
         tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
             The created or reused figure and main axes.
         """
-        with plt.style.context(mps):
+        with plt.style.context(MPSPlots.styles.scientific):
             x_channel, x_feature = x
             y_channel, y_feature = y
+
+            if figsize is not None:
+                figure_size = figsize
 
             features = list(dict.fromkeys([x_feature, y_feature]))
             df = self.loc[[x_channel, y_channel], features].sort_index()
 
-            x_values = numpy.asarray(df.loc[x], dtype=float)
-            y_values = numpy.asarray(df.loc[y], dtype=float)
+            x_series = self.clip_data(signal=df.loc[x], clip_value=clip_data)
+            y_series = self.clip_data(signal=df.loc[y], clip_value=clip_data)
 
-            current_xlabel = (
-                xlabel if xlabel is not None else f"{x_channel} | {x_feature}"
+            x_unit = None
+            y_unit = None
+
+            if hasattr(x_series, "pint") and len(x_series) > 0:
+                x_unit = x_series.max().to_compact().units
+                x_series = x_series.pint.to(x_unit)
+
+            if hasattr(y_series, "pint") and len(y_series) > 0:
+                y_unit = y_series.max().to_compact().units
+                y_series = y_series.pint.to(y_unit)
+
+            plot_dataframe = pd.DataFrame(
+                {
+                    "x": numpy.asarray(x_series, dtype=float),
+                    "y": numpy.asarray(y_series, dtype=float),
+                }
             )
-            current_ylabel = (
-                ylabel if ylabel is not None else f"{y_channel} | {y_feature}"
-            )
+
+            current_xlabel = xlabel or self._get_axis_label(x, unit=x_unit)
+            current_ylabel = ylabel or self._get_axis_label(y, unit=y_unit)
 
             if xscale not in {"linear", "log"}:
                 raise ValueError(
@@ -470,18 +682,39 @@ class PeakDataFrame(pd.DataFrame):
                     "Expected 'linear' or 'log'."
                 )
 
+            valid_mask = np.isfinite(plot_dataframe["x"]) & np.isfinite(plot_dataframe["y"])
+
             if xscale == "log":
-                valid = x_values > 0
-                x_values = x_values[valid]
-                y_values = y_values[valid]
+                valid_mask &= plot_dataframe["x"] > 0
 
             if yscale == "log":
-                valid = y_values > 0
-                x_values = x_values[valid]
-                y_values = y_values[valid]
+                valid_mask &= plot_dataframe["y"] > 0
 
-            if x_values.size == 0 or y_values.size == 0:
+            plot_dataframe = plot_dataframe.loc[valid_mask].copy()
+
+            if plot_dataframe.empty:
                 raise ValueError("No valid data points remain after scale filtering.")
+
+            if marginal_nbins < 1:
+                raise ValueError("marginal_nbins must be a positive integer.")
+
+            x_values = plot_dataframe["x"].to_numpy(dtype=float)
+            y_values = plot_dataframe["y"].to_numpy(dtype=float)
+
+            effective_scatter_alpha = (
+                scatter_alpha if scatter_alpha is not None else alpha
+            )
+
+            x_bins = self._get_marginal_bins(
+                x_values,
+                xscale,
+                bin_count=marginal_nbins,
+            )
+            y_bins = self._get_marginal_bins(
+                y_values,
+                yscale,
+                bin_count=marginal_nbins,
+            )
 
             def draw_main_artist(target_ax: plt.Axes):
                 artist = None
@@ -490,7 +723,7 @@ class PeakDataFrame(pd.DataFrame):
                     artist = target_ax.scatter(
                         x_values,
                         y_values,
-                        alpha=scatter_alpha,
+                        alpha=effective_scatter_alpha,
                         s=scatter_size,
                         color="C1",
                     )
@@ -511,7 +744,7 @@ class PeakDataFrame(pd.DataFrame):
                         target_ax.scatter(
                             x_values,
                             y_values,
-                            alpha=scatter_alpha,
+                            alpha=effective_scatter_alpha,
                             s=scatter_size,
                             color="C1",
                         )
@@ -538,7 +771,7 @@ class PeakDataFrame(pd.DataFrame):
                         target_ax.scatter(
                             x_values,
                             y_values,
-                            alpha=min(scatter_alpha, 0.15),
+                            alpha=min(effective_scatter_alpha, 0.15),
                             s=max(scatter_size * 0.5, 1),
                             color="black",
                         )
@@ -546,51 +779,62 @@ class PeakDataFrame(pd.DataFrame):
                 return artist
 
             if show_marginals:
-                grid = sns.JointGrid(x=x_values, y=y_values, height=figsize[0])
+                grid = sns.JointGrid(data=plot_dataframe, x="x", y="y")
+                grid.figure.set_size_inches(*figure_size)
 
                 main_artist = draw_main_artist(grid.ax_joint)
 
-                sns.histplot(x=x_values, ax=grid.ax_marg_x, bins=40)
-                sns.histplot(y=y_values, ax=grid.ax_marg_y, bins=40)
+                sns.histplot(
+                    data=plot_dataframe,
+                    x="x",
+                    ax=grid.ax_marg_x,
+                    bins=x_bins,
+                    legend=False,
+                    edgecolor="black",
+                    linewidth=1.0,
+                )
+                sns.histplot(
+                    data=plot_dataframe,
+                    y="y",
+                    ax=grid.ax_marg_y,
+                    bins=y_bins,
+                    legend=False,
+                    edgecolor="black",
+                    linewidth=1.0,
+                )
 
                 grid.ax_joint.set_xscale(xscale)
                 grid.ax_joint.set_yscale(yscale)
+                grid.ax_marg_x.set_xscale(xscale)
+                grid.ax_marg_y.set_yscale(yscale)
 
                 if xlim is not None:
                     grid.ax_joint.set_xlim(xlim)
+                    grid.ax_marg_x.set_xlim(xlim)
 
                 if ylim is not None:
                     grid.ax_joint.set_ylim(ylim)
+                    grid.ax_marg_y.set_ylim(ylim)
 
                 grid.ax_joint.set_xlabel(current_xlabel)
                 grid.ax_joint.set_ylabel(current_ylabel)
-                grid.ax_joint.set_title(title)
-
-                grid.ax_marg_x.tick_params(
+                grid.ax_joint.tick_params(
                     axis="both",
                     which="both",
-                    bottom=False,
+                    bottom=True,
+                    left=True,
                     top=False,
-                    left=False,
                     right=False,
-                    labelbottom=False,
-                    labelleft=False,
+                    labelbottom=True,
+                    labelleft=True,
+                    labeltop=False,
+                    labelright=False,
                 )
-                grid.ax_marg_y.tick_params(
-                    axis="both",
-                    which="both",
-                    bottom=False,
-                    top=False,
-                    left=False,
-                    right=False,
-                    labelbottom=False,
-                    labelleft=False,
-                )
+                self._hide_marginal_axis_ticks(grid.ax_marg_x)
+                self._hide_marginal_axis_ticks(grid.ax_marg_y)
 
-                grid.ax_marg_x.set_xlabel("")
-                grid.ax_marg_x.set_ylabel("")
-                grid.ax_marg_y.set_xlabel("")
-                grid.ax_marg_y.set_ylabel("")
+                if title is not None:
+                    grid.figure.suptitle(title)
 
                 if plot_type == "hexbin" and show_colorbar and main_artist is not None:
                     colorbar_label = "log10(count)" if color_scale == "log" else "count"
@@ -598,11 +842,13 @@ class PeakDataFrame(pd.DataFrame):
                         main_artist, ax=grid.ax_joint, pad=0.02, label=colorbar_label
                     )
 
-                grid.figure.tight_layout()
+                if save_as is not None:
+                    grid.figure.savefig(save_as)
+
                 return grid.figure, grid.ax_joint
 
             if ax is None:
-                figure, ax = plt.subplots(figsize=figsize)
+                figure, ax = plt.subplots(figsize=figure_size)
             else:
                 figure = ax.figure if figure is None else figure
 
@@ -619,11 +865,14 @@ class PeakDataFrame(pd.DataFrame):
 
             ax.set_xlabel(current_xlabel)
             ax.set_ylabel(current_ylabel)
-            ax.set_title(title)
+            ax.set_title(title or "")
 
             if plot_type == "hexbin" and show_colorbar and main_artist is not None:
                 colorbar_label = "log10(count)" if color_scale == "log" else "count"
                 figure.colorbar(main_artist, ax=ax, pad=0.02, label=colorbar_label)
+
+            if save_as is not None:
+                figure.savefig(save_as)
 
             figure.tight_layout()
             return figure, ax
@@ -635,16 +884,12 @@ class PeakDataFrame(pd.DataFrame):
 
         Parameters
         ----------
-        x : str
-            Detector for the x-axis.
-        y : str
-            Detector for the y-axis.
-        z : str
-            Detector for the z-axis.
-        feature : str, optional
-            Feature column (default: 'Height').
-        ax : matplotlib.axes._subplots.Axes3DSubplot, optional
-            A 3D axis to plot on. If None, a new figure and 3D axis are created.
+        x : tuple[str, str]
+            Tuple ``(detector_name, feature_name)`` used for the x axis.
+        y : tuple[str, str]
+            Tuple ``(detector_name, feature_name)`` used for the y axis.
+        z : tuple[str, str]
+            Tuple ``(detector_name, feature_name)`` used for the z axis.
 
         Returns
         -------
@@ -677,21 +922,25 @@ class PeakDataFrame(pd.DataFrame):
         self, signal: pint_pandas.PintArray, clip_value: str | Quantity = None
     ) -> pint_pandas.PintArray:
         """
-        Clips the data in a PintArray based on a specified threshold.
-        If `clip_value` is a string ending with '%', it is treated as a percentage of the maximum value.
-        If `clip_value` is a Quantity, it is used as the threshold value.
-        If `clip_value` is None, no clipping is performed.
+        Remove values above a threshold from a peak metric series.
+
+        If ``clip_value`` is a string ending with ``%``, it is interpreted as a
+        top-tail percentage to discard. If it is a quantity, values above that
+        absolute threshold are removed. If it is ``None``, the input is returned
+        unchanged.
+
         Parameters
         ----------
         signal : pint_pandas.PintArray
-            The data to be clipped.
+            Series-like pint array to filter.
         clip_value : str or Quantity, optional
-            The clipping threshold. If a string, it should end with '%'. If a Quantity, it should have compatible units.
-            If None, no clipping is performed.
+            Clipping threshold expressed either as a percentage string or an
+            absolute quantity.
+
         Returns
         -------
         pint_pandas.PintArray
-            The clipped data.
+            Filtered signal containing only values at or below the threshold.
         """
         if clip_value is None:
             # If no clip value is provided, return the original signal.
@@ -711,6 +960,19 @@ class PeakDataFrame(pd.DataFrame):
         return signal
 
     def get_flattened_dataframe(self):
+        """Return a flat event-wise dataframe with detector-feature columns.
+
+        Returns
+        -------
+        pd.DataFrame
+            Flattened dataframe where columns are named as
+            ``"{detector}-{metric_suffix}"``.
+
+        Notes
+        -----
+        This representation is convenient for exporting peak tables to tools
+        that do not handle multi-indexed columns well.
+        """
 
         df = self.copy().unstack("Detector")
 

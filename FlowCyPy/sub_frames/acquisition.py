@@ -1,8 +1,6 @@
 # -*- coding: utf-8 -*-
 from typing import List, Mapping
 
-import matplotlib.pyplot as plt
-from MPSPlots import helper
 import pandas as pd
 from TypedUnit import Time, Voltage, ureg
 
@@ -234,7 +232,12 @@ class AcquisitionDataFrame(pd.DataFrame):
     @time_units.setter
     def time_units(self, value) -> None:
         """
-        Set the stored units associated with the time axis.
+        Set the stored unit associated with the time axis.
+
+        Parameters
+        ----------
+        value : object
+            Unit object to associate with the ``Time`` column.
         """
         self.attrs["units"]["Time"] = value
 
@@ -254,13 +257,17 @@ class AcquisitionDataFrame(pd.DataFrame):
     def signal_units(self, value) -> None:
         """
         Set the stored units associated with all detector channels.
+
+        Parameters
+        ----------
+        value : object
+            Unit object to assign to every detector column.
         """
         for detector_name in self.detector_names:
             self.attrs["units"][detector_name] = value
 
     def _convert_column_to_units(self, column: str, target_units) -> None:
-        """
-        Convert a numeric column from its stored unit to target units in place.
+        """Convert one stored magnitude column to target units in place.
 
         Parameters
         ----------
@@ -268,6 +275,11 @@ class AcquisitionDataFrame(pd.DataFrame):
             Column to convert.
         target_units : object
             Target unit.
+
+        Notes
+        -----
+        The dataframe stores raw magnitudes, so this method converts values and
+        updates the corresponding unit metadata together.
         """
         source_units = self.get_units(column)
         raw_series = super().__getitem__(column)
@@ -282,7 +294,7 @@ class AcquisitionDataFrame(pd.DataFrame):
         time_units: Time | str = None,
     ) -> "AcquisitionDataFrame":
         """
-        Normalize the dataframe signal and time columns to specified units.
+        Convert the stored time and detector columns to consistent units.
 
         Parameters
         ----------
@@ -297,6 +309,12 @@ class AcquisitionDataFrame(pd.DataFrame):
         -------
         AcquisitionDataFrame
             The same dataframe instance, modified in place.
+
+        Notes
+        -----
+        Passing ``"max"`` selects a compact unit based on the maximum observed
+        magnitude. Passing ``"SI"`` selects base SI-style units used by the
+        acquisition code.
         """
         if len(self.detector_names) == 0:
             raise ValueError("At least one detector channel is required.")
@@ -343,70 +361,3 @@ class AcquisitionDataFrame(pd.DataFrame):
 
         return self
 
-    def _get_axes_dict(self) -> dict[str, plt.Axes]:
-        """
-        Create one matplotlib axis per detector.
-
-        Returns
-        -------
-        tuple[plt.Figure, dict[str, plt.Axes]]
-            Figure and mapping from detector names to axes.
-        """
-        n_plots = len(self.detector_names)
-
-        figure, axes_array = plt.subplots(
-            nrows=n_plots,
-            sharex=True,
-            sharey=True,
-            squeeze=False,
-        )
-
-        axes = {name: ax for name, ax in zip(self.detector_names, axes_array.flatten())}
-
-        for ax in axes.values():
-            ax.yaxis.tick_right()
-
-        for detector_name in self.detector_names:
-            ax = axes[detector_name]
-            ax.set_ylabel(
-                rf"{detector_name} [{self.signal_units._repr_latex_()}]",
-                labelpad=20,
-            )
-
-        ax.set_xlabel(rf"Time [{self.time_units._repr_latex_()}]")
-
-        return figure, axes
-
-    @helper.post_mpl_plot
-    def plot(self) -> plt.Figure:
-        """
-        Plot acquisition data for each detector.
-
-        Returns
-        -------
-        plt.Figure
-            Figure containing the detector plots.
-        """
-        self.normalize_units(signal_units="max", time_units="max")
-
-        figure, axes = self._get_axes_dict()
-        self._add_to_axes(axes=axes)
-
-        return figure
-
-    def _add_to_axes(self, axes: dict) -> None:
-        """
-        Plot analog signal data for each detector.
-
-        Parameters
-        ----------
-        axes : dict
-            Mapping from detector names to matplotlib axes.
-        """
-        time = self["Time"]
-
-        for detector_name in self.detector_names:
-            ax = axes[detector_name]
-            signal = self[detector_name]
-
-            ax.plot(time, signal, label="Analog Signal", linestyle="-", color="black")

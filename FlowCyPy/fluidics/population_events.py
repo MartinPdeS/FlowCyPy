@@ -50,6 +50,11 @@ class PopulationEvents:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        """Synchronize dataframe metadata with the population event wrapper.
+
+        This ensures the underlying dataframe exposes the scatterer type and
+        always carries a ``units`` metadata dictionary, even for empty blocks.
+        """
         self.dataframe.scatterer_type = self.scatterer_type
 
         if "units" not in self.dataframe.attrs:
@@ -65,6 +70,33 @@ class PopulationEvents:
             Number of rows in the underlying dataframe.
         """
         return len(self.dataframe)
+
+    def copy(self) -> "PopulationEvents":
+        """
+        Return a detached copy of this population event block.
+
+        Returns
+        -------
+        PopulationEvents
+            Copied event block with cloned dataframe metadata.
+        """
+        dataframe = self.dataframe.copy(deep=True)
+        dataframe.attrs = {
+            key: value.copy() if isinstance(value, dict) else value
+            for key, value in self.dataframe.attrs.items()
+        }
+
+        return PopulationEvents(
+            dataframe=dataframe,
+            population=self.population,
+            sampling_method=self.sampling_method,
+            name=self.name,
+            scatterer_type=self.scatterer_type,
+            metadata={
+                key: value.copy() if isinstance(value, dict) else value
+                for key, value in self.metadata.items()
+            },
+        )
 
     def __getitem__(self, key: str):
         """
