@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 from TypedUnit import Time, Frequency, Concentration
 import numpy as np
 
-from .scatterer_collection import ScattererCollection
-from .event_collection import EventCollection, PopulationEvents
+from .event_collection import EventCollection
 from .flow_cell import FlowCell
 from .populations import BasePopulation, ExplicitModel, GammaModel
 from FlowCyPy.sub_frames.events import EventDataFrame
@@ -11,7 +12,7 @@ from FlowCyPy.sub_frames.events import EventDataFrame
 class Fluidics:
     def __init__(
         self,
-        scatterer_collection: ScattererCollection,
+        scatterer_collection,
         flow_cell: FlowCell,
     ):
         """
@@ -27,10 +28,22 @@ class Fluidics:
         self.scatterer_collection = scatterer_collection
         self.flow_cell = flow_cell
 
+    def seed(self, value: int) -> None:
+        """Seed all stochastic fluidics components for reproducible runs."""
+        if not isinstance(value, (int, np.integer)) or isinstance(value, bool):
+            raise TypeError("seed must be a non-negative integer.")
+        if value < 0:
+            raise ValueError("seed must be a non-negative integer.")
+
+        self.flow_cell.seed(int(value))
+        for index, population in enumerate(self.scatterer_collection.populations):
+            population.seed(int(value) + index * 1009)
+
     def generate_event_collection(
         self,
         run_time: Time,
         sampling_rate: Frequency,
+        random_state: int | np.random.Generator | None = None,
     ) -> EventCollection:
         """
         Generate the event collection for all configured populations.
@@ -47,6 +60,13 @@ class Fluidics:
         EventCollection
             Population resolved event blocks.
         """
+        if random_state is not None:
+            if isinstance(random_state, np.random.Generator):
+                seed = int(random_state.integers(0, np.iinfo(np.uint32).max))
+            else:
+                seed = random_state
+            self.seed(seed)
+
         event_collection = EventCollection()
 
         for population in self.scatterer_collection.populations:
@@ -220,6 +240,8 @@ class Fluidics:
         """
         Create an empty structured event container for one population.
         """
+        from .population_events import PopulationEvents
+
         dataframe = EventDataFrame(index=range(max(number_of_events, 0)))
 
         return PopulationEvents(
@@ -231,6 +253,9 @@ class Fluidics:
             metadata={
                 "Name": population.name,
                 "PopulationType": population.__class__.__name__,
+                "Concentration": population.concentration,
+                # Retain the old key for consumers of previously serialized
+                # event collections. New code should use ``Concentration``.
                 "ParticleCount": population.concentration,
                 "SamplingMethod": population.sampling_method.__class__.__name__,
             },
