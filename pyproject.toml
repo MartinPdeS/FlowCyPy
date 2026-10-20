@@ -57,11 +57,11 @@ dependencies = [
     'seaborn ~=0.13',
     "pydantic ~=2.9",
     "numpy >=2.0",
-    'pint ~=0.24',
+    'pint >=0.24,<0.26',
     "PyMieSim ==5.2.0; python_version < '3.14'",
     "PyMieSim >=5.8.0,<5.9; python_version >= '3.14'",
     'MPSPlots >=1.8.9',
-    "TypedUnit"
+    "TypedUnit>=0.2.9"
 ]
 
 keywords = [
@@ -82,15 +82,12 @@ testing = [
     "coverage==7.16.0"
 ]
 documentation = [
-    "numpydoc==1.10.0",
-    "sphinx>=5.1.1",
-    "sphinx-rtd-theme==3.1.0",
-    "sphinx-gallery==0.22.1",
-    "sphinx_design==0.7.0",
-    "pydata-sphinx-theme==0.23.0"
+    "MartinPdeS-docs>=0.1.4,<0.2",
+    "numpydoc==1.11.0",
+    "pyvista",
 ]
 dev = [
-    "flake8 ==7.3.0",
+    "flake8 ==7.4.1",
     "ruff >=0.6",
 ]
 
