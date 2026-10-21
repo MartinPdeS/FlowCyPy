@@ -16,7 +16,6 @@ sdist.exclude = [
 ]
 
 [tool.setuptools_scm]
-write_to = "FlowCyPy/_version.py"
 version_scheme = "only-version"
 local_scheme = "no-local-version"
 
@@ -81,9 +80,7 @@ testing = [
     "coverage==7.16.0"
 ]
 documentation = [
-    "MartinPdeS-docs>=0.1.4,<0.2",
-    "numpydoc==1.11.0",
-    "pyvista",
+    "MartinPdeS-docs>=0.2.5,<0.3",
 ]
 dev = [
     "flake8 ==7.4.1",
