@@ -16,7 +16,8 @@ make test
 ```
 
 Rebuild the editable installation after changing native sources. Do not
-hand-edit `FlowCyPy/_version.py`; SCM versioning generates it for releases.
+hand-edit `FlowCyPy/_version.py`; the release helper updates it alongside
+`pyproject.toml` and the Conda recipe.
 
 ## Contribution expectations
 
@@ -50,3 +51,35 @@ make release major
 ```
 
 Use `make tag VERSION=vX.Y.Z` when a local, reviewable tag is preferred.
+
+## Shared release tooling
+
+Install the pinned release tool in the interpreter used by Make, without
+rebuilding this package:
+
+```sh
+python -m pip install "martinpdes-maintenance==0.2.2"
+make release-check PYTHON=python
+```
+
+The same dependency is available through the project's `release` extra.
+The Makefile calls the installed `martinpdes_maintenance.cli` module directly;
+no repository-local release scripts are required.
+Package-specific metadata paths live in `[tool.mps-maintenance]` in
+`pyproject.toml`. Release tooling is not a runtime dependency.
+
+Preview the next release's metadata changes from a clean, full clone:
+
+```sh
+python -m martinpdes_maintenance.cli tag vX.Y.Z --dry-run
+```
+
+Fetch tags before selecting a version. Existing `make tag` and `make release`
+commands keep their local-tag and push behavior respectively. The shared tool
+requires an unused stable tag and a clean working tree. It stages only configured
+release metadata and never pushes itself. If committing or tagging fails,
+inspect `git status` and `git log -1` before recovering or retrying.
+
+Package versions are explicit in `[project].version`. Builds do not derive
+versions from Git tags or require setuptools-scm. Release commands update the
+project version, package version file, and Conda recipe together.
