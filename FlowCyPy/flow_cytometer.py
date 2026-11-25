@@ -1,19 +1,13 @@
-import logging
 import math
-
 import numpy as np
 from TypedUnit import Power, Time, ureg, validate_units
-
 from FlowCyPy.digital_processing import DigitalProcessing
 from FlowCyPy.fluidics import Fluidics, populations
-from FlowCyPy.fluidics.event_collection import EventCollection
+from FlowCyPy.event_collection import EventCollection
 from FlowCyPy.opto_electronics import OptoElectronics
+from FlowCyPy.opto_electronics.system import _next_noise_seed
 from FlowCyPy.run_record import RunRecord
 from FlowCyPy.sub_frames.acquisition import AcquisitionDataFrame
-from FlowCyPy.sub_frames.peaks import PeakDataFrame
-from FlowCyPy.sub_frames.triggered import TriggerDataFrame
-
-logger = logging.getLogger(__name__)
 
 
 class FlowCytometer:
@@ -59,90 +53,67 @@ class FlowCytometer:
         event_collection : EventCollection
             Population event blocks.
         signal_dict : dict
-            Optical power signal dictionary updated in place.
+            Uniform sample times under "Time" and one optical power array per
+            detector, all of shape (n_samples,). Detector powers are incremented
+            in place.
         opto_electronics : OptoElectronics
             Opto electronic configuration.
         """
+        sample_times = signal_dict["Time"]
+        if sample_times.size == 0:
+            return
+
+        if sample_times.size == 1:
+            acquisition_window = sample_times[0]
+        else:
+            sample_interval = sample_times[1] - sample_times[0]
+            acquisition_window = sample_times[-1] - sample_times[0] + sample_interval
+
         for events in event_collection:
-            if not isinstance(events.sampling_method, populations.ExplicitModel):
+            if events.empty or not isinstance(
+                events.sampling_method, populations.ExplicitModel
+            ):
                 continue
 
-            if events.empty:
-                continue
+            event_times = events.get_quantity("Time")
+            velocities = events.get_quantity("Velocity")
+            support_margin = 4 * opto_electronics.source.get_particle_width(velocities)
 
-            time_array_seconds = signal_dict["Time"].to("second").magnitude
-
-            if time_array_seconds.size == 0:
-                continue
-
-            if time_array_seconds.size == 1:
-                acquisition_window_seconds = time_array_seconds[0]
-            else:
-                acquisition_window_seconds = (
-                    time_array_seconds[-1] - time_array_seconds[0]
-                    + (time_array_seconds[1] - time_array_seconds[0])
+            # A pulse within four widths of an edge also contributes on the
+            # opposite side of the periodic acquisition window.
+            late_events = np.flatnonzero(
+                event_times >= acquisition_window - support_margin
+            )
+            early_events = np.flatnonzero(event_times < support_margin)
+            pulse_centers = np.concatenate(
+                (
+                    event_times[late_events] - acquisition_window,
+                    event_times,
+                    event_times[early_events] + acquisition_window,
                 )
-
-            event_times = events.get_quantity("Time").to("second")
-            event_velocities = events.get_quantity("Velocity").to("meter / second")
-            pulse_widths = opto_electronics.source.get_particle_width(
-                event_velocities
-            ).to("second")
-
-            event_time_values = event_times.magnitude
-            velocity_values = event_velocities.magnitude
-            pulse_width_values = pulse_widths.magnitude
-            support_margin_seconds = 4.0 * pulse_width_values
-
-            prepend_mask = event_time_values >= (
-                acquisition_window_seconds - support_margin_seconds
             )
-            append_mask = event_time_values < support_margin_seconds
-
-            wrapped_time_values = np.concatenate(
-                [
-                    event_time_values[prepend_mask] - acquisition_window_seconds,
-                    event_time_values,
-                    event_time_values[append_mask] + acquisition_window_seconds,
-                ]
+            event_indices = np.concatenate(
+                (late_events, np.arange(event_times.size), early_events)
             )
-            wrapped_velocity_values = np.concatenate(
-                [
-                    velocity_values[prepend_mask],
-                    velocity_values,
-                    velocity_values[append_mask],
-                ]
-            )
-
-            wrapped_times = wrapped_time_values * ureg.second
-            wrapped_velocities = wrapped_velocity_values * ureg.meter / ureg.second
+            pulse_velocities = velocities[event_indices]
 
             for detector in opto_electronics.detectors:
-                event_amplitudes = events.get_quantity(detector.name).to("watt")
-                amplitude_values = event_amplitudes.magnitude
-                wrapped_amplitude_values = np.concatenate(
-                    [
-                        amplitude_values[prepend_mask],
-                        amplitude_values,
-                        amplitude_values[append_mask],
-                    ]
-                )
-
-                generated_pulse_signal = opto_electronics.source.generate_pulses(
-                    velocities=wrapped_velocities,
-                    pulse_centers=wrapped_times,
-                    pulse_amplitudes=wrapped_amplitude_values * ureg.watt,
-                    time_array=signal_dict["Time"],
+                amplitudes = events.get_quantity(detector.name)
+                signal_dict[detector.name] += opto_electronics.source.generate_pulses(
+                    velocities=pulse_velocities,
+                    pulse_centers=pulse_centers,
+                    pulse_amplitudes=amplitudes[event_indices],
+                    time_array=sample_times,
                     base_level=0 * ureg.watt,
                 )
-
-                signal_dict[detector.name] += generated_pulse_signal
 
     def _add_gamma_model_signals(
         self,
         event_collection: EventCollection,
         signal_dict: dict,
         opto_electronics: OptoElectronics,
+        *,
+        random_generator: np.random.Generator | None = None,
     ) -> None:
         """
         Add gamma model detector signals to the optical power dictionary.
@@ -155,6 +126,8 @@ class FlowCytometer:
             Optical power signal dictionary updated in place.
         opto_electronics : OptoElectronics
             Opto electronic configuration.
+        random_generator : numpy.random.Generator, optional
+            Random stream for analog signal generation.
         """
         for events in event_collection:
             if not isinstance(events.sampling_method, populations.GammaModel):
@@ -182,9 +155,10 @@ class FlowCytometer:
                 shape=expected_number_of_particles,
                 scale=reference_mean_amplitude,
                 mean_velocity=events.metadata["VelocityMean"],
+                seed=_next_noise_seed(generator=random_generator),
             )
 
-            if reference_mean_amplitude.magnitude == 0:
+            if reference_mean_amplitude == 0 * ureg.watt:
                 raise ValueError(
                     "Gamma Model reference mean amplitude is zero, cannot normalize."
                 )
@@ -204,6 +178,8 @@ class FlowCytometer:
         run_time: Time,
         event_collection: EventCollection,
         opto_electronics: OptoElectronics,
+        *,
+        random_generator: np.random.Generator | None = None,
     ) -> dict:
         """
         Compute the full analog detector waveforms from an event collection.
@@ -216,6 +192,8 @@ class FlowCytometer:
             Population event blocks with optical coupling already evaluated.
         opto_electronics : OptoElectronics
             Opto electronic configuration.
+        random_generator : numpy.random.Generator, optional
+            Random stream for analog signal generation.
 
         Returns
         -------
@@ -234,13 +212,19 @@ class FlowCytometer:
             opto_electronics=opto_electronics,
         )
 
+        gamma_rng, noise_rng = (
+            random_generator.spawn(2) if random_generator is not None else (None, None)
+        )
         self._add_gamma_model_signals(
             event_collection=event_collection,
             signal_dict=power_signal_dict,
             opto_electronics=opto_electronics,
+            random_generator=gamma_rng,
         )
 
-        return opto_electronics.convert_optical_power_to_voltage(power_signal_dict)
+        return opto_electronics.convert_optical_power_to_voltage(
+            power_signal_dict, random_generator=noise_rng
+        )
 
     def process_analog(
         self,
@@ -273,102 +257,15 @@ class FlowCytometer:
             Run record containing the analog acquisition and all downstream
             results that could be computed.
         """
-        run_record = RunRecord(
+        acquisition = RunRecord(
             run_time=run_time,
             event_collection=event_collection,
             opto_electronics=opto_electronics,
+        )
+        processed = opto_electronics.apply_analog_processing(analog_dict=analog_dict)
+        return acquisition._process_filtered(
+            analog=AcquisitionDataFrame._construct_from_signal_dict(processed),
             digital_processing=digital_processing,
-        )
-
-        processed_analog_dict = opto_electronics.apply_analog_processing(
-            analog_dict=analog_dict,
-        )
-
-        run_record.signal.analog = AcquisitionDataFrame._construct_from_signal_dict(
-            signal_dict=processed_analog_dict,
-        )
-
-        triggered_analog_dict = (
-            digital_processing.discriminator.run_with_dict(processed_analog_dict)
-            if digital_processing.discriminator is not None
-            else None
-        )
-
-        if triggered_analog_dict is None:
-            return run_record
-
-        if len(triggered_analog_dict["segment_id"]) == 0:
-            logger.debug(
-                "No triggers detected. Returning analog signal without digital processing."
-            )
-            return run_record
-
-        triggered_digital_dict = opto_electronics.digitizer.digitize_data_dict(
-            triggered_analog_dict
-        )
-
-        run_record.signal.digital = TriggerDataFrame._construct_from_flat_dict(
-            triggered_digital_dict,
-        )
-
-        if digital_processing.peak_algorithm is not None:
-            peaks_dict = digital_processing.peak_algorithm.run(triggered_digital_dict)
-
-            run_record.peaks = PeakDataFrame._construct_from_dict(peaks_dict)
-
-        return run_record
-
-    def process_run(
-        self,
-        run_record: RunRecord,
-        digital_processing: DigitalProcessing,
-    ) -> RunRecord:
-        """
-        Process an existing acquired run through the downstream signal
-        processing chain.
-
-        This method is intended for notebook workflows where the caller already
-        has a ``RunRecord`` returned by ``acquire()`` and wants to apply
-        downstream processing without passing the acquisition configuration again.
-
-        Parameters
-        ----------
-        run_record : RunRecord
-            Existing run record containing analog acquisition data and the
-            opto electronic configuration used to produce it.
-        digital_processing : DigitalProcessing
-            Signal processing configuration.
-
-        Returns
-        -------
-        RunRecord
-            Processed run record.
-
-        Raises
-        ------
-        ValueError
-            If the input run record does not contain an ``opto_electronics``
-            configuration.
-        ValueError
-            If the input run record does not contain analog signal data.
-        """
-        if run_record.opto_electronics is None:
-            raise ValueError(
-                "The provided run_record does not contain opto_electronics. "
-                "Make sure it was created with acquire() or manually populated."
-            )
-
-        if run_record.signal is None or run_record.signal.analog is None:
-            raise ValueError(
-                "The provided run_record does not contain analog signal data."
-            )
-
-        return self.process_analog(
-            run_time=run_record.run_time,
-            event_collection=run_record.event_collection,
-            analog_dict=run_record.signal.analog.raw_data,
-            digital_processing=digital_processing,
-            opto_electronics=run_record.opto_electronics,
         )
 
     def acquire(
@@ -387,6 +284,10 @@ class FlowCytometer:
         opto_electronics : OptoElectronics
             Opto electronic configuration.
 
+        random_state : int or numpy.random.Generator, optional
+            A non-negative integer repeats the events and noisy signals with the
+            same build and OpenMP worker count. A generator advances each run.
+
         Returns
         -------
         RunRecord
@@ -396,6 +297,8 @@ class FlowCytometer:
         """
         self._validate_run_time(run_time)
         self._validate_opto_electronics(opto_electronics)
+        if isinstance(random_state, np.random.Generator):
+            random_state = int(random_state.integers(0, np.iinfo(np.uint32).max))
         event_collection = self.fluidics.generate_event_collection(
             run_time=run_time,
             sampling_rate=opto_electronics.digitizer.sampling_rate,
@@ -411,6 +314,9 @@ class FlowCytometer:
             run_time=run_time,
             event_collection=event_collection,
             opto_electronics=opto_electronics,
+            random_generator=(
+                np.random.default_rng(random_state) if random_state is not None else None
+            ),
         )
 
         run_record = RunRecord(
@@ -468,6 +374,10 @@ class FlowCytometer:
         digital_processing : DigitalProcessing, optional
             Signal processing configuration. If None, no digital processing is applied.
 
+        random_state : int or numpy.random.Generator, optional
+            A non-negative integer repeats the events and noisy signals with the
+            same build and OpenMP worker count. A generator advances each run.
+
         Returns
         -------
         RunRecord
@@ -482,7 +392,4 @@ class FlowCytometer:
             random_state=random_state,
         )
 
-        return self.process_run(
-            run_record=acquired_run_record,
-            digital_processing=digital_processing,
-        )
+        return acquired_run_record.process(digital_processing=digital_processing)

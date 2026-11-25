@@ -533,7 +533,7 @@ def make_digital_processing(
 
     return DigitalProcessing(
         discriminator=dynamic_discriminator,
-        peak_algorithm=global_peak_locator,
+        peak_locator=global_peak_locator,
     )
 
 
@@ -610,10 +610,7 @@ def simulate_rosetta_beads(
         post_buffer=post_buffer,
     )
 
-    return cytometer.process_run(
-        run_record=run_record,
-        digital_processing=digital_processing,
-    )
+    return run_record.process(digital_processing=digital_processing)
 
 
 # %%
