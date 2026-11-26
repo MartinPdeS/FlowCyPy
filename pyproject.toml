@@ -15,7 +15,7 @@ sdist.exclude = [
 
 [project]
 name = "FlowCyPy"
-version = "1.3.0"
+version = "1.4.0"
 description = "A package for light scattering computation."
 license = {file = "LICENSE"}
 readme = "README.rst"
@@ -108,6 +108,9 @@ extend-exclude = ["FlowCyPy/_version.py"]
 [tool.ruff.lint]
 # FlowCyPy is the established public import name.
 ignore = ["N999"]
+
+[tool.ruff.lint.isort]
+no-lines-before = ["standard-library", "third-party", "first-party", "local-folder"]
 
 [tool.mps-maintenance]
 version-file = "FlowCyPy/_version.py"

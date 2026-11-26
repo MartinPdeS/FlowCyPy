@@ -1,12 +1,12 @@
 """Instrument configurations for BD Biosciences."""
 
 from TypedUnit import FlowRate, Power, Voltage
-from FlowCyPy import opto_electronics, digital_processing
+from FlowCyPy import digital_processing, opto_electronics
+from FlowCyPy.detectors.photomultipliers import pmt
+from FlowCyPy.flow_cytometer import FlowCytometer
 from FlowCyPy.fluidics import SampleFlowRate, SheathFlowRate
-from FlowCyPy.presets.detector import PMT
 from FlowCyPy.systems._assembly import ScatterChannel, ScatterSystem, assemble
 from FlowCyPy.units import ureg
-from FlowCyPy.workflow import Workflow
 
 
 def facs_canto(
@@ -18,7 +18,7 @@ def facs_canto(
     threshold: str | Voltage = "4sigma",
     include_shot_noise: bool = True,
     include_rin_noise: bool = True,
-) -> Workflow:
+) -> FlowCytometer:
     """Build the original FlowCyPy FACSCanto simulation with editable components.
 
     Parameters
@@ -34,7 +34,7 @@ def facs_canto(
 
     Returns
     -------
-    Workflow
+    FlowCytometer
         A fresh acquisition chain and an empty sample collection.
     """
     source = opto_electronics.source.Gaussian(
@@ -57,14 +57,14 @@ def facs_canto(
         sampling_rate=10 * ureg.megahertz,
     )
 
-    detector_0 = PMT(
+    detector_0 = pmt(
         name="forward",
         phi_angle=0 * ureg.degree,
         numerical_aperture=1.2 * ureg.AU,
         dark_current=0 * ureg.picoampere,
     )
 
-    detector_1 = PMT(
+    detector_1 = pmt(
         name="side",
         phi_angle=0 * ureg.degree,
         numerical_aperture=0.3 * ureg.AU,
