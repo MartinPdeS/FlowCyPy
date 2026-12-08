@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**01:26.491** total execution time for 2 files **from gallery/validation**:
+**00:35.611** total execution time for 2 files **from gallery/validation**:
 
 .. container::
 
@@ -33,8 +33,8 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_validation_k_estimator.py` (``k_estimator.py``)
-     - 00:43.319
+     - 00:17.852
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_j_estimator.py` (``j_estimator.py``)
-     - 00:43.173
+     - 00:17.759
      - 0.0

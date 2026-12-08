@@ -1,19 +1,19 @@
 <!DOCTYPE html>
 
 
-<html lang="en" data-content_root="../" data-theme="dark">
+<html lang="en" data-content_root="../" data-theme="auto">
 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Opto-electronics &#8212; FlowCyPy 1.6.0 documentation</title>
+    <title>Opto-electronics &#8212; FlowCyPy 1.6.1 documentation</title>
   
   
   
   <script data-cfasync="false">
-    document.documentElement.dataset.mode = localStorage.getItem("mode") || "dark";
-    document.documentElement.dataset.theme = localStorage.getItem("theme") || "dark";
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
   </script>
   <!--
     this give us a css class that will be invisible only if js is disabled
@@ -26,8 +26,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
@@ -36,24 +36,25 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=a8cc01cd" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=cb7b8a55" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=51269e3d" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=cf6e66ff"></script>
+    <script src="../_static/documentation_options.js?v=662e1299"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'code/opto_electronics';</script>
     <script>
-        DOCUMENTATION_OPTIONS.theme_version = '0.24.0';
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -66,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.6.0" />
+  <meta name="docsearch:version" content="1.6.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -74,10 +75,33 @@
     <script src="../searchindex.js"></script>
   
   </head>
-  <body data-default-mode="dark">
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          data-mpd-single-logo>
+  
+
+  
   
   
   <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
 
   
   <div id="pst-scroll-pixel-helper"></div>
@@ -135,9 +159,11 @@
   
     
     
+      
     
-    <img src="../_static/logo.png" class="logo__image only-dark" alt="FlowCyPy logo"/>
-    <img src="../_static/logo.png" class="logo__image only-light pst-js-only" alt="FlowCyPy logo"/>
+    
+    <img src="../_static/logo.png" class="logo__image only-light" alt="FlowCyPy logo"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="FlowCyPy logo"/>
   
   
 </a></div>
@@ -453,16 +479,58 @@
 </button></div>
         <div class="sidebar-primary-item">
 
-<nav class="bd-docs-nav bd-links"
-     aria-label="Section Navigation">
-  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="API reference">
+  <p class="bd-links__title">
+    
+    <a href="../code.html">API reference</a>
+    
+  </p>
   <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="flow_cytometer.html">Flow cytometer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="fluidics.html">Fluidics</a></li>
 <li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Opto-electronics</a></li>
 <li class="toctree-l1"><a class="reference internal" href="digital_processing.html">Digital processing</a></li>
-</ul>
-</div>
+</ul></div>
+  
+  <ul class="nav flex-column compact-api-links">
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.OptoElectronics">OptoElectronics</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel">ScatteringModel</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.fluorescence.Fluorophore">Fluorophore</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.fluorescence.Label">Label</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.fluorescence.Bandpass">Bandpass</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.source.Gaussian">Gaussian</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.source.FlatTop">FlatTop</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.detector.Detector">Detector</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.amplifier.Amplifier">Amplifier</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.digitizer.Digitizer">Digitizer</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.circuits.BaseCircuit">BaseCircuit</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.circuits.BaselineRestorationServo">BaselineRestorationServo</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.circuits.BesselLowPass">BesselLowPass</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.circuits.ButterworthLowPass">ButterworthLowPass</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.opto_electronics.circuits.SlidingMinimumBaselineCorrection">SlidingMinimumBaselineCorrection</a></li>
+    
+  </ul>
+  
 </nav></div>
     </div>
   
@@ -521,7 +589,7 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <section id="opto-electronics">
+  <section class="reference-page" id="opto-electronics">
 <span id="id1"></span><h1>Opto-electronics<a class="headerlink" href="#opto-electronics" title="Link to this heading">#</a></h1>
 <p>The <code class="xref py py-mod docutils literal notranslate"><span class="pre">FlowCyPy.opto_electronics</span></code> package defines the optical and electronic acquisition chain of the simulation.</p>
 <p>It describes how particles are illuminated, how scattered light is collected by detectors, how the resulting photocurrent is amplified and filtered, and how analog signals are digitized before digital signal processing.</p>
@@ -543,15 +611,33 @@
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">OptoElectronics</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
 <p>Convert detector optical power traces into voltage traces for an acquisition.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>detectors</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.detector.Detector"><em>Detector</em></a>) – Detection channels. Each detector name identifies a signal column.</p></li>
-<li><p><strong>source</strong> (<em>BaseSource</em>) – Illumination model supplying optical power and source noise.</p></li>
-<li><p><strong>amplifier</strong> (<a class="reference internal" href="#FlowCyPy.opto_electronics.amplifier.Amplifier" title="FlowCyPy.opto_electronics.amplifier.Amplifier"><em>Amplifier</em></a>) – Transimpedance stage converting photocurrent into voltage.</p></li>
-<li><p><strong>digitizer</strong> (<a class="reference internal" href="#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.digitizer.Digitizer"><em>Digitizer</em></a>) – Sets the acquisition time grid and sampling bandwidth.</p></li>
-<li><p><strong>analog_processing</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.BaseCircuit" title="FlowCyPy.opto_electronics.circuits.BaseCircuit"><em>BaseCircuit</em></a><em>, </em><em>optional</em>) – Circuits applied to each voltage channel in the supplied order.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>detectors</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.detector.Detector"><em>Detector</em></a>)</p></td>
+<td><p>Detection channels. Each detector name identifies a signal column.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>source</strong> (<em>BaseSource</em>)</p></td>
+<td><p>Illumination model supplying optical power and source noise.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>amplifier</strong> (<a class="reference internal" href="#FlowCyPy.opto_electronics.amplifier.Amplifier" title="FlowCyPy.opto_electronics.amplifier.Amplifier"><em>Amplifier</em></a>)</p></td>
+<td><p>Transimpedance stage converting photocurrent into voltage.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>digitizer</strong> (<a class="reference internal" href="#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.digitizer.Digitizer"><em>Digitizer</em></a>)</p></td>
+<td><p>Sets the acquisition time grid and sampling bandwidth.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>analog_processing</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.BaseCircuit" title="FlowCyPy.opto_electronics.circuits.BaseCircuit"><em>BaseCircuit</em></a><em>, </em><em>optional</em>)</p></td>
+<td><p>Circuits applied to each voltage channel in the supplied order.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <dl class="py method">
@@ -560,15 +646,27 @@
 <dd><p>Computes the detected signal for each scatterer in the provided DataFrame and updates it in place.
 This method iterates over the list of detectors and computes the detected signal for each scatterer
 using the <cite>compute_detected_signal</cite> function.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>event_collection</strong> (<em>EventCollection</em>) – Collection of population event blocks containing scatterer properties.
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>event_collection</strong> (<em>EventCollection</em>)</p></td>
+<td><p>Collection of population event blocks containing scatterer properties.
 Sphere populations use <code class="docutils literal notranslate"><span class="pre">SpherePopulation</span></code> fields and core-shell
-populations use <code class="docutils literal notranslate"><span class="pre">CoreShellPopulation</span></code> fields.</p></li>
-<li><p><strong>compute_cross_section</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, the scattering cross section (Csca) is computed and added to the DataFrame under the
-column ‘Csca’. Default is False.</p></li>
-</ul>
+populations use <code class="docutils literal notranslate"><span class="pre">CoreShellPopulation</span></code> fields.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>compute_cross_section</strong> (<em>bool</em><em>, </em><em>optional</em>)</p></td>
+<td><p>If True, the scattering cross section (Csca) is computed and added to the DataFrame under the
+column ‘Csca’. Default is False.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 </dd></dl>
@@ -604,12 +702,24 @@ column ‘Csca’. Default is False.</p></li>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.apply_detector_current_noise">
 <span class="sig-name descname"><span class="pre">apply_detector_current_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">photocurrent_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.apply_detector_current_noise" title="Link to this definition">#</a></dt>
 <dd><p>Apply detector current noise to photocurrent traces.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>photocurrent_dict</strong> (<em>dict</em>) – Photocurrent signal dictionary.</p></li>
-<li><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>) – Generator supplying independent seeds for native noise realizations.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>photocurrent_dict</strong> (<em>dict</em>)</p></td>
+<td><p>Photocurrent signal dictionary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Generator supplying independent seeds for native noise realizations.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Updated photocurrent signal dictionary.</p>
@@ -624,12 +734,24 @@ column ‘Csca’. Default is False.</p></li>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.apply_source_noise_to_optical_signals">
 <span class="sig-name descname"><span class="pre">apply_source_noise_to_optical_signals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_signal_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.apply_source_noise_to_optical_signals" title="Link to this definition">#</a></dt>
 <dd><p>Apply source level optical noise processes.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>power_signal_dict</strong> (<em>dict</em>) – Optical power signals.</p></li>
-<li><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>) – Generator supplying independent seeds for native noise realizations.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>power_signal_dict</strong> (<em>dict</em>)</p></td>
+<td><p>Optical power signals.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Generator supplying independent seeds for native noise realizations.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Updated optical power signals.</p>
@@ -661,15 +783,29 @@ column ‘Csca’. Default is False.</p></li>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.convert_optical_power_to_voltage">
 <span class="sig-name descname"><span class="pre">convert_optical_power_to_voltage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_signal_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emission</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.convert_optical_power_to_voltage" title="Link to this definition">#</a></dt>
 <dd><p>Convert optical power traces to analog voltage traces by applying the full optoelectronic chain.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>power_signal_dict</strong> (<em>dict</em>) – Optical power signal dictionary.</p></li>
-<li><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>) – Generator supplying independent seeds for native noise realizations.</p></li>
-<li><p><strong>emission</strong> (<em>dict</em><em>, </em><em>optional</em>) – Additional optical power traces keyed by (detector name, wavelength in nm).
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>power_signal_dict</strong> (<em>dict</em>)</p></td>
+<td><p>Optical power signal dictionary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Generator supplying independent seeds for native noise realizations.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>emission</strong> (<em>dict</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Additional optical power traces keyed by (detector name, wavelength in nm).
 An optional third key element gives the exponential lifetime in seconds.
-Emission is averaged over each acquisition bin before wavelength-dependent shot noise.</p></li>
-</ul>
+Emission is averaged over each acquisition bin before wavelength-dependent shot noise.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Analog voltage signal dictionary.</p>
@@ -684,12 +820,24 @@ Emission is averaged over each acquisition bin before wavelength-dependent shot 
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.convert_photocurrent_to_voltage">
 <span class="sig-name descname"><span class="pre">convert_photocurrent_to_voltage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">photocurrent_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.convert_photocurrent_to_voltage" title="Link to this definition">#</a></dt>
 <dd><p>Convert photocurrent traces to analog voltage traces.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>photocurrent_dict</strong> (<em>dict</em>) – Photocurrent signal dictionary.</p></li>
-<li><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>) – Generator supplying independent seeds for native noise realizations.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>photocurrent_dict</strong> (<em>dict</em>)</p></td>
+<td><p>Photocurrent signal dictionary.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>random_generator</strong> (<em>numpy.random.Generator</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Generator supplying independent seeds for native noise realizations.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Analog voltage signal dictionary.</p>
@@ -731,12 +879,24 @@ Emission is averaged over each acquisition bin before wavelength-dependent shot 
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.initialize_optical_signal_dict">
 <span class="sig-name descname"><span class="pre">initialize_optical_signal_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background_power</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.initialize_optical_signal_dict" title="Link to this definition">#</a></dt>
 <dd><p>Initialize detector optical power traces.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>run_time</strong> (<em>Time</em>) – Acquisition duration.</p></li>
-<li><p><strong>background_power</strong> (<em>Power</em>) – Constant optical background added to every detector channel.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>run_time</strong> (<em>Time</em>)</p></td>
+<td><p>Acquisition duration.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>background_power</strong> (<em>Power</em>)</p></td>
+<td><p>Constant optical background added to every detector channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Optical power signal dictionary.</p>
@@ -764,12 +924,24 @@ population event data and computes the detected optical response.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScatteringModel</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
 <p>Compute PyMieSim scattering signals for FlowCyPy event frames.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>source</strong> (<em>BaseSource</em>) – Source model used to evaluate illumination amplitudes.</p></li>
-<li><p><strong>detector</strong> (<a class="reference internal" href="#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.detector.Detector"><em>Detector</em></a>) – Detector model used to construct the PyMieSim photodiode set.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>source</strong> (<em>BaseSource</em>)</p></td>
+<td><p>Source model used to evaluate illumination amplitudes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>detector</strong> (<a class="reference internal" href="#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.detector.Detector"><em>Detector</em></a>)</p></td>
+<td><p>Detector model used to construct the PyMieSim photodiode set.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -780,13 +952,25 @@ its sequential setup validation.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.coupling_model.ScatteringModel.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel" title="FlowCyPy.opto_electronics.coupling_model.ScatteringModel"><span class="pre">FlowCyPy.opto_electronics.coupling_model.ScatteringModel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_frames</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_cross_section</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel.run" title="Link to this definition">#</a></dt>
 <dd><p>Compute scattering for each event frame in place.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>event_frames</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.population_events.PopulationEvents" title="FlowCyPy.fluidics.population_events.PopulationEvents"><em>PopulationEvents</em></a>) – Population blocks containing spatial coordinates and scatterer
-properties.</p></li>
-<li><p><strong>compute_cross_section</strong> (<em>bool</em><em>, </em><em>optional</em>) – If true, also writes the <code class="docutils literal notranslate"><span class="pre">Csca</span></code> column in square meters.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>event_frames</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.population_events.PopulationEvents" title="FlowCyPy.fluidics.population_events.PopulationEvents"><em>PopulationEvents</em></a>)</p></td>
+<td><p>Population blocks containing spatial coordinates and scatterer
+properties.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>compute_cross_section</strong> (<em>bool</em><em>, </em><em>optional</em>)</p></td>
+<td><p>If true, also writes the <code class="docutils literal notranslate"><span class="pre">Csca</span></code> column in square meters.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>ValueError</strong> – If an event frame has an unsupported scatterer type.</p>
@@ -806,19 +990,39 @@ See <a class="reference internal" href="../fluorescence_model.html"><span class=
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Fluorophore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absorption_cross_section</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantum_yield</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emission_wavelengths</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">photon_weights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lifetime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Fluorophore"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Fluorophore with a discrete photon-emission spectrum.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>name</strong> (<em>str</em>) – Dye identifier, unique among labels on a population.</p></li>
-<li><p><strong>absorption_cross_section</strong> (<em>area quantity</em><em> or </em><em>mapping</em><em> of </em><em>wavelength to area</em>) – Molecular absorption cross section at the configured laser wavelength.
-With multiple lasers, supply one wavelength-keyed value per line.</p></li>
-<li><p><strong>quantum_yield</strong> (<em>float</em>) – Mean emitted photons per absorbed photon, between zero and one.</p></li>
-<li><p><strong>emission_wavelengths</strong> (<em>length quantity</em><em>, </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler.shape" title="FlowCyPy.fluidics.distributions.RosinRammler.shape"><em>shape</em></a><em> (</em><em>n</em><em>,</em><em>)</em>) – Representative wavelength of each emission bin.</p></li>
-<li><p><strong>photon_weights</strong> (<em>array-like</em><em>, </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler.shape" title="FlowCyPy.fluidics.distributions.RosinRammler.shape"><em>shape</em></a><em> (</em><em>n</em><em>,</em><em>)</em>) – Relative integrated photon counts per bin. Weights are normalized internally.
-For a continuous spectrum, refine the bins near filter edges.</p></li>
-<li><p><strong>lifetime</strong> (<em>time quantity</em><em>, </em><em>optional</em>) – Mean delay from absorption to emission for a single exponential decay.
-Omission or a zero duration gives prompt emission.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong> (<em>str</em>)</p></td>
+<td><p>Dye identifier, unique among labels on a population.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>absorption_cross_section</strong> (<em>area quantity</em><em> or </em><em>mapping</em><em> of </em><em>wavelength to area</em>)</p></td>
+<td><p>Molecular absorption cross section at the configured laser wavelength.
+With multiple lasers, supply one wavelength-keyed value per line.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>quantum_yield</strong> (<em>float</em>)</p></td>
+<td><p>Mean emitted photons per absorbed photon, between zero and one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>emission_wavelengths</strong> (<em>length quantity</em><em>, </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler.shape" title="FlowCyPy.fluidics.distributions.RosinRammler.shape"><em>shape</em></a><em> (</em><em>n</em><em>,</em><em>)</em>)</p></td>
+<td><p>Representative wavelength of each emission bin.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>photon_weights</strong> (<em>array-like</em><em>, </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler.shape" title="FlowCyPy.fluidics.distributions.RosinRammler.shape"><em>shape</em></a><em> (</em><em>n</em><em>,</em><em>)</em>)</p></td>
+<td><p>Relative integrated photon counts per bin. Weights are normalized internally.
+For a continuous spectrum, refine the bins near filter edges.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>lifetime</strong> (<em>time quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Mean delay from absorption to emission for a single exponential decay.
+Omission or a zero duration gives prompt emission.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <dl class="py attribute">
@@ -858,18 +1062,34 @@ Omission or a zero duration gives prompt emission.</p></li>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fluorophore</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">molecules_per_particle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">molecules_per_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">molecules_per_volume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Label"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Label" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Fluorescent labeling of one population.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>fluorophore</strong> (<a class="reference internal" href="#FlowCyPy.fluorescence.Fluorophore" title="FlowCyPy.fluorescence.Fluorophore"><em>Fluorophore</em></a>) – Optical properties shared by the labeled particles.</p></li>
-<li><p><strong>molecules_per_particle</strong> (<em>int</em><em> or </em><em>BaseDistribution</em><em>, </em><em>optional</em>) – Fixed count or dimensionless count distribution, sampled once per event.
-Distribution samples are rounded to the nearest integer.</p></li>
-<li><p><strong>molecules_per_area</strong> (<em>inverse area quantity</em><em>, </em><em>optional</em>) – Mean surface density of bound fluorophores. Counts are Poisson draws
-with mean density times the individual particle’s outer surface area.</p></li>
-<li><p><strong>molecules_per_volume</strong> (<em>inverse volume quantity</em><em>, </em><em>optional</em>) – Mean density throughout the sphere enclosed by the outer diameter.
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>fluorophore</strong> (<a class="reference internal" href="#FlowCyPy.fluorescence.Fluorophore" title="FlowCyPy.fluorescence.Fluorophore"><em>Fluorophore</em></a>)</p></td>
+<td><p>Optical properties shared by the labeled particles.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>molecules_per_particle</strong> (<em>int</em><em> or </em><em>BaseDistribution</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Fixed count or dimensionless count distribution, sampled once per event.
+Distribution samples are rounded to the nearest integer.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>molecules_per_area</strong> (<em>inverse area quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Mean surface density of bound fluorophores. Counts are Poisson draws
+with mean density times the individual particle’s outer surface area.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>molecules_per_volume</strong> (<em>inverse volume quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Mean density throughout the sphere enclosed by the outer diameter.
 Counts are Poisson draws with mean density times particle volume.
-Supply exactly one loading parameter per label.</p></li>
-</ul>
+Supply exactly one loading parameter per label.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <dl class="py property">
@@ -905,12 +1125,24 @@ Supply exactly one loading parameter per label.</p></li>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Bandpass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Bandpass"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p>Ideal rectangular optical filter with inclusive edges.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>center</strong> (<em>length quantity</em>) – Central wavelength and full passband width.</p></li>
-<li><p><strong>width</strong> (<em>length quantity</em>) – Central wavelength and full passband width.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>center</strong> (<em>length quantity</em>)</p></td>
+<td><p>Central wavelength and full passband width.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>width</strong> (<em>length quantity</em>)</p></td>
+<td><p>Central wavelength and full passband width.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <dl class="py attribute">
@@ -953,12 +1185,24 @@ field amplitude decays smoothly away from the beam center.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.source.Gaussian.set_waist">
 <span class="sig-name descname"><span class="pre">set_waist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.source.Gaussian" title="FlowCyPy.opto_electronics.source.Gaussian"><span class="pre">FlowCyPy.opto_electronics.source.Gaussian</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.source.Gaussian.set_waist" title="Link to this definition">#</a></dt>
 <dd><p>Update the Gaussian beam waists.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>waist_y</strong> (<em>pint.Quantity</em>) – New beam waist along the y direction.</p></li>
-<li><p><strong>waist_z</strong> (<em>pint.Quantity</em>) – New beam waist along the z direction.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>waist_y</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam waist along the y direction.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>waist_z</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam waist along the z direction.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 </dd></dl>
@@ -995,12 +1239,24 @@ a relatively homogeneous optical field over the interrogation region.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.source.FlatTop.set_waist">
 <span class="sig-name descname"><span class="pre">set_waist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.source.FlatTop" title="FlowCyPy.opto_electronics.source.FlatTop"><span class="pre">FlowCyPy.opto_electronics.source.FlatTop</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.source.FlatTop.set_waist" title="Link to this definition">#</a></dt>
 <dd><p>Update the effective flat top beam extents.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>waist_y</strong> (<em>pint.Quantity</em>) – New beam extent along the y direction.</p></li>
-<li><p><strong>waist_z</strong> (<em>pint.Quantity</em>) – New beam extent along the z direction.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>waist_y</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam extent along the y direction.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>waist_z</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam extent along the z direction.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 </dd></dl>
@@ -1058,13 +1314,27 @@ calculation. The bandwidth is resolved in the following order:</p>
 <li><p>the detector attribute <a class="reference internal" href="#FlowCyPy.opto_electronics.detector.Detector.bandwidth" title="FlowCyPy.opto_electronics.detector.Detector.bandwidth"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bandwidth</span></code></a></p></li>
 <li><p>no finite bandwidth, in which case the input signal is returned unchanged</p></li>
 </ol>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – Input current trace expressed in amperes.</p></li>
-<li><p><strong>bandwidth</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>) – Bandwidth to use for the noise calculation. If omitted, the detector stored bandwidth is used.</p></li>
-<li><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>) – Seed for this realization with a fixed worker count.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Input current trace expressed in amperes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>bandwidth</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Bandwidth to use for the noise calculation. If omitted, the detector stored bandwidth is used.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Seed for this realization with a fixed worker count.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Output current trace with dark current noise added.</p>
@@ -1215,31 +1485,63 @@ densities.</p>
 is defined, a realistic low-pass filter is applied. If no sampling rate is
 provided, waveform filtering is skipped, but the bandwidth is still used for
 integrated noise estimation.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>gain</strong> (<em>Quantity</em>) – Transimpedance gain in volt / ampere.</p></li>
-<li><p><strong>bandwidth</strong> (<em>Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Amplifier bandwidth in hertz. If None, no bandwidth-limited filtering or
-bandwidth-based noise integration is applied.</p></li>
-<li><p><strong>voltage_noise_density</strong> (<em>Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Output referred voltage noise spectral density in volt / hertz ** 0.5.</p></li>
-<li><p><strong>current_noise_density</strong> (<em>Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Input referred current noise spectral density in ampere / hertz ** 0.5.</p></li>
-<li><p><strong>filter_order</strong> (<em>int</em><em>, </em><em>optional</em>) – Order of the low-pass filter used when bandwidth filtering is enabled.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>gain</strong> (<em>Quantity</em>)</p></td>
+<td><p>Transimpedance gain in volt / ampere.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>bandwidth</strong> (<em>Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Amplifier bandwidth in hertz. If None, no bandwidth-limited filtering or
+bandwidth-based noise integration is applied.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>voltage_noise_density</strong> (<em>Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Output referred voltage noise spectral density in volt / hertz ** 0.5.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>current_noise_density</strong> (<em>Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Input referred current noise spectral density in ampere / hertz ** 0.5.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>filter_order</strong> (<em>int</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Order of the low-pass filter used when bandwidth filtering is enabled.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.amplifier.Amplifier.amplify">
 <span class="sig-name descname"><span class="pre">amplify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.amplifier.Amplifier" title="FlowCyPy.opto_electronics.amplifier.Amplifier"><span class="pre">FlowCyPy.opto_electronics.amplifier.Amplifier</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">SupportsInt</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">SupportsIndex</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.amplifier.Amplifier.amplify" title="Link to this definition">#</a></dt>
 <dd><p>Amplify a one dimensional current signal and return the output voltage signal.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – One dimensional signal with units of ampere.</p></li>
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Sampling rate in hertz. If provided and the amplifier bandwidth is defined,
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>One dimensional signal with units of ampere.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em><em> | </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Sampling rate in hertz. If provided and the amplifier bandwidth is defined,
 bandwidth-limited filtering is applied. If omitted, waveform filtering is
-skipped.</p></li>
-<li><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>) – Seed for this realization with a fixed worker count.</p></li>
-</ul>
+skipped.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Seed for this realization with a fixed worker count.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Amplified output signal with units of volt.</p>
@@ -1324,19 +1626,45 @@ for each channel.</p>
 <p>Explicit channel ranges set with
 <a class="reference internal" href="#FlowCyPy.opto_electronics.digitizer.Digitizer.set_channel_voltage_range" title="FlowCyPy.opto_electronics.digitizer.Digitizer.set_channel_voltage_range"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_channel_voltage_range()</span></code></a> always take precedence over the
 automatic or fixed instance level policy.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>) – Sampling rate in hertz.</p></li>
-<li><p><strong>bandwidth</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Digitizer bandwidth in hertz. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, bandwidth remains unset.</p></li>
-<li><p><strong>bit_depth</strong> (<em>int</em><em>, </em><em>default=0</em>) – Number of quantization bits. A value of <code class="docutils literal notranslate"><span class="pre">0</span></code> disables digitization.</p></li>
-<li><p><strong>min_voltage</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Minimum clipping voltage used when a fixed range is required.</p></li>
-<li><p><strong>max_voltage</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>default=None</em>) – Maximum clipping voltage used when a fixed range is required.</p></li>
-<li><p><strong>use_auto_range</strong> (<em>bool</em><em>, </em><em>default=False</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, infer voltage ranges automatically from the signal data.</p></li>
-<li><p><strong>output_signed_codes</strong> (<em>bool</em><em>, </em><em>default=False</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, digitized outputs use signed integer like code values.</p></li>
-<li><p><strong>debug_mode</strong> (<em>bool</em><em>, </em><em>default=False</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, print debug information during processing.</p></li>
-<li><p><strong>channel_range_mode</strong> (<em>{&quot;shared&quot;</em><em>, </em><em>&quot;per_channel&quot;}</em><em>, </em><em>default=&quot;shared&quot;</em>) – Automatic range scope used when <code class="docutils literal notranslate"><span class="pre">use_auto_range</span></code> is enabled.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Sampling rate in hertz.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>bandwidth</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>default=None</em>)</p></td>
+<td><p>Digitizer bandwidth in hertz. If <code class="docutils literal notranslate"><span class="pre">None</span></code>, bandwidth remains unset.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>bit_depth</strong> (<em>int</em><em>, </em><em>default=0</em>)</p></td>
+<td><p>Number of quantization bits. A value of <code class="docutils literal notranslate"><span class="pre">0</span></code> disables digitization.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>min_voltage</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>default=None</em>)</p></td>
+<td><p>Minimum clipping voltage used when a fixed range is required.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>max_voltage</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>default=None</em>)</p></td>
+<td><p>Maximum clipping voltage used when a fixed range is required.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>use_auto_range</strong> (<em>bool</em><em>, </em><em>default=False</em>)</p></td>
+<td><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, infer voltage ranges automatically from the signal data.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>output_signed_codes</strong> (<em>bool</em><em>, </em><em>default=False</em>)</p></td>
+<td><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, digitized outputs use signed integer like code values.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>debug_mode</strong> (<em>bool</em><em>, </em><em>default=False</em>)</p></td>
+<td><p>If <code class="docutils literal notranslate"><span class="pre">True</span></code>, print debug information during processing.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>channel_range_mode</strong> (<em>{&quot;shared&quot;</em><em>, </em><em>&quot;per_channel&quot;}</em><em>, </em><em>default=&quot;shared&quot;</em>)</p></td>
+<td><p>Automatic range scope used when <code class="docutils literal notranslate"><span class="pre">use_auto_range</span></code> is enabled.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <dl class="py property">
@@ -1761,13 +2089,27 @@ to update <code class="docutils literal notranslate"><span class="pre">min_volta
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.digitizer.Digitizer.set_channel_voltage_range">
 <span class="sig-name descname"><span class="pre">set_channel_voltage_range</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.digitizer.Digitizer"><span class="pre">FlowCyPy.opto_electronics.digitizer.Digitizer</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">channel_name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum_voltage</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maximum_voltage</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.digitizer.Digitizer.set_channel_voltage_range" title="Link to this definition">#</a></dt>
 <dd><p>Set an explicit voltage range for one detector channel.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>channel_name</strong> (<em>str</em>) – Name of the detector channel.</p></li>
-<li><p><strong>minimum_voltage</strong> (<em>pint.Quantity</em>) – Minimum voltage bound. Must be compatible with volts.</p></li>
-<li><p><strong>maximum_voltage</strong> (<em>pint.Quantity</em>) – Maximum voltage bound. Must be compatible with volts.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>channel_name</strong> (<em>str</em>)</p></td>
+<td><p>Name of the detector channel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>minimum_voltage</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Minimum voltage bound. Must be compatible with volts.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>maximum_voltage</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Maximum voltage bound. Must be compatible with volts.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 </dl>
 <p class="rubric">Notes</p>
@@ -1837,15 +2179,27 @@ input signal.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.circuits.BaseCircuit.process">
 <span class="sig-name descname"><span class="pre">process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.BaseCircuit" title="FlowCyPy.opto_electronics.circuits.BaseCircuit"><span class="pre">FlowCyPy.opto_electronics.circuits.BaseCircuit</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.circuits.BaseCircuit.process" title="Link to this definition">#</a></dt>
 <dd><p>Process a signal with the circuit.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – One dimensional input signal.</p></li>
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>) – <p>Sampling rate in hertz.</p>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>One dimensional input signal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p><p>Sampling rate in hertz.</p>
 <p>Circuits that depend on time scale or frequency response may
 require this value, while others may ignore it.</p>
-</p></li>
-</ul>
+</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Processed signal with the same units as the input.</p>
@@ -1884,12 +2238,24 @@ which often reduces initial transients.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.circuits.BaselineRestorationServo.process">
 <span class="sig-name descname"><span class="pre">process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.BaselineRestorationServo" title="FlowCyPy.opto_electronics.circuits.BaselineRestorationServo"><span class="pre">FlowCyPy.opto_electronics.circuits.BaselineRestorationServo</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.circuits.BaselineRestorationServo.process" title="Link to this definition">#</a></dt>
 <dd><p>Apply baseline restoration servo processing.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – One dimensional input signal.</p></li>
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>) – Sampling rate in hertz.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>One dimensional input signal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Sampling rate in hertz.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Baseline restored signal with the same units as the input.</p>
@@ -1968,12 +2334,24 @@ steepness.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.circuits.BesselLowPass.process">
 <span class="sig-name descname"><span class="pre">process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.BesselLowPass" title="FlowCyPy.opto_electronics.circuits.BesselLowPass"><span class="pre">FlowCyPy.opto_electronics.circuits.BesselLowPass</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.circuits.BesselLowPass.process" title="Link to this definition">#</a></dt>
 <dd><p>Apply Bessel low pass filtering.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – One dimensional input signal.</p></li>
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>) – Sampling rate in hertz.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>One dimensional input signal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Sampling rate in hertz.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Filtered signal with the same units as the input.</p>
@@ -2032,12 +2410,24 @@ and stopband.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.circuits.ButterworthLowPass.process">
 <span class="sig-name descname"><span class="pre">process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.ButterworthLowPass" title="FlowCyPy.opto_electronics.circuits.ButterworthLowPass"><span class="pre">FlowCyPy.opto_electronics.circuits.ButterworthLowPass</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.circuits.ButterworthLowPass.process" title="Link to this definition">#</a></dt>
 <dd><p>Apply Butterworth low pass filtering.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – One dimensional input signal.</p></li>
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>) – Sampling rate in hertz.</p></li>
-</ul>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>One dimensional input signal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Sampling rate in hertz.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Filtered signal with the same units as the input.</p>
@@ -2071,16 +2461,28 @@ minimum over the full signal.</p>
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.circuits.SlidingMinimumBaselineCorrection.process">
 <span class="sig-name descname"><span class="pre">process</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.circuits.SlidingMinimumBaselineCorrection" title="FlowCyPy.opto_electronics.circuits.SlidingMinimumBaselineCorrection"><span class="pre">FlowCyPy.opto_electronics.circuits.SlidingMinimumBaselineCorrection</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_rate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.circuits.SlidingMinimumBaselineCorrection.process" title="Link to this definition">#</a></dt>
 <dd><p>Apply sliding minimum baseline correction.</p>
-<dl class="field-list simple">
+<dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>signal</strong> (<em>pint.Quantity</em>) – One dimensional input signal.</p></li>
-<li><p><strong>sampling_rate</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>) – <p>Sampling rate in hertz.</p>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>One dimensional input signal.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>sampling_rate</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p><p>Sampling rate in hertz.</p>
 <p>This is required when <code class="docutils literal notranslate"><span class="pre">window_size</span></code> is finite, because the
 time window must be converted into a number of samples.</p>
 <p>It may be omitted when the window is infinite.</p>
-</p></li>
-</ul>
+</p></td>
+</tr>
+</tbody>
+</table>
+</div>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>Baseline corrected signal with the same units as the input.</p>
@@ -2185,30 +2587,6 @@ time window must be converted into a number of samples.</p>
               
               
               
-              
-                <footer class="prev-next-footer d-print-none">
-                  
-<div class="prev-next-area">
-    <a class="left-prev"
-       href="fluidics.html"
-       title="previous page">
-      <i class="fa-solid fa-angle-left"></i>
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">previous</p>
-        <p class="prev-next-title">Fluidics</p>
-      </div>
-    </a>
-    <a class="right-next"
-       href="digital_processing.html"
-       title="next page">
-      <div class="prev-next-info">
-        <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">Digital processing</p>
-      </div>
-      <i class="fa-solid fa-angle-right"></i>
-    </a>
-</div>
-                </footer>
               
             </div>
             
@@ -2406,31 +2784,6 @@ time window must be converted into a number of samples.</p>
 </ul>
   </nav></div>
 
-  <div class="sidebar-secondary-item">
-
-  
-  <div class="tocsection editthispage">
-    <a href="https://github.com/MartinPdeS/FlowCyPy/edit/v1.6.0/docs/source/code/opto_electronics.rst">
-      <i class="fa-solid fa-pencil"></i>
-      
-      
-        
-          Edit on GitHub
-        
-      
-    </a>
-  </div>
-</div>
-
-  <div class="sidebar-secondary-item">
-
-  <div class="tocsection sourcelink">
-    <a href="../_sources/code/opto_electronics.rst.txt">
-      <i class="fa-solid fa-file-lines"></i> Show Source
-    </a>
-  </div>
-</div>
-
 </div></div>
               
             
@@ -2444,13 +2797,14 @@ time window must be converted into a number of samples.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
   
-    <div class="footer-items__start">
+  
+    <div class="footer-items__center">
       
         <div class="footer-item">
 
@@ -2463,7 +2817,6 @@ time window must be converted into a number of samples.</p>
 </div>
       
     </div>
-  
   
   
 </div>
