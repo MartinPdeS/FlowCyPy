@@ -15,11 +15,11 @@ sdist.exclude = [
 
 [project]
 name = "FlowCyPy"
-version = "1.6.0"
+version = "1.6.1"
 description = "A package for light scattering computation."
 license = {file = "LICENSE"}
 readme = "README.rst"
-urls = {"Documentation" = "https://martinpdes.github.io/FlowCyPy/", "Repository" = "https://github.com/MartinPdeS/FlowCyPy"}
+urls = {"Documentation" = "https://martinpdes.github.io/FlowCyPy/", "Repository" = "https://github.com/MartinPdeS/FlowCyPy", "Zenodo" = "https://doi.org/10.5281/zenodo.19097313"}
 requires-python = ">=3.11"
 authors = [{ name="Martin Poinsinet de Sivry-Houle", email="martin.poinsinet.de.sivry@gmail.com"}]
 classifiers = [
@@ -66,12 +66,12 @@ keywords = [
 
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance==0.2.3"]
-testing = ["martinpdes-maintenance[testing]==0.2.3", "pytest-json-report ==1.5.0", "coverage==7.16.0"]
+release = ["martinpdes-maintenance"]
+testing = ["martinpdes-maintenance[testing]"]
 documentation = [
-    "MartinPdeS-docs>=0.4.0,<0.5",
+    "MartinPdeS-docs",
 ]
-dev = ["martinpdes-maintenance[quality]==0.2.3", "flake8 ==7.4.1"]
+dev = ["martinpdes-maintenance[quality]", "flake8 ==7.4.1"]
 
 [tool.cibuildwheel]
 build-frontend = "build"
@@ -100,19 +100,10 @@ archs = ["AMD64"]
 build = ["cp311-*", "cp312-*", "cp313-*", "cp314-*"]
 test-command = 'cd /d %TEMP% && python -m pytest --import-mode=importlib {project}/tests --config-file={project}/pytest.ini'
 
-[tool.ruff]
-target-version = "py311"
-# The release helper maintains this file.
-extend-exclude = ["FlowCyPy/_version.py"]
-
-[tool.ruff.lint]
-# FlowCyPy is the established public import name.
-ignore = ["N999"]
-
-[tool.ruff.lint.isort]
-no-lines-before = ["standard-library", "third-party", "first-party", "local-folder"]
-
 [tool.mps-maintenance]
 version-file = "FlowCyPy/_version.py"
 version-method = "literal"
 conda-recipe = "conda.recipe/meta.yaml"
+
+[dependency-groups]
+readme = ["martinpdes-maintenance"]

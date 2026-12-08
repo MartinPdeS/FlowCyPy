@@ -4,6 +4,7 @@
 !AGENTS.md
 
 # Except ...
+!/.clang-format
 !.github
 !conda.recipe
 !conda.recipe/meta.yaml
@@ -20,6 +21,7 @@
 !LICENSE
 !meta.yaml
 !pyproject.toml
+!/ruff.toml
 !README.rst
 !notebook.ipynb
 !CMakeLists.txt
@@ -45,3 +47,7 @@ docs/source/sg_execution_times.rst
 *CmakeFiles*
 
 cmake_install.cmake
+
+!/readme.yml
+
+!/USAGE.rst
