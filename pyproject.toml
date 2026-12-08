@@ -15,7 +15,7 @@ sdist.exclude = [
 
 [project]
 name = "FlowCyPy"
-version = "1.6.0"
+version = "1.6.1"
 description = "A package for light scattering computation."
 license = {file = "LICENSE"}
 readme = "README.rst"
