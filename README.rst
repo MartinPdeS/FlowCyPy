@@ -7,7 +7,9 @@ FlowCyPy
 
 A package for light scattering computation.
 
-|mps-docs| |mps-python|
+|mps-pypi| |mps-downloads| |mps-pypi-release|
+
+|mps-conda| |mps-conda-downloads| |mps-conda-release|
 
 Follow a particle population from the flow cell through illumination, optical
 scattering, analog electronics, and digitization. Reusing the same acquired waveform
@@ -17,6 +19,8 @@ noise.
 See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
 Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
 
+|mps-docs| |mps-python|
+
 .. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_analog.png
 
    Analog detector signals during a simulated acquisition.
@@ -24,43 +28,28 @@ Open the `project notebook in Colab <https://colab.research.google.com/github/Ma
 Installation
 ------------
 
-|mps-pypi| |mps-downloads| |mps-pypi-release|
-
-|mps-conda| |mps-conda-downloads| |mps-conda-release|
-
 Requires Python ``>=3.11``.
 
-.. code-block:: console
+**PyPI**
 
-   $ python -m pip install FlowCyPy
+.. code-block:: bash
 
-Install from the ``martinpdes`` Conda channel:
+   python -m pip install FlowCyPy
 
-.. code-block:: console
+**Conda · martinpdes channel**
 
-   $ conda install -c martinpdes flowcypy
+.. code-block:: bash
 
-For an editable source installation:
-
-.. code-block:: console
-
-   $ git clone https://github.com/MartinPdeS/FlowCyPy.git
-   $ cd FlowCyPy
-   $ python -m pip install -e .
+   conda install -c martinpdes flowcypy
 
 Compare two analog filters
 --------------------------
 
+Acquire one forward-scatter waveform on the FACSCanto preset and apply two
+analog filters to it. Using the same waveform keeps particle arrivals and
+detector noise identical across the comparison.
+
 .. code-block:: python
-
-   """
-   Compare baseline restoration and low-pass filtering
-   ===================================================
-
-   Acquire one forward-scatter waveform on the FACSCanto preset and apply two
-   analog filters to it. Using the same waveform keeps particle arrivals and
-   detector noise identical across the comparison.
-   """
 
    import matplotlib.pyplot as plt
    from FlowCyPy.fluidics import distributions, populations
@@ -102,6 +91,8 @@ Compare two analog filters
    axis.legend()
    plt.show()
 
+`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/studies/compare_analog_filters.py>`__.
+
 Documentation
 -------------
 
@@ -113,16 +104,23 @@ Citation
 
 |mps-zenodo|
 
-Cite FlowCyPy using DOI `10.5281/zenodo.19097313 <https://doi.org/10.5281/zenodo.19097313>`__.
-The Zenodo record provides the citation in BibTeX and other formats.
+To cite FlowCyPy, use DOI `10.5281/zenodo.19097313 <https://doi.org/10.5281/zenodo.19097313>`__.
+Download the BibTeX citation from the linked Zenodo record.
 
 Contributing
 ------------
 
 |mps-ci| |mps-coverage|
 
-Bug reports, worked examples, and documentation corrections are welcome.
-To set up a development checkout and run the tests, follow the `contributing guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/CONTRIBUTING.md>`__.
+For an editable source installation:
+
+.. code-block:: bash
+
+   git clone https://github.com/MartinPdeS/FlowCyPy.git
+   cd FlowCyPy
+   python -m pip install -e .
+
+For development setup, tests, and pull requests, see the `contributing guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/CONTRIBUTING.md>`__.
 
 Contact
 -------
@@ -132,48 +130,65 @@ For questions, contact `Martin Poinsinet de Sivry-Houle <mailto:martin.poinsinet
 License
 -------
 
-See the `FlowCyPy license <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/LICENSE>`__ for terms of use.
+Read the `FlowCyPy license <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/LICENSE>`__.
 
 .. |mps-python| image:: https://img.shields.io/pypi/pyversions/flowcypy.svg?style=flat&labelColor=282D35&logoColor=white&label=Python&logo=python&color=505E70
+   :height: 22px
    :alt: Supported Python versions
    :target: https://pypi.org/project/flowcypy/
 
 .. |mps-pypi| image:: https://img.shields.io/pypi/v/flowcypy.svg?style=flat&labelColor=282D35&logoColor=white&label=PyPI&logo=pypi&color=23679C
+   :width: 110px
+   :height: 22px
    :alt: PyPI version
    :target: https://pypi.org/project/flowcypy/
 
-.. |mps-downloads| image:: https://img.shields.io/pypi/dm/flowcypy.svg?style=flat&labelColor=282D35&logoColor=white&label=PyPI+stats&logo=simpleanalytics&color=23679C
-   :alt: Monthly PyPI downloads
-   :target: https://pypistats.org/packages/flowcypy
+.. |mps-downloads| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fpepy.tech%2Fbadge%2Fflowcypy&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Total+downloads&logo=simpleanalytics&color=23679C
+   :width: 165px
+   :height: 22px
+   :alt: Total PyPI downloads
+   :target: https://pepy.tech/projects/flowcypy
 
-.. |mps-pypi-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fpypi.org%2Frss%2Fproject%2Fflowcypy%2Freleases.xml&query=substring%28%2Frss%2Fchannel%2Fitem%5B1%5D%2FpubDate%2C+6%2C+11%29&style=flat&labelColor=282D35&logoColor=white&label=PyPI+release&logo=pypi&color=23679C
+.. |mps-pypi-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fpypi.org%2Frss%2Fproject%2Fflowcypy%2Freleases.xml&query=substring%28%2Frss%2Fchannel%2Fitem%5B1%5D%2FpubDate%2C+6%2C+11%29&style=flat&labelColor=282D35&logoColor=white&label=Released&logo=pypi&color=23679C
+   :width: 167px
+   :height: 22px
    :alt: Latest PyPI release date
    :target: https://pypi.org/project/flowcypy/#history
 
 .. |mps-docs| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/FlowCyPy/deploy_documentation.yml?style=flat&labelColor=282D35&logoColor=white&label=Docs&logo=readthedocs
+   :height: 22px
    :alt: Documentation
    :target: https://martinpdes.github.io/FlowCyPy/
 
 .. |mps-ci| image:: https://img.shields.io/github/actions/workflow/status/MartinPdeS/FlowCyPy/tests.yml?style=flat&labelColor=282D35&logoColor=white&label=Tests&logo=githubactions
+   :height: 22px
    :alt: Tests
    :target: https://github.com/MartinPdeS/FlowCyPy/actions/workflows/tests.yml
 
 .. |mps-coverage| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fraw.githubusercontent.com%2FMartinPdeS%2FFlowCyPy%2Fpython-coverage-comment-action-data%2Fbadge.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Coverage&logo=codecov&color=505E70
+   :height: 22px
    :alt: Test coverage
    :target: https://htmlpreview.github.io/?https://github.com/MartinPdeS/FlowCyPy/blob/python-coverage-comment-action-data/htmlcov/index.html
 
 .. |mps-conda| image:: https://img.shields.io/conda/vn/martinpdes/flowcypy?style=flat&labelColor=282D35&logoColor=white&label=Conda&logo=anaconda&color=286A50
+   :width: 110px
+   :height: 22px
    :alt: Conda version
    :target: https://anaconda.org/martinpdes/flowcypy
 
-.. |mps-conda-downloads| image:: https://img.shields.io/conda/dn/martinpdes/flowcypy?style=flat&labelColor=282D35&logoColor=white&label=Conda+total&logo=simpleanalytics&color=286A50
+.. |mps-conda-downloads| image:: https://img.shields.io/conda/dn/martinpdes/flowcypy?style=flat&labelColor=282D35&logoColor=white&label=Total+downloads&logo=simpleanalytics&color=286A50
+   :width: 165px
+   :height: 22px
    :alt: Total Conda downloads
    :target: https://anaconda.org/martinpdes/flowcypy
 
-.. |mps-conda-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fanaconda.org%2Fmartinpdes%2Fflowcypy%2Fbadges%2Flatest_release_relative_date.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Conda+release&logo=anaconda&color=286A50
-   :alt: Latest Conda release
+.. |mps-conda-release| image:: https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Fanaconda.org%2Fmartinpdes%2Fflowcypy%2Fbadges%2Flatest_release_date.svg&query=%28%2F%2F%2A%5Blocal-name%28%29%3D%27text%27%5D%29%5Blast%28%29%5D%2Ftext%28%29&style=flat&labelColor=282D35&logoColor=white&label=Released&logo=anaconda&color=286A50
+   :width: 167px
+   :height: 22px
+   :alt: Latest Conda release date
    :target: https://anaconda.org/martinpdes/flowcypy
 
 .. |mps-zenodo| image:: https://img.shields.io/badge/DOI-10.5281%2Fzenodo.19097313-282D35?style=flat&labelColor=282D35&logoColor=white&label=DOI&logo=zenodo&color=505E70
+   :height: 22px
    :alt: Cite FlowCyPy on Zenodo
    :target: https://doi.org/10.5281/zenodo.19097313
