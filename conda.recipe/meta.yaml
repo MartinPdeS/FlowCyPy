@@ -46,7 +46,7 @@ requirements:
     - numpy >=2.0  # [py<314]
     - numpy >=2.3.3,<3  # [py>=314]
     - pint >=0.24,<0.26
-    - martinpdes::pymiesim >=6.0.4,<6.1
+    - martinpdes::pymiesim >=6.0.4,<6.1.7
     - matplotlib
     - martinpdes::typedunit >=0.2.9
 
