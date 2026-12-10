@@ -15,7 +15,7 @@ sdist.exclude = [
 
 [project]
 name = "FlowCyPy"
-version = "1.6.2"
+version = "1.6.3"
 description = "A package for light scattering computation."
 license = {file = "LICENSE"}
 readme = "README.rst"
@@ -50,7 +50,7 @@ dependencies = [
     "pydantic ~=2.9",
     "numpy >=2.0",
     'pint >=0.24,<0.26',
-    "PyMieSim>=6.0.4,<6.1",
+    "PyMieSim>=6.0.4,<6.1.7",
     'matplotlib',
     "TypedUnit>=0.2.9"
 ]
