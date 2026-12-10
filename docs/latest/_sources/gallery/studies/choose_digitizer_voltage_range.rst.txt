@@ -79,12 +79,24 @@ on the same physical scale. Count inputs above the upper limit directly.
 A sample at the maximum code alone cannot distinguish clipping from a
 voltage which rounded up to that code.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-80
+.. GENERATED FROM PYTHON SOURCE LINES 37-40
 
 .. code-block:: Python
 
 
     settings = [(8, 100), (8, 500), (12, 500)]
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 41-82
+
+.. code-block:: Python
+
     figure, axes = plt.subplots(1, 2, figsize=(9, 3.6), layout="constrained")
     for axis in axes:
         axis.plot(time_us, voltage.m_as("mV"), label="Analog input")
@@ -146,7 +158,7 @@ voltage which rounded up to that code.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-88
+.. GENERATED FROM PYTHON SOURCE LINES 83-90
 
 Read the trade-off
 ------------------
@@ -159,7 +171,7 @@ noise would also contribute to the uncertainty in a measured peak.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.126 seconds)
+   **Total running time of the script:** (0 minutes 0.182 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_choose_digitizer_voltage_range.py:

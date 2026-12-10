@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Measure false triggers with particle-free blanks &#8212; FlowCyPy 1.6.1 documentation</title>
+    <title>Measure false triggers with particle-free blanks &#8212; FlowCyPy 1.6.3 documentation</title>
   
   
   
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=662e1299"></script>
+    <script src="../../_static/documentation_options.js?v=efdffc14"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.3';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.6.1" />
+  <meta name="docsearch:version" content="1.6.3" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -658,8 +658,13 @@ rate because neighboring high samples can belong to one trigger.</p>
 </span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">multiplier</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> noise scales: threshold </span><span class="si">{</span><span class="n">threshold</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s1">'</span><span class="s1">nV</span><span class="s1">'</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> nV, </span><span class="s2">&quot;</span><span class="w">
 </span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">total</span><span class="si">}</span><span class="s2"> triggers in </span><span class="si">{</span><span class="n">total_seconds</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">1000</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> ms, </span><span class="si">{</span><span class="n">total</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">total_seconds</span><span class="si">:</span><span class="s2">.0f</span><span class="si">}</span><span class="s2"> triggers/s</span><span class="s2">&quot;</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="n">figure</span><span class="p">,</span> <span class="n">axis</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">)</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">constrained</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>2.5 noise scales: threshold 2.248 nV, 199 triggers in 4 ms, 49750 triggers/s
+3.5 noise scales: threshold 2.347 nV, 6 triggers in 4 ms, 1500 triggers/s
+4.5 noise scales: threshold 2.445 nV, 0 triggers in 4 ms, 0 triggers/s
+</pre></div>
+</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">figure</span><span class="p">,</span> <span class="n">axis</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">6</span><span class="p">,</span> <span class="mf">3.5</span><span class="p">)</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">constrained</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">axis</span><span class="o">.</span><span class="n">bar</span><span class="p">(</span><span class="n">multipliers</span><span class="p">,</span> <span class="n">counts</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">/</span> <span class="n">total_seconds</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="w">
 </span><span class="n">axis</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="w">
 </span>    <span class="n">xticks</span><span class="o">=</span><span class="n">multipliers</span><span class="p">,</span><span class="w">
@@ -669,16 +674,11 @@ rate because neighboring high samples can belong to one trigger.</p>
 </span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_measure_blank_trigger_rate_001.png" srcset="../../_images/sphx_glr_measure_blank_trigger_rate_001.png" alt="False triggers over four blank acquisitions" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>2.5 noise scales: threshold 2.248 nV, 199 triggers in 4 ms, 49750 triggers/s
-3.5 noise scales: threshold 2.347 nV, 6 triggers in 4 ms, 1500 triggers/s
-4.5 noise scales: threshold 2.445 nV, 0 triggers in 4 ms, 0 triggers/s
-</pre></div>
-</div>
-<p>A zero count means that no crossing was observed during these four
+<img src="../../_images/sphx_glr_measure_blank_trigger_rate_001.png" srcset="../../_images/sphx_glr_measure_blank_trigger_rate_001.png" alt="False triggers over four blank acquisitions" class = "sphx-glr-single-img"/><p>A zero count means that no crossing was observed during these four
 milliseconds. Longer blanks can resolve rarer false triggers. To measure
 the sensitivity cost of raising a threshold, apply the same voltage levels
 to a sample with known particles.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.280 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.850 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-studies-measure-blank-trigger-rate-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/7250d23a88b70eae3bf7ca20b70aed40/measure_blank_trigger_rate.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">measure_blank_trigger_rate.ipynb</span></code></a></p>

@@ -430,7 +430,7 @@ Compare forward and side scatter
 --------------------------------
 Each panel shows the detected peak heights for one separation scenario.
 
-.. GENERATED FROM PYTHON SOURCE LINES 353-381
+.. GENERATED FROM PYTHON SOURCE LINES 353-369
 
 .. code-block:: Python
 
@@ -450,6 +450,22 @@ Each panel shows the detected peak heights for one separation scenario.
     # plotting
     # --------------------------------
 
+
+
+
+.. image-sg:: /gallery/studies/images/sphx_glr_compare_size_exclusion_cutoffs_001.png
+   :alt: EV Only, EV + LP, SEC @35nm, SEC @70nm
+   :srcset: /gallery/studies/images/sphx_glr_compare_size_exclusion_cutoffs_001.png
+   :class: sphx-glr-single-img
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 370-382
+
+.. code-block:: Python
+
     titles_map = ['EV Only', 'EV + LP', 'SEC @35nm', 'SEC @70nm']
 
     all_event_data = []
@@ -465,22 +481,17 @@ Each panel shows the detected peak heights for one separation scenario.
 
 
 
-.. image-sg:: /gallery/studies/images/sphx_glr_compare_size_exclusion_cutoffs_001.png
-   :alt: EV Only, EV + LP, SEC @35nm, SEC @70nm
-   :srcset: /gallery/studies/images/sphx_glr_compare_size_exclusion_cutoffs_001.png
-   :class: sphx-glr-single-img
 
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 382-385
+.. GENERATED FROM PYTHON SOURCE LINES 383-386
 
 Inspect particle size and scatter
 ---------------------------------
 Filter the diameter range, then compare the joint distributions and their marginals.
 
-.. GENERATED FROM PYTHON SOURCE LINES 385-418
+.. GENERATED FROM PYTHON SOURCE LINES 386-397
 
 .. code-block:: Python
 
@@ -494,6 +505,17 @@ Filter the diameter range, then compare the joint distributions and their margin
         (combined_df['Diameter_nm'] >= min_expected_diameter_nm) &
         (combined_df['Diameter_nm'] <= max_expected_diameter_nm)
     ].copy()
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 398-420
+
+.. code-block:: Python
 
     figure = plt.figure(layout="constrained")
     for panel, title in zip(figure.subfigures(2, 2).flat, titles_map):
@@ -532,7 +554,7 @@ Filter the diameter range, then compare the joint distributions and their margin
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 16.727 seconds)
+   **Total running time of the script:** (0 minutes 46.808 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_size_exclusion_cutoffs.py:

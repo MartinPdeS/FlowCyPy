@@ -287,11 +287,23 @@ Analog signal at 2sigma
 -----------------------
 Inspect the signal and baseline before reviewing the recovered events.
 
-.. GENERATED FROM PYTHON SOURCE LINES 119-122
+.. GENERATED FROM PYTHON SOURCE LINES 119-121
 
 .. code-block:: Python
 
     threshold_value, run_record = run_records[0]
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 122-124
+
+.. code-block:: Python
+
     _ = plot_analog_window(run_record, threshold_value)
 
 
@@ -313,13 +325,13 @@ Inspect the signal and baseline before reviewing the recovered events.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-126
+.. GENERATED FROM PYTHON SOURCE LINES 125-128
 
 Triggered segments at 2sigma
 ----------------------------
 Inspect the first 0.1 milliseconds of triggered signal segments.
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-128
+.. GENERATED FROM PYTHON SOURCE LINES 128-130
 
 .. code-block:: Python
 
@@ -337,13 +349,13 @@ Inspect the first 0.1 milliseconds of triggered signal segments.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-132
+.. GENERATED FROM PYTHON SOURCE LINES 131-134
 
 Peak heights at 2sigma
 ----------------------
 Compare the recovered weak-event distribution as the threshold rises.
 
-.. GENERATED FROM PYTHON SOURCE LINES 132-134
+.. GENERATED FROM PYTHON SOURCE LINES 134-136
 
 .. code-block:: Python
 
@@ -361,17 +373,29 @@ Compare the recovered weak-event distribution as the threshold rises.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 135-138
+.. GENERATED FROM PYTHON SOURCE LINES 137-140
 
 Analog signal at 3sigma
 -----------------------
 Inspect the signal and baseline before reviewing the recovered events.
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-141
+.. GENERATED FROM PYTHON SOURCE LINES 140-142
 
 .. code-block:: Python
 
     threshold_value, run_record = run_records[1]
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 143-145
+
+.. code-block:: Python
+
     _ = plot_analog_window(run_record, threshold_value)
 
 
@@ -393,13 +417,13 @@ Inspect the signal and baseline before reviewing the recovered events.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 142-145
+.. GENERATED FROM PYTHON SOURCE LINES 146-149
 
 Triggered segments at 3sigma
 ----------------------------
 Inspect the first 0.1 milliseconds of triggered signal segments.
 
-.. GENERATED FROM PYTHON SOURCE LINES 145-147
+.. GENERATED FROM PYTHON SOURCE LINES 149-151
 
 .. code-block:: Python
 
@@ -417,13 +441,13 @@ Inspect the first 0.1 milliseconds of triggered signal segments.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 148-151
+.. GENERATED FROM PYTHON SOURCE LINES 152-155
 
 Peak heights at 3sigma
 ----------------------
 Compare the recovered weak-event distribution as the threshold rises.
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-153
+.. GENERATED FROM PYTHON SOURCE LINES 155-157
 
 .. code-block:: Python
 
@@ -441,17 +465,29 @@ Compare the recovered weak-event distribution as the threshold rises.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 154-157
+.. GENERATED FROM PYTHON SOURCE LINES 158-161
 
 Analog signal at 4sigma
 -----------------------
 Inspect the signal and baseline before reviewing the recovered events.
 
-.. GENERATED FROM PYTHON SOURCE LINES 157-160
+.. GENERATED FROM PYTHON SOURCE LINES 161-163
 
 .. code-block:: Python
 
     threshold_value, run_record = run_records[2]
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 164-166
+
+.. code-block:: Python
+
     _ = plot_analog_window(run_record, threshold_value)
 
 
@@ -473,13 +509,13 @@ Inspect the signal and baseline before reviewing the recovered events.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-164
+.. GENERATED FROM PYTHON SOURCE LINES 167-170
 
 Triggered segments at 4sigma
 ----------------------------
 Inspect the first 0.1 milliseconds of triggered signal segments.
 
-.. GENERATED FROM PYTHON SOURCE LINES 164-166
+.. GENERATED FROM PYTHON SOURCE LINES 170-172
 
 .. code-block:: Python
 
@@ -497,13 +533,13 @@ Inspect the first 0.1 milliseconds of triggered signal segments.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 167-170
+.. GENERATED FROM PYTHON SOURCE LINES 173-176
 
 Peak heights at 4sigma
 ----------------------
 Compare the recovered weak-event distribution as the threshold rises.
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-172
+.. GENERATED FROM PYTHON SOURCE LINES 176-178
 
 .. code-block:: Python
 
@@ -521,17 +557,29 @@ Compare the recovered weak-event distribution as the threshold rises.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 173-176
+.. GENERATED FROM PYTHON SOURCE LINES 179-182
 
 Analog signal at 5sigma
 -----------------------
 Inspect the signal and baseline before reviewing the recovered events.
 
-.. GENERATED FROM PYTHON SOURCE LINES 176-179
+.. GENERATED FROM PYTHON SOURCE LINES 182-184
 
 .. code-block:: Python
 
     threshold_value, run_record = run_records[3]
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 185-187
+
+.. code-block:: Python
+
     _ = plot_analog_window(run_record, threshold_value)
 
 
@@ -553,13 +601,13 @@ Inspect the signal and baseline before reviewing the recovered events.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 180-183
+.. GENERATED FROM PYTHON SOURCE LINES 188-191
 
 Triggered segments at 5sigma
 ----------------------------
 Inspect the first 0.1 milliseconds of triggered signal segments.
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-185
+.. GENERATED FROM PYTHON SOURCE LINES 191-193
 
 .. code-block:: Python
 
@@ -577,13 +625,13 @@ Inspect the first 0.1 milliseconds of triggered signal segments.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 186-189
+.. GENERATED FROM PYTHON SOURCE LINES 194-197
 
 Peak heights at 5sigma
 ----------------------
 Compare the recovered weak-event distribution as the threshold rises.
 
-.. GENERATED FROM PYTHON SOURCE LINES 189-190
+.. GENERATED FROM PYTHON SOURCE LINES 197-198
 
 .. code-block:: Python
 
@@ -603,7 +651,7 @@ Compare the recovered weak-event distribution as the threshold rises.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.859 seconds)
+   **Total running time of the script:** (0 minutes 4.076 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_threshold_sensitivity.py:

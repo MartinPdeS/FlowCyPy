@@ -87,7 +87,7 @@ The low-level emission key holds the channel name, wavelength in nm, and
 lifetime in seconds. Each plotted step is the mean over one sampling bin.
 Multiplying the summed voltage by the bin width gives the voltage-time area.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-78
+.. GENERATED FROM PYTHON SOURCE LINES 45-51
 
 .. code-block:: Python
 
@@ -96,6 +96,17 @@ Multiplying the summed voltage by the bin width gives the voltage-time area.
     responses = [("Prompt", fitc.emission_maximum, 0 * ureg.ns)]
     for preset in (fitc, atto_647n):
         responses.append((preset.name, preset.emission_maximum, preset.lifetime))
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 52-79
+
+.. code-block:: Python
 
     figure, axes = plt.subplots(1, 2, figsize=(9, 3.5), sharey=True, layout="constrained")
     for axis, bin_ns in zip(axes, (1, 4), strict=True):
@@ -147,7 +158,7 @@ Multiplying the summed voltage by the bin width gives the voltage-time area.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-85
+.. GENERATED FROM PYTHON SOURCE LINES 80-86
 
 Interpret the gate fraction
 ---------------------------
@@ -159,7 +170,7 @@ sampling boundaries. The finer grid resolves more of the rise and decay.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.318 seconds)
+   **Total running time of the script:** (0 minutes 1.878 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_measure_fluorescence_gate_loss.py:

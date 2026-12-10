@@ -90,7 +90,7 @@ Keep the calibrated voltage thresholds fixed. Sum segment counts and divide
 by the total recorded time. The segment length and sampling rate affect this
 rate because neighboring high samples can belong to one trigger.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-85
+.. GENERATED FROM PYTHON SOURCE LINES 48-75
 
 .. code-block:: Python
 
@@ -121,6 +121,25 @@ rate because neighboring high samples can belong to one trigger.
             f"{total} triggers in {total_seconds * 1000:g} ms, {total / total_seconds:.0f} triggers/s"
         )
 
+
+
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    2.5 noise scales: threshold 2.248 nV, 199 triggers in 4 ms, 49750 triggers/s
+    3.5 noise scales: threshold 2.347 nV, 6 triggers in 4 ms, 1500 triggers/s
+    4.5 noise scales: threshold 2.445 nV, 0 triggers in 4 ms, 0 triggers/s
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 76-86
+
+.. code-block:: Python
+
     figure, axis = plt.subplots(figsize=(6, 3.5), layout="constrained")
     axis.bar(multipliers, counts.sum(axis=0) / total_seconds, width=0.5)
     axis.set(
@@ -140,18 +159,10 @@ rate because neighboring high samples can belong to one trigger.
    :class: sphx-glr-single-img
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    2.5 noise scales: threshold 2.248 nV, 199 triggers in 4 ms, 49750 triggers/s
-    3.5 noise scales: threshold 2.347 nV, 6 triggers in 4 ms, 1500 triggers/s
-    4.5 noise scales: threshold 2.445 nV, 0 triggers in 4 ms, 0 triggers/s
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 86-90
+.. GENERATED FROM PYTHON SOURCE LINES 87-91
 
 A zero count means that no crossing was observed during these four
 milliseconds. Longer blanks can resolve rarer false triggers. To measure
@@ -161,7 +172,7 @@ to a sample with known particles.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.280 seconds)
+   **Total running time of the script:** (0 minutes 1.850 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_measure_blank_trigger_rate.py:

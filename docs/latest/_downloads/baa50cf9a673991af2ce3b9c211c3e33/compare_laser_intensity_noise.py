@@ -54,8 +54,12 @@ beads = microbeads(
 instrument.fluidics.scatterer_collection.add_population(beads)
 
 noisy_record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
+
+# %%
 noisy_record.plot_analog(include_scatterer=False)
 plt.show()
+
+# %%
 optics.source.include_rin_noise = False
 reference_record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
 noisy = noisy_record.signal.analog
@@ -71,6 +75,8 @@ arrivals = np.sort(reference_record.event_collection[0].get_quantity("Time").m_a
 gaps = np.diff(arrivals, prepend=time[0], append=time[-1])
 center = arrivals[np.argmax(np.minimum(gaps[:-1], gaps[1:]))]
 window = np.abs(time - center) <= 3
+
+# %%
 figure, axes = plt.subplots(2, 1, sharex=True, layout="constrained")
 for axis, channel in zip(axes, ("Violet side", "Blue side"), strict=True):
     axis.plot(time[window] - center, noisy[channel].m_as("microvolt")[window], label="RIN on")
@@ -92,6 +98,7 @@ measured = np.column_stack([noisy[channel].m_as("V") for channel in channels])
 inside = (quiet > 0.1 * quiet.max(axis=0)).all(axis=1)
 violet_side, violet_forward, blue_side = (100 * (measured[inside] / quiet[inside] - 1)).T
 
+# %%
 figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained")
 for axis, other, label in zip(
     axes, (violet_forward, blue_side), ("405 nm forward scatter", "488 nm side scatter"), strict=True

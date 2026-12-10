@@ -103,7 +103,7 @@ Plot Raw Analog Signal
 Zoom to the strongest triggered window so the pulse shape remains visible
 instead of compressing the entire acquisition into a dense band.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-84
+.. GENERATED FROM PYTHON SOURCE LINES 48-82
 
 .. code-block:: Python
 
@@ -141,6 +141,17 @@ instead of compressing the entire acquisition into a dense band.
 
         time_window = (max(0.0, peak_time - padding), min(run_end, peak_time + padding))
 
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 83-85
+
+.. code-block:: Python
+
     run_record.plot_analog(xlim=time_window, title=plot_title, include_scatterer=False)
 
 
@@ -163,13 +174,13 @@ instead of compressing the entire acquisition into a dense band.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 85-88
+.. GENERATED FROM PYTHON SOURCE LINES 86-89
 
 Plot Triggered Analog Signal Segments
 -------------------------------------
 Inspect which weak pulses survived the discriminator threshold.
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-90
+.. GENERATED FROM PYTHON SOURCE LINES 89-91
 
 .. code-block:: Python
 
@@ -197,7 +208,7 @@ Inspect which weak pulses survived the discriminator threshold.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.208 seconds)
+   **Total running time of the script:** (0 minutes 11.272 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_limit_of_detection.py:

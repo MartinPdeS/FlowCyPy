@@ -466,8 +466,8 @@ Estimate J
 
 
     J estimation results
-    Estimated J: 0.11290305883625606 dimensionless
-    Linear intercept: 5.204705e-05
+    Estimated J: 0.1263428172312897 dimensionless
+    Linear intercept: 3.311301e-05
 
 
 
@@ -506,7 +506,7 @@ Plot estimation and diagnostics
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 17.759 seconds)
+   **Total running time of the script:** (0 minutes 56.071 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_j_estimator.py:

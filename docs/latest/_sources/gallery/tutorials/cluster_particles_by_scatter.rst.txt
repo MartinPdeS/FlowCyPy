@@ -319,7 +319,7 @@ Step 7: Plot Peak Features
 Step 8: Classify Events from Peak Features
 ------------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 129-138
+.. GENERATED FROM PYTHON SOURCE LINES 129-137
 
 .. code-block:: Python
 
@@ -330,6 +330,17 @@ Step 8: Classify Events from Peak Features
         features=["Height"],
         detectors=["side", "forward"],
     )
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 138-139
+
+.. code-block:: Python
 
     _ = classification.plot(x=("side", "Height"), y=("forward", "Height"))
 
@@ -347,7 +358,7 @@ Step 8: Classify Events from Peak Features
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.894 seconds)
+   **Total running time of the script:** (0 minutes 2.705 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_cluster_particles_by_scatter.py:

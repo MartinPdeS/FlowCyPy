@@ -325,7 +325,7 @@ identical bins and show the percentage of the respective sample per bin.
 Peaks outside the measured range are excluded from the plot and remain in
 the denominator. Crosses show both measured fitted centers in each panel.
 
-.. GENERATED FROM PYTHON SOURCE LINES 235-259
+.. GENERATED FROM PYTHON SOURCE LINES 235-244
 
 .. code-block:: Python
 
@@ -337,6 +337,18 @@ the denominator. Crosses show both measured fitted centers in each panel.
     measured_binned = measured_counts.reshape(len(scatter_bins) - 1, 2, len(green_bins) - 1, 2).sum(axis=(1, 3))
     fractions = [100 * measured_binned / measured_counts.sum(), 100 * simulation_counts / len(peaks)]
     norm = LogNorm(vmin=100 / measured_counts.sum(), vmax=max(values.max() for values in fractions))
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 245-255
+
+.. code-block:: Python
+
     figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained", figsize=(10, 4))
     for axis, values, title in zip(axes, fractions, ("Measured CAL003", "Simulated isolated beads"), strict=True):
         density = axis.pcolormesh(scatter_bins, green_bins, values.T, norm=norm)
@@ -347,6 +359,22 @@ the denominator. Crosses show both measured fitted centers in each panel.
     figure.colorbar(density, ax=axes, label="Events per bin (%)")
     plt.show()
 
+
+
+
+.. image-sg:: /gallery/studies/images/sphx_glr_reproduce_rosetta_mix_markers_001.png
+   :alt: Measured CAL003, Simulated isolated beads
+   :srcset: /gallery/studies/images/sphx_glr_reproduce_rosetta_mix_markers_001.png
+   :class: sphx-glr-single-img
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 256-262
+
+.. code-block:: Python
+
     print(f"Simulated peaks in plotted range: {int(simulation_counts.sum())} of {len(peaks)} isolated beads")
     scatter_cv, green_cv = marker_widths(scatter=peaks[:, 0], green=peaks[:, 1], center=marker_peaks[0])
     print(f"Simulated dim peak: scatter CV {scatter_cv:.1%}, green CV {green_cv:.1%}")
@@ -355,11 +383,6 @@ the denominator. Crosses show both measured fitted centers in each panel.
         print(f"{channel} bright/dim: RosettaX {reference:.2f}, FlowCyPy {prediction:.2f}")
 
 
-
-.. image-sg:: /gallery/studies/images/sphx_glr_reproduce_rosetta_mix_markers_001.png
-   :alt: Measured CAL003, Simulated isolated beads
-   :srcset: /gallery/studies/images/sphx_glr_reproduce_rosetta_mix_markers_001.png
-   :class: sphx-glr-single-img
 
 
 .. rst-class:: sphx-glr-script-out
@@ -377,7 +400,7 @@ the denominator. Crosses show both measured fitted centers in each panel.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 10.269 seconds)
+   **Total running time of the script:** (0 minutes 20.534 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_reproduce_rosetta_mix_markers.py:

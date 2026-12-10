@@ -224,7 +224,7 @@ Turn on photon shot noise and zoom in on the labeled bead nearest the middle
 of the record. The green channel now fluctuates around the deterministic
 pulse. In this example the background and dark current are both zero.
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-153
+.. GENERATED FROM PYTHON SOURCE LINES 130-140
 
 .. code-block:: Python
 
@@ -237,6 +237,18 @@ pulse. In this example the background and dark current are both zero.
     )
     center = arrival_times[np.argmin(np.abs(arrival_times - np.median(time)))]
     near_bead = np.abs(time - center) <= 4
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 141-155
+
+.. code-block:: Python
+
     figure, axis = plt.subplots(figsize=(7, 3.2), layout="constrained")
     axis.plot(
         time[near_bead] - center,
@@ -266,7 +278,7 @@ pulse. In this example the background and dark current are both zero.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.404 seconds)
+   **Total running time of the script:** (0 minutes 1.985 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_detect_labeled_beads.py:
