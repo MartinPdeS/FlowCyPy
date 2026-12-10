@@ -77,6 +77,7 @@ detector noise identical across the comparison.
    time = record.signal.analog["Time"].m_as("microsecond")
    sampling_rate = instrument.opto_electronics.digitizer.sampling_rate
 
+   # %%
    figure, axis = plt.subplots()
    axis.plot(time, signal.m_as("millivolt"), label="Raw signal")
    baseline_restoration = circuits.BaselineRestorationServo(time_constant=10 * ureg.microsecond)
