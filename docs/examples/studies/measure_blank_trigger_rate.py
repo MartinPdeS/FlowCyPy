@@ -72,6 +72,7 @@ for multiplier, threshold, total in zip(
         f"{total} triggers in {total_seconds * 1000:g} ms, {total / total_seconds:.0f} triggers/s"
     )
 
+# %%
 figure, axis = plt.subplots(figsize=(6, 3.5), layout="constrained")
 axis.bar(multipliers, counts.sum(axis=0) / total_seconds, width=0.5)
 axis.set(

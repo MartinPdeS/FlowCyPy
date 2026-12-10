@@ -136,6 +136,8 @@ np.testing.assert_array_equal(
 )
 center = arrival_times[np.argmin(np.abs(arrival_times - np.median(time)))]
 near_bead = np.abs(time - center) <= 4
+
+# %%
 figure, axis = plt.subplots(figsize=(7, 3.2), layout="constrained")
 axis.plot(
     time[near_bead] - center,

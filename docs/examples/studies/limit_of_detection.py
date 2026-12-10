@@ -79,6 +79,7 @@ else:
 
     time_window = (max(0.0, peak_time - padding), min(run_end, peak_time + padding))
 
+# %%
 run_record.plot_analog(xlim=time_window, title=plot_title, include_scatterer=False)
 
 # %%

@@ -36,6 +36,8 @@ voltage = (dim + bright) * ureg.millivolt
 # voltage which rounded up to that code.
 
 settings = [(8, 100), (8, 500), (12, 500)]
+
+# %%
 figure, axes = plt.subplots(1, 2, figsize=(9, 3.6), layout="constrained")
 for axis in axes:
     axis.plot(time_us, voltage.m_as("mV"), label="Analog input")
