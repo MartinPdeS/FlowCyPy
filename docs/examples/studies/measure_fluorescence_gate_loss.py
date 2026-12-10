@@ -48,6 +48,7 @@ responses = [("Prompt", fitc.emission_maximum, 0 * ureg.ns)]
 for preset in (fitc, atto_647n):
     responses.append((preset.name, preset.emission_maximum, preset.lifetime))
 
+# %%
 figure, axes = plt.subplots(1, 2, figsize=(9, 3.5), sharey=True, layout="constrained")
 for axis, bin_ns in zip(axes, (1, 4), strict=True):
     time_ns = np.arange(0, 128, bin_ns)

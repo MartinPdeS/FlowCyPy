@@ -240,6 +240,8 @@ simulation_counts, _, _ = np.histogram2d(*relative_peaks.T, bins=(scatter_bins, 
 measured_binned = measured_counts.reshape(len(scatter_bins) - 1, 2, len(green_bins) - 1, 2).sum(axis=(1, 3))
 fractions = [100 * measured_binned / measured_counts.sum(), 100 * simulation_counts / len(peaks)]
 norm = LogNorm(vmin=100 / measured_counts.sum(), vmax=max(values.max() for values in fractions))
+
+# %%
 figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained", figsize=(10, 4))
 for axis, values, title in zip(axes, fractions, ("Measured CAL003", "Simulated isolated beads"), strict=True):
     density = axis.pcolormesh(scatter_bins, green_bins, values.T, norm=norm)
@@ -250,6 +252,7 @@ axes[0].legend()
 figure.colorbar(density, ax=axes, label="Events per bin (%)")
 plt.show()
 
+# %%
 print(f"Simulated peaks in plotted range: {int(simulation_counts.sum())} of {len(peaks)} isolated beads")
 scatter_cv, green_cv = marker_widths(scatter=peaks[:, 0], green=peaks[:, 1], center=marker_peaks[0])
 print(f"Simulated dim peak: scatter CV {scatter_cv:.1%}, green CV {green_cv:.1%}")

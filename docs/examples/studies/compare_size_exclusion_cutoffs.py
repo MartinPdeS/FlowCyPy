@@ -366,6 +366,7 @@ if not combined_df.empty:
 # plotting
 # --------------------------------
 
+# %%
 titles_map = ['EV Only', 'EV + LP', 'SEC @35nm', 'SEC @70nm']
 
 all_event_data = []
@@ -393,6 +394,7 @@ combined_df = combined_df[
     (combined_df['Diameter_nm'] <= max_expected_diameter_nm)
 ].copy()
 
+# %%
 figure = plt.figure(layout="constrained")
 for panel, title in zip(figure.subfigures(2, 2).flat, titles_map):
     data = combined_df[combined_df["Run_Title"] == title]

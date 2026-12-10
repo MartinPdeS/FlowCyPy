@@ -134,4 +134,5 @@ classification = class_.run(
     detectors=["side", "forward"],
 )
 
+# %%
 _ = classification.plot(x=("side", "Height"), y=("forward", "Height"))

@@ -117,6 +117,8 @@ def plot_peak_heights(run_record, threshold_value):
 # -----------------------
 # Inspect the signal and baseline before reviewing the recovered events.
 threshold_value, run_record = run_records[0]
+
+# %%
 _ = plot_analog_window(run_record, threshold_value)
 
 # %%
@@ -136,6 +138,8 @@ _ = plot_peak_heights(run_record, threshold_value)
 # -----------------------
 # Inspect the signal and baseline before reviewing the recovered events.
 threshold_value, run_record = run_records[1]
+
+# %%
 _ = plot_analog_window(run_record, threshold_value)
 
 # %%
@@ -155,6 +159,8 @@ _ = plot_peak_heights(run_record, threshold_value)
 # -----------------------
 # Inspect the signal and baseline before reviewing the recovered events.
 threshold_value, run_record = run_records[2]
+
+# %%
 _ = plot_analog_window(run_record, threshold_value)
 
 # %%
@@ -174,6 +180,8 @@ _ = plot_peak_heights(run_record, threshold_value)
 # -----------------------
 # Inspect the signal and baseline before reviewing the recovered events.
 threshold_value, run_record = run_records[3]
+
+# %%
 _ = plot_analog_window(run_record, threshold_value)
 
 # %%
