@@ -33,6 +33,8 @@ class SpherePreset:
         concentration: ureg.Quantity = 1 * ureg.particle / ureg.milliliter,
         *,
         name: str | None = None,
+        minimum_diameter=None,
+        maximum_diameter=None,
         medium_refractive_index=1.33,
         sampling_method=None,
         labels=(),
@@ -45,6 +47,9 @@ class SpherePreset:
             Particle count per unit volume.
         name : str, optional
             Override the preset name for this population.
+        minimum_diameter, maximum_diameter : length quantity, optional
+            Retain diameters within these bounds. The retained probability
+            scales the effective concentration during acquisition.
         medium_refractive_index : float or distribution, optional
             Refractive index of the suspending medium.
         sampling_method : BaseSamplingMethod, optional
@@ -57,12 +62,16 @@ class SpherePreset:
         SpherePopulation
             Population ready to add to a scatterer collection.
         """
+        diameter = distributions.RosinRammler(
+            scale=self.diameter_scale,
+            shape=self.diameter_shape,
+            low_cutoff=minimum_diameter,
+            high_cutoff=maximum_diameter,
+        )
         return SpherePopulation(
             name=self.name if name is None else name,
             concentration=concentration,
-            diameter=distributions.RosinRammler(
-                scale=self.diameter_scale, shape=self.diameter_shape
-            ),
+            diameter=diameter,
             refractive_index=distributions.Normal(
                 mean=self.refractive_index_mean,
                 standard_deviation=self.refractive_index_std,
