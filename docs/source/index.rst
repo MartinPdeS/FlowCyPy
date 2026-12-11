@@ -4,6 +4,13 @@
    :alt: FlowCyPy — Flow cytometry simulations
    :align: center
    :width: 520px
+   :class: only-light
+
+.. image:: _static/logo-dark.png
+   :alt: FlowCyPy — Flow cytometry simulations
+   :align: center
+   :width: 520px
+   :class: only-dark
 
 Simulate a flow-cytometry experiment from particle arrival to measured signals. Connect fluidics, optical detection and digital processing to study your instrument and particle populations.
 
