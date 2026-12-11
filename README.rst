@@ -12,18 +12,13 @@ A package for light scattering computation.
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
 Follow a particle population from the flow cell through illumination, optical
-scattering, analog electronics, and digitization. Reusing the same acquired waveform
-lets you compare filter settings without changing particle arrivals or detector
-noise.
+scattering, analog electronics, and digitization. Inspect the detector waveform
+and extract peak heights from triggered segments.
 
 See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
 Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
 
 |mps-docs| |mps-python|
-
-.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_analog.png
-
-   Analog detector signals during a simulated acquisition.
 
 Installation
 ------------
@@ -42,57 +37,89 @@ Requires Python ``>=3.11``.
 
    conda install -c martinpdes flowcypy
 
-Compare two analog filters
---------------------------
+Simulate a two-size bead mixture
+--------------------------------
 
-Acquire one forward-scatter waveform on the FACSCanto preset and apply two
-analog filters to it. Using the same waveform keeps particle arrivals and
-detector noise identical across the comparison.
+Simulate 350 nm and 400 nm beads on the 488 nm FACSCanto preset. Plot the
+forward-scatter waveform and extract paired forward- and side-scatter peak
+heights from the same 400 µs acquisition. The example disables shot noise
+and laser intensity noise to make individual pulses easier to see.
 
 .. code-block:: python
 
+   # %%
    import matplotlib.pyplot as plt
    from FlowCyPy.fluidics import distributions, populations
-   from FlowCyPy.opto_electronics import circuits
    from FlowCyPy.systems.bd import facs_canto
    from FlowCyPy.units import ureg
 
-   instrument = facs_canto(optical_power=100 * ureg.milliwatt, background_power=2 * ureg.microwatt)
-   diameter_distribution = distributions.Delta(value=150 * ureg.nanometer)
-   refractive_index_distribution = distributions.Delta(value=1.39)
-   population = populations.SpherePopulation(
-       name="Population",
-       concentration=5e9 * ureg.particle / ureg.milliliter,
-       diameter=diameter_distribution,
-       refractive_index=refractive_index_distribution,
-       medium_refractive_index=1.33,
+   instrument = facs_canto(
+       optical_power=200 * ureg.milliwatt,
+       threshold=35 * ureg.microvolt,
+       include_shot_noise=False,
+       include_rin_noise=False,
    )
-   instrument.fluidics.scatterer_collection.add_population(population)
+   bead_index = distributions.Delta(value=1.59)
+   for diameter_nm in (350, 400):
+       diameter = distributions.Delta(value=diameter_nm * ureg.nanometer)
+       beads = populations.SpherePopulation(
+           name=f"{diameter_nm} nm beads",
+           concentration=5e7 * ureg.particle / ureg.milliliter,
+           diameter=diameter,
+           refractive_index=bead_index,
+           medium_refractive_index=1.33,
+       )
+       instrument.fluidics.scatterer_collection.add_population(beads)
+
+   record = instrument.run(run_time=400 * ureg.microsecond, random_state=42)
 
    # %%
-   # Compare the three analog processing chains
-   # ------------------------------------------
-   record = instrument.acquire(run_time=100 * ureg.microsecond, random_state=42)
-   signal = record.signal.analog["forward"].to("volt")
-   time = record.signal.analog["Time"].m_as("microsecond")
-   sampling_rate = instrument.opto_electronics.digitizer.sampling_rate
+   waveform = record.signal.analog
+   time_us = waveform["Time"].m_as("microsecond")
+   forward_mv = waveform["forward"].m_as("millivolt")
+   peaks = record.peaks.get_flattened_dataframe()
 
-   # %%
-   figure, axis = plt.subplots()
-   axis.plot(time, signal.m_as("millivolt"), label="Raw signal")
-   baseline_restoration = circuits.BaselineRestorationServo(time_constant=10 * ureg.microsecond)
-   low_pass_filter = circuits.BesselLowPass(cutoff_frequency=3 * ureg.megahertz, order=4, gain=2)
-   for label, circuit in [
-       ("Baseline restored", baseline_restoration),
-       ("Bessel low-pass", low_pass_filter),
-   ]:
-       filtered = circuit.process(signal=signal.copy(), sampling_rate=sampling_rate)
-       axis.plot(time, filtered.m_as("millivolt"), label=label)
-   axis.set(xlabel="Time [µs]", ylabel="Forward-scatter voltage [mV]")
-   axis.legend()
+   figure, (trace_axis, scatter_axis) = plt.subplots(
+       1, 2, figsize=(10.5, 3.8), width_ratios=(1.35, 1), layout="constrained"
+   )
+   trace_axis.plot(time_us, forward_mv, color="#263b59", linewidth=1.4)
+   trace_axis.set(
+       title="Forward-scatter waveform", xlabel="Time (µs)", ylabel="Voltage (mV)",
+       xlim=(0, 100),
+   )
+   for events, color, marker in zip(
+       record.event_collection.to_dataframes(), ("#087f8c", "#b44c29"), ("o", "D"), strict=True
+   ):
+       arrival_times_us = events["Time"].m_as("microsecond")
+       trace_axis.scatter(
+           arrival_times_us, [0.94] * len(events), label=events.attrs["Name"],
+           transform=trace_axis.get_xaxis_transform(), color=color, marker=marker, s=22,
+       )
+   trace_axis.legend(loc="lower right", frameon=False, ncols=2, fontsize=9)
+
+   scatter_axis.scatter(
+       peaks["forward-H"], peaks["side-H"],
+       color="#087f8c", edgecolors="white", linewidths=0.6, s=53, alpha=0.82,
+   )
+   scatter_axis.set(
+       title=f"Paired peaks · {len(peaks)} trigger windows",
+       xlabel="Forward-scatter peak (ADC counts)", ylabel="Side-scatter peak (ADC counts)",
+   )
+   for axis in (trace_axis, scatter_axis):
+       axis.grid(alpha=0.22)
+       axis.set_axisbelow(True)
+
+   figure.suptitle("From bead arrivals to scatter peaks", fontsize=17, fontweight="semibold")
    plt.show()
 
-`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/studies/compare_analog_filters.py>`__.
+.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_bead_mixture.png
+
+   Left, the first 100 µs of the forward-scatter waveform, with markers at
+   the simulated bead arrival times. Right, the paired peak heights from
+   the full acquisition. Each point represents a trigger window, which can
+   contain more than one bead arrival.
+
+`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/simulate_bead_mixture.py>`__.
 
 Documentation
 -------------

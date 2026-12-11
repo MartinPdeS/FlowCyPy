@@ -1,14 +1,22 @@
 introduction: |-
   Follow a particle population from the flow cell through illumination, optical
-  scattering, analog electronics, and digitization. Reusing the same acquired waveform
-  lets you compare filter settings without changing particle arrivals or detector
-  noise.
+  scattering, analog electronics, and digitization. Inspect the detector waveform
+  and extract peak heights from triggered segments.
 
   See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
   Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
-figure:
-  path: docs/images/readme_analog.png
-  caption: Analog detector signals during a simulated acquisition.
 quickstart:
-  title: Compare two analog filters
-  source: docs/examples/studies/compare_analog_filters.py
+  title: Simulate a two-size bead mixture
+  description: |-
+    Simulate 350 nm and 400 nm beads on the 488 nm FACSCanto preset. Plot the
+    forward-scatter waveform and extract paired forward- and side-scatter peak
+    heights from the same 400 µs acquisition. The example disables shot noise
+    and laser intensity noise to make individual pulses easier to see.
+  source: docs/examples/tutorials/simulate_bead_mixture.py
+  figure:
+    path: docs/images/readme_bead_mixture.png
+    caption: |-
+      Left, the first 100 µs of the forward-scatter waveform, with markers at
+      the simulated bead arrival times. Right, the paired peak heights from
+      the full acquisition. Each point represents a trigger window, which can
+      contain more than one bead arrival.
