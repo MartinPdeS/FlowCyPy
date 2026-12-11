@@ -104,7 +104,9 @@ Select an instrument by manufacturer and a population by sample family.
 The vesicles module also includes microvesicles and apoptotic bodies. Use
 FlowCyPy.samples.lipoproteins for HDL, LDL and VLDL, FlowCyPy.samples.cells
 for platelets and cellular debris, and FlowCyPy.samples.beads for monodisperse
-beads. Each call builds a fresh population. The biological presets retain
+beads. Its ``rosetta_beads()`` factory returns six fresh populations for the
+:doc:`Cytek bead comparison <gallery/studies/compare_scatter_with_cytek_bead_data>`.
+Use ``concentration_per_size`` to set the concentration of each size. The biological presets retain
 the project's reference diameter and refractive-index distributions.
 
 Choose a detector preset
