@@ -1,6 +1,6 @@
 package:
   name: flowcypy
-  version: "1.7.0"
+  version: "1.7.1"
 
 source:
   # Build the checked-out revision selected by the reusable workflow.
