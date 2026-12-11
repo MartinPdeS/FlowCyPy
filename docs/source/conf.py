@@ -20,6 +20,7 @@ globals().update(
         logo_text="",
         logo_alt_text="FlowCyPy logo",
         html_theme_options={
+            "logo": {"image_dark": "_static/logo-dark.png"},
             "collapse_navigation": False,
         },
     )
