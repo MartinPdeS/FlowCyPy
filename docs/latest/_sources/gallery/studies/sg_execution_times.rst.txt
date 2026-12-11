@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**01:09.016** total execution time for 14 files **from gallery/studies**:
+**01:08.850** total execution time for 14 files **from gallery/studies**:
 
 .. container::
 
@@ -33,44 +33,44 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_studies_compare_size_exclusion_cutoffs.py` (``compare_size_exclusion_cutoffs.py``)
-     - 00:20.516
+     - 00:20.469
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_reproduce_rosetta_mix_markers.py` (``reproduce_rosetta_mix_markers.py``)
-     - 00:12.945
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_limit_of_detection.py` (``limit_of_detection.py``)
-     - 00:08.877
+     - 00:12.859
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_concentration_sweep.py` (``concentration_sweep.py``)
-     - 00:08.792
+     - 00:08.859
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_limit_of_detection.py` (``limit_of_detection.py``)
+     - 00:08.857
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_scatter_with_cytek_bead_data.py` (``compare_scatter_with_cytek_bead_data.py``)
-     - 00:05.648
+     - 00:05.624
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_scatter_systems.py` (``compare_scatter_systems.py``)
-     - 00:02.703
+     - 00:02.704
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_laser_intensity_noise.py` (``compare_laser_intensity_noise.py``)
-     - 00:01.896
+     - 00:01.895
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_threshold_sensitivity.py` (``threshold_sensitivity.py``)
-     - 00:01.672
+     - 00:01.659
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_measure_fluorescence_gate_loss.py` (``measure_fluorescence_gate_loss.py``)
-     - 00:01.478
+     - 00:01.460
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_measure_blank_trigger_rate.py` (``measure_blank_trigger_rate.py``)
-     - 00:01.439
+     - 00:01.440
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_analog_filters.py` (``compare_analog_filters.py``)
-     - 00:01.419
+     - 00:01.418
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_map_particle_velocities_in_the_flow_cell.py` (``map_particle_velocities_in_the_flow_cell.py``)
-     - 00:01.192
+     - 00:01.187
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_two_particle_resolution.py` (``two_particle_resolution.py``)
-     - 00:00.292
+     - 00:00.280
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_choose_digitizer_voltage_range.py` (``choose_digitizer_voltage_range.py``)
-     - 00:00.146
+     - 00:00.141
      - 0.0
