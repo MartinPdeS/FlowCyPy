@@ -9,14 +9,14 @@ quickstart:
   title: Simulate a two-size bead mixture
   description: |-
     Simulate 350 nm and 400 nm beads on the 488 nm FACSCanto preset. Plot the
-    forward-scatter waveform and extract paired forward- and side-scatter peak
-    heights from the same 400 µs acquisition. The example disables shot noise
-    and laser intensity noise to make individual pulses easier to see.
+    detector signals and paired forward- and side-scatter peak heights with
+    the built-in plotting methods for the same 400 µs acquisition. The example
+    disables shot noise and laser intensity noise to make pulses easier to see.
   source: docs/examples/tutorials/simulate_bead_mixture.py
   figure:
     path: docs/images/readme_bead_mixture.png
     caption: |-
-      Left, the first 100 µs of the forward-scatter waveform, with markers at
-      the simulated bead arrival times. Right, the paired peak heights from
-      the full acquisition. Each point represents a trigger window, which can
-      contain more than one bead arrival.
+      Left, the first 100 µs of the forward- and side-scatter signals above the
+      simulated bead arrival timeline. Right, the paired peak heights from the
+      full acquisition, with a histogram for each detector. Each point
+      represents a trigger window, which can contain multiple bead arrivals.
