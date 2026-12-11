@@ -37,45 +37,38 @@ Requires Python ``>=3.11``.
 
    conda install -c martinpdes flowcypy
 
-Simulate a two-size bead mixture
---------------------------------
+Simulate an EV and lipoprotein mixture
+--------------------------------------
 
-Simulate 350 nm and 400 nm beads on the 488 nm FACSCanto preset. Plot the
-detector signals and paired forward- and side-scatter peak heights with
-the built-in plotting methods for the same 400 µs acquisition. The example
-disables shot noise and laser intensity noise to make pulses easier to see.
+Load the built-in exosome (extracellular vesicle, EV) and very-low-density
+lipoprotein (VLDL) populations and simulate a 400 µs acquisition on the
+488 nm FACSCanto preset. This simulation uses a 100 pV trigger and disables
+shot noise and laser intensity noise to make the weak pulses visible.
 
 .. code-block:: python
 
    # %%
    import matplotlib.pyplot as plt
-   from FlowCyPy.fluidics import distributions, populations
+   from FlowCyPy.samples import lipoproteins, vesicles
    from FlowCyPy.systems.bd import facs_canto
    from FlowCyPy.units import ureg
 
    instrument = facs_canto(
        optical_power=200 * ureg.milliwatt,
-       threshold=35 * ureg.microvolt,
+       threshold=100 * ureg.picovolt,
        include_shot_noise=False,
        include_rin_noise=False,
    )
-   bead_index = distributions.Delta(value=1.59)
-   for diameter_nm in (350, 400):
-       diameter = distributions.Delta(value=diameter_nm * ureg.nanometer)
-       beads = populations.SpherePopulation(
-           name=f"{diameter_nm} nm beads",
-           concentration=5e7 * ureg.particle / ureg.milliliter,
-           diameter=diameter,
-           refractive_index=bead_index,
-           medium_refractive_index=1.33,
-       )
-       instrument.fluidics.scatterer_collection.add_population(beads)
+   concentration = 5e7 * ureg.particle / ureg.milliliter
+   exosomes = vesicles.exosome(concentration=concentration)
+   vldl = lipoproteins.vldl(concentration=concentration)
+   instrument.fluidics.scatterer_collection.add_population(exosomes, vldl)
 
    record = instrument.run(run_time=400 * ureg.microsecond, random_state=42)
 
    # %%
-   # Show both detector signals and the simulated bead arrivals on a shared time axis.
-   analog_figure = record.plot_analog(title="Detector signals and bead arrivals", figure_size=(6.3, 4.3))
+   # Show both detector signals and the simulated particle arrivals on a shared time axis.
+   analog_figure = record.plot_analog(title="Detector signals and particle arrivals", figure_size=(6.3, 4.3))
    time_unit = record.signal.analog.time_units
    window_end = (100 * ureg.microsecond).m_as(time_unit)
    analog_figure.axes[0].set_xlim(0, window_end)
@@ -95,14 +88,14 @@ disables shot noise and laser intensity noise to make pulses easier to see.
    peak_figure.subplots_adjust(left=0.19, bottom=0.14, top=0.90)
    plt.show()
 
-.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_bead_mixture.png
+.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_ev_lipoprotein_mixture.png
 
    Left, the first 100 µs of the forward- and side-scatter signals above the
-   simulated bead arrival timeline. Right, the paired peak heights from the
-   full acquisition, with a histogram for each detector. Each point
-   represents a trigger window, which can contain multiple bead arrivals.
+   simulated particle arrival timeline. Right, the paired peak heights from
+   the full acquisition, with a histogram for each detector. Each point
+   represents one trigger window from the mixed sample.
 
-`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/simulate_bead_mixture.py>`__.
+`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/simulate_ev_lipoprotein_mixture.py>`__.
 
 Documentation
 -------------

@@ -6,17 +6,17 @@ introduction: |-
   See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
   Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
 quickstart:
-  title: Simulate a two-size bead mixture
+  title: Simulate an EV and lipoprotein mixture
   description: |-
-    Simulate 350 nm and 400 nm beads on the 488 nm FACSCanto preset. Plot the
-    detector signals and paired forward- and side-scatter peak heights with
-    the built-in plotting methods for the same 400 µs acquisition. The example
-    disables shot noise and laser intensity noise to make pulses easier to see.
-  source: docs/examples/tutorials/simulate_bead_mixture.py
+    Load the built-in exosome (extracellular vesicle, EV) and very-low-density
+    lipoprotein (VLDL) populations and simulate a 400 µs acquisition on the
+    488 nm FACSCanto preset. This simulation uses a 100 pV trigger and disables
+    shot noise and laser intensity noise to make the weak pulses visible.
+  source: docs/examples/tutorials/simulate_ev_lipoprotein_mixture.py
   figure:
-    path: docs/images/readme_bead_mixture.png
+    path: docs/images/readme_ev_lipoprotein_mixture.png
     caption: |-
       Left, the first 100 µs of the forward- and side-scatter signals above the
-      simulated bead arrival timeline. Right, the paired peak heights from the
-      full acquisition, with a histogram for each detector. Each point
-      represents a trigger window, which can contain multiple bead arrivals.
+      simulated particle arrival timeline. Right, the paired peak heights from
+      the full acquisition, with a histogram for each detector. Each point
+      represents one trigger window from the mixed sample.
