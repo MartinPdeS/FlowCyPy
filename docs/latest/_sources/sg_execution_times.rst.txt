@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**04:07.563** total execution time for 24 files **from all galleries**:
+**02:16.248** total execution time for 24 files **from all galleries**:
 
 .. container::
 
@@ -32,75 +32,75 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_gallery_validation_k_estimator.py` (``../examples/validation/k_estimator.py``)
-     - 00:56.104
-     - 0.0
    * - :ref:`sphx_glr_gallery_validation_j_estimator.py` (``../examples/validation/j_estimator.py``)
-     - 00:56.071
+     - 00:34.087
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_k_estimator.py` (``../examples/validation/k_estimator.py``)
+     - 00:33.422
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_size_exclusion_cutoffs.py` (``../examples/studies/compare_size_exclusion_cutoffs.py``)
-     - 00:46.808
+     - 00:16.720
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_reproduce_rosetta_mix_markers.py` (``../examples/studies/reproduce_rosetta_mix_markers.py``)
-     - 00:20.534
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_concentration_sweep.py` (``../examples/studies/concentration_sweep.py``)
-     - 00:11.712
+     - 00:10.782
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_limit_of_detection.py` (``../examples/studies/limit_of_detection.py``)
-     - 00:11.272
+     - 00:07.204
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_concentration_sweep.py` (``../examples/studies/concentration_sweep.py``)
+     - 00:06.946
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_scatter_with_cytek_bead_data.py` (``../examples/studies/compare_scatter_with_cytek_bead_data.py``)
-     - 00:06.391
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_threshold_sensitivity.py` (``../examples/studies/threshold_sensitivity.py``)
-     - 00:04.076
-     - 0.0
-   * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``../examples/tutorials/build_a_reusable_scatter_system.py``)
-     - 00:03.599
+     - 00:04.629
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_assemble_a_flow_cytometer.py` (``../examples/tutorials/assemble_a_flow_cytometer.py``)
-     - 00:03.487
+     - 00:02.178
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_select_a_laser_on_sony_id7000.py` (``../examples/tutorials/select_a_laser_on_sony_id7000.py``)
-     - 00:03.484
+     - 00:02.172
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``../examples/tutorials/build_a_reusable_scatter_system.py``)
+     - 00:02.153
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_scatter_systems.py` (``../examples/studies/compare_scatter_systems.py``)
-     - 00:03.475
+     - 00:02.077
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_cluster_particles_by_scatter.py` (``../examples/tutorials/cluster_particles_by_scatter.py``)
-     - 00:02.705
+     - 00:01.610
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_laser_intensity_noise.py` (``../examples/studies/compare_laser_intensity_noise.py``)
-     - 00:02.402
+     - 00:01.419
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_acquire_scatter_on_facs_canto.py` (``../examples/tutorials/acquire_scatter_on_facs_canto.py``)
-     - 00:02.163
+     - 00:01.400
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_threshold_sensitivity.py` (``../examples/studies/threshold_sensitivity.py``)
+     - 00:01.327
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_detect_labeled_beads.py` (``../examples/tutorials/detect_labeled_beads.py``)
-     - 00:01.985
+     - 00:01.182
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_measure_fluorescence_gate_loss.py` (``../examples/studies/measure_fluorescence_gate_loss.py``)
-     - 00:01.878
-     - 0.0
-   * - :ref:`sphx_glr_gallery_tutorials_excite_one_bead_with_two_lasers.py` (``../examples/tutorials/excite_one_bead_with_two_lasers.py``)
-     - 00:01.857
-     - 0.0
-   * - :ref:`sphx_glr_gallery_tutorials_define_custom_dye_spectra.py` (``../examples/tutorials/define_custom_dye_spectra.py``)
-     - 00:01.851
+     - 00:01.143
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_measure_blank_trigger_rate.py` (``../examples/studies/measure_blank_trigger_rate.py``)
-     - 00:01.850
+     - 00:01.121
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_excite_one_bead_with_two_lasers.py` (``../examples/tutorials/excite_one_bead_with_two_lasers.py``)
+     - 00:01.118
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_analog_filters.py` (``../examples/studies/compare_analog_filters.py``)
-     - 00:01.805
+     - 00:01.115
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_define_custom_dye_spectra.py` (``../examples/tutorials/define_custom_dye_spectra.py``)
+     - 00:01.106
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_map_particle_velocities_in_the_flow_cell.py` (``../examples/studies/map_particle_velocities_in_the_flow_cell.py``)
-     - 00:01.512
+     - 00:00.992
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_two_particle_resolution.py` (``../examples/studies/two_particle_resolution.py``)
-     - 00:00.360
+     - 00:00.237
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_choose_digitizer_voltage_range.py` (``../examples/studies/choose_digitizer_voltage_range.py``)
-     - 00:00.182
+     - 00:00.108
      - 0.0

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Compare simulated scatter with Cytek bead measurements &#8212; FlowCyPy 1.6.3 documentation</title>
+    <title>Compare simulated scatter with Cytek bead measurements &#8212; FlowCyPy 1.7.0 documentation</title>
   
   
   
@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=cb7b8a55" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=efdffc14"></script>
+    <script src="../../_static/documentation_options.js?v=aba1b6bb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.7.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.6.3" />
+  <meta name="docsearch:version" content="1.7.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -587,6 +587,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
+  
   <div class="sphx-glr-download-link-note admonition note">
 <p class="admonition-title">Note</p>
 <p><a class="reference internal" href="#sphx-glr-download-gallery-studies-compare-scatter-with-cytek-bead-data-py"><span class="std std-ref">Go to the end</span></a>
@@ -594,687 +596,65 @@ to download the full example code.</p>
 </div>
 <section class="sphx-glr-example-title" id="compare-simulated-scatter-with-cytek-bead-measurements">
 <span id="sphx-glr-gallery-studies-compare-scatter-with-cytek-bead-data-py"></span><h1>Compare simulated scatter with Cytek bead measurements<a class="headerlink" href="#compare-simulated-scatter-with-cytek-bead-measurements" title="Link to this heading">#</a></h1>
-<p>This example compares simulated and experimental flow cytometry measurements
-for Rosetta bead populations.</p>
-<p>The simulated data are generated with FlowCyPy, processed with a dynamic
-discriminator and a global peak locator, and compared against an experimental
-Cytek dataset in the FSC-H versus SSC-H feature space.</p>
-<p>The simulated and experimental distributions are displayed side by side as
-log-scaled two-dimensional density maps.</p>
+<p>Where do six simulated Rosetta bead sizes fall in the measured forward- and
+side-scatter peak-height distribution? Use FlowCyPy’s 488 nm Cytek reference preset
+and compare both datasets in the same peak-height bins.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span><span class="w">
-</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">colors</span><span class="w"> </span><span class="kn">import</span> <span class="n">LogNorm</span><span class="w">
-</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">TypedUnit</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span><span class="w">
-</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.FlowCytometer"><span class="n">FlowCytometer</span></a><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">digital_processing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">,</span><span class="w">
-</span>    <span class="n">discriminator</span><span class="p">,</span><span class="w">
-</span>    <span class="n">peak_locator</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">fluidics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-fluidics sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.flow_cell.FlowCell" title="FlowCyPy.fluidics.FlowCell"><span class="n">FlowCell</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics" title="FlowCyPy.Fluidics"><span class="n">Fluidics</span></a><span class="p">,</span><span class="w">
-</span>    <span class="n">SampleFlowRate</span><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-fluidics sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.scatterer_collection.ScattererCollection" title="FlowCyPy.fluidics.ScattererCollection"><span class="n">ScattererCollection</span></a><span class="p">,</span><span class="w">
-</span>    <span class="n">SheathFlowRate</span><span class="p">,</span><span class="w">
-</span>    <span class="n">distributions</span><span class="p">,</span><span class="w">
-</span>    <span class="n">populations</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">opto_electronics</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.amplifier.Amplifier" title="FlowCyPy.opto_electronics.Amplifier"><span class="n">Amplifier</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.Detector"><span class="n">Detector</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.Digitizer"><span class="n">Digitizer</span></a><span class="p">,</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.OptoElectronics"><span class="n">OptoElectronics</span></a><span class="p">,</span><span class="w">
-</span>    <span class="n">circuits</span><span class="p">,</span><span class="w">
-</span>    <span class="n">source</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">get_current_execution_directory</span><span class="p">(</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <span class="n">Path</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Return the most useful execution directory for locating example data.
-
-    In normal Python execution, ``__file__`` is defined and points to this
-    script. In some documentation builders, notebooks, galleries, or execution
-    wrappers, ``__file__`` may be undefined. In that case, the current working
-    directory is used instead.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">file_name</span> <span class="o">=</span> <span class="nb">globals</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">__file__</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">file_name</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">file_name</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">find_experimental_data_path</span><span class="p">(</span><span class="n">file_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <span class="n">Path</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Locate an experimental data file used by the documentation examples.
-
-    The function searches from both the current example directory and the
-    current working directory. This makes the example robust when executed as
-    a normal script, by Sphinx-Gallery, or by a documentation CI runner.
-
-    Parameters
-    ----------
-    file_name:
-        Name of the data file to locate.
-
-    Returns
-    -------
-    pathlib.Path
-        Resolved path to the requested data file.
-
-    Raises
-    ------
-    FileNotFoundError
-        If the file cannot be found in the expected documentation locations.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">execution_directory</span> <span class="o">=</span> <span class="n">get_current_execution_directory</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">working_directory</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">search_roots</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">for</span> <span class="n">root</span> <span class="ow">in</span> <span class="p">[</span><span class="n">execution_directory</span><span class="p">,</span> <span class="n">working_directory</span><span class="p">]</span><span class="p">:</span><span class="w">
-</span>        <span class="n">search_roots</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">root</span><span class="p">)</span><span class="w">
-</span>        <span class="n">search_roots</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">root</span><span class="o">.</span><span class="n">parents</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">candidate_paths</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">for</span> <span class="n">root</span> <span class="ow">in</span> <span class="n">search_roots</span><span class="p">:</span><span class="w">
-</span>        <span class="n">candidate_paths</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="w">
-</span>            <span class="p">[</span><span class="w">
-</span>                <span class="n">root</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">data</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="n">file_name</span><span class="p">,</span><span class="w">
-</span>                <span class="n">root</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">docs</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">data</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="n">file_name</span><span class="p">,</span><span class="w">
-</span>            <span class="p">]</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">for</span> <span class="n">candidate_path</span> <span class="ow">in</span> <span class="n">candidate_paths</span><span class="p">:</span><span class="w">
-</span>        <span class="k">if</span> <span class="n">candidate_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">(</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>            <span class="k">return</span> <span class="n">candidate_path</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">searched_locations</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">  - </span><span class="si">{</span><span class="n">candidate_path</span><span class="si">}</span><span class="s2">&quot;</span> <span class="k">for</span> <span class="n">candidate_path</span> <span class="ow">in</span> <span class="n">candidate_paths</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Could not locate experimental data file </span><span class="si">{</span><span class="n">file_name</span><span class="si">!r}</span><span class="s2">.</span><span class="se">\n</span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Searched:</span><span class="se">\n</span><span class="si">{</span><span class="n">searched_locations</span><span class="si">}</span><span class="s2">&quot;</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">filter_positive_log_data</span><span class="p">(</span><span class="w">
-</span>    <span class="n">dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span>    <span class="n">quantile_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Keep strictly positive data and remove extreme values by quantile filtering.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">lower_quantile</span><span class="p">,</span> <span class="n">upper_quantile</span> <span class="o">=</span> <span class="n">quantile_limits</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">positive_dataframe</span> <span class="o">=</span> <span class="n">dataframe</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="w">
-</span>        <span class="p">(</span><span class="n">dataframe</span><span class="p">[</span><span class="n">x_column_name</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="w">
-</span>        <span class="o">&amp;</span> <span class="p">(</span><span class="n">dataframe</span><span class="p">[</span><span class="n">y_column_name</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="p">[</span><span class="n">x_column_name</span><span class="p">,</span> <span class="n">y_column_name</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>    <span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">positive_dataframe</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span><span class="w">
-</span>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">No strictly positive data available for log-scale plotting.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">x_lower_bound</span><span class="p">,</span> <span class="n">x_upper_bound</span> <span class="o">=</span> <span class="n">positive_dataframe</span><span class="p">[</span><span class="n">x_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="w">
-</span>        <span class="p">[</span><span class="n">lower_quantile</span><span class="p">,</span> <span class="n">upper_quantile</span><span class="p">]</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">y_lower_bound</span><span class="p">,</span> <span class="n">y_upper_bound</span> <span class="o">=</span> <span class="n">positive_dataframe</span><span class="p">[</span><span class="n">y_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">quantile</span><span class="p">(</span><span class="w">
-</span>        <span class="p">[</span><span class="n">lower_quantile</span><span class="p">,</span> <span class="n">upper_quantile</span><span class="p">]</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">filtered_dataframe</span> <span class="o">=</span> <span class="n">positive_dataframe</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="w">
-</span>        <span class="n">positive_dataframe</span><span class="p">[</span><span class="n">x_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">x_lower_bound</span><span class="p">,</span> <span class="n">x_upper_bound</span><span class="p">)</span><span class="w">
-</span>        <span class="o">&amp;</span> <span class="n">positive_dataframe</span><span class="p">[</span><span class="n">y_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">between</span><span class="p">(</span><span class="n">y_lower_bound</span><span class="p">,</span> <span class="n">y_upper_bound</span><span class="p">)</span><span class="w">
-</span>    <span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">filtered_dataframe</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span><span class="w">
-</span>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">No data remains after quantile filtering.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">filtered_dataframe</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">validate_log_axis_limits</span><span class="p">(</span><span class="w">
-</span>    <span class="n">axis_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">axis_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Validate that axis limits are compatible with logarithmic plotting.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">axis_limits</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="k">return</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">lower_axis_limit</span><span class="p">,</span> <span class="n">upper_axis_limit</span> <span class="o">=</span> <span class="n">axis_limits</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">lower_axis_limit</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">upper_axis_limit</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">0</span><span class="p">:</span><span class="w">
-</span>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">axis_name</span><span class="si">}</span><span class="s2"> values must be strictly positive.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">lower_axis_limit</span> <span class="o">&gt;</span><span class="o">=</span> <span class="n">upper_axis_limit</span><span class="p">:</span><span class="w">
-</span>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">axis_name</span><span class="si">}</span><span class="s2"> lower limit must be smaller than upper limit.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">make_logarithmic_bins</span><span class="p">(</span><span class="w">
-</span>    <span class="n">dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span>    <span class="n">number_of_bins</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span>    <span class="n">axis_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <span class="n">np</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Create logarithmically spaced bin edges for a dataframe column.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">axis_limits</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="n">bin_minimum</span> <span class="o">=</span> <span class="n">dataframe</span><span class="p">[</span><span class="n">column_name</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>        <span class="n">bin_maximum</span> <span class="o">=</span> <span class="n">dataframe</span><span class="p">[</span><span class="n">column_name</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="k">else</span><span class="p">:</span><span class="w">
-</span>        <span class="n">bin_minimum</span><span class="p">,</span> <span class="n">bin_maximum</span> <span class="o">=</span> <span class="n">axis_limits</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">bin_minimum</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">bin_maximum</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">0</span><span class="p">:</span><span class="w">
-</span>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Cannot create logarithmic bins for non-positive </span><span class="si">{</span><span class="n">column_name</span><span class="si">!r}</span><span class="s2"> values.</span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">bin_minimum</span> <span class="o">&gt;</span><span class="o">=</span> <span class="n">bin_maximum</span><span class="p">:</span><span class="w">
-</span>        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Invalid logarithmic bin range for </span><span class="si">{</span><span class="n">column_name</span><span class="si">!r}</span><span class="s2">: </span><span class="s2">&quot;</span><span class="w">
-</span>            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">bin_minimum</span><span class="si">}</span><span class="s2"> &gt;= </span><span class="si">{</span><span class="n">bin_maximum</span><span class="si">}</span><span class="s2">.</span><span class="s2">&quot;</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">logspace</span><span class="p">(</span><span class="w">
-</span>        <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">bin_minimum</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">np</span><span class="o">.</span><span class="n">log10</span><span class="p">(</span><span class="n">bin_maximum</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">number_of_bins</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">plot_log_density</span><span class="p">(</span><span class="w">
-</span>    <span class="n">dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">axis</span><span class="p">:</span> <span class="n">plt</span><span class="o">.</span><span class="n">Axes</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_column_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span>    <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span><span class="w">
-</span>    <span class="n">quantile_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.999</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">number_of_bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">250</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span><span class="w">
-</span>    <span class="n">density_colormap</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">turbo</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">density_minimum_count</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Plot a log-scaled two-dimensional density map.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">validate_log_axis_limits</span><span class="p">(</span><span class="n">x_limits</span><span class="p">,</span> <span class="n">axis_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">x_limits</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>    <span class="n">validate_log_axis_limits</span><span class="p">(</span><span class="n">y_limits</span><span class="p">,</span> <span class="n">axis_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">y_limits</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">filtered_dataframe</span> <span class="o">=</span> <span class="n">filter_positive_log_data</span><span class="p">(</span><span class="w">
-</span>        <span class="n">dataframe</span><span class="p">,</span><span class="w">
-</span>        <span class="n">x_column_name</span><span class="o">=</span><span class="n">x_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y_column_name</span><span class="o">=</span><span class="n">y_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">quantile_limits</span><span class="o">=</span><span class="n">quantile_limits</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">x_bins</span> <span class="o">=</span> <span class="n">make_logarithmic_bins</span><span class="p">(</span><span class="w">
-</span>        <span class="n">filtered_dataframe</span><span class="p">,</span><span class="w">
-</span>        <span class="n">column_name</span><span class="o">=</span><span class="n">x_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">number_of_bins</span><span class="o">=</span><span class="n">number_of_bins</span><span class="p">,</span><span class="w">
-</span>        <span class="n">axis_limits</span><span class="o">=</span><span class="n">x_limits</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">y_bins</span> <span class="o">=</span> <span class="n">make_logarithmic_bins</span><span class="p">(</span><span class="w">
-</span>        <span class="n">filtered_dataframe</span><span class="p">,</span><span class="w">
-</span>        <span class="n">column_name</span><span class="o">=</span><span class="n">y_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">number_of_bins</span><span class="o">=</span><span class="n">number_of_bins</span><span class="p">,</span><span class="w">
-</span>        <span class="n">axis_limits</span><span class="o">=</span><span class="n">y_limits</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">density_counts</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">histogram2d</span><span class="p">(</span><span class="w">
-</span>        <span class="n">filtered_dataframe</span><span class="p">[</span><span class="n">x_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">filtered_dataframe</span><span class="p">[</span><span class="n">y_column_name</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bins</span><span class="o">=</span><span class="p">[</span><span class="n">x_bins</span><span class="p">,</span> <span class="n">y_bins</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">masked_density_counts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">masked_less</span><span class="p">(</span><span class="w">
-</span>        <span class="n">density_counts</span><span class="o">.</span><span class="n">T</span><span class="p">,</span><span class="w">
-</span>        <span class="n">density_minimum_count</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">density_normalization</span> <span class="o">=</span> <span class="n">LogNorm</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">density_mesh</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="w">
-</span>        <span class="n">x_bins</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y_bins</span><span class="p">,</span><span class="w">
-</span>        <span class="n">masked_density_counts</span><span class="p">,</span><span class="w">
-</span>        <span class="n">cmap</span><span class="o">=</span><span class="n">density_colormap</span><span class="p">,</span><span class="w">
-</span>        <span class="n">norm</span><span class="o">=</span><span class="n">density_normalization</span><span class="p">,</span><span class="w">
-</span>        <span class="n">shading</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">auto</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_yscale</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">title</span><span class="p">)</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="n">x_column_name</span><span class="p">)</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="n">y_column_name</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">x_limits</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="n">axis</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="n">x_limits</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">y_limits</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="n">axis</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="n">y_limits</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">density_mesh</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">plot_simulation_experiment_comparison</span><span class="p">(</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">simulation_dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span><span class="w">
-</span>    <span class="n">experimental_dataframe</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_column_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">FSC-H</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_column_name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">&quot;</span><span class="s2">SSC-H</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">number_of_bins</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">250</span><span class="p">,</span><span class="w">
-</span>    <span class="n">quantile_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1e1</span><span class="p">,</span> <span class="mf">5e6</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_limits</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1e3</span><span class="p">,</span> <span class="mf">5e6</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <span class="n">plt</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Plot simulated and experimental flow cytometry distributions side by side.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="w">
-</span>        <span class="n">nrows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">
-</span>        <span class="n">ncols</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="w">
-</span>        <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>        <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>        <span class="n">constrained_layout</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">plot_log_density</span><span class="p">(</span><span class="w">
-</span>        <span class="n">simulation_dataframe</span><span class="p">,</span><span class="w">
-</span>        <span class="n">axis</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="n">x_column_name</span><span class="o">=</span><span class="n">x_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y_column_name</span><span class="o">=</span><span class="n">y_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Simulation</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">number_of_bins</span><span class="o">=</span><span class="n">number_of_bins</span><span class="p">,</span><span class="w">
-</span>        <span class="n">quantile_limits</span><span class="o">=</span><span class="n">quantile_limits</span><span class="p">,</span><span class="w">
-</span>        <span class="n">x_limits</span><span class="o">=</span><span class="n">x_limits</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y_limits</span><span class="o">=</span><span class="n">y_limits</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">density_mesh</span> <span class="o">=</span> <span class="n">plot_log_density</span><span class="p">(</span><span class="w">
-</span>        <span class="n">experimental_dataframe</span><span class="p">,</span><span class="w">
-</span>        <span class="n">axis</span><span class="o">=</span><span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="n">x_column_name</span><span class="o">=</span><span class="n">x_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y_column_name</span><span class="o">=</span><span class="n">y_column_name</span><span class="p">,</span><span class="w">
-</span>        <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Experiment</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">number_of_bins</span><span class="o">=</span><span class="n">number_of_bins</span><span class="p">,</span><span class="w">
-</span>        <span class="n">quantile_limits</span><span class="o">=</span><span class="n">quantile_limits</span><span class="p">,</span><span class="w">
-</span>        <span class="n">x_limits</span><span class="o">=</span><span class="n">x_limits</span><span class="p">,</span><span class="w">
-</span>        <span class="n">y_limits</span><span class="o">=</span><span class="n">y_limits</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">axes</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="w">
-</span>        <span class="n">density_mesh</span><span class="p">,</span><span class="w">
-</span>        <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span><span class="w">
-</span>        <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Counts</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">shrink</span><span class="o">=</span><span class="mf">0.85</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">figure</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">make_scatterer_collection</span><span class="p">(</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">diameters</span><span class="p">,</span><span class="w">
-</span>    <span class="n">concentrations</span><span class="p">,</span><span class="w">
-</span>    <span class="n">refractive_index</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span><span class="w">
-</span>    <span class="n">medium_refractive_index</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span><span class="w">
-</span>    <span class="n">diameter_standard_deviation_fraction</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.scatterer_collection.ScattererCollection" title="FlowCyPy.fluidics.ScattererCollection"><span class="n">ScattererCollection</span></a><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Create a scatterer collection from bead diameters and concentrations.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">scatterer_collection</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.scatterer_collection.ScattererCollection" title="FlowCyPy.fluidics.ScattererCollection"><span class="n">ScattererCollection</span></a><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">for</span> <span class="n">diameter</span><span class="p">,</span> <span class="n">concentration</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">diameters</span><span class="p">,</span> <span class="n">concentrations</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>        <span class="n">diameter_distribution</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Normal" title="FlowCyPy.fluidics.distributions.Normal"><span class="n">distributions</span><span class="o">.</span><span class="n">Normal</span></a><span class="p">(</span><span class="w">
-</span>            <span class="n">mean</span><span class="o">=</span><span class="n">diameter</span><span class="p">,</span><span class="w">
-</span>            <span class="n">standard_deviation</span><span class="o">=</span><span class="n">diameter</span> <span class="o">*</span> <span class="n">diameter_standard_deviation_fraction</span><span class="p">,</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>        <span class="n">sphere_population</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">populations</span><span class="o">.</span><span class="n">SpherePopulation</span></a><span class="p">(</span><span class="w">
-</span>            <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">diameter</span><span class="si">:</span><span class="s2">~P</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>            <span class="n">diameter</span><span class="o">=</span><span class="n">diameter_distribution</span><span class="p">,</span><span class="w">
-</span>            <span class="n">refractive_index</span><span class="o">=</span><span class="n">refractive_index</span><span class="p">,</span><span class="w">
-</span>            <span class="n">concentration</span><span class="o">=</span><span class="n">concentration</span><span class="p">,</span><span class="w">
-</span>            <span class="n">medium_refractive_index</span><span class="o">=</span><span class="n">medium_refractive_index</span><span class="p">,</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>        <span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span><span class="p">(</span><span class="n">sphere_population</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">scatterer_collection</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">make_fluidics</span><span class="p">(</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">scatterer_collection</span><span class="p">:</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.scatterer_collection.ScattererCollection" title="FlowCyPy.fluidics.ScattererCollection"><span class="n">ScattererCollection</span></a><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics" title="FlowCyPy.Fluidics"><span class="n">Fluidics</span></a><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Create the fluidics model used for the Rosetta bead simulation.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">flow_cell</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.flow_cell.FlowCell" title="FlowCyPy.fluidics.FlowCell"><span class="n">FlowCell</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">sample_volume_flow</span><span class="o">=</span><span class="n">SampleFlowRate</span><span class="o">.</span><span class="n">LOW</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w">
-</span>        <span class="n">sheath_volume_flow</span><span class="o">=</span><span class="n">SheathFlowRate</span><span class="o">.</span><span class="n">LOW</span><span class="o">.</span><span class="n">value</span><span class="p">,</span><span class="w">
-</span>        <span class="n">width</span><span class="o">=</span><span class="mi">177</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">micrometer</span><span class="p">,</span><span class="w">
-</span>        <span class="n">height</span><span class="o">=</span><span class="mi">433</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">micrometer</span><span class="p">,</span><span class="w">
-</span>        <span class="n">perfectly_aligned</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics" title="FlowCyPy.Fluidics"><span class="n">Fluidics</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">scatterer_collection</span><span class="o">=</span><span class="n">scatterer_collection</span><span class="p">,</span><span class="w">
-</span>        <span class="n">flow_cell</span><span class="o">=</span><span class="n">flow_cell</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">make_opto_electronics</span><span class="p">(</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">wavelength</span><span class="p">,</span><span class="w">
-</span>    <span class="n">bit_depth</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_voltage_range</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_voltage_range</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_responsivity</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_responsivity</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">voltage_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">cutoff_frequency</span><span class="p">,</span><span class="w">
-</span>    <span class="n">time_constant</span><span class="p">,</span><span class="w">
-</span>    <span class="n">include_shot_noise</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.OptoElectronics"><span class="n">OptoElectronics</span></a><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Create the optical source, detectors, analog processing, and digitizer model.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">light_source</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics-source sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.source.Gaussian" title="FlowCyPy.opto_electronics.source.Gaussian"><span class="n">source</span><span class="o">.</span><span class="n">Gaussian</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">waist_z</span><span class="o">=</span><span class="mf">10e-6</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="p">,</span><span class="w">
-</span>        <span class="n">waist_y</span><span class="o">=</span><span class="mf">60e-6</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">meter</span><span class="p">,</span><span class="w">
-</span>        <span class="n">wavelength</span><span class="o">=</span><span class="n">wavelength</span><span class="p">,</span><span class="w">
-</span>        <span class="n">optical_power</span><span class="o">=</span><span class="mi">200</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bandwidth</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">megahertz</span><span class="p">,</span><span class="w">
-</span>        <span class="n">include_shot_noise</span><span class="o">=</span><span class="n">include_shot_noise</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">side_detector</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.Detector"><span class="n">Detector</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">phi_angle</span><span class="o">=</span><span class="mi">90</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">degree</span><span class="p">,</span><span class="w">
-</span>        <span class="n">numerical_aperture</span><span class="o">=</span><span class="mf">1.1</span><span class="p">,</span><span class="w">
-</span>        <span class="n">responsivity</span><span class="o">=</span><span class="n">side_responsivity</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bandwidth</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">megahertz</span><span class="p">,</span><span class="w">
-</span>        <span class="n">current_noise_density</span><span class="o">=</span><span class="n">side_current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">forward_detector</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.Detector"><span class="n">Detector</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">FSC</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">phi_angle</span><span class="o">=</span><span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">degree</span><span class="p">,</span><span class="w">
-</span>        <span class="n">numerical_aperture</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span><span class="w">
-</span>        <span class="n">cache_numerical_aperture</span><span class="o">=</span><span class="mf">0.04</span><span class="p">,</span><span class="w">
-</span>        <span class="n">responsivity</span><span class="o">=</span><span class="n">forward_responsivity</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bandwidth</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">megahertz</span><span class="p">,</span><span class="w">
-</span>        <span class="n">current_noise_density</span><span class="o">=</span><span class="n">forward_current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">detectors</span> <span class="o">=</span> <span class="p">[</span><span class="n">side_detector</span><span class="p">,</span> <span class="n">forward_detector</span><span class="p">]</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">amplifier</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.amplifier.Amplifier" title="FlowCyPy.opto_electronics.Amplifier"><span class="n">Amplifier</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">gain</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">volt</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">ampere</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bandwidth</span><span class="o">=</span><span class="mi">2</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">megahertz</span><span class="p">,</span><span class="w">
-</span>        <span class="n">voltage_noise_density</span><span class="o">=</span><span class="n">voltage_noise_density</span><span class="p">,</span><span class="w">
-</span>        <span class="n">current_noise_density</span><span class="o">=</span><span class="n">current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">digitizer</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.Digitizer"><span class="n">Digitizer</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">sampling_rate</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">megahertz</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bit_depth</span><span class="o">=</span><span class="n">bit_depth</span><span class="p">,</span><span class="w">
-</span>        <span class="n">use_auto_range</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
-</span>        <span class="n">output_signed_codes</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>        <span class="n">channel_range_mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">shared</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">digitizer</span><span class="o">.</span><span class="n">set_channel_voltage_range</span><span class="p">(</span><span class="w">
-</span>        <span class="n">channel_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">FSC</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">minimum_voltage</span><span class="o">=</span><span class="n">forward_voltage_range</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="n">maximum_voltage</span><span class="o">=</span><span class="n">forward_voltage_range</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">digitizer</span><span class="o">.</span><span class="n">set_channel_voltage_range</span><span class="p">(</span><span class="w">
-</span>        <span class="n">channel_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">minimum_voltage</span><span class="o">=</span><span class="n">side_voltage_range</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="n">maximum_voltage</span><span class="o">=</span><span class="n">side_voltage_range</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">analog_processing</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">cutoff_frequency</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="n">low_pass_filter</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics-circuits sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.circuits.BesselLowPass" title="FlowCyPy.opto_electronics.circuits.BesselLowPass"><span class="n">circuits</span><span class="o">.</span><span class="n">BesselLowPass</span></a><span class="p">(</span><span class="w">
-</span>            <span class="n">cutoff_frequency</span><span class="o">=</span><span class="n">cutoff_frequency</span><span class="p">,</span><span class="w">
-</span>            <span class="n">order</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="w">
-</span>            <span class="n">gain</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span><span class="w">
-</span>        <span class="p">)</span><span class="w">
-</span>        <span class="n">analog_processing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">low_pass_filter</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">baseline_restoration</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics-circuits sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.circuits.BaselineRestorationServo" title="FlowCyPy.opto_electronics.circuits.BaselineRestorationServo"><span class="n">circuits</span><span class="o">.</span><span class="n">BaselineRestorationServo</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">time_constant</span><span class="o">=</span><span class="n">time_constant</span><span class="p">,</span><span class="w">
-</span>        <span class="n">initialize_with_first_sample</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span>    <span class="n">analog_processing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">baseline_restoration</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.OptoElectronics"><span class="n">OptoElectronics</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">source</span><span class="o">=</span><span class="n">light_source</span><span class="p">,</span><span class="w">
-</span>        <span class="n">detectors</span><span class="o">=</span><span class="n">detectors</span><span class="p">,</span><span class="w">
-</span>        <span class="n">amplifier</span><span class="o">=</span><span class="n">amplifier</span><span class="p">,</span><span class="w">
-</span>        <span class="n">digitizer</span><span class="o">=</span><span class="n">digitizer</span><span class="p">,</span><span class="w">
-</span>        <span class="n">analog_processing</span><span class="o">=</span><span class="n">analog_processing</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">make_digital_processing</span><span class="p">(</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">threshold</span><span class="p">,</span><span class="w">
-</span>    <span class="n">pre_buffer</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span>    <span class="n">post_buffer</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span> <span class="o">-</span><span class="o">&gt;</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Create the digital processing model used to extract event features.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">dynamic_discriminator</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-digital_processing-discriminator sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.discriminator.DynamicWindow" title="FlowCyPy.digital_processing.discriminator.DynamicWindow"><span class="n">discriminator</span><span class="o">.</span><span class="n">DynamicWindow</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">trigger_channel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span><span class="w">
-</span>        <span class="n">pre_buffer</span><span class="o">=</span><span class="n">pre_buffer</span><span class="p">,</span><span class="w">
-</span>        <span class="n">post_buffer</span><span class="o">=</span><span class="n">post_buffer</span><span class="p">,</span><span class="w">
-</span>        <span class="n">max_triggers</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">peak_support</span> <span class="o">=</span> <span class="n">peak_locator</span><span class="o">.</span><span class="n">FullWindowSupport</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">global_peak_locator</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-digital_processing-peak_locator sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.peak_locator.GlobalPeakLocator" title="FlowCyPy.digital_processing.peak_locator.GlobalPeakLocator"><span class="n">peak_locator</span><span class="o">.</span><span class="n">GlobalPeakLocator</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">compute_width</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
-</span>        <span class="n">compute_area</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>        <span class="n">allow_negative_area</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
-</span>        <span class="n">support</span><span class="o">=</span><span class="n">peak_support</span><span class="p">,</span><span class="w">
-</span>        <span class="n">polarity</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">positive</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">height_mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">peak_to_baseline</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <span class="n">baseline_mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">edge_mean</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">discriminator</span><span class="o">=</span><span class="n">dynamic_discriminator</span><span class="p">,</span><span class="w">
-</span>        <span class="n">peak_locator</span><span class="o">=</span><span class="n">global_peak_locator</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">simulate_rosetta_beads</span><span class="p">(</span><span class="w">
-</span>    <span class="o">*</span><span class="p">,</span><span class="w">
-</span>    <span class="n">diameters</span><span class="p">,</span><span class="w">
-</span>    <span class="n">concentrations</span><span class="p">,</span><span class="w">
-</span>    <span class="n">refractive_index</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span><span class="w">
-</span>    <span class="n">medium_refractive_index</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span><span class="w">
-</span>    <span class="n">diameter_standard_deviation_fraction</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span><span class="w">
-</span>    <span class="n">wavelength</span><span class="p">,</span><span class="w">
-</span>    <span class="n">bit_depth</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_voltage_range</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_voltage_range</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_responsivity</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_responsivity</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">voltage_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">current_noise_density</span><span class="p">,</span><span class="w">
-</span>    <span class="n">background_power</span><span class="p">,</span><span class="w">
-</span>    <span class="n">cutoff_frequency</span><span class="p">,</span><span class="w">
-</span>    <span class="n">time_constant</span><span class="p">,</span><span class="w">
-</span>    <span class="n">pre_buffer</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span>    <span class="n">post_buffer</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span><span class="w">
-</span>    <span class="n">threshold</span><span class="p">,</span><span class="w">
-</span>    <span class="n">run_time</span><span class="p">,</span><span class="w">
-</span>    <span class="n">include_shot_noise</span><span class="p">:</span> <span class="nb">bool</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;
-    Simulate and process a flow cytometry acquisition for Rosetta bead populations.
-    &quot;&quot;&quot;</span><span class="w">
-</span>    <span class="n">scatterer_collection</span> <span class="o">=</span> <span class="n">make_scatterer_collection</span><span class="p">(</span><span class="w">
-</span>        <span class="n">diameters</span><span class="o">=</span><span class="n">diameters</span><span class="p">,</span><span class="w">
-</span>        <span class="n">concentrations</span><span class="o">=</span><span class="n">concentrations</span><span class="p">,</span><span class="w">
-</span>        <span class="n">refractive_index</span><span class="o">=</span><span class="n">refractive_index</span><span class="p">,</span><span class="w">
-</span>        <span class="n">medium_refractive_index</span><span class="o">=</span><span class="n">medium_refractive_index</span><span class="p">,</span><span class="w">
-</span>        <span class="n">diameter_standard_deviation_fraction</span><span class="o">=</span><span class="n">diameter_standard_deviation_fraction</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">fluidics</span> <span class="o">=</span> <span class="n">make_fluidics</span><span class="p">(</span><span class="w">
-</span>        <span class="n">scatterer_collection</span><span class="o">=</span><span class="n">scatterer_collection</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">opto_electronics</span> <span class="o">=</span> <span class="n">make_opto_electronics</span><span class="p">(</span><span class="w">
-</span>        <span class="n">wavelength</span><span class="o">=</span><span class="n">wavelength</span><span class="p">,</span><span class="w">
-</span>        <span class="n">bit_depth</span><span class="o">=</span><span class="n">bit_depth</span><span class="p">,</span><span class="w">
-</span>        <span class="n">forward_voltage_range</span><span class="o">=</span><span class="n">forward_voltage_range</span><span class="p">,</span><span class="w">
-</span>        <span class="n">side_voltage_range</span><span class="o">=</span><span class="n">side_voltage_range</span><span class="p">,</span><span class="w">
-</span>        <span class="n">forward_responsivity</span><span class="o">=</span><span class="n">forward_responsivity</span><span class="p">,</span><span class="w">
-</span>        <span class="n">side_responsivity</span><span class="o">=</span><span class="n">side_responsivity</span><span class="p">,</span><span class="w">
-</span>        <span class="n">forward_current_noise_density</span><span class="o">=</span><span class="n">forward_current_noise_density</span><span class="p">,</span><span class="w">
-</span>        <span class="n">side_current_noise_density</span><span class="o">=</span><span class="n">side_current_noise_density</span><span class="p">,</span><span class="w">
-</span>        <span class="n">voltage_noise_density</span><span class="o">=</span><span class="n">voltage_noise_density</span><span class="p">,</span><span class="w">
-</span>        <span class="n">current_noise_density</span><span class="o">=</span><span class="n">current_noise_density</span><span class="p">,</span><span class="w">
-</span>        <span class="n">cutoff_frequency</span><span class="o">=</span><span class="n">cutoff_frequency</span><span class="p">,</span><span class="w">
-</span>        <span class="n">time_constant</span><span class="o">=</span><span class="n">time_constant</span><span class="p">,</span><span class="w">
-</span>        <span class="n">include_shot_noise</span><span class="o">=</span><span class="n">include_shot_noise</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">cytometer</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.FlowCytometer"><span class="n">FlowCytometer</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">fluidics</span><span class="o">=</span><span class="n">fluidics</span><span class="p">,</span><span class="w">
-</span>        <span class="n">background_power</span><span class="o">=</span><span class="n">background_power</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">run_record</span> <span class="o">=</span> <span class="n">cytometer</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="w">
-</span>        <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span><span class="w">
-</span>        <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">digital_processing</span> <span class="o">=</span> <span class="n">make_digital_processing</span><span class="p">(</span><span class="w">
-</span>        <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span><span class="w">
-</span>        <span class="n">pre_buffer</span><span class="o">=</span><span class="n">pre_buffer</span><span class="p">,</span><span class="w">
-</span>        <span class="n">post_buffer</span><span class="o">=</span><span class="n">post_buffer</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">run_record</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">digital_processing</span><span class="o">=</span><span class="n">digital_processing</span><span class="p">)</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">fluidics</span><span class="w"> </span><span class="kn">import</span> <span class="n">SampleFlowRate</span><span class="p">,</span> <span class="n">SheathFlowRate</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">samples</span><span class="nn">.</span><span class="nn">beads</span><span class="w"> </span><span class="kn">import</span> <span class="n">rosetta_beads</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">systems</span><span class="w"> </span><span class="kn">import</span> <span class="n">cytek</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span><span class="w">
 </span></pre></div></div>
-<section id="run-the-simulation">
-<h2>Run the simulation<a class="headerlink" href="#run-the-simulation" title="Link to this heading">#</a></h2>
-<p>The simulated bead mixture contains six populations with diameters from
-70 nm to 293 nm. The resulting event features are extracted from the detected
-peaks and converted to a pandas dataframe.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">run_record</span> <span class="o">=</span> <span class="n">simulate_rosetta_beads</span><span class="p">(</span><span class="w">
-</span>    <span class="n">diameters</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="p">[</span><span class="mi">70</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">125</span><span class="p">,</span> <span class="mi">147</span><span class="p">,</span> <span class="mi">203</span><span class="p">,</span> <span class="mi">293</span><span class="p">]</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span><span class="w">
-</span>    <span class="n">concentrations</span><span class="o">=</span><span class="p">(</span><span class="w">
-</span>        <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="p">[</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span>        <span class="o">*</span> <span class="mi">2</span><span class="w">
-</span>        <span class="o">*</span> <span class="mf">1e6</span><span class="w">
-</span>        <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">particle</span><span class="w">
-</span>        <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliliter</span><span class="w">
-</span>    <span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">refractive_index</span><span class="o">=</span><span class="mf">1.80</span><span class="p">,</span><span class="w">
-</span>    <span class="n">medium_refractive_index</span><span class="o">=</span><span class="mf">1.33</span><span class="p">,</span><span class="w">
-</span>    <span class="n">diameter_standard_deviation_fraction</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span><span class="w">
-</span>    <span class="n">wavelength</span><span class="o">=</span><span class="mi">488</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span><span class="w">
-</span>    <span class="n">bit_depth</span><span class="o">=</span><span class="mi">22</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_voltage_range</span><span class="o">=</span><span class="p">(</span><span class="w">
-</span>        <span class="o">-</span><span class="mi">3_000_000</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">picovolt</span><span class="p">,</span><span class="w">
-</span>        <span class="mi">3_000_000</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">picovolt</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_voltage_range</span><span class="o">=</span><span class="p">(</span><span class="w">
-</span>        <span class="o">-</span><span class="mi">16_000_000</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">picovolt</span><span class="p">,</span><span class="w">
-</span>        <span class="mi">16_000_000</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">picovolt</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_responsivity</span><span class="o">=</span><span class="p">(</span><span class="mi">1</span> <span class="o">/</span> <span class="mi">6</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">ampere</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_responsivity</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">ampere</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">,</span><span class="w">
-</span>    <span class="n">forward_current_noise_density</span><span class="o">=</span><span class="mi">1500</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">femtoampere</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">sqrt_hertz</span><span class="p">,</span><span class="w">
-</span>    <span class="n">side_current_noise_density</span><span class="o">=</span><span class="mi">225</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">femtoampere</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">sqrt_hertz</span><span class="p">,</span><span class="w">
-</span>    <span class="n">voltage_noise_density</span><span class="o">=</span><span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">femtovolt</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">sqrt_hertz</span><span class="p">,</span><span class="w">
-</span>    <span class="n">current_noise_density</span><span class="o">=</span><span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">femtoampere</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">sqrt_hertz</span><span class="p">,</span><span class="w">
-</span>    <span class="n">background_power</span><span class="o">=</span><span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanowatt</span><span class="p">,</span><span class="w">
-</span>    <span class="n">cutoff_frequency</span><span class="o">=</span><span class="mf">2.3</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">megahertz</span><span class="p">,</span><span class="w">
-</span>    <span class="n">time_constant</span><span class="o">=</span><span class="mi">20</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">microsecond</span><span class="p">,</span><span class="w">
-</span>    <span class="n">pre_buffer</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">
-</span>    <span class="n">post_buffer</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span><span class="w">
+<section id="prepare-the-bead-mixture">
+<h2>Prepare the bead mixture<a class="headerlink" href="#prepare-the-bead-mixture" title="Link to this heading">#</a></h2>
+<p>Each size has a 2% diameter CV and a concentration of one million beads/mL.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.FlowCytometer"><span class="n">instrument</span></a> <span class="o">=</span> <span class="n">cytek</span><span class="o">.</span><span class="n">reference</span><span class="p">(</span><span class="w">
+</span>    <span class="n">optical_power</span><span class="o">=</span><span class="mi">200</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">,</span><span class="w">
+</span>    <span class="n">sample_volume_flow</span><span class="o">=</span><span class="n">SampleFlowRate</span><span class="o">.</span><span class="n">LOW</span><span class="p">,</span><span class="w">
+</span>    <span class="n">sheath_volume_flow</span><span class="o">=</span><span class="n">SheathFlowRate</span><span class="o">.</span><span class="n">LOW</span><span class="p">,</span><span class="w">
 </span>    <span class="n">threshold</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">2.8sigma</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">run_time</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millisecond</span><span class="p">,</span><span class="w">
-</span>    <span class="n">include_shot_noise</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="n">simulation_dataframe</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="w">
-</span>    <span class="n">run_record</span><span class="o">.</span><span class="n">peaks</span><span class="o">.</span><span class="n">get_flattened_dataframe</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span><span class="p">)</span><span class="w">
+</span><span class="n">mixture</span> <span class="o">=</span> <span class="n">rosetta_beads</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics.scatterer_collection" title="FlowCyPy.Fluidics.scatterer_collection"><span class="n">instrument</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span></a><span class="p">(</span><span class="o">*</span><span class="n">mixture</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>ScattererCollection(populations=6)
+</pre></div>
+</div>
+</section>
+<section id="acquire-and-extract-peak-heights">
+<h2>Acquire and extract peak heights<a class="headerlink" href="#acquire-and-extract-peak-heights" title="Link to this heading">#</a></h2>
+<p>The reference preset triggers on its SSC channel and measures peaks relative
+to zero using fixed 22-bit digitizer ranges. Its FSC and SSC detectors both
+collect at 0° with different apertures.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">record</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-method reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer.run" title="FlowCyPy.FlowCytometer.run"><span class="n">instrument</span><span class="o">.</span><span class="n">run</span></a><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millisecond</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="w">
+</span><span class="n">simulated</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">peaks</span><span class="o">.</span><span class="n">get_flattened_dataframe</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
 </section>
-<section id="load-the-experimental-data">
-<h2>Load the experimental data<a class="headerlink" href="#load-the-experimental-data" title="Link to this heading">#</a></h2>
-<p>The experimental Cytek Rosetta bead data are loaded from the documentation
-data directory. The path lookup is robust to documentation runners where
-<code class="docutils literal notranslate"><span class="pre">__file__</span></code> is not defined.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">experimental_data_path</span> <span class="o">=</span> <span class="n">find_experimental_data_path</span><span class="p">(</span><span class="w">
-</span>    <span class="n">file_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">cytek_rosetta_beads.csv</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span><span class="n">experimental_dataframe</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">experimental_data_path</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-</section>
-<section id="compare-simulated-and-experimental-distributions">
-<h2>Compare simulated and experimental distributions<a class="headerlink" href="#compare-simulated-and-experimental-distributions" title="Link to this heading">#</a></h2>
-<p>The two datasets are shown with identical FSC-H and SSC-H limits so that the
-visual comparison reflects the same feature space.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">plot_simulation_experiment_comparison</span><span class="p">(</span><span class="w">
-</span>    <span class="n">simulation_dataframe</span><span class="o">=</span><span class="n">simulation_dataframe</span><span class="p">,</span><span class="w">
-</span>    <span class="n">experimental_dataframe</span><span class="o">=</span><span class="n">experimental_dataframe</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_column_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">FSC-H</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_column_name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC-H</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="n">number_of_bins</span><span class="o">=</span><span class="mi">250</span><span class="p">,</span><span class="w">
-</span>    <span class="n">quantile_limits</span><span class="o">=</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">x_limits</span><span class="o">=</span><span class="p">(</span><span class="mf">1e1</span><span class="p">,</span> <span class="mf">5e6</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>    <span class="n">y_limits</span><span class="o">=</span><span class="p">(</span><span class="mf">2e2</span><span class="p">,</span> <span class="mf">5e6</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span><span class="w">
+<section id="compare-with-the-measured-bead-mixture">
+<h2>Compare with the measured bead mixture<a class="headerlink" href="#compare-with-the-measured-bead-mixture" title="Link to this heading">#</a></h2>
+<p>For a standalone run, place the <a class="reference download internal" download="" href="../../_downloads/f6258f48e475cbca39c71e713b2baa3c/cytek_rosetta_beads.csv"><code class="xref download docutils literal notranslate"><span class="pre">measured</span> <span class="pre">peaks</span></code></a>
+beside the script. Color gives the raw number of peaks in each logarithmic bin.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">directory</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="nb">globals</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">__file__</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">example.py</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="w">
+</span><span class="n">data_path</span> <span class="o">=</span> <span class="n">directory</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">cytek_rosetta_beads.csv</span><span class="s2">&quot;</span><span class="w">
+</span><span class="k">if</span> <span class="ow">not</span> <span class="n">data_path</span><span class="o">.</span><span class="n">is_file</span><span class="p">(</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">data_path</span> <span class="o">=</span> <span class="n">directory</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">/</span> <span class="s2">&quot;</span><span class="s2">data</span><span class="s2">&quot;</span> <span class="o">/</span> <span class="n">data_path</span><span class="o">.</span><span class="n">name</span><span class="w">
+</span><span class="n">measured</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">data_path</span><span class="p">)</span><span class="w">
+</span><span class="n">bins</span> <span class="o">=</span> <span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">geomspace</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">5e6</span><span class="p">,</span> <span class="mi">251</span><span class="p">)</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">geomspace</span><span class="p">(</span><span class="mi">200</span><span class="p">,</span> <span class="mf">5e6</span><span class="p">,</span> <span class="mi">251</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">counts</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">histogram2d</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">FSC-H</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span> <span class="n">data</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SSC-H</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">)</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">for</span> <span class="n">data</span> <span class="ow">in</span> <span class="p">(</span><span class="n">simulated</span><span class="p">,</span> <span class="n">measured</span><span class="p">)</span><span class="p">]</span><span class="w">
+</span><span class="n">scale</span> <span class="o">=</span> <span class="n">LogNorm</span><span class="p">(</span><span class="n">vmin</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">vmax</span><span class="o">=</span><span class="nb">max</span><span class="p">(</span><span class="n">histogram</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span> <span class="k">for</span> <span class="n">histogram</span> <span class="ow">in</span> <span class="n">counts</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">constrained</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">histogram</span><span class="p">,</span> <span class="n">title</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">Cytek reference simulation</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Cytek measurement</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">density</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="o">*</span><span class="n">bins</span><span class="p">,</span> <span class="n">histogram</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">norm</span><span class="o">=</span><span class="n">scale</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">turbo</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span> <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">FSC-H</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">SSC-H</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">figure</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">density</span><span class="p">,</span> <span class="n">ax</span><span class="o">=</span><span class="n">axes</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Peaks per bin</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_compare_scatter_with_cytek_bead_data_001.png" srcset="../../_images/sphx_glr_compare_scatter_with_cytek_bead_data_001.png" alt="Simulation, Experiment" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 6.391 seconds)</p>
+<img src="../../_images/sphx_glr_compare_scatter_with_cytek_bead_data_001.png" srcset="../../_images/sphx_glr_compare_scatter_with_cytek_bead_data_001.png" alt="Cytek reference simulation, Cytek measurement" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.629 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-studies-compare-scatter-with-cytek-bead-data-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/1ac4e688452a114c559db95a9514f21d/compare_scatter_with_cytek_bead_data.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">compare_scatter_with_cytek_bead_data.ipynb</span></code></a></p>
@@ -1288,6 +668,7 @@ visual comparison reflects the same feature space.</p>
 </div>
 </section>
 </section>
+
 
 
                 </article>
@@ -1312,9 +693,9 @@ visual comparison reflects the same feature space.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#run-the-simulation">Run the simulation</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#load-the-experimental-data">Load the experimental data</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-simulated-and-experimental-distributions">Compare simulated and experimental distributions</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prepare-the-bead-mixture">Prepare the bead mixture</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#acquire-and-extract-peak-heights">Acquire and extract peak heights</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#compare-with-the-measured-bead-mixture">Compare with the measured bead mixture</a></li>
 </ul>
   </nav></div>
 

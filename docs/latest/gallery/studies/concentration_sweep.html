@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Concentration and coincidence &#8212; FlowCyPy 1.6.3 documentation</title>
+    <title>Concentration and coincidence &#8212; FlowCyPy 1.7.0 documentation</title>
   
   
   
@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=cb7b8a55" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=1eea56c3" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=51269e3d" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=efdffc14"></script>
+    <script src="../../_static/documentation_options.js?v=aba1b6bb"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.7.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.6.3" />
+  <meta name="docsearch:version" content="1.7.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -587,6 +587,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
+  
   <div class="sphx-glr-download-link-note admonition note">
 <p class="admonition-title">Note</p>
 <p><a class="reference internal" href="#sphx-glr-download-gallery-studies-concentration-sweep-py"><span class="std std-ref">Go to the end</span></a>
@@ -594,24 +596,15 @@ to download the full example code.</p>
 </div>
 <section class="sphx-glr-example-title" id="concentration-and-coincidence">
 <span id="sphx-glr-gallery-studies-concentration-sweep-py"></span><h1>Concentration and coincidence<a class="headerlink" href="#concentration-and-coincidence" title="Link to this heading">#</a></h1>
-<p>This tutorial studies how increasing particle concentration changes the detector
-signal and the extracted event statistics.</p>
-<p>Using the same optical, electronic, and digital processing configuration, we run
-a series of simulations at progressively higher concentrations and compare the
-resulting analog traces, trigger counts, and peak distributions.</p>
-<section id="questions-addressed">
-<h2>Questions addressed<a class="headerlink" href="#questions-addressed" title="Link to this heading">#</a></h2>
-<ol class="arabic simple">
-<li><p>When do individual particle pulses begin to overlap?</p></li>
-<li><p>How does concentration affect the number of detected events?</p></li>
-<li><p>How do peak height and area distributions change as coincidence increases?</p></li>
-<li><p>When does the measured signal cease to reflect single-particle behavior?</p></li>
-</ol>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">fluidics</span><span class="w"> </span><span class="kn">import</span> <span class="n">distributions</span><span class="p">,</span> <span class="n">populations</span><span class="w">
+<p>How often does one trigger window contain several particle arrivals? Compare
+four concentrations on the Aurora preset and inspect the same 100 µs interval
+from each acquisition.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">fluidics</span><span class="w"> </span><span class="kn">import</span> <span class="n">distributions</span><span class="p">,</span> <span class="n">populations</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">systems</span><span class="nn">.</span><span class="nn">cytek</span><span class="w"> </span><span class="kn">import</span> <span class="n">aurora</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span><span class="w">
 </span></pre></div></div>
-</section>
 <section id="sweep-concentration-on-the-aurora-preset">
 <h2>Sweep concentration on the Aurora preset<a class="headerlink" href="#sweep-concentration-on-the-aurora-preset" title="Link to this heading">#</a></h2>
 <p>Each acquisition uses the same side-scatter trigger and a fresh sample.</p>
@@ -626,14 +619,10 @@ resulting analog traces, trigger counts, and peak distributions.</p>
 </span>    <span class="n">low_cutoff</span><span class="o">=</span><span class="mf">1.33</span><span class="p">,</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">concentration_values</span> <span class="o">=</span> <span class="p">[</span><span class="w">
-</span>    <span class="mf">1e8</span><span class="p">,</span><span class="w">
-</span>    <span class="mf">5e8</span><span class="p">,</span><span class="w">
-</span>    <span class="mf">1e9</span><span class="p">,</span><span class="w">
-</span>    <span class="mf">5e9</span><span class="p">,</span><span class="w">
-</span><span class="p">]</span><span class="w">
+</span><span class="n">concentration_values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1e8</span><span class="p">,</span> <span class="mf">5e8</span><span class="p">,</span> <span class="mf">1e9</span><span class="p">,</span> <span class="mf">5e9</span><span class="p">]</span><span class="w">
 </span><span class="w">
-</span><span class="n">run_records</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span><span class="n">traces</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span><span class="n">window_counts</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
 </span><span class="w">
 </span><span class="k">for</span> <span class="n">concentration_value</span> <span class="ow">in</span> <span class="n">concentration_values</span><span class="p">:</span><span class="w">
 </span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.FlowCytometer"><span class="n">instrument</span></a> <span class="o">=</span> <span class="n">aurora</span><span class="p">(</span><span class="n">optical_power</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">)</span><span class="w">
@@ -650,108 +639,43 @@ resulting analog traces, trigger counts, and peak distributions.</p>
 </span><span class="w">
 </span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics.scatterer_collection" title="FlowCyPy.Fluidics.scatterer_collection"><span class="n">instrument</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span></a><span class="p">(</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">population</span></a><span class="p">)</span><span class="w">
 </span>    <span class="n">run_record</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-method reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer.run" title="FlowCyPy.FlowCytometer.run"><span class="n">instrument</span><span class="o">.</span><span class="n">run</span></a><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millisecond</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="w">
-</span>    <span class="n">run_records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run_record</span><span class="p">)</span><span class="w">
-</span>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">concentration_value</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2"> particles/mL: </span><span class="si">{</span><span class="n">run_record</span><span class="o">.</span><span class="n">number_of_triggers</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="mi">0</span><span class="si">}</span><span class="s2"> trigger windows</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">occupancy</span> <span class="o">=</span> <span class="n">run_record</span><span class="o">.</span><span class="n">coincidence_statistics</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>    <span class="n">window_counts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="p">{</span><span class="w">
+</span>        <span class="s2">&quot;</span><span class="s2">Particles/mL</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">concentration_value</span><span class="p">,</span><span class="w">
+</span>        <span class="s2">&quot;</span><span class="s2">Trigger windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">TotalTriggerSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="s2">&quot;</span><span class="s2">Empty windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">EmptySegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="s2">&quot;</span><span class="s2">Single-arrival windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SingleEventSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="s2">&quot;</span><span class="s2">Multiple-arrival windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">CoincidentSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>    <span class="p">}</span><span class="p">)</span><span class="w">
+</span>    <span class="n">traces</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run_record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">plot_analog_window</span><span class="p">(</span><span class="n">run_record</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="n">figure</span> <span class="o">=</span> <span class="n">run_record</span><span class="o">.</span><span class="n">plot_analog</span><span class="p">(</span><span class="n">include_scatterer</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">)</span><span class="w">
-</span>    <span class="n">window_end</span> <span class="o">=</span> <span class="p">(</span><span class="mi">100</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">microsecond</span><span class="p">)</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="n">run_record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">units</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span>    <span class="n">figure</span><span class="o">.</span><span class="n">axes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">window_end</span><span class="p">)</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">figure</span><span class="w">
-</span><span class="w">
-</span><span class="w">
-</span><span class="k">def</span><span class="w"> </span><span class="nf">plot_peak_heights</span><span class="p">(</span><span class="n">run_record</span><span class="p">,</span> <span class="n">concentration_value</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="k">if</span> <span class="n">run_record</span><span class="o">.</span><span class="n">peaks</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span><span class="w">
-</span>        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">No peaks detected at </span><span class="si">{</span><span class="n">concentration_value</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2"> particles/mL.</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>        <span class="k">return</span><span class="w">
-</span>    <span class="k">return</span> <span class="n">run_record</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="w">
-</span>        <span class="n">x</span><span class="o">=</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Height</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
-</span>        <span class="n">title</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Side-scatter peak heights at </span><span class="si">{</span><span class="n">concentration_value</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2"> particles/mL</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>    <span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">window_counts</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Particles/mL</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>1e+08 particles/mL: 45 trigger windows
-5e+08 particles/mL: 10 trigger windows
-1e+09 particles/mL: 8 trigger windows
-5e+09 particles/mL: 0 trigger windows
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>              Trigger windows  Empty windows  Single-arrival windows  Multiple-arrival windows
+Particles/mL
+1.000000e+08               45              8                      18                        19
+5.000000e+08               10              0                       0                        10
+1.000000e+09                8              0                       0                         8
+5.000000e+09                0              0                       0                         0
 </pre></div>
 </div>
 </section>
-<section id="analog-trace-at-1e8-particles-ml">
-<h2>Analog trace at 1e8 particles/mL<a class="headerlink" href="#analog-trace-at-1e8-particles-ml" title="Link to this heading">#</a></h2>
-<p>Inspect pulse overlap as concentration increases.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_analog_window</span><span class="p">(</span><span class="w">
-</span>    <span class="n">run_records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Side-scatter signal at 1e8 particles/mL</span><span class="s2">&quot;</span><span class="w">
-</span><span class="p">)</span><span class="w">
+<section id="inspect-pulse-overlap">
+<h2>Inspect pulse overlap<a class="headerlink" href="#inspect-pulse-overlap" title="Link to this heading">#</a></h2>
+<p>At the highest concentration, the overlapping pulses keep the SSC voltage
+elevated. Read the trigger count alongside the trace: even a window count
+of zero can occur while many particles are passing the detector.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">constrained</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">concentration</span><span class="p">,</span> <span class="n">trace</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">,</span> <span class="n">concentration_values</span><span class="p">,</span> <span class="n">traces</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">time</span> <span class="o">=</span> <span class="n">trace</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">microsecond</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">window</span> <span class="o">=</span> <span class="n">time</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">100</span><span class="w">
+</span>    <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">[</span><span class="n">window</span><span class="p">]</span><span class="p">,</span> <span class="n">trace</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">microvolt</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">[</span><span class="n">window</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">concentration</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2"> particles/mL</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">figure</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Time (µs)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">figure</span><span class="o">.</span><span class="n">supylabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Side-scatter voltage (µV)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_001.png" srcset="../../_images/sphx_glr_concentration_sweep_001.png" alt="Side-scatter signal at 1e8 particles/mL" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-  return np.asarray(x, float)
-</pre></div>
-</div>
-</section>
-<section id="peak-heights-at-1e8-particles-ml">
-<h2>Peak heights at 1e8 particles/mL<a class="headerlink" href="#peak-heights-at-1e8-particles-ml" title="Link to this heading">#</a></h2>
-<p>Compare the recovered side-scatter peak distribution with the corresponding trace.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_peak_heights</span><span class="p">(</span><span class="n">run_records</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span> <span class="n">concentration_values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_002.png" srcset="../../_images/sphx_glr_concentration_sweep_002.png" alt="Side-scatter peak heights at 1e+08 particles/mL" class = "sphx-glr-single-img"/></section>
-<section id="analog-trace-at-5e8-particles-ml">
-<h2>Analog trace at 5e8 particles/mL<a class="headerlink" href="#analog-trace-at-5e8-particles-ml" title="Link to this heading">#</a></h2>
-<p>Inspect pulse overlap as concentration increases.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_analog_window</span><span class="p">(</span><span class="w">
-</span>    <span class="n">run_records</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Side-scatter signal at 5e8 particles/mL</span><span class="s2">&quot;</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_003.png" srcset="../../_images/sphx_glr_concentration_sweep_003.png" alt="Side-scatter signal at 5e8 particles/mL" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-  return np.asarray(x, float)
-</pre></div>
-</div>
-</section>
-<section id="peak-heights-at-5e8-particles-ml">
-<h2>Peak heights at 5e8 particles/mL<a class="headerlink" href="#peak-heights-at-5e8-particles-ml" title="Link to this heading">#</a></h2>
-<p>Compare the recovered side-scatter peak distribution with the corresponding trace.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_peak_heights</span><span class="p">(</span><span class="n">run_records</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span> <span class="n">concentration_values</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_004.png" srcset="../../_images/sphx_glr_concentration_sweep_004.png" alt="Side-scatter peak heights at 5e+08 particles/mL" class = "sphx-glr-single-img"/></section>
-<section id="analog-trace-at-1e9-particles-ml">
-<h2>Analog trace at 1e9 particles/mL<a class="headerlink" href="#analog-trace-at-1e9-particles-ml" title="Link to this heading">#</a></h2>
-<p>Inspect pulse overlap as concentration increases.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_analog_window</span><span class="p">(</span><span class="w">
-</span>    <span class="n">run_records</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Side-scatter signal at 1e9 particles/mL</span><span class="s2">&quot;</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_005.png" srcset="../../_images/sphx_glr_concentration_sweep_005.png" alt="Side-scatter signal at 1e9 particles/mL" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-  return np.asarray(x, float)
-</pre></div>
-</div>
-</section>
-<section id="peak-heights-at-1e9-particles-ml">
-<h2>Peak heights at 1e9 particles/mL<a class="headerlink" href="#peak-heights-at-1e9-particles-ml" title="Link to this heading">#</a></h2>
-<p>Compare the recovered side-scatter peak distribution with the corresponding trace.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_peak_heights</span><span class="p">(</span><span class="n">run_records</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="p">,</span> <span class="n">concentration_values</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_006.png" srcset="../../_images/sphx_glr_concentration_sweep_006.png" alt="Side-scatter peak heights at 1e+09 particles/mL" class = "sphx-glr-single-img"/></section>
-<section id="analog-trace-at-5e9-particles-ml">
-<h2>Analog trace at 5e9 particles/mL<a class="headerlink" href="#analog-trace-at-5e9-particles-ml" title="Link to this heading">#</a></h2>
-<p>Inspect pulse overlap as concentration increases.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_analog_window</span><span class="p">(</span><span class="w">
-</span>    <span class="n">run_records</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">Side-scatter signal at 5e9 particles/mL</span><span class="s2">&quot;</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_007.png" srcset="../../_images/sphx_glr_concentration_sweep_007.png" alt="Side-scatter signal at 5e9 particles/mL" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-  return np.asarray(x, float)
-</pre></div>
-</div>
-</section>
-<section id="peak-heights-at-5e9-particles-ml">
-<h2>Peak heights at 5e9 particles/mL<a class="headerlink" href="#peak-heights-at-5e9-particles-ml" title="Link to this heading">#</a></h2>
-<p>Compare the recovered side-scatter peak distribution with the corresponding trace.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">_</span> <span class="o">=</span> <span class="n">plot_peak_heights</span><span class="p">(</span><span class="n">run_records</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="p">,</span> <span class="n">concentration_values</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>No peaks detected at 5e+09 particles/mL.
-</pre></div>
-</div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 11.712 seconds)</p>
+<img src="../../_images/sphx_glr_concentration_sweep_001.png" srcset="../../_images/sphx_glr_concentration_sweep_001.png" alt="1e+08 particles/mL, 5e+08 particles/mL, 1e+09 particles/mL, 5e+09 particles/mL" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 6.946 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-studies-concentration-sweep-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/6c2f44bdbe64e8b2fe58c75e0b2234f5/concentration_sweep.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">concentration_sweep.ipynb</span></code></a></p>
@@ -765,6 +689,7 @@ resulting analog traces, trigger counts, and peak distributions.</p>
 </div>
 </section>
 </section>
+
 
 
                 </article>
@@ -789,16 +714,8 @@ resulting analog traces, trigger counts, and peak distributions.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#questions-addressed">Questions addressed</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sweep-concentration-on-the-aurora-preset">Sweep concentration on the Aurora preset</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analog-trace-at-1e8-particles-ml">Analog trace at 1e8 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peak-heights-at-1e8-particles-ml">Peak heights at 1e8 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analog-trace-at-5e8-particles-ml">Analog trace at 5e8 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peak-heights-at-5e8-particles-ml">Peak heights at 5e8 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analog-trace-at-1e9-particles-ml">Analog trace at 1e9 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peak-heights-at-1e9-particles-ml">Peak heights at 1e9 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#analog-trace-at-5e9-particles-ml">Analog trace at 5e9 particles/mL</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#peak-heights-at-5e9-particles-ml">Peak heights at 5e9 particles/mL</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-pulse-overlap">Inspect pulse overlap</a></li>
 </ul>
   </nav></div>
 

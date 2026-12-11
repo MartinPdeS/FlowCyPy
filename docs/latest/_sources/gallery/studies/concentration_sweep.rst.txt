@@ -21,25 +21,17 @@
 Concentration and coincidence
 =============================
 
-This tutorial studies how increasing particle concentration changes the detector
-signal and the extracted event statistics.
+How often does one trigger window contain several particle arrivals? Compare
+four concentrations on the Aurora preset and inspect the same 100 µs interval
+from each acquisition.
 
-Using the same optical, electronic, and digital processing configuration, we run
-a series of simulations at progressively higher concentrations and compare the
-resulting analog traces, trigger counts, and peak distributions.
-
-Questions addressed
--------------------
-1. When do individual particle pulses begin to overlap?
-2. How does concentration affect the number of detected events?
-3. How do peak height and area distributions change as coincidence increases?
-4. When does the measured signal cease to reflect single-particle behavior?
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-24
+.. GENERATED FROM PYTHON SOURCE LINES 9-16
 
 .. code-block:: Python
 
 
+    import matplotlib.pyplot as plt
+    import pandas as pd
     from FlowCyPy.fluidics import distributions, populations
     from FlowCyPy.systems.cytek import aurora
     from FlowCyPy.units import ureg
@@ -51,13 +43,13 @@ Questions addressed
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-28
+.. GENERATED FROM PYTHON SOURCE LINES 17-20
 
 Sweep concentration on the Aurora preset
 ----------------------------------------
 Each acquisition uses the same side-scatter trigger and a fresh sample.
 
-.. GENERATED FROM PYTHON SOURCE LINES 28-85
+.. GENERATED FROM PYTHON SOURCE LINES 20-64
 
 .. code-block:: Python
 
@@ -73,14 +65,10 @@ Each acquisition uses the same side-scatter trigger and a fresh sample.
         low_cutoff=1.33,
     )
 
-    concentration_values = [
-        1e8,
-        5e8,
-        1e9,
-        5e9,
-    ]
+    concentration_values = [1e8, 5e8, 1e9, 5e9]
 
-    run_records = []
+    traces = []
+    window_counts = []
 
     for concentration_value in concentration_values:
         instrument = aurora(optical_power=100 * ureg.milliwatt)
@@ -97,26 +85,17 @@ Each acquisition uses the same side-scatter trigger and a fresh sample.
 
         instrument.fluidics.scatterer_collection.add_population(population)
         run_record = instrument.run(run_time=1 * ureg.millisecond, random_state=42)
-        run_records.append(run_record)
-        print(f"{concentration_value:.0e} particles/mL: {run_record.number_of_triggers or 0} trigger windows")
+        occupancy = run_record.coincidence_statistics()
+        window_counts.append({
+            "Particles/mL": concentration_value,
+            "Trigger windows": occupancy["TotalTriggerSegments"],
+            "Empty windows": occupancy["EmptySegments"],
+            "Single-arrival windows": occupancy["SingleEventSegments"],
+            "Multiple-arrival windows": occupancy["CoincidentSegments"],
+        })
+        traces.append(run_record.signal.analog)
 
-
-    def plot_analog_window(run_record, title):
-        figure = run_record.plot_analog(include_scatterer=False, title=title)
-        window_end = (100 * ureg.microsecond).m_as(run_record.signal.analog.attrs["units"]["Time"])
-        figure.axes[0].set_xlim(0, window_end)
-        return figure
-
-
-    def plot_peak_heights(run_record, concentration_value):
-        if run_record.peaks is None:
-            print(f"No peaks detected at {concentration_value:.0e} particles/mL.")
-            return
-        return run_record.plot_peaks(
-            x=("SSC", "Height"),
-            title=f"Side-scatter peak heights at {concentration_value:.0e} particles/mL",
-        )
-
+    print(pd.DataFrame(window_counts).set_index("Particles/mL").to_string())
 
 
 
@@ -126,238 +105,46 @@ Each acquisition uses the same side-scatter trigger and a fresh sample.
 
  .. code-block:: none
 
-    1e+08 particles/mL: 45 trigger windows
-    5e+08 particles/mL: 10 trigger windows
-    1e+09 particles/mL: 8 trigger windows
-    5e+09 particles/mL: 0 trigger windows
+                  Trigger windows  Empty windows  Single-arrival windows  Multiple-arrival windows
+    Particles/mL                                                                                  
+    1.000000e+08               45              8                      18                        19
+    5.000000e+08               10              0                       0                        10
+    1.000000e+09                8              0                       0                         8
+    5.000000e+09                0              0                       0                         0
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-89
+.. GENERATED FROM PYTHON SOURCE LINES 65-70
 
-Analog trace at 1e8 particles/mL
---------------------------------
-Inspect pulse overlap as concentration increases.
+Inspect pulse overlap
+---------------------
+At the highest concentration, the overlapping pulses keep the SSC voltage
+elevated. Read the trigger count alongside the trace: even a window count
+of zero can occur while many particles are passing the detector.
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-93
+.. GENERATED FROM PYTHON SOURCE LINES 70-80
 
 .. code-block:: Python
 
-    _ = plot_analog_window(
-        run_records[0], "Side-scatter signal at 1e8 particles/mL"
-    )
 
+    figure, axes = plt.subplots(2, 2, sharex=True, sharey=True, layout="constrained")
+    for axis, concentration, trace in zip(axes.flat, concentration_values, traces, strict=True):
+        time = trace["Time"].m_as("microsecond")
+        window = time <= 100
+        axis.plot(time[window], trace["SSC"].m_as("microvolt")[window])
+        axis.set_title(f"{concentration:.0e} particles/mL")
+    figure.supxlabel("Time (µs)")
+    figure.supylabel("Side-scatter voltage (µV)")
+    plt.show()
 
 
 
 .. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_001.png
-   :alt: Side-scatter signal at 1e8 particles/mL
+   :alt: 1e+08 particles/mL, 5e+08 particles/mL, 1e+09 particles/mL, 5e+09 particles/mL
    :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_001.png
    :class: sphx-glr-single-img
 
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 94-97
-
-Peak heights at 1e8 particles/mL
---------------------------------
-Compare the recovered side-scatter peak distribution with the corresponding trace.
-
-.. GENERATED FROM PYTHON SOURCE LINES 97-99
-
-.. code-block:: Python
-
-    _ = plot_peak_heights(run_records[0], concentration_values[0])
-
-
-
-
-.. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_002.png
-   :alt: Side-scatter peak heights at 1e+08 particles/mL
-   :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_002.png
-   :class: sphx-glr-single-img
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 100-103
-
-Analog trace at 5e8 particles/mL
---------------------------------
-Inspect pulse overlap as concentration increases.
-
-.. GENERATED FROM PYTHON SOURCE LINES 103-107
-
-.. code-block:: Python
-
-    _ = plot_analog_window(
-        run_records[1], "Side-scatter signal at 5e8 particles/mL"
-    )
-
-
-
-
-.. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_003.png
-   :alt: Side-scatter signal at 5e8 particles/mL
-   :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_003.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 108-111
-
-Peak heights at 5e8 particles/mL
---------------------------------
-Compare the recovered side-scatter peak distribution with the corresponding trace.
-
-.. GENERATED FROM PYTHON SOURCE LINES 111-113
-
-.. code-block:: Python
-
-    _ = plot_peak_heights(run_records[1], concentration_values[1])
-
-
-
-
-.. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_004.png
-   :alt: Side-scatter peak heights at 5e+08 particles/mL
-   :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_004.png
-   :class: sphx-glr-single-img
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 114-117
-
-Analog trace at 1e9 particles/mL
---------------------------------
-Inspect pulse overlap as concentration increases.
-
-.. GENERATED FROM PYTHON SOURCE LINES 117-121
-
-.. code-block:: Python
-
-    _ = plot_analog_window(
-        run_records[2], "Side-scatter signal at 1e9 particles/mL"
-    )
-
-
-
-
-.. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_005.png
-   :alt: Side-scatter signal at 1e9 particles/mL
-   :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_005.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 122-125
-
-Peak heights at 1e9 particles/mL
---------------------------------
-Compare the recovered side-scatter peak distribution with the corresponding trace.
-
-.. GENERATED FROM PYTHON SOURCE LINES 125-127
-
-.. code-block:: Python
-
-    _ = plot_peak_heights(run_records[2], concentration_values[2])
-
-
-
-
-.. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_006.png
-   :alt: Side-scatter peak heights at 1e+09 particles/mL
-   :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_006.png
-   :class: sphx-glr-single-img
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 128-131
-
-Analog trace at 5e9 particles/mL
---------------------------------
-Inspect pulse overlap as concentration increases.
-
-.. GENERATED FROM PYTHON SOURCE LINES 131-135
-
-.. code-block:: Python
-
-    _ = plot_analog_window(
-        run_records[3], "Side-scatter signal at 5e9 particles/mL"
-    )
-
-
-
-
-.. image-sg:: /gallery/studies/images/sphx_glr_concentration_sweep_007.png
-   :alt: Side-scatter signal at 5e9 particles/mL
-   :srcset: /gallery/studies/images/sphx_glr_concentration_sweep_007.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 136-139
-
-Peak heights at 5e9 particles/mL
---------------------------------
-Compare the recovered side-scatter peak distribution with the corresponding trace.
-
-.. GENERATED FROM PYTHON SOURCE LINES 139-140
-
-.. code-block:: Python
-
-    _ = plot_peak_heights(run_records[3], concentration_values[3])
-
-
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    No peaks detected at 5e+09 particles/mL.
 
 
 
@@ -365,7 +152,7 @@ Compare the recovered side-scatter peak distribution with the corresponding trac
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 11.712 seconds)
+   **Total running time of the script:** (0 minutes 6.946 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_concentration_sweep.py:

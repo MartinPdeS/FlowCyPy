@@ -85,7 +85,7 @@ Examples: Studies
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example compares simulated and experimental flow cytometry measurements for Rosetta bead populations.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Where do six simulated Rosetta bead sizes fall in the measured forward- and side-scatter peak-height distribution? Use FlowCyPy&#x27;s 488 nm Cytek reference preset and compare both datasets in the same peak-height bins.">
 
 .. only:: html
 
@@ -102,7 +102,7 @@ Examples: Studies
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This example demonstrates how to simulate flow cytometry data for extracellular vesicles (EVs) and lipoproteins (LPs) under different Size Exclusion Chromatography (SEC) scenarios. The simulation includes the generation of scatterer populations, opto-electronic configurations, and digital processing to analyze the resulting data.">
+    <div class="sphx-glr-thumbcontainer" tooltip="How does removing small particles change the detected scatter of an extracellular vesicle (EV) and lipoprotein (LP) mixture? Model size-exclusion chromatography as a sharp minimum diameter and compare four samples on the same simulated BD FACSCanto II. The exosome and very-low-density lipoprotein (VLDL) presets have characteristic diameters of 70 nm and 50 nm, respectively.">
 
 .. only:: html
 
@@ -119,7 +119,7 @@ Examples: Studies
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="This tutorial studies how increasing particle concentration changes the detector signal and the extracted event statistics.">
+    <div class="sphx-glr-thumbcontainer" tooltip="How often does one trigger window contain several particle arrivals? Compare four concentrations on the Aurora preset and inspect the same 100 µs interval from each acquisition.">
 
 .. only:: html
 

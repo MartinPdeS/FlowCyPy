@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Choose a workflow &#8212; FlowCyPy 1.6.3 documentation</title>
+    <title>Choose a workflow &#8212; FlowCyPy 1.7.0 documentation</title>
   
   
   
@@ -36,7 +36,7 @@
     <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=cb7b8a55" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=1eea56c3" />
     <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=51269e3d" />
   
   <!-- So that users can add custom icons -->
@@ -45,7 +45,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=efdffc14"></script>
+    <script src="_static/documentation_options.js?v=aba1b6bb"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +54,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.6.3';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.7.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.6.3" />
+  <meta name="docsearch:version" content="1.7.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -552,6 +552,8 @@
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
+  
+  
   <section id="choose-a-workflow">
 <h1>Choose a workflow<a class="headerlink" href="#choose-a-workflow" title="Link to this heading">#</a></h1>
 <p>Build and inspect the simulation in stages: fluidics generates particle
@@ -656,7 +658,9 @@ side-scatter traces from two systems using the same bead sample.</p>
 <p>The vesicles module also includes microvesicles and apoptotic bodies. Use
 FlowCyPy.samples.lipoproteins for HDL, LDL and VLDL, FlowCyPy.samples.cells
 for platelets and cellular debris, and FlowCyPy.samples.beads for monodisperse
-beads. Each call builds a fresh population. The biological presets retain
+beads. Its <code class="docutils literal notranslate"><span class="pre">rosetta_beads()</span></code> factory returns six fresh populations for the
+<a class="reference internal" href="gallery/studies/compare_scatter_with_cytek_bead_data.html"><span class="doc">Cytek bead comparison</span></a>.
+Use <code class="docutils literal notranslate"><span class="pre">concentration_per_size</span></code> to set the concentration of each size. The biological presets retain
 the project’s reference diameter and refractive-index distributions.</p>
 </section>
 <section id="choose-a-detector-preset">
@@ -717,6 +721,7 @@ of a short pulse captured in a nanosecond gate.</p></li>
 </ul>
 </section>
 </section>
+
 
 
                 </article>
