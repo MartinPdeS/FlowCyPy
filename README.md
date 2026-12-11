@@ -25,7 +25,7 @@
 | FlowCyPy/systems/nanofcm.py           |        3 |        3 |        0 |        0 |      0.00% |       3-6 |
 | FlowCyPy/systems/stratedigm.py        |        4 |        4 |        0 |        0 |      0.00% |      3-26 |
 | FlowCyPy/systems/thermo\_fisher.py    |        4 |        4 |        0 |        0 |      0.00% |      3-20 |
-| **TOTAL**                             | **1725** |  **446** |  **710** |  **173** | **69.90%** |           |
+| **TOTAL**                             | **1735** |  **446** |  **712** |  **173** | **70.04%** |           |
 
 12 files skipped due to complete coverage.
 
