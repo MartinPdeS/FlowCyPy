@@ -66,12 +66,12 @@ keywords = [
 
 
 [project.optional-dependencies]
-release = ["martinpdes-maintenance"]
-testing = ["martinpdes-maintenance[testing]"]
+release = ["martinpdes-maintenance==0.2.5"]
+testing = ["martinpdes-maintenance[testing]==0.2.5"]
 documentation = [
     "MartinPdeS-docs",
 ]
-dev = ["martinpdes-maintenance[quality]", "flake8 ==7.4.1"]
+dev = ["martinpdes-maintenance[dev]==0.2.5"]
 
 [tool.cibuildwheel]
 build-frontend = "build"
@@ -106,4 +106,4 @@ version-method = "literal"
 conda-recipe = "conda.recipe/meta.yaml"
 
 [dependency-groups]
-readme = ["martinpdes-maintenance"]
+readme = ["martinpdes-maintenance==0.2.8"]

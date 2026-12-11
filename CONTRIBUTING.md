@@ -66,11 +66,11 @@ Use `make tag VERSION=vX.Y.Z` when a local, reviewable tag is preferred.
 
 ## Shared release tooling
 
-Install the release tool in the interpreter used by Make, without
+Install the pinned release tool in the interpreter used by Make, without
 rebuilding this package:
 
 ```sh
-python -m pip install "martinpdes-maintenance"
+python -m pip install "martinpdes-maintenance==0.2.5"
 make release-check PYTHON=python
 ```
 
