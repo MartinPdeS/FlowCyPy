@@ -1,7 +1,11 @@
 FlowCyPy
 ========
 
-.. image:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/source/_static/logo.png
+.. image:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/logo-light.svg#gh-light-mode-only
+   :alt: FlowCyPy logo
+   :width: 100%
+
+.. image:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
    :alt: FlowCyPy logo
    :width: 100%
 

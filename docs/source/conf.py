@@ -12,7 +12,7 @@ globals().update(
         package="FlowCyPy",
         version="auto",
         repository="MartinPdeS/FlowCyPy",
-        logo="_static/logo.png",
+        logo="../images/logo-light.svg",
         favicon="_static/favicon.ico",
         gallery_sections=gallery_sections,
         gallery_default_thumb="_static/gallery-default.png",
@@ -20,7 +20,7 @@ globals().update(
         logo_text="",
         logo_alt_text="FlowCyPy logo",
         html_theme_options={
-            "logo": {"image_dark": "_static/logo-dark.png"},
+            "logo": {"image_dark": "../images/logo-dark.svg"},
             "collapse_navigation": False,
         },
     )
