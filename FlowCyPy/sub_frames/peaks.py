@@ -844,11 +844,12 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
             "Index": "I",
             "Height": "H",
             "Area": "A",
+            "Width": "W",
         }
 
         # Flatten MultiIndex columns
         df.columns = [
-            f"{detector}-{metric_map[metric]}" for detector, metric in df.columns
+            f"{detector}-{metric_map.get(metric, metric)}" for detector, metric in df.columns
         ]
 
         # Optional: bring SegmentID / PeakID back as normal columns

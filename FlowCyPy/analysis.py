@@ -78,27 +78,32 @@ class DetectionAnalyzer:
         event_times = self._time_quantity(
             values=events["Time"], unit=events.attrs.get("units", {}).get("Time", "second")
         )
-        detected = np.zeros(len(events), dtype=bool)
-        trigger_ids = np.full(len(events), -1, dtype=int)
+        arrivals = event_times.magnitude
+        samples = pd.Series(trigger_times.magnitude, index=digital.index)
+        bounds = samples.groupby(level="SegmentID", observed=True, sort=False).agg(["min", "max"]).dropna()
+        if bounds.empty:
+            return events
 
-        segments = digital.groupby(level="SegmentID", observed=True, sort=False)
-        for segment_id, positions in segments.indices.items():
-            times = trigger_times[positions]
-            times = times[~np.isnan(times)]
-            if not times.size:
-                continue
-            start = times.min()
-            stop = times.max()
-            matches = (
-                (event_times >= start)
-                & (event_times <= stop)
-                & ~detected
-            )
-            detected[matches] = True
-            trigger_ids[matches] = int(segment_id)
+        starts = bounds["min"].to_numpy()
+        stops = bounds["max"].to_numpy()
+        if bounds["min"].is_monotonic_increasing:
+            # The first prefix reaching an arrival is its earliest possible window,
+            # even for nested windows or shared endpoints.
+            indices = np.searchsorted(np.maximum.accumulate(stops), arrivals)
+            detected = (indices < len(starts)) & (starts[indices.clip(max=len(starts) - 1)] <= arrivals)
+        else:
+            order = np.argsort(arrivals)
+            sorted_times = arrivals[order]
+            indices = np.full(len(arrivals), -1)
+            # Reverse writes give the first row in the digital table priority.
+            for index in reversed(range(len(bounds))):
+                left = np.searchsorted(sorted_times, starts[index])
+                right = np.searchsorted(sorted_times, stops[index], side="right")
+                indices[order[left:right]] = index
+            detected = indices >= 0
 
         events["Detected"] = detected
-        events.loc[detected, "TriggerID"] = trigger_ids[detected]
+        events.loc[detected, "TriggerID"] = bounds.index.to_numpy()[indices[detected]]
         return events
 
     def summary(
@@ -173,12 +178,10 @@ class DetectionAnalyzer:
                 population_events["TriggerID"].isin(coincident_segments)
             ]
         )
-        partners = {}
-        for trigger_id in population_trigger_ids & coincident_segments:
-            segment = detected[detected["TriggerID"] == trigger_id]
-            for partner in segment["Population"]:
-                if partner != population_name:
-                    partners[partner] = partners.get(partner, 0) + 1
+        partners = detected.loc[
+            detected["TriggerID"].isin(population_trigger_ids & coincident_segments)
+            & (detected["Population"] != population_name), "Population"
+        ].value_counts().to_dict()
 
         return {
             "Population": population_name,
@@ -237,9 +240,7 @@ class DetectionAnalyzer:
         coincident_segments = segment_sizes[segment_sizes >= 2]
         combinations = {}
 
-        for _, segment in by_segment:
-            if len(segment) < 2:
-                continue
+        for _, segment in detected[detected["TriggerID"].isin(coincident_segments.index)].groupby("TriggerID"):
             populations = "+".join(sorted(segment["Population"].astype(str)))
             combinations[populations] = combinations.get(populations, 0) + 1
 

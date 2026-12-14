@@ -214,6 +214,94 @@ class RunRecord:
 
         return self.number_of_triggers / self.number_of_scatterers
 
+    def _valid_peaks(self):
+        """Exclude unused peak slots, including custom native padding values."""
+        locator = getattr(self.digital_processing, "peak_locator", None)
+        padding = getattr(locator, "padding_value", -1)
+        padded = (self.peaks == padding).all(axis=1)
+        if padding >= 0 and padded.any():
+            raise ValueError("Nonnegative padding is ambiguous. Use a negative peak locator padding_value.")
+        return self.peaks.loc[~padded & (self.peaks["Index"] >= 0)]
+
+    def locate_peaks(self, *, peak_locator):
+        """Apply a new peak locator without repeating triggering or digitization.
+
+        Parameters
+        ----------
+        peak_locator : BasePeakLocator
+            Algorithm to run on the existing digital windows.
+
+        Returns
+        -------
+        RunRecord
+            New peak results sharing the original acquisition and digital samples.
+        """
+        digital = self.signal.digital
+        if digital is None:
+            raise ValueError("Peak location requires digital segments.")
+        data = {name: digital[name].to_numpy() for name in digital.detector_names}
+        data["segment_id"] = digital.index.to_numpy()
+        data["Time"] = digital["Time"].to_numpy() * digital.get_units("Time")
+        processing = DigitalProcessing(
+            discriminator=self.digital_processing.discriminator,
+            peak_locator=peak_locator,
+        )
+        result = RunRecord(
+            run_time=self.run_time,
+            event_collection=self.event_collection,
+            opto_electronics=self.opto_electronics,
+            digital_processing=processing,
+            signal=self.signal,
+            peaks=PeakDataFrame._construct_from_dict(peak_locator.run(data)),
+        )
+        result._filtered_analog = self._filtered_analog
+        return result
+
+    def match_ground_truth(self, *, detector: str, tolerance: Time):
+        """Compare arrivals and peaks one-to-one within trigger windows.
+
+        Parameters
+        ----------
+        detector : str
+            Name of the channel to score.
+        tolerance : pint.Quantity
+            Maximum absolute timing difference, including any electronics delay.
+
+        Returns
+        -------
+        GroundTruth
+            Arrival and peak tables, including unmatched rows.
+        """
+        from .ground_truth import match_ground_truth
+        return match_ground_truth(record=self, detector=detector, tolerance=tolerance)
+
+    def export_fcs(self, *, path, cytometer=None, version="3.1", preserve_dtype=False):
+        """Write one FCS row per segment and peak rank using FCSBridge.
+
+        Parameters
+        ----------
+        path : path-like
+            Output file. Heights are digitizer counts, indices are local samples.
+        cytometer : str, optional
+            Instrument name, required for FCS 3.2.
+        version : str
+            FCS revision. Default exports use float32 channel values.
+        preserve_dtype : bool
+            Request lossless storage of the numeric table from FCSBridge.
+        """
+        from .io import write_fcs
+        if self.peaks is None or self.peaks.empty:
+            raise ValueError("No peaks to export.")
+        valid = self._valid_peaks()
+        if valid.empty:
+            raise ValueError("No peaks to export.")
+        if set(valid.index.get_level_values("Detector")) != set(self.peaks.index.get_level_values("Detector")):
+            raise ValueError("FCS requires complete peak ranks across detectors.")
+        data = valid.get_flattened_dataframe()
+        if data.isna().any().any():
+            raise ValueError("FCS requires complete peak ranks across detectors.")
+        write_fcs(path=path, data=data, cytometer=cytometer, version=version, preserve_dtype=preserve_dtype)
+
     def annotate_detected_events(self):
         """Return simulated events annotated with trigger detection status.
 
