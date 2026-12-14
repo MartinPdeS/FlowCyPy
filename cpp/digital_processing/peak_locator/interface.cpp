@@ -226,6 +226,7 @@ PYBIND11_MODULE(peak_locator, module) {
                     - "Area": peak areas
             )pbdoc"
         )
+        .def_readonly("padding_value", &BasePeakLocator::padding_value)
         .def(
             "compute",
             &BasePeakLocator::compute,

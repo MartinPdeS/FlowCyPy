@@ -70,7 +70,7 @@ py::object ScatteringModel::build_experiment(const py::object& event_dataframe) 
         std::fflush(stderr);
     }
     py::object setup_module = py::module_::import("PyMieSim.experiment.setup");
-    py::object setup = keyword_call(setup_module.attr("Setup"), keywords);
+    py::object setup = keyword_call(setup_module.attr(py::hasattr(setup_module, "Experiment") ? "Experiment" : "Setup"), keywords);
     if (debug_mode) {
         std::fprintf(stderr, "[FlowCyPy coupling] Setup constructed\n");
         std::fflush(stderr);
@@ -168,25 +168,12 @@ py::object ScatteringModel::build_scatterer_set(
 
     if (scatterer_type == "CoreShellPopulation") {
         keywords["core_diameter"] = get_column(event_dataframe, "CoreDiameter");
-        keywords["core_refractive_index"] = get_column(
-            event_dataframe,
-            "CoreRefractiveIndex"
-        );
         keywords["shell_thickness"] = get_column(event_dataframe, "ShellThickness");
-        keywords["shell_refractive_index"] = get_column(
-            event_dataframe,
-            "ShellRefractiveIndex"
-        );
-        keywords["medium_refractive_index"] = get_column(
-            event_dataframe,
-            "MediumRefractiveIndex"
-        );
+        keywords["core_material"] = get_column(event_dataframe, "CoreRefractiveIndex").attr("m_as")("RIU");
+        keywords["shell_material"] = get_column(event_dataframe, "ShellRefractiveIndex").attr("m_as")("RIU");
+        keywords["medium"] = get_column(event_dataframe, "MediumRefractiveIndex").attr("m_as")("RIU");
 
-        py::object pymiesim = py::module_::import("PyMieSim");
-        return keyword_call(
-            pymiesim.attr("scatterer").attr("CoreShellSet").attr("build_sequential"),
-            keywords
-        );
+        return keyword_call(scatterer_set_module.attr("CoreShellSet").attr("build_sequential"), keywords);
     }
 
     throw py::value_error("Unknown scatterer type: " + scatterer_type);

@@ -319,6 +319,8 @@ class FlowCytometer:
         run_time: Time,
         opto_electronics: OptoElectronics | None = None,
         random_state: int | np.random.Generator | None = None,
+        *,
+        response_table=None,
     ) -> RunRecord:
         """
         Run the acquisition pipeline up to the analog stage.
@@ -330,6 +332,8 @@ class FlowCytometer:
         opto_electronics : OptoElectronics, optional
             Override the optics configured on this instrument for this acquisition.
 
+        response_table : OpticalResponseTable, optional
+            Precomputed single-laser sphere response. Defaults to direct scattering.
         random_state : int or numpy.random.Generator, optional
             A non-negative integer repeats the events and noisy signals with the
             same build and OpenMP worker count. A generator advances each run.
@@ -367,10 +371,13 @@ class FlowCytometer:
             random_state=random_state,
         )
 
-        opto_electronics.add_coupling_to_dataframe(
-            event_collection=event_collection,
-            compute_cross_section=False,
-        )
+        if response_table is None:
+            opto_electronics.add_coupling_to_dataframe(
+                event_collection=event_collection,
+                compute_cross_section=False,
+            )
+        else:
+            response_table.apply(event_collection=event_collection, optics=opto_electronics)
 
         processed_analog_dict = self.compute_analog(
             run_time=run_time,
@@ -423,6 +430,8 @@ class FlowCytometer:
         opto_electronics: OptoElectronics | None = None,
         digital_processing: DigitalProcessing | None = None,
         random_state: int | np.random.Generator | None = None,
+        *,
+        response_table=None,
     ) -> RunRecord:
         """
         Run the full simulation pipeline from event generation to peak extraction.
@@ -437,6 +446,8 @@ class FlowCytometer:
             Override the configured processing for this run. If neither is supplied,
             use the default DigitalProcessing settings.
 
+        response_table : OpticalResponseTable, optional
+            Precomputed single-laser sphere response. Defaults to direct scattering.
         random_state : int or numpy.random.Generator, optional
             A non-negative integer repeats the events and noisy signals with the
             same build and OpenMP worker count. A generator advances each run.
@@ -454,7 +465,35 @@ class FlowCytometer:
         acquired_run_record = self.acquire(
             run_time=run_time,
             opto_electronics=opto_electronics,
+            response_table=response_table,
             random_state=random_state,
         )
 
         return acquired_run_record.process(digital_processing=digital_processing)
+
+    def stream(self, *, run_time, chunk_duration, random_state=None, response_table=None):
+        """Yield independent acquisitions with bounded waveform memory.
+
+        Parameters
+        ----------
+        run_time, chunk_duration : pint.Quantity
+            Total and maximum batch duration. Each batch starts at local time zero.
+        random_state : int or numpy.random.Generator, optional
+            One advancing random stream for the sequence of acquisitions.
+        response_table : OpticalResponseTable, optional
+            Reuse a precomputed optical response.
+
+        Yields
+        ------
+        RunRecord
+            Independent periodic acquisition. Filters, triggers, particle counts
+            and digitizer ranges reset at boundaries. Use run for continuous traces.
+        """
+        self._validate_run_time(run_time)
+        self._validate_run_time(chunk_duration)
+        generator = np.random.default_rng(random_state)
+        ratio = float((run_time / chunk_duration).to("").magnitude)
+        count = max(1, round(ratio) if math.isclose(ratio, round(ratio), rel_tol=1e-14) else math.ceil(ratio))
+        for index in range(count):
+            duration = run_time - index * chunk_duration if index == count - 1 else chunk_duration
+            yield self.run(run_time=duration, random_state=generator, response_table=response_table)
