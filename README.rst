@@ -1,7 +1,11 @@
 FlowCyPy
 ========
 
-.. image:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/source/_static/logo.png
+.. image:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/logo-light.svg#gh-light-mode-only
+   :alt: FlowCyPy logo
+   :width: 100%
+
+.. image:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/logo-dark.svg#gh-dark-mode-only
    :alt: FlowCyPy logo
    :width: 100%
 
@@ -12,18 +16,13 @@ A package for light scattering computation.
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
 Follow a particle population from the flow cell through illumination, optical
-scattering, analog electronics, and digitization. Reusing the same acquired waveform
-lets you compare filter settings without changing particle arrivals or detector
-noise.
+scattering, analog electronics, and digitization. Inspect the detector waveform
+and extract peak heights from triggered segments.
 
 See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
 Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
 
 |mps-docs| |mps-python|
-
-.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_analog.png
-
-   Analog detector signals during a simulated acquisition.
 
 Installation
 ------------
@@ -42,57 +41,65 @@ Requires Python ``>=3.11``.
 
    conda install -c martinpdes flowcypy
 
-Compare two analog filters
---------------------------
+Simulate an EV and lipoprotein mixture
+--------------------------------------
 
-Acquire one forward-scatter waveform on the FACSCanto preset and apply two
-analog filters to it. Using the same waveform keeps particle arrivals and
-detector noise identical across the comparison.
+Load the built-in exosome (extracellular vesicle, EV) and very-low-density
+lipoprotein (VLDL) populations and simulate a 400 µs acquisition on the
+488 nm FACSCanto preset. This simulation uses a 100 pV trigger and disables
+shot noise and laser intensity noise to make the weak pulses visible.
 
 .. code-block:: python
 
+   # %%
    import matplotlib.pyplot as plt
-   from FlowCyPy.fluidics import distributions, populations
-   from FlowCyPy.opto_electronics import circuits
+   from FlowCyPy.samples import lipoproteins, vesicles
    from FlowCyPy.systems.bd import facs_canto
    from FlowCyPy.units import ureg
 
-   instrument = facs_canto(optical_power=100 * ureg.milliwatt, background_power=2 * ureg.microwatt)
-   diameter_distribution = distributions.Delta(value=150 * ureg.nanometer)
-   refractive_index_distribution = distributions.Delta(value=1.39)
-   population = populations.SpherePopulation(
-       name="Population",
-       concentration=5e9 * ureg.particle / ureg.milliliter,
-       diameter=diameter_distribution,
-       refractive_index=refractive_index_distribution,
-       medium_refractive_index=1.33,
+   instrument = facs_canto(
+       optical_power=200 * ureg.milliwatt,
+       threshold=100 * ureg.picovolt,
+       include_shot_noise=False,
+       include_rin_noise=False,
    )
-   instrument.fluidics.scatterer_collection.add_population(population)
+   concentration = 5e7 * ureg.particle / ureg.milliliter
+   exosomes = vesicles.exosome(concentration=concentration)
+   vldl = lipoproteins.vldl(concentration=concentration)
+   instrument.fluidics.scatterer_collection.add_population(exosomes, vldl)
+
+   record = instrument.run(run_time=400 * ureg.microsecond, random_state=42)
 
    # %%
-   # Compare the three analog processing chains
-   # ------------------------------------------
-   record = instrument.acquire(run_time=100 * ureg.microsecond, random_state=42)
-   signal = record.signal.analog["forward"].to("volt")
-   time = record.signal.analog["Time"].m_as("microsecond")
-   sampling_rate = instrument.opto_electronics.digitizer.sampling_rate
-
-   # %%
-   figure, axis = plt.subplots()
-   axis.plot(time, signal.m_as("millivolt"), label="Raw signal")
-   baseline_restoration = circuits.BaselineRestorationServo(time_constant=10 * ureg.microsecond)
-   low_pass_filter = circuits.BesselLowPass(cutoff_frequency=3 * ureg.megahertz, order=4, gain=2)
-   for label, circuit in [
-       ("Baseline restored", baseline_restoration),
-       ("Bessel low-pass", low_pass_filter),
-   ]:
-       filtered = circuit.process(signal=signal.copy(), sampling_rate=sampling_rate)
-       axis.plot(time, filtered.m_as("millivolt"), label=label)
-   axis.set(xlabel="Time [µs]", ylabel="Forward-scatter voltage [mV]")
-   axis.legend()
+   # Show both detector signals and the simulated particle arrivals on a shared time axis.
+   analog_figure = record.plot_analog(title="Detector signals and particle arrivals", figure_size=(6.3, 4.3))
+   time_unit = record.signal.analog.time_units
+   window_end = (100 * ureg.microsecond).m_as(time_unit)
+   analog_figure.axes[0].set_xlim(0, window_end)
    plt.show()
 
-`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/studies/compare_analog_filters.py>`__.
+   # %%
+   # Plot paired peak heights and the distribution of each channel's peak heights.
+   peak_figure = record.plot_peaks(
+       x=("forward", "Height"),
+       y=("side", "Height"),
+       title="Paired scatter peaks",
+       xlabel="Forward-scatter peak (ADC counts)",
+       ylabel="Side-scatter peak (ADC counts)",
+       marginal_nbins=12,
+       figure_size=(5.0, 4.3),
+   )
+   peak_figure.subplots_adjust(left=0.19, bottom=0.14, top=0.90)
+   plt.show()
+
+.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_ev_lipoprotein_mixture.png
+
+   Left, the first 100 µs of the forward- and side-scatter signals above the
+   simulated particle arrival timeline. Right, the paired peak heights from
+   the full acquisition, with a histogram for each detector. Each point
+   represents one trigger window from the mixed sample.
+
+`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/simulate_ev_lipoprotein_mixture.py>`__.
 
 Documentation
 -------------
