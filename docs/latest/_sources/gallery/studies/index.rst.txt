@@ -170,6 +170,23 @@ Examples: Studies
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Several particles can share a trigger even when the peak finder returns only one maximum. Use a low threshold with source noise disabled to expose weak pulses in this example.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_match_arrivals_and_export_peaks_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/match_arrivals_and_export_peaks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Match individual particles and exchange peak tables</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="A threshold crossing can come from the optical background alone. Estimate thresholds on one blank, then count triggered segments in four independent blanks. Reuse each acquired waveform across thresholds so every setting sees the same noise realization.">
 
 .. only:: html
@@ -272,6 +289,7 @@ Examples: Studies
    /gallery/studies/concentration_sweep
    /gallery/studies/limit_of_detection
    /gallery/studies/map_particle_velocities_in_the_flow_cell
+   /gallery/studies/match_arrivals_and_export_peaks
    /gallery/studies/measure_blank_trigger_rate
    /gallery/studies/measure_fluorescence_gate_loss
    /gallery/studies/reproduce_rosetta_mix_markers

@@ -405,6 +405,7 @@ Run J estimation simulation
  .. code-block:: none
 
     [INFO] Running simulation 1/25 at 10.0 milliwatt
+    [WARNING] Skipping 10.0 milliwatt because only 1 peak(s) were detected.
     [INFO] Running simulation 2/25 at 25.416666666666664 milliwatt
     [INFO] Running simulation 3/25 at 40.83333333333333 milliwatt
     [INFO] Running simulation 4/25 at 56.25 milliwatt
@@ -466,8 +467,8 @@ Estimate J
 
 
     J estimation results
-    Estimated J: 0.12957778925243424 dimensionless
-    Linear intercept: 2.438936e-05
+    Estimated J: 0.11280915765380867 dimensionless
+    Linear intercept: 7.046936e-05
 
 
 
@@ -506,7 +507,7 @@ Plot estimation and diagnostics
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 43.248 seconds)
+   **Total running time of the script:** (0 minutes 21.323 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_j_estimator.py:

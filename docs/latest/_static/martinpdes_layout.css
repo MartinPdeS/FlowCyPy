@@ -276,6 +276,7 @@ html .bd-article .mpd-section-title h2 {
 }
 .mpd-section-title a { font-size: .92rem; font-weight: 600; white-space: nowrap; }
 .mpd-explorer { margin-inline: auto; max-width: var(--mpd-row); }
+.mpd-topic + .mpd-topic { margin-top: 2rem; }
 .mpd-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, min(100%, var(--mpd-card)));

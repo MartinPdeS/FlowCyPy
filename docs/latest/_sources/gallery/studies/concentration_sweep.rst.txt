@@ -107,7 +107,7 @@ Each acquisition uses the same side-scatter trigger and a fresh sample.
 
                   Trigger windows  Empty windows  Single-arrival windows  Multiple-arrival windows
     Particles/mL                                                                                  
-    1.000000e+08               45              8                      18                        19
+    1.000000e+08               57             24                      19                        14
     5.000000e+08               10              0                       0                        10
     1.000000e+09                8              0                       0                         8
     5.000000e+09                0              0                       0                         0
@@ -152,7 +152,7 @@ of zero can occur while many particles are passing the detector.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.779 seconds)
+   **Total running time of the script:** (0 minutes 6.986 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_concentration_sweep.py:
