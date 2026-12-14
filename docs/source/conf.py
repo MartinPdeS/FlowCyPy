@@ -4,7 +4,7 @@ from pathlib import Path
 from martinpdes_docs import configure
 
 
-gallery_sections = ["tutorials", "studies", "validation"]
+gallery_sections = ["tutorials", "recipes", "studies", "validation"]
 
 
 featured = {
@@ -18,10 +18,9 @@ featured = {
         "section": "Tutorial",
         "image": "_static/beads.svg",
     },
-    "gallery/studies/two_particle_resolution": {
-        "title": "Resolve overlapping pulses",
+    "gallery/studies/concentration_sweep": {
+        "title": "When do counts stop scaling?",
         "section": "Study",
-        "image": "_static/resolution.svg",
     },
     "gallery/studies/threshold_sensitivity": {
         "title": "Tune the trigger threshold",

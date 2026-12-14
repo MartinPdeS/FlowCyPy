@@ -1,362 +1,105 @@
 """
-K estimator validation
-======================
+Test the K estimate across bead sizes
+=====================================
 
-This example estimates the K parameter, which quantifies how the
-robust standard deviation scales with the square root of the
-signal strength under varying bead diameter.
+Vary bead size with fixed settings and estimate robust spread versus square root of
+the median signal.
 
-The relationship is assumed to follow:
-
-    robust_std ≈ K * sqrt(median_signal)
-
-We simulate a flow cytometry system with fixed illumination power
-and vary bead diameter across multiple runs.
+Each point summarizes one 5 ms run. Robust SD is half the 16th-to-84th percentile
+interval. The fitted slope includes position variation and noise. A curved residual
+pattern challenges the square-root approximation.
 """
-
-# %%
-# Setup and configuration
-# -----------------------
 
 import matplotlib.pyplot as plt
 import numpy as np
-
 from FlowCyPy.units import ureg
-from FlowCyPy import FlowCytometer
-from FlowCyPy.fluidics import (
-    FlowCell,
-    Fluidics,
-    ScattererCollection,
-    SheathFlowRate,
-    SampleFlowRate,
-)
-from FlowCyPy.fluidics.populations import SpherePopulation
-from FlowCyPy.opto_electronics import (
-    Digitizer,
-    circuits,
-    Detector,
-    OptoElectronics,
-    Amplifier,
-    source,
-)
-from FlowCyPy.digital_processing import (
-    DigitalProcessing,
-    peak_locator,
-    discriminator,
-)
-
-np.random.seed(3)
+from FlowCyPy.systems.bd import facs_canto
+from FlowCyPy.samples.beads import microbeads
 
 
-# %%
-# Helper functions
-# ----------------
-
-
-def compute_signal_statistics(data: np.ndarray) -> dict:
-    """
-    Compute robust and standard statistics from an event signal array.
-    """
-    if data.size == 0:
-        raise ValueError("Signal array is empty.")
-
-    median = np.median(data)
-    percentile_84 = np.percentile(data, 84.13)
-    percentile_15 = np.percentile(data, 15.87)
-    mean = np.mean(data)
-    std = np.std(data)
-    robust_std = (percentile_84 - percentile_15) / 2.0
-
-    coefficient_of_variation = std / median if median != 0 else np.nan
-    robust_coefficient_of_variation = robust_std / median if median != 0 else np.nan
-
-    return {
-        "mean": mean,
-        "median": median,
-        "std": std,
-        "cv": coefficient_of_variation,
-        "robust_std": robust_std,
-        "robust_cv": robust_coefficient_of_variation,
-    }
-
-
-def get_peaks(
-    flow_cytometer: FlowCytometer,
-    opto_electronics,
-    digital_processing,
-    run_time=5.0 * ureg.millisecond,
-    debug_mode=False,
+def acquire(
+    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
 ):
+    """Simulate a raw waveform for identical spheres.
+
+    Parameters
+    ----------
+    diameter, index, density : float
+        Diameter in nm, particle index and concentration in particles/mL.
+    duration, seed : int
+        Duration in ms and random seed.
+    power, background : float
+        Laser power in mW and background in nW.
+    noise : bool
+        Include shot noise.
+
+    Returns
+    -------
+    RunRecord
+        Unfiltered acquisition with the laser intensity noise disabled.
     """
-    Run the flow cytometer and return the detected peaks.
-    """
-    results = flow_cytometer.run(
-        opto_electronics=opto_electronics,
-        digital_processing=digital_processing,
-        run_time=run_time,
+    instrument = facs_canto(
+        optical_power=power * ureg.mW,
+        background_power=background * ureg.nW,
+        include_rin_noise=False,
+        include_shot_noise=noise,
     )
-
-    if debug_mode:
-        results.plot_analog()
-        plt.show()
-        results.plot_digital()
-        plt.show()
-
-    return results.peaks
-
-
-def run_experiment(
-    flow_cytometer: FlowCytometer,
-    opto_electronics,
-    digital_processing,
-    bead_diameter,
-    illumination_power,
-    concentration,
-    run_time,
-    debug_mode=False,
-):
-    """
-    Configure the population and source power, then run one experiment.
-    """
-    population = SpherePopulation(
-        name="population",
-        concentration=concentration,
-        diameter=bead_diameter,
-        medium_refractive_index=1.33,
-        refractive_index=1.47,
+    instrument.opto_electronics.analog_processing = []
+    sample = microbeads(
+        name="Beads",
+        diameter=diameter * ureg.nm,
+        refractive_index=index,
+        concentration=density * ureg.particle / ureg.mL,
     )
-
-    flow_cytometer.fluidics.scatterer_collection.populations = [population]
-    opto_electronics.source.optical_power = illumination_power
-
-    return get_peaks(
-        flow_cytometer=flow_cytometer,
-        opto_electronics=opto_electronics,
-        digital_processing=digital_processing,
-        run_time=run_time,
-        debug_mode=debug_mode,
-    )
-
-
-def estimate_k(medians: np.ndarray, robust_stds: np.ndarray):
-    """
-    Estimate K from a linear fit of robust_std versus sqrt(median).
-    """
-    if medians.size < 2:
-        raise ValueError("At least two measurements are required to estimate K.")
-
-    x = np.sqrt(medians)
-    y = robust_stds
-
-    slope, intercept = np.polyfit(x, y, 1)
-
-    return slope, intercept
-
-
-def plot_k_estimation(medians: np.ndarray, robust_stds: np.ndarray):
-    """
-    Plot robust STD versus sqrt(median) and its linear fit.
-    """
-    if medians.size < 2:
-        raise ValueError("At least two measurements are required to plot K estimation.")
-
-    x = np.sqrt(medians)
-    y = robust_stds
-
-    slope, intercept = np.polyfit(x, y, 1)
-    x_fit = np.linspace(np.min(x), np.max(x), 200)
-    y_fit = slope * x_fit + intercept
-
-    figure, axes = plt.subplots(figsize=(6, 4))
-
-    axes.scatter(x, y, label="Measured robust STD", zorder=3)
-    axes.plot(
-        x_fit,
-        y_fit,
-        "--",
-        label=rf"$STD = {slope:.3e} \cdot \sqrt{{M}} + {intercept:.3e}$",
-        zorder=2,
-    )
-    axes.set(
-        xlabel=r"$\sqrt{\mathrm{Median\ Signal}}$",
-        ylabel="Robust STD",
-        title="K Parameter Estimation",
-    )
-    axes.legend()
-
-    return figure, slope, intercept
+    instrument.fluidics.scatterer_collection.add_population(sample)
+    return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
 # %%
-# Construct simulation components
-# -------------------------------
-
-flow_cell = FlowCell(
-    sample_volume_flow=SampleFlowRate.MEDIUM.value,
-    sheath_volume_flow=SheathFlowRate.MEDIUM.value,
-    width=177 * ureg.micrometer,
-    height=433 * ureg.micrometer,
-    event_scheme="linear",
-    perfectly_aligned=True,
-)
-
-scatterer_collection = ScattererCollection()
-
-fluidics = Fluidics(
-    scatterer_collection=scatterer_collection,
-    flow_cell=flow_cell,
-)
-
-illumination_source = source.Gaussian(
-    waist_z=10 * ureg.micrometer,
-    waist_y=60 * ureg.micrometer,
-    wavelength=450 * ureg.nanometer,
-    optical_power=200 * ureg.milliwatt,
-    include_shot_noise=True,
-    include_rin_noise=False,
-)
-
-digitizer = Digitizer(
-    bit_depth=24,
-    min_voltage=0 * ureg.volt,
-    max_voltage=100 * ureg.millivolt,
-    sampling_rate=60 * ureg.megahertz,
-)
-
-amplifier = Amplifier(
-    gain=10 * ureg.volt / ureg.ampere,
-    bandwidth=20 * ureg.megahertz,
-    voltage_noise_density=0 * ureg.volt / ureg.sqrt_hertz,
-    current_noise_density=0 * ureg.ampere / ureg.sqrt_hertz,
-)
-
-detector_0 = Detector(
-    name="default",
-    phi_angle=0 * ureg.degree,
-    numerical_aperture=0.5,
-    cache_numerical_aperture=0.0,
-    responsivity=1 * ureg.ampere / ureg.watt,
-    dark_current=0 * ureg.ampere,
-)
-
-baseline_restoration = circuits.BaselineRestorationServo(time_constant=50 * ureg.microsecond)
-
-opto_electronics = OptoElectronics(
-    digitizer=digitizer,
-    analog_processing=[baseline_restoration],
-    detectors=[detector_0],
-    source=illumination_source,
-    amplifier=amplifier,
-)
-
-peak_algorithm = peak_locator.GlobalPeakLocator()
-
-dynamic_window_discriminator = discriminator.DynamicWindow(
-    trigger_channel="default",
-    threshold=2 * ureg.microvolt,
-    pre_buffer=200,
-    post_buffer=200,
-)
-
-digital_processing = DigitalProcessing(
-    peak_locator=peak_algorithm,
-    discriminator=dynamic_window_discriminator,
-)
-
-flow_cytometer = FlowCytometer(
-    fluidics=fluidics,
-    background_power=illumination_source.optical_power * 0.00,
-)
-
-
-# %%
-# Run K estimation simulation
-# ---------------------------
-
-debug_mode = False
-run_time = 10 * ureg.millisecond
-illumination_power = 200 * ureg.milliwatt
-concentration = 2.5e7 * ureg.particle / ureg.milliliter
-bead_diameters = np.linspace(300, 1500, 25) * ureg.nanometer
-
-medians = []
-robust_stds = []
-robust_cvs = []
-valid_bead_diameters = []
-
-for index, bead_diameter in enumerate(bead_diameters):
-    print(
-        f"[INFO] Running simulation {index + 1}/{len(bead_diameters)} "
-        f"at bead diameter {bead_diameter}"
-    )
-
-    peaks = run_experiment(
-        flow_cytometer=flow_cytometer,
-        opto_electronics=opto_electronics,
-        digital_processing=digital_processing,
-        bead_diameter=bead_diameter,
-        illumination_power=illumination_power,
-        concentration=concentration,
-        run_time=run_time,
-        debug_mode=debug_mode,
-    )
-
-    if "Height" not in peaks:
-        raise KeyError("The peaks dataframe does not contain a 'Height' column.")
-
-    signal_array = peaks["Height"].values.astype(float)
-
-    if signal_array.size < 3:
-        print(
-            f"[WARNING] Skipping {bead_diameter} because only "
-            f"{signal_array.size} peak(s) were detected."
+# Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
+rows = []
+for setting in [85, 90, 95, 100, 105, 110, 115]:
+    for seed in range(3):
+        run = acquire(density=2e7, seed=seed, diameter=setting)
+        time = run.signal.analog["Time"].m_as("us")
+        signal = run.signal.analog["forward"].m_as("nV")
+        centers = np.sort(run.event_collection[0]["Time"].m_as("us"))
+        isolated = centers[(np.diff(centers, prepend=0) > 6) & (np.diff(centers, append=5000) > 6)]
+        peaks = np.array([signal[abs(time - center) < 1].max() for center in isolated]) - np.median(
+            signal
         )
-        continue
-
-    statistics = compute_signal_statistics(signal_array)
-
-    medians.append(statistics["median"])
-    robust_stds.append(statistics["robust_std"])
-    robust_cvs.append(statistics["robust_cv"])
-    valid_bead_diameters.append(bead_diameter)
-
-    if debug_mode:
-        print(f"[DEBUG] Median: {statistics['median']:.3e}")
-        print(f"[DEBUG] Robust STD: {statistics['robust_std']:.3e}")
-        print(f"[DEBUG] Robust CV: {statistics['robust_cv']:.5f}")
-
-medians = np.asarray(medians, dtype=float)
-robust_stds = np.asarray(robust_stds, dtype=float)
-robust_cvs = np.asarray(robust_cvs, dtype=float)
-
-if medians.size < 2:
-    raise ValueError("Not enough valid measurements were collected to estimate K.")
-
+        low, median, high = np.percentile(peaks, [16, 50, 84])
+        rows.append([median, (high - low) / 2, len(peaks)])
+signal, spread, counts = np.array(rows).T
+print("Isolated peaks per run", counts.min(), counts.max())
+x, y = np.sqrt(signal), spread
+coefficient = (x @ y) / (x @ x)
+prediction = coefficient * x
 
 # %%
-# Estimate K
-# ----------
+# Look for systematic deviations from zero rather than relying on a fitted slope alone.
 
-k_slope, k_intercept = estimate_k(
-    medians=medians,
-    robust_stds=robust_stds,
+figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
+colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
+for panel in figure.axes:
+    panel.set_prop_cycle(color=colors)
+    panel.set_axisbelow(True)
+    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
+    panel.spines[["top", "right"]].set_visible(False)
+
+left.scatter(x, y, alpha=0.7)
+left.plot(x, prediction, color=colors[1])
+left.set(
+    title=f"Through-origin fit · K = {coefficient:.3g} √nV",
+    xlabel="Square root of median (√nV)",
+    ylabel="Robust SD (nV)",
 )
-
-k_estimate = k_slope * ureg.AU**0.5
-
-print("")
-print("K estimation results")
-print(f"Estimated K: {k_estimate}")
-print(f"Linear intercept: {k_intercept:.6e}")
-
-
-# %%
-# Plot estimation and diagnostics
-# -------------------------------
-
-figure_k, _, _ = plot_k_estimation(
-    medians=medians,
-    robust_stds=robust_stds,
+right.scatter(signal, y - prediction, alpha=0.7)
+right.axhline(0, ls="--", color=colors[1])
+right.set(
+    title="Check for systematic structure",
+    xlabel="Median height (nV)",
+    ylabel="Residual · Robust SD (nV)",
 )
 
 plt.show()

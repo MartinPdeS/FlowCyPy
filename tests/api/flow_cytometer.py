@@ -31,7 +31,7 @@ from FlowCyPy.sub_frames.acquisition import AcquisitionDataFrame
 from FlowCyPy.sub_frames.events import EventDataFrame
 from FlowCyPy.sub_frames.peaks import PeakDataFrame
 from FlowCyPy.systems.bd import facs_canto_ii
-from FlowCyPy.systems.cytek import aurora
+from FlowCyPy.systems.cytek import aurora, reference as cytek_reference
 from FlowCyPy.systems.sony import id7000_488
 from FlowCyPy.units import ureg
 from tests.api.event_collection import make_population_events
@@ -302,6 +302,20 @@ def test_acquisition_requires_distinct_detectors(flow_cytometer, opto_electronic
     message = "Detector names must be unique" if duplicate else "at least one detector"
     with pytest.raises(ValueError, match=message):
         flow_cytometer.acquire(run_time=1 * ureg.millisecond, opto_electronics=opto_electronics)
+
+
+def test_cytek_reference_scatter_channels():
+    """Keep the original bead study's optical paths and sensitivities paired."""
+    instrument = cytek_reference()
+    detectors = {detector.name: detector for detector in instrument.opto_electronics.detectors}
+    forward, side = detectors["FSC"], detectors["SSC"]
+    assert forward.phi_angle.m_as("degree") == pytest.approx(0)
+    assert forward.numerical_aperture == pytest.approx(0.10)
+    assert forward.cache_numerical_aperture == pytest.approx(0.04)
+    assert forward.responsivity.m_as("A/W") == pytest.approx(1 / 6)
+    assert side.phi_angle.m_as("degree") == pytest.approx(90)
+    assert side.numerical_aperture == pytest.approx(1.1)
+    assert side.responsivity.m_as("A/W") == pytest.approx(1)
 
 
 def test_preset_requires_sample():

@@ -108,4 +108,4 @@ version-method = "literal"
 conda-recipe = "conda.recipe/meta.yaml"
 
 [dependency-groups]
-readme = ["martinpdes-maintenance==0.2.8"]
+readme = ["martinpdes-maintenance==0.2.9"]

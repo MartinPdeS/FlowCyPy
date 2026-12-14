@@ -6,6 +6,7 @@ Compare the green fluorescence excited by 405 nm and 488 nm lasers at a
 single interrogation spot. The preset supplies a shared Gaussian beam profile.
 """
 
+import numpy as np
 import matplotlib.pyplot as plt
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import fitc
@@ -56,8 +57,31 @@ for channel in ("Green[405 nm]", "Green[488 nm]", "Green"):
     print(f"{channel}: {events.get_quantity(channel).m_as('pW')[:3]} pW")
 
 # %%
-# Compare the forward scatter, side scatter and combined green fluorescence
-# voltages on the same acquisition time axis.
+# Verify that the combined power accounts for both excitation lines.
+powers = np.array([events.get_quantity(name).m_as("pW") for name in ("Green[405 nm]", "Green[488 nm]")])
+total = events.get_quantity("Green").m_as("pW")
+np.testing.assert_allclose(powers.sum(axis=0), total)
+figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
 
-record.plot_analog(include_scatterer=False)
+# Hold the 488 nm line fixed. Under a linear excitation model the violet
+# contribution scales in proportion to its power. Evaluate that prediction
+# using the two simulated contributions at the original 8 mW setting.
+settings = np.linspace(0, 40, 101)
+violet_power = powers[0].mean() * settings / 8
+blue_power = powers[1].mean()
+fraction = 100 * violet_power / (blue_power + violet_power)
+left.plot(settings, fraction, color="#6454b5", lw=2)
+share = 100 * powers[0].sum() / total.sum()
+left.plot(8, share, "o", color="#c55520", label=f"Simulated · {share:.1f}% at 8 mW")
+left.set(
+    title="Predicted 405 nm contribution",
+    xlabel="405 nm laser power (mW)",
+    ylabel="Share of green emission (%)",
+)
+left.legend(frameon=False)
+signal = record.signal.analog
+right.plot(signal["Time"].m_as("us"), signal["Green"].m_as("nV"), color="#007d79")
+right.set(title="8 mW violet and 20 mW blue", xlabel="Time (µs)", ylabel="Green voltage (nV)")
+for axis in (left, right):
+    axis.spines[["top", "right"]].set_visible(False)
 plt.show()
