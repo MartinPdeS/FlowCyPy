@@ -22,14 +22,13 @@
 | FlowCyPy/systems/\_assembly.py        |       42 |        6 |       12 |        3 |     79.63% |118, 120-123, 125 |
 | FlowCyPy/systems/agilent.py           |        6 |        6 |        0 |        0 |      0.00% |      3-46 |
 | FlowCyPy/systems/beckman\_coulter.py  |        5 |        5 |        0 |        0 |      0.00% |      3-32 |
-| FlowCyPy/systems/cytek.py             |       25 |       13 |        0 |        0 |     48.00% |    48-137 |
 | FlowCyPy/systems/miltenyi.py          |        3 |        3 |        0 |        0 |      0.00% |       3-6 |
 | FlowCyPy/systems/nanofcm.py           |        3 |        3 |        0 |        0 |      0.00% |       3-6 |
 | FlowCyPy/systems/stratedigm.py        |        4 |        4 |        0 |        0 |      0.00% |      3-26 |
 | FlowCyPy/systems/thermo\_fisher.py    |        4 |        4 |        0 |        0 |      0.00% |      3-20 |
-| **TOTAL**                             | **2000** |  **459** |  **796** |  **204** | **72.35%** |           |
+| **TOTAL**                             | **2000** |  **446** |  **796** |  **204** | **72.82%** |           |
 
-13 files skipped due to complete coverage.
+14 files skipped due to complete coverage.
 
 
 ## Setup coverage badge
