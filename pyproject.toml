@@ -15,7 +15,7 @@ sdist.exclude = [
 
 [project]
 name = "FlowCyPy"
-version = "1.8.1"
+version = "1.8.2"
 description = "A package for light scattering computation."
 license = {file = "LICENSE"}
 readme = "README.rst"
@@ -108,4 +108,4 @@ version-method = "literal"
 conda-recipe = "conda.recipe/meta.yaml"
 
 [dependency-groups]
-readme = ["martinpdes-maintenance==0.2.8"]
+readme = ["martinpdes-maintenance==0.2.9"]

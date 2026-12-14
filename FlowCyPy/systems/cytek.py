@@ -25,7 +25,11 @@ def reference(
     include_shot_noise: bool = True,
     include_rin_noise: bool = True,
 ) -> FlowCytometer:
-    """Build the original FlowCyPy Cytek simulation with editable components.
+    """Build the Cytek bead comparison model with editable components.
+
+    The forward detector collects through an annulus at 0 degrees. The side
+    detector collects at 90 degrees and drives the trigger. Responsivities
+    and noise densities are model settings from the Rosetta bead example.
 
     Parameters
     ----------
@@ -47,7 +51,7 @@ def reference(
     """
     source = preset_beam(
         lasers=lasers,
-        waist_y=65 * ureg.micrometer,
+        waist_y=60 * ureg.micrometer,
         waist_z=10 * ureg.micrometer,
         wavelength=488 * ureg.nanometer,
         optical_power=optical_power,
@@ -76,28 +80,30 @@ def reference(
         "SSC", -16 * ureg.microvolt, 16 * ureg.microvolt
     )
 
-    detector_0 = opto_electronics.Detector(
+    forward = opto_electronics.Detector(
         name="FSC",
-        phi_angle=0 * ureg.degree,
-        numerical_aperture=1.1,
-        bandwidth=10 * ureg.megahertz,
-        dark_current=0 * ureg.picoampere,
-        current_noise_density=300 * ureg.femtoampere / ureg.sqrt_hertz,
-    )
-
-    detector_1 = opto_electronics.Detector(
-        name="SSC",
         phi_angle=0 * ureg.degree,
         numerical_aperture=0.1,
         cache_numerical_aperture=0.04,
+        responsivity=(1 / 6) * ureg.ampere / ureg.watt,
         bandwidth=10 * ureg.megahertz,
         dark_current=0 * ureg.picoampere,
-        current_noise_density=20 * ureg.femtoampere / ureg.sqrt_hertz,
+        current_noise_density=1500 * ureg.femtoampere / ureg.sqrt_hertz,
+    )
+
+    side = opto_electronics.Detector(
+        name="SSC",
+        phi_angle=90 * ureg.degree,
+        numerical_aperture=1.1,
+        responsivity=1 * ureg.ampere / ureg.watt,
+        bandwidth=10 * ureg.megahertz,
+        dark_current=0 * ureg.picoampere,
+        current_noise_density=225 * ureg.femtoampere / ureg.sqrt_hertz,
     )
 
     analog_processing = [
         opto_electronics.circuits.BesselLowPass(
-            cutoff_frequency=1 * ureg.megahertz, order=4, gain=2
+            cutoff_frequency=2.3 * ureg.megahertz, order=2, gain=2
         ),
         opto_electronics.circuits.BaselineRestorationServo(
             time_constant=20 * ureg.microsecond, initialize_with_first_sample=False
@@ -105,7 +111,7 @@ def reference(
     ]
 
     optics = opto_electronics.OptoElectronics(
-        detectors=[detector_0, detector_1],
+        detectors=[forward, side],
         source=source,
         digitizer=digitizer,
         analog_processing=analog_processing,
@@ -115,8 +121,8 @@ def reference(
     discriminator = digital_processing.discriminator.DynamicWindow(
         trigger_channel="SSC",
         threshold=threshold,
-        pre_buffer=2,
-        post_buffer=2,
+        pre_buffer=1,
+        post_buffer=1,
         max_triggers=-1,
     )
 
@@ -127,7 +133,7 @@ def reference(
         support=digital_processing.peak_locator.FullWindowSupport(),
         polarity="positive",
         height_mode="peak_to_baseline",
-        baseline_mode="zero",
+        baseline_mode="edge_mean",
     )
 
     processing = digital_processing.DigitalProcessing(

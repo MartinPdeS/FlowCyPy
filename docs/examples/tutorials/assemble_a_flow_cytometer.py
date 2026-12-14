@@ -3,14 +3,11 @@ Assemble a flow cytometer from components
 =========================================
 
 Build the flow cell, illumination, collection optics and acquisition electronics
-individually. Follow a particle mixture from its diameter distribution to
-forward-scatter voltages, triggered segments and peak heights.
+individually. Compare both analog channels and inspect the peak heights
+retained by the side-scatter trigger.
 """
 
-
-# %%
-# Step 1: Define Flow Cell and Fluidics
-# -------------------------------------
+import matplotlib.pyplot as plt
 from FlowCyPy.units import ureg
 from FlowCyPy.fluidics import (
     Fluidics,
@@ -20,8 +17,27 @@ from FlowCyPy.fluidics import (
     SampleFlowRate,
     SheathFlowRate,
 )
-
 from FlowCyPy.fluidics import distributions
+from FlowCyPy.opto_electronics import (
+    Detector,
+    Digitizer,
+    OptoElectronics,
+    Amplifier,
+    source,
+    circuits,
+)
+from FlowCyPy.digital_processing import (
+    DigitalProcessing,
+    peak_locator,
+    discriminator,
+)
+from FlowCyPy import FlowCytometer
+
+
+# %%
+# Step 1: Define Flow Cell and Fluidics
+# -------------------------------------
+
 
 flow_cell = FlowCell(
     sample_volume_flow=SampleFlowRate.MEDIUM.value,
@@ -87,14 +103,6 @@ fluidics = Fluidics(scatterer_collection=scatterer_collection, flow_cell=flow_ce
 # %%
 # Step 2: Define Optical Subsystem
 # --------------------------------
-from FlowCyPy.opto_electronics import (
-    Detector,
-    Digitizer,
-    OptoElectronics,
-    Amplifier,
-    source,
-    circuits,
-)
 
 baseline_restoration = circuits.BaselineRestorationServo(time_constant=100 * ureg.microsecond)
 low_pass_filter = circuits.BesselLowPass(cutoff_frequency=2 * ureg.megahertz, order=4, gain=2)
@@ -150,11 +158,6 @@ opto_electronics = OptoElectronics(
 # %%
 # Step 3: Signal Processing Configuration
 # ---------------------------------------
-from FlowCyPy.digital_processing import (
-    DigitalProcessing,
-    peak_locator,
-    discriminator,
-)
 
 triggering = discriminator.FixedWindow(
     trigger_channel="side",
@@ -174,7 +177,6 @@ digital_processing = DigitalProcessing(
 # %%
 # Step 4: Run Simulation
 # ----------------------
-from FlowCyPy import FlowCytometer
 
 cytometer = FlowCytometer(
     fluidics=fluidics,
@@ -187,45 +189,21 @@ run_record = cytometer.run(run_time=1 * ureg.millisecond, random_state=42)
 
 
 # %%
-# Inspect particle sizes
-# ----------------------
-# Check the sampled diameter distribution before examining the detector response.
+# Compare the two detectors on the same recorded windows.
 
-run_record.event_collection.plot(
-    x="Diameter",
-    yscale="log",
-    title="Particle diameter distributions",
+
+analog = run_record.signal.analog
+time = analog["Time"].m_as("us")
+peaks = run_record.peaks.get_flattened_dataframe()
+figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+for channel, color in zip(("forward", "side"), ("#007d79", "#c55520")):
+    left.plot(time[time < 100], analog[channel].m_as("uV")[time < 100], label=channel, color=color)
+left.set(title="First 100 µs", xlabel="Time (µs)", ylabel="Analog voltage (µV)")
+left.legend(frameon=False)
+right.scatter(peaks["forward-H"], peaks["side-H"], s=15, alpha=0.6, color="#007d79")
+right.set(
+    title=f"{len(peaks)} recorded peak pairs",
+    xlabel="Forward height (counts)",
+    ylabel="Side height (counts)",
 )
-
-# %%
-# Step 5: Plot Events and Raw Analog Signals
-# ------------------------------------------
-run_record.event_collection.plot(
-    x="forward",
-    title="Forward-scatter event distribution",
-)
-
-
-# %%
-# Plot raw analog signals
-# -----------------------
-figure = run_record.plot_analog(include_scatterer=False)
-window_end = (100 * ureg.microsecond).m_as(run_record.signal.analog.attrs["units"]["Time"])
-figure.axes[0].set_xlim(0, window_end)
-
-
-# %%
-# Step 6: Plot Triggered Analog Segments
-# --------------------------------------
-figure = run_record.plot_digital(include_scatterer=False)
-window_end = (100 * ureg.microsecond).m_as(run_record.signal.digital.attrs["units"]["Time"])
-figure.axes[0].set_xlim(0, window_end)
-
-
-# %%
-# Step 7: Plot Peak Features
-# --------------------------
-run_record.plot_peaks(
-    x=("forward", "Height"),
-    title="Forward-scatter peak heights",
-)
+plt.show()

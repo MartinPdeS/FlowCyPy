@@ -17,7 +17,6 @@ The fit assigns two marker centers and leaves the other scatter peaks unsized.
 from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LogNorm
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import fitc
 from FlowCyPy.fluorescence import Bandpass, Label
@@ -88,19 +87,21 @@ for diameter_nm in diameters_nm:
 # Use FACSCanto II SSC as a proxy for LALS. For each simulated arrival at
 # least 4 µs from its neighbors, take the maximum voltage within ±1 µs on
 # each channel. These are isolated analog pulses without hardware triggering.
-# The bundled :download:`measured peaks </../data/rosetta_cal003_measured_peaks.npz>`
+# Pool 24 independent 5 ms runs. The bundled :download:`measured peaks </../data/rosetta_cal003_measured_peaks.npz>`
 # and :download:`simulated peaks </../data/rosetta_cal003_simulated_peaks.npz>`
 # provide event-level reference data for the comparison.
 
 peak_blocks = []
 population_names = []
-for seed in range(42, 50):
+for seed in range(42, 66):
     record = instrument.acquire(run_time=5 * ureg.millisecond, random_state=seed)
     signal = record.signal.analog
     time = signal["Time"].m_as("microsecond")
     voltage = np.column_stack([signal[channel].m_as("volt") for channel in ("SSC", "Green")])
     arrivals = [events.get_quantity("Time").m_as("microsecond") for events in record.event_collection]
-    names = np.repeat([events.name for events in record.event_collection], [len(times) for times in arrivals])
+    names = np.repeat(
+        [events.name for events in record.event_collection], [len(times) for times in arrivals]
+    )
     times = np.concatenate(arrivals)
     order = np.argsort(times)
     times = times[order]
@@ -108,53 +109,66 @@ for seed in range(42, 50):
     isolated = (gaps[:-1] >= 4) & (gaps[1:] >= 4)
     starts = np.searchsorted(time, times[isolated] - 1)
     stops = np.searchsorted(time, times[isolated] + 1, side="right")
-    peak_blocks.extend(voltage[start:stop].max(axis=0) for start, stop in zip(starts, stops, strict=True))
+    peak_blocks.extend(
+        voltage[start:stop].max(axis=0) for start, stop in zip(starts, stops, strict=True)
+    )
     population_names.extend(names[order][isolated])
 
 peaks = np.asarray(peak_blocks)
 population_names = np.asarray(population_names)
-marker_peaks = np.array([np.median(peaks[population_names == f"{size} nm"], axis=0) for size in marker_counts])
+marker_peaks = np.array(
+    [np.median(peaks[population_names == f"{size} nm"], axis=0) for size in marker_counts]
+)
 
 # %%
-# Put the dim marker at (1, 1) independently in each panel. The remaining
-# displacement of the bright marker tests relative spacing. Both panels use
-# identical bins and show the percentage of the respective sample per bin.
-# Peaks outside the measured range are excluded from the plot and remain in
-# the denominator. Crosses show both measured fitted centers in each panel.
-#
-# Place the :download:`CAL003 histogram </../data/rosetta_cal003_peak_histogram.npz>`
-# beside a downloaded script. It bins the first 100,000 measured events.
+# Put the dim marker at (1, 1) independently in each panel. The offset
+# of the bright marker tests relative spacing. Each dot is one event.
+# For a standalone run, place the measured peaks file beside this script.
 
 directory = Path(globals().get("__file__", "example.py")).resolve().parent
-histogram_path = directory / "rosetta_cal003_peak_histogram.npz"
-if not histogram_path.is_file():
-    histogram_path = directory.parents[1] / "data" / histogram_path.name
-with np.load(histogram_path) as histogram:
-    scatter_edges = histogram["scatter_edges"]
-    green_edges = histogram["green_edges"]
-    measured_counts = histogram["counts"]
-
-scatter_bins = scatter_edges[::2] / reference_peaks[0, 0]
-green_bins = green_edges[::2] / reference_peaks[0, 1]
-relative_peaks = peaks / marker_peaks[0]
-simulation_counts, _, _ = np.histogram2d(*relative_peaks.T, bins=(scatter_bins, green_bins))
-measured_binned = measured_counts.reshape(len(scatter_bins) - 1, 2, len(green_bins) - 1, 2).sum(axis=(1, 3))
-fractions = [100 * measured_binned / measured_counts.sum(), 100 * simulation_counts / len(peaks)]
-norm = LogNorm(vmin=100 / measured_counts.sum(), vmax=max(values.max() for values in fractions))
+data_path = directory / "rosetta_cal003_measured_peaks.npz"
+if not data_path.is_file():
+    data_path = directory.parents[1] / "data" / data_path.name
+with np.load(data_path) as data:
+    measured = np.column_stack((data["lals_peak"], data["green_peak"]))
 
 # %%
-figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained", figsize=(10, 4))
-for axis, values, title in zip(axes, fractions, ("Measured CAL003", "Simulated isolated beads"), strict=True):
-    density = axis.pcolormesh(scatter_bins, green_bins, values.T, norm=norm)
-    axis.scatter(*(reference_peaks / reference_peaks[0]).T, marker="x", label="CAL003 fit")
-    axis.set(xscale="log", yscale="log", xlabel="Scatter peak / dim marker", title=title)
+# Apply the same log axes to both panels. Report nonpositive pairs separately
+# because they have no logarithm. Crosses mark the fitted CAL003 centers.
+
+figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained", figsize=(10, 4.5))
+for axis, values, title, opacity in zip(
+    axes,
+    (measured / reference_peaks[0], peaks / marker_peaks[0]),
+    ("Measured CAL003", "Simulated isolated beads"),
+    (0.13, 0.36),
+    strict=True,
+):
+    positive = (values > 0).all(axis=1)
+    print(title, "nonpositive pairs", (~positive).sum())
+    axis.scatter(*values[positive].T, s=4, alpha=opacity, color="#006f73", linewidths=0, rasterized=True)
+    axis.scatter(
+        *(reference_peaks / reference_peaks[0]).T,
+        marker="x",
+        s=72,
+        linewidths=2,
+        color="#bc441d",
+        label="CAL003 fit",
+    )
+    axis.set(
+        xscale="log",
+        yscale="log",
+        xlabel="Scatter peak / dim marker",
+        title=f"{title} · {positive.sum():,} events",
+    )
+    axis.spines[["top", "right"]].set_visible(False)
 axes[0].set_ylabel("Green peak / dim marker")
-axes[0].legend()
-figure.colorbar(density, ax=axes, label="Events per bin (%)")
+axes[0].legend(frameon=False, loc="upper left")
 plt.show()
 
 # %%
-print(f"Simulated peaks in plotted range: {int(simulation_counts.sum())} of {len(peaks)} isolated beads")
 simulated_ratios = marker_peaks[1] / marker_peaks[0]
-for channel, reference, prediction in zip(("Scatter", "Green"), reference_ratios, simulated_ratios, strict=True):
+for channel, reference, prediction in zip(
+    ("Scatter", "Green"), reference_ratios, simulated_ratios, strict=True
+):
     print(f"{channel} bright/dim: RosettaX {reference:.2f}, FlowCyPy {prediction:.2f}")

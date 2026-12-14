@@ -60,8 +60,11 @@ a fresh FlowCytometer. Edit its components, add your sample and run the acquisit
    record = system.run(run_time=1 * ureg.millisecond, random_state=42)
 
 The original FlowCyPy configurations are available as ``bd.facs_canto`` and
-``cytek.reference``. The latter uses the signed ADC voltage ranges from the
-Cytek bead comparison example.
+``cytek.reference``. The Cytek model collects forward scatter through a 0.04–0.10
+NA annulus at 0° and side scatter at 90° with NA 1.1. It triggers on side
+scatter and subtracts the mean of the window edges when measuring peak heights.
+These settings reproduce the study configuration. They are illustrative
+and require calibration for a specific instrument.
 
 The RosettaX-derived configurations use the wavelength, channel names, collection
 angles, apertures and detector sampling in ``RosettaX/assets/instrument_catalog.toml``.
