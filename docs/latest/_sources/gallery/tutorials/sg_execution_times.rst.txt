@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:16.832** total execution time for 8 files **from gallery/tutorials**:
+**00:18.009** total execution time for 9 files **from gallery/tutorials**:
 
 .. container::
 
@@ -33,26 +33,29 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``build_a_reusable_scatter_system.py``)
-     - 00:02.822
+     - 00:02.819
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_select_a_laser_on_sony_id7000.py` (``select_a_laser_on_sony_id7000.py``)
-     - 00:02.792
+     - 00:02.734
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_assemble_a_flow_cytometer.py` (``assemble_a_flow_cytometer.py``)
-     - 00:02.773
+     - 00:02.732
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_cluster_particles_by_scatter.py` (``cluster_particles_by_scatter.py``)
-     - 00:02.132
+     - 00:02.095
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_acquire_scatter_on_facs_canto.py` (``acquire_scatter_on_facs_canto.py``)
-     - 00:01.852
+     - 00:01.613
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_simulate_ev_lipoprotein_mixture.py` (``simulate_ev_lipoprotein_mixture.py``)
+     - 00:01.567
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_detect_labeled_beads.py` (``detect_labeled_beads.py``)
-     - 00:01.555
+     - 00:01.553
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_excite_one_bead_with_two_lasers.py` (``excite_one_bead_with_two_lasers.py``)
-     - 00:01.453
+     - 00:01.450
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_define_custom_dye_spectra.py` (``define_custom_dye_spectra.py``)
-     - 00:01.453
+     - 00:01.446
      - 0.0

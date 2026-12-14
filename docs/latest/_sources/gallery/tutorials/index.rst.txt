@@ -151,6 +151,23 @@ Examples: Tutorials
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use the built-in exosome and very-low-density lipoprotein (VLDL) presets for a simulated 488 nm FACSCanto acquisition. Compare a short view of the analog detector signals with paired peak heights from the full acquisition.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_simulate_ev_lipoprotein_mixture_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/simulate_ev_lipoprotein_mixture`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Simulate an EV and lipoprotein mixture</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -169,4 +186,5 @@ Examples: Tutorials
    /gallery/tutorials/detect_labeled_beads
    /gallery/tutorials/excite_one_bead_with_two_lasers
    /gallery/tutorials/select_a_laser_on_sony_id7000
+   /gallery/tutorials/simulate_ev_lipoprotein_mixture
 
