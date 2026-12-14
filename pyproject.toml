@@ -71,7 +71,7 @@ keywords = [
 release = ["martinpdes-maintenance==0.2.5"]
 testing = ["martinpdes-maintenance[testing]==0.2.5"]
 documentation = [
-    "MartinPdeS-docs",
+    "MartinPdeS-docs>=0.11.0",
 ]
 dev = ["martinpdes-maintenance[dev]==0.2.5"]
 

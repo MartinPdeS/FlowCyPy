@@ -1,6 +1,6 @@
 """
 Match individual particles and exchange peak tables
-==================================================
+===================================================
 
 Several particles can share a trigger even when the peak finder returns only
 one maximum. Use a low threshold with source noise disabled to expose weak
