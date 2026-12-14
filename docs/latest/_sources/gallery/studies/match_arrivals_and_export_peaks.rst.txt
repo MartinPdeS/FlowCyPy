@@ -19,7 +19,7 @@
 
 
 Match individual particles and exchange peak tables
-==================================================
+===================================================
 
 Several particles can share a trigger even when the peak finder returns only
 one maximum. Use a low threshold with source noise disabled to expose weak
@@ -188,7 +188,7 @@ and may refer to different particles. Indices are local sample positions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.437 seconds)
+   **Total running time of the script:** (0 minutes 1.471 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_match_arrivals_and_export_peaks.py:

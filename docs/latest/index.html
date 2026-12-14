@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>FlowCyPy &#8212; FlowCyPy 1.8.0 documentation</title>
+    <title>FlowCyPy &#8212; FlowCyPy 1.8.1 documentation</title>
   
   
   
@@ -38,6 +38,7 @@
     <link rel="stylesheet" type="text/css" href="_static/default.css?v=1ada29a2" />
     <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=8ab1ff7f" />
     <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=0a4cfd6e" />
+    <link rel="stylesheet" type="text/css" href="_static/homepage.css?v=c53b28a6" />
   
   <!-- So that users can add custom icons -->
   <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -45,7 +46,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=de230f84"></script>
+    <script src="_static/documentation_options.js?v=77637be2"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +68,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.0" />
+  <meta name="docsearch:version" content="1.8.1" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -334,7 +335,7 @@
         
       
       <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
-      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
         
 
   
@@ -469,103 +470,6 @@
     
   </div>
   
-    <div class="sidebar-primary-items__start sidebar-primary__section">
-        <div class="sidebar-primary-item">
-
-
-
-
-  
-
-<nav class="bd-docs-nav bd-links" aria-label="Section Navigation">
-  <p class="bd-links__title">
-    
-    <a href="#">Documentation</a>
-    
-  </p>
-  <div class="bd-toc-item navbar-nav"><ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="getting_started.html">Start</a></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="guide.html">Guide</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="theory.html">Theory</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="fluorescence_model.html">Fluorescence from a labeled particle</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="examples.html">Examples</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2 has-children"><a class="reference internal" href="gallery/tutorials/index.html">Examples: Tutorials</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/build_a_reusable_scatter_system.html">Build a reusable two-channel scatter system</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/cluster_particles_by_scatter.html">Cluster particles by forward and side scatter</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></li>
-</ul>
-</details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="gallery/studies/index.html">Examples: Studies</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/concentration_sweep.html">Concentration and coincidence</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/limit_of_detection.html">Limit of Detection</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/map_particle_velocities_in_the_flow_cell.html">Map particle velocities across a focused flow cell</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/threshold_sensitivity.html">Threshold sensitivity</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/two_particle_resolution.html">Resolving two overlapping particle pulses</a></li>
-</ul>
-</details></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="gallery/validation/index.html">Examples: Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="gallery/validation/j_estimator.html">J estimator validation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/validation/k_estimator.html">K estimator validation</a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="code.html">API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="code/flow_cytometer.html">Flow cytometer</a></li>
-<li class="toctree-l2"><a class="reference internal" href="code/fluidics.html">Fluidics</a></li>
-<li class="toctree-l2"><a class="reference internal" href="code/opto_electronics.html">Opto-electronics</a></li>
-<li class="toctree-l2"><a class="reference internal" href="code/digital_processing.html">Digital processing</a></li>
-</ul>
-</details></li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="resources.html">Resources</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="troubleshooting.html">Troubleshooting</a></li>
-<li class="toctree-l2"><a class="reference internal" href="references.html">References</a></li>
-<li class="toctree-l2 has-children"><a class="reference internal" href="internal.html">Internal</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3 has-children"><a class="reference internal" href="internal/prerequisites/index.html"><strong>Prerequisites</strong></a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="internal/prerequisites/programming.html">Programming Skills</a></li>
-<li class="toctree-l4"><a class="reference internal" href="internal/prerequisites/optics.html">Physics and Optics</a></li>
-<li class="toctree-l4"><a class="reference internal" href="internal/prerequisites/mathematics.html">Mathematical Background</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3"><a class="reference internal" href="internal/getting_started.html"><strong>Getting Started with FlowCyPy</strong></a></li>
-<li class="toctree-l3"><a class="reference internal" href="internal/core_components.html">Core components</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="internal/tasks.html"><strong>Internship Tasks</strong></a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l4"><a class="reference internal" href="internal/objectives/pre.html">Pre-Tasks</a></li>
-<li class="toctree-l4"><a class="reference internal" href="internal/objectives/main.html">Main Objectives</a></li>
-<li class="toctree-l4"><a class="reference internal" href="internal/objectives/stretch.html">Stretch Goals</a></li>
-</ul>
-</details></li>
-<li class="toctree-l3"><a class="reference internal" href="internal/ressources.html"><strong>Learning Resources</strong></a></li>
-</ul>
-</details></li>
-</ul>
-</details></li>
-</ul>
-</div>
-  
-</nav></div>
-    </div>
-  
   
   <div class="sidebar-primary-items__end sidebar-primary__section">
       <div class="sidebar-primary-item">
@@ -596,60 +500,79 @@
                   
   
   
+
+
+
+<section class="mpd-hero">
+  <div class="mpd-intro">
+    <div class="mpd-kicker">Python documentation<span>1.8.1</span></div>
+    <h1>FlowCyPy</h1>
+    <p>Simulate a flow cytometer from particle arrival to detector pulse. Explore how optics, noise and trigger settings shape what you measure.</p>
+    <div class="mpd-actions">
+      
+      <a href="getting_started.html">Get started <span aria-hidden="true">→</span></a>
+      
+      <a href="examples.html">Explore examples</a>
+      
+    </div>
+    
+    <div class="mpd-command"><code>pip install FlowCyPy</code></div>
+    
+  </div>
+  <img class="mpd-art" src="_static/flow-cell.svg" alt="A focused stream carries particles through a blue laser beam. A particle at the intersection scatters light toward the collection optics.">
+</section>
+
+
+<section class="mpd-explorer" style="--mpd-card:238px;--mpd-row:calc(952px + 3 * var(--mpd-gap))">
   
-  <a class="only-light reference internal image-reference" href="_images/logo-light.svg"><img alt="FlowCyPy — Flow cytometry simulations" class="align-center only-light" src="_images/logo-light.svg" style="width: 520px;" />
-</a>
-<a class="only-dark reference internal image-reference" href="_images/logo-dark.svg"><img alt="FlowCyPy — Flow cytometry simulations" class="align-center only-dark" src="_images/logo-dark.svg" style="width: 520px;" />
-</a>
-<p>Simulate a flow-cytometry experiment from particle arrival to measured signals. Connect fluidics, optical detection and digital processing to study your instrument and particle populations.</p>
-<p><strong>Version:</strong> 1.8.0</p>
-<div class="sd-container-fluid sd-sphinx-override sd-mb-4 docutils">
-<div class="sd-row sd-row-cols-1 sd-row-cols-xs-1 sd-row-cols-sm-2 sd-row-cols-md-2 sd-row-cols-lg-2 sd-g-3 sd-g-xs-3 sd-g-sm-3 sd-g-md-3 sd-g-lg-3 docutils">
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Get started</div>
-<p class="sd-card-text">Install the package and run a first model.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="getting_started.html"><span class="doc">Getting started</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Choose a workflow</div>
-<p class="sd-card-text">Find the approach that matches your scientific question.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="guide.html"><span class="doc">Choose a workflow</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Explore examples</div>
-<p class="sd-card-text">Run worked examples and inspect their outputs.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="examples.html"><span class="doc">Examples</span></a></div>
-</div>
-<div class="sd-col sd-d-flex-row docutils">
-<div class="sd-card sd-sphinx-override sd-w-100 sd-shadow-sm sd-card-hover docutils">
-<div class="sd-card-body docutils">
-<div class="sd-card-title sd-font-weight-bold docutils">
-Look up the API</div>
-<p class="sd-card-text">Find public classes, parameters and result helpers.</p>
-</div>
-<a class="sd-stretched-link sd-hide-link-text reference internal" href="code.html"><span class="doc">API reference</span></a></div>
-</div>
-</div>
-</div>
-<section id="before-you-interpret-results">
-<h1>Before you interpret results<a class="headerlink" href="#before-you-interpret-results" title="Link to this heading">#</a></h1>
-<p>Particle populations, flow rates, optical collection and electronics all shape
-the simulated signals. State these assumptions when comparing with measurements.
-See <a class="reference internal" href="theory.html"><span class="doc">Theory</span></a>.</p>
+  <div class="mpd-section-title">
+    <h2>Featured examples</h2>
+    <a href="examples.html">All examples <span aria-hidden="true">→</span></a>
+  </div>
+  
+  
+  
+  <div class="mpd-cards">
+    
+    <a class="mpd-card" href="gallery/tutorials/simulate_ev_lipoprotein_mixture.html" data-section="Tutorial" data-difficulty="" data-tags="gallery/tutorials/simulate_ev_lipoprotein_mixture ">
+      <img src="_static/mixture.svg" loading="lazy" alt="">
+      <div class="mpd-caption"><small>Tutorial</small><strong>Simulate a vesicle mixture</strong></div>
+    </a>
+    
+    <a class="mpd-card" href="gallery/tutorials/detect_labeled_beads.html" data-section="Tutorial" data-difficulty="" data-tags="gallery/tutorials/detect_labeled_beads ">
+      <img src="_static/beads.svg" loading="lazy" alt="">
+      <div class="mpd-caption"><small>Tutorial</small><strong>Detect fluorescent beads</strong></div>
+    </a>
+    
+    <a class="mpd-card" href="gallery/studies/two_particle_resolution.html" data-section="Study" data-difficulty="" data-tags="gallery/studies/two_particle_resolution ">
+      <img src="_static/resolution.svg" loading="lazy" alt="">
+      <div class="mpd-caption"><small>Study</small><strong>Resolve overlapping pulses</strong></div>
+    </a>
+    
+    <a class="mpd-card" href="gallery/studies/threshold_sensitivity.html" data-section="Study" data-difficulty="" data-tags="gallery/studies/threshold_sensitivity ">
+      <img src="_static/threshold.svg" loading="lazy" alt="">
+      <div class="mpd-caption"><small>Study</small><strong>Tune the trigger threshold</strong></div>
+    </a>
+    
+  </div>
+  
+  
+  
+</section>
+
+  
+  <section id="flowcypy">
+<h1>FlowCyPy<a class="headerlink" href="#flowcypy" title="Link to this heading">#</a></h1>
+<section id="choose-a-workflow">
+<h2>Choose a workflow<a class="headerlink" href="#choose-a-workflow" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Build an instrument.</strong> Follow the <a class="reference internal" href="guide.html"><span class="doc">instrument guide</span></a> to configure the flow cell, laser and detectors.</p></li>
+<li><p><strong>Evaluate detection.</strong> <a class="reference internal" href="gallery/studies/match_arrivals_and_export_peaks.html"><span class="doc">Match peaks to simulated arrivals</span></a> and export an FCS file.</p></li>
+<li><p><strong>Interpret the signals.</strong> Read the <a class="reference internal" href="theory.html"><span class="doc">theory guide</span></a> or look up a component in the <a class="reference internal" href="code.html"><span class="doc">API reference</span></a>.</p></li>
+</ul>
 <div class="toctree-wrapper compound">
 </div>
+</section>
 </section>
 
 

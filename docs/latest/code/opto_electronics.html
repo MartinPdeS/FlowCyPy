@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Opto-electronics &#8212; FlowCyPy 1.8.0 documentation</title>
+    <title>Opto-electronics &#8212; FlowCyPy 1.8.1 documentation</title>
   
   
   
@@ -38,6 +38,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/default.css?v=1ada29a2" />
     <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=8ab1ff7f" />
     <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=0a4cfd6e" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=c53b28a6" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -45,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=de230f84"></script>
+    <script src="../_static/documentation_options.js?v=77637be2"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -54,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -68,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.0" />
+  <meta name="docsearch:version" content="1.8.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -680,12 +681,14 @@ column ‘Csca’. Default is False.</p></td>
 <dl class="py property">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.amplifier">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">amplifier</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.amplifier" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.analog_processing">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">analog_processing</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.analog_processing" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a></p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.apply_analog_processing">
@@ -820,6 +823,7 @@ Emission is averaged over each acquisition bin before wavelength-dependent shot 
 <dd class="field-odd"><p>dict</p>
 </dd>
 </dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -874,12 +878,14 @@ Emission is averaged over each acquisition bin before wavelength-dependent shot 
 <dl class="py property">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.detectors">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">detectors</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.detectors" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.digitizer">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">digitizer</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.digitizer" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.initialize_optical_signal_dict">
@@ -916,8 +922,10 @@ Emission is averaged over each acquisition bin before wavelength-dependent shot 
 <dl class="py property">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.source">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">source</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.source" title="Link to this definition">#</a></dt>
-<dd></dd></dl>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a> · <a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
+</dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 </section>
@@ -1061,6 +1069,7 @@ Omission or a zero duration gives prompt emission.</p></td>
 <span class="sig-name descname"><span class="pre">quantum_yield</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.quantum_yield" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1102,6 +1111,7 @@ Supply exactly one loading parameter per label.</p></td>
 <dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label.column_name">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">column_name</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.column_name" title="Link to this definition">#</a></dt>
 <dd><p>Event column containing this dye’s molecule count.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -1124,6 +1134,7 @@ Supply exactly one loading parameter per label.</p></td>
 <span class="sig-name descname"><span class="pre">molecules_per_volume</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.molecules_per_volume" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -1160,6 +1171,7 @@ Supply exactly one loading parameter per label.</p></td>
 <dt class="sig sig-object py" id="FlowCyPy.fluorescence.Bandpass.transmits">
 <span class="sig-name descname"><span class="pre">transmits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Bandpass.transmits"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass.transmits" title="Link to this definition">#</a></dt>
 <dd><p>Return a boolean transmission mask for scalar or array wavelengths.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -1167,6 +1179,7 @@ Supply exactly one loading parameter per label.</p></td>
 <span class="sig-name descname"><span class="pre">width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass.width" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></p>
 </dd></dl>
 
 </section>
@@ -1225,6 +1238,7 @@ field amplitude decays smoothly away from the beam center.</p>
 <dd><p>Gaussian beam waist along the z direction.</p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 </section>
@@ -1426,6 +1440,7 @@ orientation relative to the optical axis.</p>
 <dd><p>Detector identifier.</p>
 <p>This name is typically used to label detector channels in the
 acquisition pipeline and in exported results.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -1434,6 +1449,7 @@ acquisition pipeline and in exported results.</p>
 <dd><p>Numerical aperture of the detector collection cone.</p>
 <p>Larger values correspond to a wider collection angle and therefore
 a larger accepted range of scattered directions.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -1470,6 +1486,7 @@ of additional computation.</p>
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">signals</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.detector.Detector.signals" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 </section>
@@ -1602,6 +1619,7 @@ skipped.</p></td>
 <dd><p>Voltage noise spectral density returned as a pint.Quantity in volt / hertz ** 0.5.</p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 </section>
@@ -1851,6 +1869,7 @@ unchanged floating point samples.</p>
 </dl>
 <p class="rubric">Notes</p>
 <p>This method does not perform automatic range inference.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2123,6 +2142,7 @@ to update <code class="docutils literal notranslate"><span class="pre">min_volta
 processing policy.</p>
 <p class="rubric">Examples</p>
 <p><code class="docutils literal notranslate"><span class="pre">digitizer.set_channel_voltage_range(&quot;forward&quot;,</span> <span class="pre">-0.2</span> <span class="pre">*</span> <span class="pre">ureg.volt,</span> <span class="pre">1.5</span> <span class="pre">*</span> <span class="pre">ureg.volt)</span></code></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -2148,8 +2168,10 @@ processing policy.</p>
 override is present.</p>
 <p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, processing infers ranges from the signal data.
 The scope of that inference is controlled by <code class="docutils literal notranslate"><span class="pre">channel_range_mode</span></code>.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a> · <a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 </section>
@@ -2217,8 +2239,10 @@ require this value, while others may ignore it.</p>
 <p class="rubric">Notes</p>
 <p>This method preserves the physical units of the input signal.</p>
 <p>Only the numerical values are transformed by the circuit.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2297,6 +2321,7 @@ numerical reference value.</p>
 </dl>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
 </dd></dl>
 
 <dl class="py class">
@@ -2369,8 +2394,10 @@ steepness.</p>
 <p class="rubric">Notes</p>
 <p>This filter is typically used when preserving pulse shape is more
 important than maximizing stopband steepness.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></p>
 </dd></dl>
 
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></p>
 </dd></dl>
 
 <dl class="py class">

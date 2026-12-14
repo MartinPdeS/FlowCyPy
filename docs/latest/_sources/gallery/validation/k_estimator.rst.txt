@@ -466,8 +466,8 @@ Estimate K
 
 
     K estimation results
-    Estimated K: 0.2214321521926418 dimensionless
-    Linear intercept: -1.326028e+01
+    Estimated K: 0.21574658205665342 dimensionless
+    Linear intercept: -1.161713e+01
 
 
 
@@ -503,7 +503,7 @@ Plot estimation and diagnostics
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 21.349 seconds)
+   **Total running time of the script:** (0 minutes 43.012 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_k_estimator.py:

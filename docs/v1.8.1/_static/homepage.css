@@ -1,0 +1,8 @@
+html .bd-article .mpd-hero h1 {
+    letter-spacing: -.035em;
+}
+
+.mpd-hero + .mpd-explorer .mpd-card img {
+    object-fit: cover;
+    padding: 0;
+}
