@@ -9,7 +9,7 @@ The same event block is evaluated repeatedly. Timings cover coupling only and ex
 file I/O. Compare on your own hardware.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -70,23 +70,24 @@ print("Direct fallback rows", int(fallback.sum()), "Maximum error (%)", relative
 # %%
 # Estimate the break-even point for a repeated study.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.scatter(diameter, relative, s=8, alpha=0.5)
-left.set(
+left.series(diameter, relative, mode="markers", size=3.8, opacity=0.5)
+left.axes(
     title="Accuracy against direct scattering",
     xlabel="Diameter (nm)",
     ylabel="Absolute relative error (%)",
 )
-right.plot(range(6), np.cumsum([0, *direct_times]), "o-", label="Direct")
-right.plot(range(6), np.cumsum([build_time, *lookup_times]), "s-", label="Table + build")
-right.set(title="Local elapsed time", xlabel="Batches of 1,000 particles", ylabel="Cumulative seconds")
-right.legend(frameon=False)
+right.series(
+    range(6), np.cumsum([0, *direct_times]), mode="lines+markers", name="Direct", symbol="circle"
+)
+right.series(
+    range(6),
+    np.cumsum([build_time, *lookup_times]),
+    mode="lines+markers",
+    name="Table + build",
+    symbol="square",
+)
+right.axes(title="Local elapsed time", xlabel="Batches of 1,000 particles", ylabel="Cumulative seconds")
 
-plt.show()
+figure.show()

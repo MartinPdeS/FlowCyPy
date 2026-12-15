@@ -10,7 +10,7 @@ describes the stock before detection. Check the printed peak labels after diluti
 with source noise disabled.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -70,23 +70,16 @@ for size in [35, 55, 70]:
 # Identify when purity gains flatten while target loss accelerates. The sharp cutoff is an
 # idealization of sample preparation.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(sizes, target / 1e6, label="Vesicles")
-left.plot(sizes, contaminant / 1e6, "--", label="VLDL")
-left.set(title="Retained stock", ylabel="Millions of particles/mL")
-right.plot(sizes, 100 * target / (target + contaminant), label="Vesicle fraction", color=colors[2])
-right.plot(sizes, 100 * target / 1e8, "--", label="Vesicle yield", color=colors[0])
-right.set(title="Composition versus yield", ylabel="Percentage", ylim=(-3, 106))
+left.series(sizes, target / 1000000.0, name="Vesicles")
+left.series(sizes, contaminant / 1000000.0, name="VLDL", dash="dash")
+left.axes(title="Retained stock", ylabel="Millions of particles/mL")
+right.series(sizes, 100 * target / (target + contaminant), name="Vesicle fraction", color=colors[2])
+right.series(sizes, 100 * target / 100000000.0, name="Vesicle yield", color=colors[0], dash="dash")
+right.axes(title="Composition versus yield", ylabel="Percentage", ylim=(-3, 106))
 for panel in (left, right):
-    panel.set_xlabel("Minimum retained diameter (nm)")
-    panel.axvline(55, color=colors[4], ls=":")
-    panel.legend(loc="center right", fontsize=9)
+    panel.axes(xlabel="Minimum retained diameter (nm)")
+    panel.reference(axis="x", start=55, color=colors[4], dash="dot")
 
-plt.show()
+figure.show()

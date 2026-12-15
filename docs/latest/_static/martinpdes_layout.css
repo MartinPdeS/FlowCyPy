@@ -296,7 +296,7 @@ html .bd-article .mpd-section-title h2 {
     border-color: var(--mpd-highlight);
     box-shadow: 0 4px 18px color-mix(in srgb, var(--mpd-highlight) 12%, transparent);
 }
-.mpd-card img { width: 100%; aspect-ratio: 1.85; object-fit: contain; }
+.mpd-card img { box-sizing: border-box; width: 100%; aspect-ratio: 1.85; object-fit: contain; padding: 2% 4%; }
 .mpd-card:has(img) { background: white; }
 .mpd-caption {
     flex-grow: 1;

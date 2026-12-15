@@ -7,7 +7,7 @@ analog filters to it. Using the same waveform keeps particle arrivals and
 detector noise identical across the comparison.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 from FlowCyPy.fluidics import distributions, populations
 from FlowCyPy.opto_electronics import circuits
 from FlowCyPy.systems.bd import facs_canto
@@ -34,8 +34,8 @@ time = record.signal.analog["Time"].m_as("microsecond")
 sampling_rate = instrument.opto_electronics.digitizer.sampling_rate
 
 # %%
-figure, axis = plt.subplots()
-axis.plot(time, signal.m_as("millivolt"), label="Raw signal")
+figure, (axis,) = panels(rows=1, columns=1)
+axis.series(time, signal.m_as("millivolt"), name="Raw signal")
 baseline_restoration = circuits.BaselineRestorationServo(time_constant=10 * ureg.microsecond)
 low_pass_filter = circuits.BesselLowPass(cutoff_frequency=3 * ureg.megahertz, order=4, gain=2)
 for label, circuit in [
@@ -43,7 +43,6 @@ for label, circuit in [
     ("Bessel low-pass", low_pass_filter),
 ]:
     filtered = circuit.process(signal=signal.copy(), sampling_rate=sampling_rate)
-    axis.plot(time, filtered.m_as("millivolt"), label=label)
-axis.set(xlabel="Time [µs]", ylabel="Forward-scatter voltage [mV]")
-axis.legend()
-plt.show()
+    axis.series(time, filtered.m_as("millivolt"), name=label)
+axis.axes(xlabel="Time [µs]", ylabel="Forward-scatter voltage [mV]")
+figure.show()

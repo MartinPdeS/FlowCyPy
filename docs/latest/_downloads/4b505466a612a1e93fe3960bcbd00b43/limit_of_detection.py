@@ -11,7 +11,8 @@ requires a one-to-one timing match within 0.5 µs. A short blank cannot establis
 very low false-trigger rate.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -100,10 +101,15 @@ print(f"Threshold {threshold:.3f} nV")
 def trace(*, axis, x, values, label, marker="o"):
     """Draw the mean and full range of replicate rows at each x value."""
     values = np.asarray(values)
-    (line,) = axis.plot(x, values.mean(axis=0), marker=marker, label=label, lw=2)
-    axis.fill_between(
-        x, values.min(axis=0), values.max(axis=0), color=line.get_color(), lw=0, alpha=0.16
+    line = axis.series(
+        x,
+        values.mean(axis=0),
+        mode="lines+markers",
+        name=label,
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+        width=2,
     )
+    axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 
 
 def recovery(*, result):
@@ -133,42 +139,47 @@ print("Blank triggers in 15 ms", sum(run.number_of_triggers or 0 for run in cont
 # Report the first tested size meeting a prespecified recovery target for each material.
 # Avoid a universal size cutoff.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for row, (index, values) in enumerate(fractions.items()):
     trace(axis=left, x=sizes, values=values, label=f"Index {index}", marker=["o", "s"][row])
     present = values[:, sizes == 50].mean()
-    right.barh(row, 100, color="#e7edf3", height=0.45)
-    right.barh(row, present, color=colors[row], height=0.45)
-    right.text(
-        50,
-        row,
-        f"{present:.1f}% matched",
-        ha="center",
-        va="center",
-        weight="bold",
-        color="white" if present > 72 else "#192c43",
+    right.shape(
+        type="rect",
+        x0=0,
+        x1=100,
+        y0=row - 0.225,
+        y1=row + 0.225,
+        fillcolor="#e7edf3",
+        line_width=0,
+        layer="below",
     )
-left.set(
+    right.add(
+        go.Bar(
+            x=[present],
+            y=[row],
+            name=f"Index {index}",
+            showlegend=False,
+            orientation="h",
+            width=0.45,
+            marker_color=colors[row],
+        )
+    )
+    right.note(
+        x=50, y=row, text=f"{present:.1f}% matched", font_color="white" if present > 72 else "#192c43"
+    )
+left.axes(
     xlabel="Sphere diameter (nm)",
     ylabel="Matched arrivals (%)",
     title="Material changes sensitivity",
     ylim=(-3, 105),
 )
-left.legend(frameon=False, loc="lower right")
-right.set(
+right.axes(
     yticks=[0, 1],
     yticklabels=["Index 1.59", "Index 1.39"],
     xlim=(0, 100),
     xlabel="Matched arrivals (%)",
     title="50 nm spheres · 150 per material",
 )
-right.grid(False)
 
-plt.show()
+figure.show()

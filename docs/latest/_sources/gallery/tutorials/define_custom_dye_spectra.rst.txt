@@ -25,12 +25,13 @@ A nominal 530/30 channel has a center wavelength of 530 nm and a full width of
 30 nm. Use two illustrative dye spectra to calculate how much of each dye's
 emission enters that channel, including spillover from an orange-emitting dye.
 
-.. GENERATED FROM PYTHON SOURCE LINES 9-18
+.. GENERATED FROM PYTHON SOURCE LINES 9-19
 
 .. code-block:: Python
 
 
-    import matplotlib.pyplot as plt
+    from FlowCyPy.plotting import panels
+    import plotly.graph_objects as go
     import numpy as np
     from FlowCyPy.detectors.photomultipliers import pmt
     from FlowCyPy.fluorescence import Bandpass, Fluorophore, Label
@@ -45,7 +46,7 @@ emission enters that channel, including spillover from an orange-emitting dye.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-24
+.. GENERATED FROM PYTHON SOURCE LINES 20-25
 
 Specify photon counts in wavelength bins
 ----------------------------------------
@@ -53,7 +54,7 @@ Each entry counts photons across a whole bin. The filter acts on the bin's
 representative wavelength, exactly as it does during a FlowCyPy acquisition.
 Both endpoints, 515 and 545 nm, pass the filter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 24-47
+.. GENERATED FROM PYTHON SOURCE LINES 25-48
 
 .. code-block:: Python
 
@@ -87,7 +88,7 @@ Both endpoints, 515 and 545 nm, pass the filter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-54
+.. GENERATED FROM PYTHON SOURCE LINES 49-55
 
 Calculate spillover into the green channel
 ------------------------------------------
@@ -96,43 +97,41 @@ Normalize each dye to its own emitted photon count. The hard filter passes
 fractions describe spectral transmission before geometric collection and
 conversion to detector voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-74
+.. GENERATED FROM PYTHON SOURCE LINES 55-67
 
 .. code-block:: Python
 
 
-    figure, axes = plt.subplots(
-        nrows=2,
-        ncols=1,
-        sharex=True,
-        sharey=True,
-        figsize=(7, 5),
-        layout="constrained",
-    )
+    figure, axes = panels(rows=2, columns=1, sharex=True, sharey=True)
     for axis, dye in zip(axes, dyes, strict=True):
         fraction = np.asarray(dye.photon_weights)
         passed = fraction[transmitted].sum()
-        axis.axvspan(515, 545, alpha=0.12, label="530/30 passband")
-        axis.stem(wavelengths.m_as("nm"), 100 * fraction)
-        axis.set_title(f"{dye.name} · {passed:.0%} of emitted photons transmitted")
-        axis.set_ylabel("Photons per bin (%)")
-    axes[0].legend()
-    axes[-1].set_xlabel("Emission wavelength (nm)")
-    plt.show()
+        axis.reference(axis="x", start=515, stop=545, opacity=0.12, name="530/30 passband")
+        axis.add(go.Bar(x=wavelengths.m_as("nm"), y=100 * fraction))
+        axis.axes(title=f"{dye.name} · {passed:.0%} of emitted photons transmitted")
+        axis.axes(ylabel="Photons per bin (%)")
+    axes[-1].axes(xlabel="Emission wavelength (nm)")
+    figure.show()
 
 
 
 
-.. image-sg:: /gallery/tutorials/images/sphx_glr_define_custom_dye_spectra_001.png
-   :alt: Green dye · 85% of emitted photons transmitted, Orange dye · 13% of emitted photons transmitted
-   :srcset: /gallery/tutorials/images/sphx_glr_define_custom_dye_spectra_001.png
-   :class: sphx-glr-single-img
+.. only:: html
+
+   .. raw:: html
+
+      <div style="height:580px; width:100%;">                            <div id="sphx_glr_define_custom_dye_spectra_001" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("sphx_glr_define_custom_dye_spectra_001")) {                    Plotly.newPlot(                        "sphx_glr_define_custom_dye_spectra_001",                        [{"x":{"dtype":"i2","bdata":"+QEDAg0CFwIhAisCNQI\u002fAkkC"},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAAIEAAAAAAAAAuQAAAAAAAgEFAAAAAAAAAOUAAAAAAAAAkQAAAAAAAABRAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAA"},"yaxis":"y","type":"bar"},{"x":{"dtype":"i2","bdata":"+QEDAg0CFwIhAisCNQI\u002fAkkC"},"xaxis":"x2","y":{"dtype":"f8","bdata":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAEEABAAAAAAAcQAAAAAAAAC5AAQAAAAAAPEAAAAAAAAA+QAEAAAAAACxA"},"yaxis":"y2","type":"bar"}],                        {"annotations":[{"showarrow":false,"text":"\u003cb\u003eGreen dye \u00b7 85% of emitted photons transmitted\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"\u003cb\u003eOrange dye \u00b7 13% of emitted photons transmitted\u003c\u002fb\u003e","x":0.5,"xref":"x2 domain","y":1.02,"yanchor":"bottom","yref":"y2 domain"}],"colorway":["#007d79","#c55520","#3458ae","#9c4680","#64748b","#805718","#6a43b0"],"font":{"color":"#183957","family":"Arial, sans-serif","size":13},"height":580,"hoverlabel":{"namelength":-1},"hovermode":"closest","legend":{"font":{"size":11},"orientation":"h","y":-0.2,"yanchor":"top"},"margin":{"b":55,"l":50,"r":30,"t":45},"shapes":[{"fillcolor":"#007d79","line":{"color":"#007d79","dash":"solid","width":0},"name":"530\u002f30 passband","opacity":0.12,"showlegend":true,"type":"rect","x0":515,"x1":545,"xref":"x","y0":0,"y1":1,"yref":"y domain"},{"fillcolor":"#007d79","line":{"color":"#007d79","dash":"solid","width":0},"name":"530\u002f30 passband","opacity":0.12,"showlegend":true,"type":"rect","x0":515,"x1":545,"xref":"x2","y0":0,"y1":1,"yref":"y2 domain"}],"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","matches":"x2","showticklabels":false,"zerolinecolor":"#c8d6df"},"yaxis":{"anchor":"x","automargin":true,"domain":[0.58,1.0],"gridcolor":"#e2e9ef","matches":"y2","title":{"text":"Photons per bin (%)"},"zerolinecolor":"#c8d6df"},"xaxis2":{"anchor":"y2","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"Emission wavelength (nm)"},"zerolinecolor":"#c8d6df"},"yaxis2":{"anchor":"x2","automargin":true,"domain":[0.0,0.42],"gridcolor":"#e2e9ef","title":{"text":"Photons per bin (%)"},"zerolinecolor":"#c8d6df"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+
+.. only:: not html
+
+   .. image:: images/sphx_glr_define_custom_dye_spectra_001.png
 
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-82
+
+.. GENERATED FROM PYTHON SOURCE LINES 68-75
 
 Predict the power ratio and check it with single-color controls
 ---------------------------------------------------------------
@@ -142,7 +141,7 @@ collection fraction cancel in the green/orange power ratio. Each photon
 contributes energy proportional to inverse wavelength. Use that weighting
 when predicting the ratio from the spectra.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-121
+.. GENERATED FROM PYTHON SOURCE LINES 75-114
 
 .. code-block:: Python
 
@@ -199,16 +198,16 @@ when predicting the ratio from the spectra.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 122-124
+.. GENERATED FROM PYTHON SOURCE LINES 115-117
 
 Each ratio uses event-frame optical powers in watts. A voltage ratio from
 hardware also depends on the two channels' responsivities and amplifier gains.
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-128
+.. GENERATED FROM PYTHON SOURCE LINES 120-121
 
 With zero optical background, normalize each dye by its primary channel.
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-156
+.. GENERATED FROM PYTHON SOURCE LINES 121-143
 
 .. code-block:: Python
 
@@ -220,18 +219,12 @@ With zero optical background, normalize each dye by its primary channel.
     )
     print("Single-stain medians (pW)", powers)
     matrix = powers / np.diag(powers)
-    figure, axis = plt.subplots(figsize=(5, 3.8), layout="constrained")
-    axis.imshow(matrix, cmap="Blues", vmin=0, vmax=1)
+    figure, (axis,) = panels(rows=1, columns=1)
+    axis.add(go.Heatmap(z=np.asarray(matrix), colorscale="Blues", zmin=0, zmax=1, showscale=False))
+    axis.axes(ylim=(len(matrix) - 0.5, -0.5))
     for (row, column), value in np.ndenumerate(matrix):
-        axis.text(
-            column,
-            row,
-            f"{value:.1%}",
-            ha="center",
-            va="center",
-            color="white" if value > 0.5 else "#18334d",
-        )
-    axis.set(
+        axis.note(x=column, y=row, text=f"{value:.1%}", font_color="white" if value > 0.5 else "#18334d")
+    axis.axes(
         xticks=[0, 1],
         xticklabels=[d.name for d in dyes],
         yticks=[0, 1],
@@ -239,14 +232,20 @@ With zero optical background, normalize each dye by its primary channel.
         ylabel="Channel",
         title="Optical spillover relative to primary channel",
     )
-    plt.show()
+    figure.show()
 
 
 
-.. image-sg:: /gallery/tutorials/images/sphx_glr_define_custom_dye_spectra_002.png
-   :alt: Optical spillover relative to primary channel
-   :srcset: /gallery/tutorials/images/sphx_glr_define_custom_dye_spectra_002.png
-   :class: sphx-glr-single-img
+.. only:: html
+
+   .. raw:: html
+
+      <div style="height:460px; width:100%;">                            <div id="sphx_glr_define_custom_dye_spectra_002" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("sphx_glr_define_custom_dye_spectra_002")) {                    Plotly.newPlot(                        "sphx_glr_define_custom_dye_spectra_002",                        [{"colorscale":[[0.0,"rgb(247,251,255)"],[0.125,"rgb(222,235,247)"],[0.25,"rgb(198,219,239)"],[0.375,"rgb(158,202,225)"],[0.5,"rgb(107,174,214)"],[0.625,"rgb(66,146,198)"],[0.75,"rgb(33,113,181)"],[0.875,"rgb(8,81,156)"],[1.0,"rgb(8,48,107)"]],"showscale":false,"xaxis":"x","yaxis":"y","z":{"dtype":"f8","bdata":"AAAAAAAA8D95MUKuczrEP3SY5Vgw+LM\u002fAAAAAAAA8D8=","shape":"2, 2"},"zmax":1,"zmin":0,"type":"heatmap"}],                        {"annotations":[{"font":{"color":"white"},"showarrow":false,"text":"100.0%","x":0,"xref":"x","y":0,"yref":"y"},{"font":{"color":"#18334d"},"showarrow":false,"text":"15.8%","x":1,"xref":"x","y":0,"yref":"y"},{"font":{"color":"#18334d"},"showarrow":false,"text":"7.8%","x":0,"xref":"x","y":1,"yref":"y"},{"font":{"color":"white"},"showarrow":false,"text":"100.0%","x":1,"xref":"x","y":1,"yref":"y"},{"showarrow":false,"text":"\u003cb\u003eOptical spillover relative to primary channel\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"}],"colorway":["#007d79","#c55520","#3458ae","#9c4680","#64748b","#805718","#6a43b0"],"font":{"color":"#183957","family":"Arial, sans-serif","size":13},"height":460,"hoverlabel":{"namelength":-1},"hovermode":"closest","legend":{"font":{"size":11},"orientation":"h","y":-0.2,"yanchor":"top"},"margin":{"b":55,"l":50,"r":30,"t":45},"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","ticktext":["Green dye","Orange dye"],"tickvals":[0,1],"zerolinecolor":"#c8d6df"},"yaxis":{"anchor":"x","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","range":[1.5,-0.5],"ticktext":["green","orange"],"tickvals":[0,1],"title":{"text":"Channel"},"zerolinecolor":"#c8d6df"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+
+.. only:: not html
+
+   .. image:: images/sphx_glr_define_custom_dye_spectra_002.png
+
 
 
 .. rst-class:: sphx-glr-script-out
@@ -262,7 +261,7 @@ With zero optical background, normalize each dye by its primary channel.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.496 seconds)
+   **Total running time of the script:** (0 minutes 1.307 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_define_custom_dye_spectra.py:

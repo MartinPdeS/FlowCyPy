@@ -10,7 +10,8 @@ For a standalone run put :download:`the Cytek peak table
 CSV values into FCS. It cannot reconstruct missing instrument metadata.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+from FlowCyPy.plotting.distributions import histogram
 import numpy as np
 import pandas as pd
 from FlowCyPy.io import read_fcs, write_fcs
@@ -34,21 +35,21 @@ print(data.describe().T)
 # %%
 # Decide which transformations or channel mappings still need to be applied.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for axis, name in [(left, "FSC-H"), (right, "SSC-A")]:
     values = data[name]
-    axis.hist(np.arcsinh(values / 1000), bins=65, edgecolor="white", lw=0.4)
-    axis.set(
+    axis.add(
+        histogram(
+            values=np.arcsinh(values / 1000),
+            edges=np.histogram_bin_edges(np.arcsinh(values / 1000), bins=65),
+            showlegend=False,
+        )
+    )
+    axis.axes(
         title=f"{name} · {(values <= 0).sum()} nonpositive",
         xlabel=f"asinh({name} / 1000)",
         ylabel="Events",
     )
 
-plt.show()
+figure.show()

@@ -1,0 +1,64 @@
+
+:orphan:
+
+.. _sphx_glr_gallery_validation_sg_execution_times:
+
+
+Computation times
+=================
+**01:32.487** total execution time for 10 files **from gallery/validation**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_gallery_validation_background_variance.py` (``background_variance.py``)
+     - 00:25.584
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_k_estimator.py` (``k_estimator.py``)
+     - 00:24.745
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_j_estimator.py` (``j_estimator.py``)
+     - 00:24.522
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_linear_power.py` (``linear_power.py``)
+     - 00:09.681
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_unit_invariance.py` (``unit_invariance.py``)
+     - 00:02.495
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_homogeneous_limit.py` (``homogeneous_limit.py``)
+     - 00:02.433
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_interpolation_error.py` (``interpolation_error.py``)
+     - 00:01.435
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_conditional_distribution.py` (``conditional_distribution.py``)
+     - 00:01.228
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_assignment_oracle.py` (``assignment_oracle.py``)
+     - 00:00.191
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_adc_convergence.py` (``adc_convergence.py``)
+     - 00:00.173
+     - 0.0

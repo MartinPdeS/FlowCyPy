@@ -9,7 +9,7 @@ Use half the central 68% interval divided by the median of recorded heights. Thi
 statistic includes coincidence and threshold selection.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -72,21 +72,14 @@ for flow in flows:
 # Compare the window rate with the known sample flux. Multiple particles can share one
 # window.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(flows, np.array(flows) * 0.5, "--", label="Expected arrivals")
-left.plot(flows, rates, "o-", label="Recorded windows")
-left.legend(frameon=False)
-left.set(title="20 ms exposure", ylabel="Rate (thousands/s)")
-right.plot(flows, spreads, "o-")
-right.set(title="Forward peak variability", ylabel="Robust CV of ADC counts (%)")
+left.series(flows, np.array(flows) * 0.5, name="Expected arrivals", dash="dash")
+left.series(flows, rates, mode="lines+markers", name="Recorded windows", symbol="circle")
+left.axes(title="20 ms exposure", ylabel="Rate (thousands/s)")
+right.series(flows, spreads, mode="lines+markers", symbol="circle")
+right.axes(title="Forward peak variability", ylabel="Robust CV of ADC counts (%)")
 for axis in [left, right]:
-    axis.set_xlabel("Sample flow (µL/min)")
+    axis.axes(xlabel="Sample flow (µL/min)")
 
-plt.show()
+figure.show()

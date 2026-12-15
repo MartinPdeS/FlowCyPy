@@ -7,7 +7,7 @@ Digitize the same two pulses with three settings to see which peak information
 survives. Known input voltages let us measure the errors directly.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.opto_electronics import Digitizer
 from FlowCyPy.units import ureg
@@ -38,9 +38,9 @@ voltage = (dim + bright) * ureg.millivolt
 settings = [(8, 100), (8, 500), (12, 500)]
 
 # %%
-figure, axes = plt.subplots(1, 2, figsize=(9, 3.6), layout="constrained")
+figure, axes = panels(rows=1, columns=2)
 for axis in axes:
-    axis.plot(time_us, voltage.m_as("mV"), label="Analog input")
+    axis.series(time_us, voltage.m_as("mV"), name="Analog input")
 
 for bits, upper_mv in settings:
     digitizer = Digitizer(
@@ -62,22 +62,12 @@ for bits, upper_mv in settings:
         f"peaks {dim_peak:.2f} and {bright_peak:.2f} mV; {clipped} samples clipped"
     )
     for axis in axes:
-        axis.step(
-            time_us, reconstructed, where="mid", label=f"{bits} bits, 0–{upper_mv} mV"
-        )
+        axis.series(time_us, reconstructed, name=f"{bits} bits, 0–{upper_mv} mV", shape="hvh")
 
-for axis, center, title in zip(
-    axes, (10, 30), ("3 mV pulse", "160 mV pulse"), strict=True
-):
-    axis.set(
-        xlim=(center - 4, center + 4),
-        xlabel="Time (µs)",
-        ylabel="Voltage (mV)",
-        title=title,
-    )
-axes[0].set_ylim(-0.2, 4.5)
-axes[0].legend()
-plt.show()
+for axis, center, title in zip(axes, (10, 30), ("3 mV pulse", "160 mV pulse"), strict=True):
+    axis.axes(xlim=(center - 4, center + 4), xlabel="Time (µs)", ylabel="Voltage (mV)", title=title)
+axes[0].axes(ylim=(-0.2, 4.5))
+figure.show()
 
 # %%
 # Read the trade-off

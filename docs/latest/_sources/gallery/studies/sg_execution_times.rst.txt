@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**08:13.179** total execution time for 30 files **from gallery/studies**:
+**06:42.781** total execution time for 30 files **from gallery/studies**:
 
 .. container::
 
@@ -33,92 +33,92 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_studies_limit_of_detection.py` (``limit_of_detection.py``)
-     - 02:04.234
+     - 01:38.491
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_concentration_sweep.py` (``concentration_sweep.py``)
-     - 00:57.962
+     - 00:47.041
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_reproduce_rosetta_mix_markers.py` (``reproduce_rosetta_mix_markers.py``)
-     - 00:32.083
+     - 00:27.824
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_trigger_window_bias.py` (``trigger_window_bias.py``)
-     - 00:31.657
+     - 00:25.691
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_collection_geometry.py` (``collection_geometry.py``)
-     - 00:26.203
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_illumination_range.py` (``illumination_range.py``)
-     - 00:25.179
+     - 00:20.845
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_vesicle_gate.py` (``vesicle_gate.py``)
-     - 00:23.056
+     - 00:19.763
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_illumination_range.py` (``illumination_range.py``)
+     - 00:19.614
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_flow_throughput.py` (``flow_throughput.py``)
-     - 00:22.687
+     - 00:18.729
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_label_detection.py` (``label_detection.py``)
-     - 00:17.401
+     - 00:14.223
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_scatter_with_cytek_bead_data.py` (``compare_scatter_with_cytek_bead_data.py``)
-     - 00:16.389
+     - 00:13.763
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_scatter_systems.py` (``compare_scatter_systems.py``)
-     - 00:16.075
+     - 00:12.723
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_brightness_or_concentration.py` (``brightness_or_concentration.py``)
-     - 00:15.112
+     - 00:12.256
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_background_approximation.py` (``background_approximation.py``)
-     - 00:13.771
+     - 00:11.241
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_membrane_response.py` (``membrane_response.py``)
-     - 00:13.296
+     - 00:10.772
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_threshold_sensitivity.py` (``threshold_sensitivity.py``)
-     - 00:10.840
+     - 00:08.731
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_false_dual_positives.py` (``false_dual_positives.py``)
-     - 00:07.960
+     - 00:06.438
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_size_selection.py` (``size_selection.py``)
-     - 00:06.686
+     - 00:05.702
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_match_arrivals_and_export_peaks.py` (``match_arrivals_and_export_peaks.py``)
-     - 00:05.928
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_compare_size_exclusion_cutoffs.py` (``compare_size_exclusion_cutoffs.py``)
-     - 00:05.475
+     - 00:05.184
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_fcs_comparison.py` (``fcs_comparison.py``)
-     - 00:05.413
+     - 00:04.754
      - 0.0
-   * - :ref:`sphx_glr_gallery_studies_bead_equivalent_size.py` (``bead_equivalent_size.py``)
-     - 00:02.855
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_wavelength_comparison.py` (``wavelength_comparison.py``)
-     - 00:02.820
-     - 0.0
-   * - :ref:`sphx_glr_gallery_studies_rare_events.py` (``rare_events.py``)
-     - 00:02.396
+   * - :ref:`sphx_glr_gallery_studies_compare_size_exclusion_cutoffs.py` (``compare_size_exclusion_cutoffs.py``)
+     - 00:04.441
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_laser_intensity_noise.py` (``compare_laser_intensity_noise.py``)
-     - 00:01.874
+     - 00:02.974
      - 0.0
-   * - :ref:`sphx_glr_gallery_studies_measure_fluorescence_gate_loss.py` (``measure_fluorescence_gate_loss.py``)
-     - 00:01.461
+   * - :ref:`sphx_glr_gallery_studies_wavelength_comparison.py` (``wavelength_comparison.py``)
+     - 00:02.283
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_bead_equivalent_size.py` (``bead_equivalent_size.py``)
+     - 00:02.260
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_rare_events.py` (``rare_events.py``)
+     - 00:01.939
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_measure_blank_trigger_rate.py` (``measure_blank_trigger_rate.py``)
-     - 00:01.439
+     - 00:01.234
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_measure_fluorescence_gate_loss.py` (``measure_fluorescence_gate_loss.py``)
+     - 00:01.216
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_compare_analog_filters.py` (``compare_analog_filters.py``)
-     - 00:01.390
+     - 00:01.173
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_map_particle_velocities_in_the_flow_cell.py` (``map_particle_velocities_in_the_flow_cell.py``)
-     - 00:01.188
+     - 00:01.137
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_filter_selection.py` (``filter_selection.py``)
-     - 00:00.213
+     - 00:00.178
      - 0.0
    * - :ref:`sphx_glr_gallery_studies_choose_digitizer_voltage_range.py` (``choose_digitizer_voltage_range.py``)
-     - 00:00.138
+     - 00:00.163
      - 0.0

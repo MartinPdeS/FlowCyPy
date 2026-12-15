@@ -10,7 +10,7 @@ interval. The fitted slope includes position variation and noise. A curved resid
 pattern challenges the square-root approximation.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -79,25 +79,19 @@ prediction = coefficient * x
 # %%
 # Look for systematic deviations from zero rather than relying on a fitted slope alone.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.scatter(x, y, alpha=0.7)
-left.plot(x, prediction, color=colors[1])
-left.set(
+left.series(x, y, mode="markers", opacity=0.7)
+left.series(x, prediction, color=colors[1])
+left.axes(
     title=f"Through-origin fit · J = {coefficient:.3g} √nV",
     xlabel="Inverse square root of median (1/√nV)",
     ylabel="Robust CV",
 )
-right.scatter(signal, y - prediction, alpha=0.7)
-right.axhline(0, ls="--", color=colors[1])
-right.set(
+right.series(signal, y - prediction, mode="markers", opacity=0.7)
+right.reference(axis="y", start=0, color=colors[1], dash="dash")
+right.axes(
     title="Check for systematic structure", xlabel="Median height (nV)", ylabel="Residual · Robust CV"
 )
 
-plt.show()
+figure.show()

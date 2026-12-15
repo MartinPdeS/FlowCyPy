@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Digital processing &#8212; FlowCyPy 1.8.2 documentation</title>
+    <title>Digital processing &#8212; FlowCyPy 1.9.0 documentation</title>
   
   
   
@@ -36,9 +36,10 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=8ab1ff7f" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=41407907" />
     <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=0a4cfd6e" />
-    <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=c53b28a6" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=10b023ef" />
+    <link rel="stylesheet" type="text/css" href="../_static/explorer.css?v=dc23d1a2" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -46,7 +47,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=57d2e109"></script>
+    <script src="../_static/documentation_options.js?v=baecdfc0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +70,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.2" />
+  <meta name="docsearch:version" content="1.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -650,6 +651,12 @@ configuration. Its implementation lives in <code class="docutils literal notrans
 <p>Extract a fixed window around each trigger on trigger_channel. Set threshold to
 a voltage or a symbolic expression. pre_buffer and post_buffer specify sample
 counts around the crossing.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.FixedWindow.resolved_threshold">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">resolved_threshold</span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.FixedWindow.resolved_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Resolved trigger level in volts, or NaN before resolution.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.FixedWindow.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.digital_processing.discriminator.FixedWindow" title="FlowCyPy.digital_processing.discriminator.FixedWindow"><span class="pre">FlowCyPy.digital_processing.discriminator.FixedWindow</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.FixedWindow.run" title="Link to this definition">#</a></dt>
@@ -677,6 +684,12 @@ counts around the crossing.</p>
 <p>Extract variable-length windows while trigger_channel exceeds threshold. Supply
 a voltage or a symbolic expression and use pre_buffer and post_buffer to include
 surrounding samples.</p>
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.DynamicWindow.resolved_threshold">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">resolved_threshold</span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow.resolved_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Resolved trigger level in volts, or NaN before resolution.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.DynamicWindow.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow" title="FlowCyPy.digital_processing.discriminator.DynamicWindow"><span class="pre">FlowCyPy.digital_processing.discriminator.DynamicWindow</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow.run" title="Link to this definition">#</a></dt>
@@ -708,6 +721,18 @@ min_window_duration to control short windows.</p>
 <dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.DoubleThreshold.lower_threshold">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">lower_threshold</span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.lower_threshold" title="Link to this definition">#</a></dt>
 <dd><p>Threshold object storing the symbolic expression and resolved numeric value.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.DoubleThreshold.resolved_lower_threshold">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">resolved_lower_threshold</span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.resolved_lower_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Resolved trigger level in volts, or NaN before resolution.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.digital_processing.discriminator.DoubleThreshold.resolved_upper_threshold">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">resolved_upper_threshold</span></span><a class="headerlink" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.resolved_upper_threshold" title="Link to this definition">#</a></dt>
+<dd><p>Resolved trigger level in volts, or NaN before resolution.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -861,6 +886,7 @@ object.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#discriminators">Discriminators</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#fixed-window">Fixed window</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.FixedWindow"><code class="docutils literal notranslate"><span class="pre">FixedWindow</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.FixedWindow.resolved_threshold"><code class="docutils literal notranslate"><span class="pre">FixedWindow.resolved_threshold</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.FixedWindow.run"><code class="docutils literal notranslate"><span class="pre">FixedWindow.run()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.FixedWindow.threshold"><code class="docutils literal notranslate"><span class="pre">FixedWindow.threshold</span></code></a></li>
 </ul>
@@ -869,6 +895,7 @@ object.</p>
 </li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#dynamic-window">Dynamic window</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow"><code class="docutils literal notranslate"><span class="pre">DynamicWindow</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow.resolved_threshold"><code class="docutils literal notranslate"><span class="pre">DynamicWindow.resolved_threshold</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow.run"><code class="docutils literal notranslate"><span class="pre">DynamicWindow.run()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DynamicWindow.threshold"><code class="docutils literal notranslate"><span class="pre">DynamicWindow.threshold</span></code></a></li>
 </ul>
@@ -878,6 +905,8 @@ object.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#double-threshold">Double threshold</a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.lower_threshold"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold.lower_threshold</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.resolved_lower_threshold"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold.resolved_lower_threshold</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.resolved_upper_threshold"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold.resolved_upper_threshold</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.run"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold.run()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.set_debounce_enabled"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold.set_debounce_enabled()</span></code></a></li>
 <li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.digital_processing.discriminator.DoubleThreshold.set_min_window_duration"><code class="docutils literal notranslate"><span class="pre">DoubleThreshold.set_min_window_duration()</span></code></a></li>

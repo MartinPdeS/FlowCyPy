@@ -32,7 +32,7 @@ subtracting twice the shell thickness.
 .. code-block:: Python
 
 
-    import matplotlib.pyplot as plt
+    from FlowCyPy.plotting import panels, COLORS as colors
     import numpy as np
     from FlowCyPy.units import ureg
     from FlowCyPy.systems.bd import facs_canto
@@ -100,24 +100,20 @@ subtracting twice the shell thickness.
 
 Compute the outer diameter by hand and verify the equal-index case.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-103
+.. GENERATED FROM PYTHON SOURCE LINES 71-98
 
 .. code-block:: Python
 
 
-    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-    colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-    for panel in figure.axes:
-        panel.set_prop_cycle(color=colors)
-        panel.set_axisbelow(True)
-        panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-        panel.spines[["top", "right"]].set_visible(False)
+    figure, (left, right) = panels(rows=1, columns=2)
 
     for radius, color in [(50, colors[1]), (45, colors[0])]:
-        left.add_patch(plt.Circle((0, 0), radius, color=color))
-    left.annotate("90 nm core", xy=(0, 0), color="white", ha="center", weight="bold")
-    left.annotate("5 nm shell", xy=(33, 34), xytext=(0, 59), arrowprops={"arrowstyle": "->"})
-    left.set(
+        left.shape(
+            type="circle", x0=-radius, x1=radius, y0=-radius, y1=radius, fillcolor=color, line_width=0
+        )
+    left.note(x=0, y=0, text="90 nm core", font_color="white")
+    left.note(x=33, y=34, text="5 nm shell", showarrow=True, ay=-40, ax=0)
+    left.axes(
         aspect="equal",
         xlim=(-65, 65),
         ylim=(-60, 70),
@@ -125,24 +121,29 @@ Compute the outer diameter by hand and verify the equal-index case.
         ylabel="Position (nm)",
         title="100 nm outer diameter",
     )
-    right.plot(sizes, uniform, label="Uniform · 1.39")
-    right.plot(sizes, coated, label="Shell · 1.46")
-    right.set(
+    right.series(sizes, uniform, name="Uniform · 1.39")
+    right.series(sizes, coated, name="Shell · 1.46")
+    right.axes(
         yscale="log",
         xlabel="Outer diameter (nm)",
         ylabel="Collected power (pW)",
         title="Matched outer dimensions",
     )
-    right.legend(frameon=False)
 
-    plt.show()
-
+    figure.show()
 
 
-.. image-sg:: /gallery/tutorials/images/sphx_glr_coated_particles_001.png
-   :alt: 100 nm outer diameter, Matched outer dimensions
-   :srcset: /gallery/tutorials/images/sphx_glr_coated_particles_001.png
-   :class: sphx-glr-single-img
+
+.. only:: html
+
+   .. raw:: html
+
+      <div style="height:460px; width:100%;">                            <div id="sphx_glr_coated_particles_001" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("sphx_glr_coated_particles_001")) {                    Plotly.newPlot(                        "sphx_glr_coated_particles_001",                        [{"legendgroup":"Uniform \u00b7 1.39","line":{"color":"#007d79","dash":"solid","shape":"linear","width":2},"marker":{"color":"#007d79","size":6,"symbol":"circle"},"mode":"lines","name":"Uniform \u00b7 1.39","opacity":1,"showlegend":true,"x":{"dtype":"f8","bdata":"AAAAAAAATkAAAAAAAABPQAAAAAAAAFBAAAAAAACAUEAAAAAAAABRQAAAAAAAgFFAAAAAAAAAUkAAAAAAAIBSQAAAAAAAAFNAAAAAAACAU0AAAAAAAABUQAAAAAAAgFRAAAAAAAAAVUAAAAAAAIBVQAAAAAAAAFZAAAAAAACAVkAAAAAAAABXQAAAAAAAgFdAAAAAAAAAWEAAAAAAAIBYQAAAAAAAAFlAAAAAAACAWUAAAAAAAABaQAAAAAAAgFpAAAAAAAAAW0AAAAAAAIBbQAAAAAAAAFxAAAAAAACAXEAAAAAAAABdQAAAAAAAgF1AAAAAAAAAXkAAAAAAAIBeQAAAAAAAAF9AAAAAAACAX0AAAAAAAABgQAAAAAAAQGBAAAAAAACAYEAAAAAAAMBgQAAAAAAAAGFAAAAAAABAYUAAAAAAAIBhQAAAAAAAwGFAAAAAAAAAYkAAAAAAAEBiQAAAAAAAgGJAAAAAAADAYkAAAAAAAABjQAAAAAAAQGNAAAAAAACAY0AAAAAAAMBjQAAAAAAAAGRAAAAAAABAZEAAAAAAAIBkQAAAAAAAwGRAAAAAAAAAZUAAAAAAAEBlQAAAAAAAgGVAAAAAAADAZUAAAAAAAABmQAAAAAAAQGZAAAAAAACAZkAAAAAAAMBmQAAAAAAAAGdAAAAAAABAZ0AAAAAAAIBnQAAAAAAAwGdAAAAAAAAAaEAAAAAAAEBoQAAAAAAAgGhAAAAAAADAaEAAAAAAAABpQA=="},"xaxis":"x2","y":{"dtype":"f8","bdata":"rppVG8JWyj96zWqv7ArQP4U4s77Sa9M\u002fPINaSLdf1z8Y1dlN\u002f\u002fnbPyijNd\u002f2p+A\u002fou9NqWC84z8vdPOj6UbnP2h63XxbVes\u002fXpSMKq327z9VYvXIiZ3yP891F0sJmvU\u002fEoq0SEf6+D9jpQoab8j8P\u002fvEgzK3hwBAR3vQOH\u002ftAkDXpZ7X1psFQGSqMrV0mQhAz9IA2YPtC0Arc7m1qJ8PQJMkOSUD3BFAbh9TraEfFEBRFGjeR58WQB+4uN\u002fUXxlA5PQx0nFmHEDKzDKZlLgfQCZlN1cBriFAzeR6AGqrI0A3i7nvutclQA3l3\u002fZWNihAF0L3ks7KKkCzaYBy4ZgtQIdJ4ABAUjBARZmRfub4MUDKJeyEj8IzQKvkbSqBsTVA\u002f51LHB3IN0Apsal04Qg6QNSXWZRpdjxA\u002fpA6AG8TP0BLsy4hZfFAQPMmhue5c0JAgVfsdkISREBccGhTnM5FQNX0\u002f1l2qkdAp0+sO5GnSUDERJb6v8dLQMOcpmnoDE5AKCc914E8UED8huNiD4dRQEPAHYUt51JA+SXyXvddVEDciQ7LkuxVQF7iCKUwlFdAZe3oEQ1WWUDSBfrJbzNbQPm\u002f4mOsLV1ApwL+oCJGX0AsunddH79gQDJ7Ndm862FAM3iSz6wpY0AFam8AuXlkQOKZwAiy3GVAvy8ZjG9TZ0ABLKte0N5oQGRKsa+6f2pAQfY2NBw3bECTZzFS6gVuQPH620si7W9AhG6kteT2cEDMIwuXdgRyQA=="},"yaxis":"y2","type":"scatter"},{"legendgroup":"Shell \u00b7 1.46","line":{"color":"#c55520","dash":"solid","shape":"linear","width":2},"marker":{"color":"#c55520","size":6,"symbol":"circle"},"mode":"lines","name":"Shell \u00b7 1.46","opacity":1,"showlegend":true,"x":{"dtype":"f8","bdata":"AAAAAAAATkAAAAAAAABPQAAAAAAAAFBAAAAAAACAUEAAAAAAAABRQAAAAAAAgFFAAAAAAAAAUkAAAAAAAIBSQAAAAAAAAFNAAAAAAACAU0AAAAAAAABUQAAAAAAAgFRAAAAAAAAAVUAAAAAAAIBVQAAAAAAAAFZAAAAAAACAVkAAAAAAAABXQAAAAAAAgFdAAAAAAAAAWEAAAAAAAIBYQAAAAAAAAFlAAAAAAACAWUAAAAAAAABaQAAAAAAAgFpAAAAAAAAAW0AAAAAAAIBbQAAAAAAAAFxAAAAAAACAXEAAAAAAAABdQAAAAAAAgF1AAAAAAAAAXkAAAAAAAIBeQAAAAAAAAF9AAAAAAACAX0AAAAAAAABgQAAAAAAAQGBAAAAAAACAYEAAAAAAAMBgQAAAAAAAAGFAAAAAAABAYUAAAAAAAIBhQAAAAAAAwGFAAAAAAAAAYkAAAAAAAEBiQAAAAAAAgGJAAAAAAADAYkAAAAAAAABjQAAAAAAAQGNAAAAAAACAY0AAAAAAAMBjQAAAAAAAAGRAAAAAAABAZEAAAAAAAIBkQAAAAAAAwGRAAAAAAAAAZUAAAAAAAEBlQAAAAAAAgGVAAAAAAADAZUAAAAAAAABmQAAAAAAAQGZAAAAAAACAZkAAAAAAAMBmQAAAAAAAAGdAAAAAAABAZ0AAAAAAAIBnQAAAAAAAwGdAAAAAAAAAaEAAAAAAAEBoQAAAAAAAgGhAAAAAAADAaEAAAAAAAABpQA=="},"xaxis":"x2","y":{"dtype":"f8","bdata":"budhUB0Z3T\u002f\u002fsF3Y32rhP6c11y+rvOQ\u002f4ISJPdyP6D\u002fKxNp9k\u002fPsP6YF4bEb\u002fPA\u002fOAm45cLX8z9fqWDqUhb3P34P1REdwvo\u002fTfxlwjnm\u002fj8J8Bn9SMcBQKzmeoH0YwRAZC2bKvNPB0CZXh3Vj5IKQHXv652RMw5AOx9jjKAdEUDQZ5PONlkTQGg2o1Q50RVAwzqHrZ6KGEAgZG7\u002fqIobQEO9Btro1h5AaFfUCaA6IUC0KrtY8jUjQPOPQ+2xYCVADXcha1K+J0AknQ0LdlIqQEQbbiXvIC1A\u002fdR24eAWMEDWApWZkr4xQJip09TCiTNAYOyd8MJ6NUCTIhZjAJQ3QKG1mpMF2DlAq0HitnpJPEAWP9GuJus+QMF5Fvf330BAe0QosG5lQkAr1oSqiwdEQKg9YTj0x0VACAOPUF+oR0Da+BULlqpJQCowKyB00EtAOpWVaegbTkD3u0ezekdQQBFNGeHYlVFATzw9biT6UkB0DvOqfXVUQLYs4M4PCVZAQSCJQRG2V0DsRSDkw31ZQAp8qFx1YVtAaIdoYn9iXUC8w6kLSIJfQCRRXQ4h4WBAwJkVrPYRYkCm1xtoa1RjQJY8qZxMqWRAtF3enm4RZkDEIw3prI1nQDlvdUXqHmlA3lto+RDGakD90cTwEoRsQBUCv+npWW5AaqFx0EskcEB56qH+kihxQOoRYJ5TOnJA26IpEBtac0DWaSsMe4h0QH9QU7gJxnVAH7ZIvmETd0BqOkFhInF4QA=="},"yaxis":"y2","type":"scatter"}],                        {"annotations":[{"font":{"color":"white"},"showarrow":false,"text":"90 nm core","x":0,"xref":"x","y":0,"yref":"y"},{"ax":0,"ay":-40,"showarrow":true,"text":"5 nm shell","x":33,"xref":"x","y":34,"yref":"y"},{"showarrow":false,"text":"\u003cb\u003e100 nm outer diameter\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"\u003cb\u003eMatched outer dimensions\u003c\u002fb\u003e","x":0.5,"xref":"x2 domain","y":1.02,"yanchor":"bottom","yref":"y2 domain"}],"colorway":["#007d79","#c55520","#3458ae","#9c4680","#64748b","#805718","#6a43b0"],"font":{"color":"#183957","family":"Arial, sans-serif","size":13},"height":460,"hoverlabel":{"namelength":-1},"hovermode":"closest","legend":{"font":{"size":11},"orientation":"h","y":-0.2,"yanchor":"top"},"margin":{"b":55,"l":50,"r":30,"t":45},"shapes":[{"fillcolor":"#c55520","line":{"width":0},"type":"circle","x0":-50,"x1":50,"xref":"x","y0":-50,"y1":50,"yref":"y"},{"fillcolor":"#007d79","line":{"width":0},"type":"circle","x0":-45,"x1":45,"xref":"x","y0":-45,"y1":45,"yref":"y"}],"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","automargin":true,"domain":[0.0,0.43],"gridcolor":"#e2e9ef","range":[-65,65],"title":{"text":"Position (nm)"},"zerolinecolor":"#c8d6df"},"yaxis":{"anchor":"x","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","range":[-60,70],"scaleanchor":"x","scaleratio":1,"title":{"text":"Position (nm)"},"zerolinecolor":"#c8d6df"},"xaxis2":{"anchor":"y2","automargin":true,"domain":[0.5700000000000001,1.0],"gridcolor":"#e2e9ef","title":{"text":"Outer diameter (nm)"},"zerolinecolor":"#c8d6df"},"yaxis2":{"anchor":"x2","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"Collected power (pW)"},"type":"log","zerolinecolor":"#c8d6df"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+
+.. only:: not html
+
+   .. image:: images/sphx_glr_coated_particles_001.png
+
 
 
 
@@ -151,7 +152,7 @@ Compute the outer diameter by hand and verify the equal-index case.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.851 seconds)
+   **Total running time of the script:** (0 minutes 2.257 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_coated_particles.py:

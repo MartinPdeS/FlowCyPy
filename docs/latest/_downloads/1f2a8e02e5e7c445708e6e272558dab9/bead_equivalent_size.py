@@ -9,7 +9,7 @@ The dotted line is the signal of a 120 nm low-index sphere. This optical calibra
 neglects electronic noise and masks values outside the first increasing branch.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
@@ -71,25 +71,23 @@ print("Outside calibration", np.count_nonzero(~np.isfinite(equivalent)))
 # Quantify material-dependent bias. Mark ambiguous or out-of-range inversions instead of
 # extrapolating.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.semilogy(sizes, reference, label="Index 1.59")
-left.semilogy(sizes, low_index, label="Index 1.39")
-left.axhline(low_index[90], ls=":", color=colors[4])
-left.set(title="Same detector · 488 nm", xlabel="True diameter (nm)", ylabel="Side scatter (pW)")
-left.legend(frameon=False)
-right.plot(sizes, equivalent - sizes)
-right.axhline(0, color=colors[4], ls="--")
-right.set(
+left.axes(yscale="log")
+left.series(sizes, reference, name="Index 1.59")
+left.axes(yscale="log")
+left.series(sizes, low_index, name="Index 1.39")
+left.reference(axis="y", start=low_index[90], color=colors[4], dash="dot")
+left.axes(title="Same detector · 488 nm", xlabel="True diameter (nm)", ylabel="Side scatter (pW)")
+right.series(
+    sizes,
+    equivalent - sizes,
+)
+right.reference(axis="y", start=0, color=colors[4], dash="dash")
+right.axes(
     title="Lower-index sample",
     xlabel="True diameter (nm)",
     ylabel="Bead-equivalent minus true size (nm)",
 )
 
-plt.show()
+figure.show()

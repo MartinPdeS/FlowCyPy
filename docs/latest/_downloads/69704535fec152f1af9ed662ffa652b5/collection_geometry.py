@@ -11,7 +11,8 @@ background electrons and a 1 µs exposure. The same evaluation set selects the
 displayed extremes.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
@@ -86,16 +87,10 @@ for i, aperture in enumerate(apertures):
 # %%
 # The extremes include sampling variation. Validate a chosen angle on another run.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-mesh = left.imshow(scores, origin="lower", aspect="auto", cmap="viridis")
-left.set(
+mesh = left.add(go.Heatmap(z=np.asarray(scores), colorscale="viridis", showscale=True))
+left.axes(
     xticks=range(len(angles)),
     xticklabels=angles,
     yticks=range(len(apertures)),
@@ -104,23 +99,22 @@ left.set(
     ylabel="Numerical aperture",
     title="Target acceptance (%)",
 )
-figure.colorbar(mesh, ax=left)
 for color, index in enumerate([scores.argmax(), scores.argmin()]):
     i, j = np.unravel_index(index, scores.shape)
     counts, cutoff = responses[i, j]
     for k, style in enumerate(["--", "-"]):
-        right.ecdf(
-            counts[:, k] / cutoff,
-            ls=style,
+        right.series(
+            np.sort(counts[:, k] / cutoff),
+            np.arange(1, len(counts[:, k] / cutoff) + 1) / len(counts[:, k] / cutoff),
+            name=f"{angles[j]}° · NA {apertures[i]}" if k else None,
             color=colors[color],
-            label=f"{angles[j]}° · NA {apertures[i]}" if k else None,
+            shape="hv",
         )
-right.axvline(1, color="0.4", lw=1)
-right.set(
+right.reference(axis="x", start=1, color="#596273", width=1)
+right.axes(
     xlabel="Photoelectrons / cutoff",
     ylabel="Cumulative fraction",
     title="Target (solid) and control (dashed)",
 )
-right.legend(frameon=False)
 
-plt.show()
+figure.show()

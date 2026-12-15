@@ -8,7 +8,9 @@ The voltage samples and noise realization stay fixed. Only the trigger setting
 changes.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+import plotly.graph_objects as go
+import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
@@ -88,27 +90,30 @@ time = signal["Time"].m_as("us")
 # Read the two strips on the same time scale. A crossing can shift the start of a window
 # as well as remove it.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(time[time < 120], signal["forward"].m_as("nV")[time < 120], color=colors[4], lw=1)
+left.series(time[time < 120], signal["forward"].m_as("nV")[time < 120], color=colors[4], width=1)
 for row, threshold in enumerate([0.33, 0.5]):
     result = process(acquisition=acquisition, threshold=threshold)
     digital = result.signal.digital
     intervals = digital.groupby(level="SegmentID").Time.agg(["min", "max"])
     start = (intervals["min"].to_numpy() * digital.attrs["units"]["Time"]).m_as("us")
     end = (intervals["max"].to_numpy() * digital.attrs["units"]["Time"]).m_as("us")
-    left.axhline(threshold, color=colors[row], ls="--", label=f"{threshold} nV")
-    right.broken_barh(list(zip(start, end - start)), (row - 0.22, 0.44), facecolors=colors[row])
+    left.reference(axis="y", start=threshold, color=colors[row], dash="dash", name=f"{threshold} nV")
+    right.add(
+        go.Bar(
+            x=end - start,
+            base=start,
+            y=np.full(len(start), row),
+            width=0.44,
+            orientation="h",
+            marker_color=colors[row],
+            showlegend=False,
+        )
+    )
     print(threshold, len(start), "windows over 2 ms")
-left.set(xlabel="Time (µs)", ylabel="Signal (nV)", title="One acquisition", xlim=(0, 120))
-left.legend(frameon=False)
-right.set(
+left.axes(xlabel="Time (µs)", ylabel="Signal (nV)", title="One acquisition", xlim=(0, 120))
+right.axes(
     xlabel="Time (µs)",
     yticks=[0, 1],
     yticklabels=["0.33 nV", "0.50 nV"],
@@ -117,4 +122,4 @@ right.set(
     ylim=(-0.6, 1.6),
 )
 
-plt.show()
+figure.show()

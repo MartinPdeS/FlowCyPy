@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Change the trigger without repeating the simulation &#8212; FlowCyPy 1.9.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=1ada29a2" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=41407907" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/homepage.css?v=10b023ef" />
+    <link rel="stylesheet" type="text/css" href="../../_static/explorer.css?v=dc23d1a2" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/flowcypy-plotly.min.js"></script>
+    <script src="../../_static/documentation_options.js?v=baecdfc0"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script defer="defer" src="../../_static/flowcypy-figures.js?v=79ba7b56"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'gallery/recipes/replay_thresholds';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+    <link rel="next" title="Reuse a sphere response table" href="reuse_response_table.html" />
+    <link rel="prev" title="Mix a platelet preset with cellular debris" href="platelets_and_debris.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="1.9.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="FlowCyPy logo"/>
+    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="FlowCyPy logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="Section Navigation">
+  <p class="bd-links__title">
+    
+    <a href="../../examples.html">Examples</a>
+    
+  </p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials/index.html">Examples: Tutorials</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/beam_position.html">Place a laser at the interrogation point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Does a scatter cluster correspond to a real population?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/coated_particles.html">Describe a particle with a core and shell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_gate.html">Draw and evaluate your first gate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/focused_flow.html">Follow particles through the flow cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/index_contrast.html">Specify particle and medium indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/mixture_proportions.html">Build a mixture with known proportions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_features.html">Measure peak height, area and width</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/read_a_run.html">Read the three tables in a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/sample_volume.html">Choose physical units and a sample volume</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/serial_dilution.html">Prepare a serial dilution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/size_spread.html">Create a distribution of particle diameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/trigger_from_blank.html">Set a trigger from a blank</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Examples: Recipes</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="baseline_drift.html">Recover a drifting baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_peak_locators.html">Compare peak locators on identical samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="filter_bandwidth.html">Choose a low-pass bandwidth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="import_emission_spectrum.html">Import an emission spectrum from CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="independent_batches.html">Pool independent acquisition batches</a></li>
+<li class="toctree-l2"><a class="reference internal" href="inspect_fcs.html">Inspect measured peaks after FCS conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="label_density.html">Compare surface and volume labeling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="label_variability.html">Separate labeling variability from detector noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="paired_detectors.html">Reuse one set of arrivals for several detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="peak_rank_pairing.html">Do not pair unrelated peaks across channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="platelets_and_debris.html">Mix a platelet preset with cellular debris</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Change the trigger without repeating the simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="reuse_response_table.html">Reuse a sphere response table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="save_parameter_sweep.html">Export a reproducible parameter sweep</a></li>
+<li class="toctree-l2"><a class="reference internal" href="stock_counts.html">Check a stock concentration before acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timing_tolerance.html">Choose a timing tolerance from isolated beads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="truncate_a_population.html">Compare a truncated sample with its parent</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../studies/index.html">Examples: Studies</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../studies/background_approximation.html">When is an unresolved background a good approximation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/collection_geometry.html">Which collection angles separate two populations best?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/concentration_sweep.html">When does doubling the concentration stop doubling the count?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/filter_selection.html">Which emission filter gives the cleanest separation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/flow_throughput.html">How does sample flow affect throughput and precision?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/illumination_range.html">How much laser power is enough?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/limit_of_detection.html">Which particles disappear below the trigger?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/map_particle_velocities_in_the_flow_cell.html">Map particle velocities across a focused flow cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/rare_events.html">How long must I acquire to see a rare population?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/vesicle_gate.html">What is actually inside my EV gate?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../validation/index.html">Examples: Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../validation/adc_convergence.html">Verify time sampling and digitization convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/assignment_oracle.html">Verify one-to-one matching in ambiguous windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/background_variance.html">Check shot-noise scaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/conditional_distribution.html">Check the sampled diameter distribution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/interpolation_error.html">Check interpolation between response-table nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">Test the J estimate across illumination powers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">Test the K estimate across bead sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/linear_power.html">Test power scaling in a linear model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/unit_invariance.html">Verify unit invariance</a></li>
+</ul>
+</details></li>
+</ul></div>
+  
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../../examples.html" class="nav-link">Examples</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Examples: Recipes</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Change the trigger without repeating the simulation</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  
+  
+  
+  <nav class="fc-trail" aria-label="Example location">
+  <a href="../../examples.html#explore">Examples</a> /
+  <a href="../../examples.html?topic=Triggering%20%26%20peak%20detection#explore">Triggering &amp; peak detection</a>
+  
+</nav><div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="#sphx-glr-download-gallery-recipes-replay-thresholds-py"><span class="std std-ref">Go to the end</span></a>
+to download the full example code.</p>
+</div>
+<section class="sphx-glr-example-title" id="change-the-trigger-without-repeating-the-simulation">
+<span id="sphx-glr-gallery-recipes-replay-thresholds-py"></span><h1>Change the trigger without repeating the simulation<a class="headerlink" href="#change-the-trigger-without-repeating-the-simulation" title="Link to this heading">#</a></h1>
+<p>Acquire once and reprocess the same waveform with two discriminators.</p>
+<p>The voltage samples and noise realization stay fixed. Only the trigger setting
+changes.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">panels</span><span class="p">,</span> <span class="n">COLORS</span> <span class="k">as</span> <span class="n">colors</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">plotly</span><span class="nn">.</span><span class="nn">graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">systems</span><span class="nn">.</span><span class="nn">bd</span><span class="w"> </span><span class="kn">import</span> <span class="n">facs_canto</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">samples</span><span class="nn">.</span><span class="nn">beads</span><span class="w"> </span><span class="kn">import</span> <span class="n">microbeads</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">digital_processing</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">,</span> <span class="n">discriminator</span><span class="p">,</span> <span class="n">peak_locator</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">acquire</span><span class="p">(</span><span class="w">
+</span>    <span class="o">*</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="mf">1.39</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">1e7</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">noise</span><span class="o">=</span><span class="kc">True</span><span class="w">
+</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Simulate a raw waveform for identical spheres.
+
+    Parameters
+    ----------
+    diameter, index, density : float
+        Diameter in nm, particle index and concentration in particles/mL.
+    duration, seed : int
+        Duration in ms and random seed.
+    power, background : float
+        Laser power in mW and background in nW.
+    noise : bool
+        Include shot noise.
+
+    Returns
+    -------
+    RunRecord
+        Unfiltered acquisition with the laser intensity noise disabled.
+    &quot;&quot;&quot;</span><span class="w">
+</span>    <span class="n">instrument</span> <span class="o">=</span> <span class="n">facs_canto</span><span class="p">(</span><span class="w">
+</span>        <span class="n">optical_power</span><span class="o">=</span><span class="n">power</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mW</span><span class="p">,</span><span class="w">
+</span>        <span class="n">background_power</span><span class="o">=</span><span class="n">background</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nW</span><span class="p">,</span><span class="w">
+</span>        <span class="n">include_rin_noise</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>        <span class="n">include_shot_noise</span><span class="o">=</span><span class="n">noise</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">instrument</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">analog_processing</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span>    <span class="n">sample</span> <span class="o">=</span> <span class="n">microbeads</span><span class="p">(</span><span class="w">
+</span>        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Beads</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">diameter</span><span class="o">=</span><span class="n">diameter</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nm</span><span class="p">,</span><span class="w">
+</span>        <span class="n">refractive_index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span><span class="w">
+</span>        <span class="n">concentration</span><span class="o">=</span><span class="n">density</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">particle</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mL</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">instrument</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span><span class="w">
+</span>    <span class="k">return</span> <span class="n">instrument</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="n">duration</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">ms</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">acquisition</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.351</span><span class="p">,</span> <span class="n">post</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Trigger on forward voltage and report one maximum per channel.
+
+    Parameters
+    ----------
+    acquisition : RunRecord
+        Raw signal sampled at 10 MHz.
+    threshold, post : float, int
+        Absolute threshold in nV and samples after crossing.
+
+    Returns
+    -------
+    RunRecord
+        Processed acquisition including digital segments.
+    &quot;&quot;&quot;</span><span class="w">
+</span>    <span class="n">trigger</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-digital_processing-discriminator sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.discriminator.FixedWindow" title="FlowCyPy.digital_processing.discriminator.FixedWindow"><span class="n">discriminator</span><span class="o">.</span><span class="n">FixedWindow</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">trigger_channel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">forward</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nV</span><span class="p">,</span><span class="w">
+</span>        <span class="n">pre_buffer</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="w">
+</span>        <span class="n">post_buffer</span><span class="o">=</span><span class="n">post</span><span class="p">,</span><span class="w">
+</span>        <span class="n">max_triggers</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">locator</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-digital_processing-peak_locator sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.peak_locator.GlobalPeakLocator" title="FlowCyPy.digital_processing.peak_locator.GlobalPeakLocator"><span class="n">peak_locator</span><span class="o">.</span><span class="n">GlobalPeakLocator</span></a><span class="p">(</span><span class="n">compute_width</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span>    <span class="n">processing</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">(</span><span class="n">discriminator</span><span class="o">=</span><span class="n">trigger</span><span class="p">,</span> <span class="n">peak_locator</span><span class="o">=</span><span class="n">locator</span><span class="p">)</span><span class="w">
+</span>    <span class="k">return</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">digital_processing</span><span class="o">=</span><span class="n">processing</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="n">acquisition</span> <span class="o">=</span> <span class="n">acquire</span><span class="p">(</span><span class="n">diameter</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">1e8</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="w">
+</span><span class="n">signal</span> <span class="o">=</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="w">
+</span><span class="n">time</span> <span class="o">=</span> <span class="n">signal</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">us</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<p>Read the two strips on the same time scale. A crossing can shift the start of a window
+as well as remove it.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">figure</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">panels</span><span class="p">(</span><span class="n">rows</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">left</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="n">time</span><span class="p">[</span><span class="n">time</span> <span class="o">&lt;</span> <span class="mi">120</span><span class="p">]</span><span class="p">,</span> <span class="n">signal</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">forward</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nV</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">[</span><span class="n">time</span> <span class="o">&lt;</span> <span class="mi">120</span><span class="p">]</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">row</span><span class="p">,</span> <span class="n">threshold</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="p">[</span><span class="mf">0.33</span><span class="p">,</span> <span class="mf">0.5</span><span class="p">]</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">result</span> <span class="o">=</span> <span class="n">process</span><span class="p">(</span><span class="n">acquisition</span><span class="o">=</span><span class="n">acquisition</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">)</span><span class="w">
+</span>    <span class="n">digital</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">digital</span><span class="w">
+</span>    <span class="n">intervals</span> <span class="o">=</span> <span class="n">digital</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="n">level</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SegmentID</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">Time</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">min</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">max</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span>    <span class="n">start</span> <span class="o">=</span> <span class="p">(</span><span class="n">intervals</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">min</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="p">)</span> <span class="o">*</span> <span class="n">digital</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">units</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">us</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">end</span> <span class="o">=</span> <span class="p">(</span><span class="n">intervals</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">max</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="p">)</span> <span class="o">*</span> <span class="n">digital</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">units</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">us</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">left</span><span class="o">.</span><span class="n">reference</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">y</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">threshold</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">row</span><span class="p">]</span><span class="p">,</span> <span class="n">dash</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">dash</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">threshold</span><span class="si">}</span><span class="s2"> nV</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">right</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="w">
+</span>        <span class="n">go</span><span class="o">.</span><span class="n">Bar</span><span class="p">(</span><span class="w">
+</span>            <span class="n">x</span><span class="o">=</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">,</span><span class="w">
+</span>            <span class="n">base</span><span class="o">=</span><span class="n">start</span><span class="p">,</span><span class="w">
+</span>            <span class="n">y</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">start</span><span class="p">)</span><span class="p">,</span> <span class="n">row</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>            <span class="n">width</span><span class="o">=</span><span class="mf">0.44</span><span class="p">,</span><span class="w">
+</span>            <span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">h</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>            <span class="n">marker_color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="n">row</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="n">showlegend</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>        <span class="p">)</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="nb">print</span><span class="p">(</span><span class="n">threshold</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">start</span><span class="p">)</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">windows over 2 ms</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">left</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Time (µs)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Signal (nV)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">One acquisition</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="n">right</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="w">
+</span>    <span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Time (µs)</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">yticks</span><span class="o">=</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>    <span class="n">yticklabels</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">0.33 nV</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">0.50 nV</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Retained intervals</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">xlim</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">120</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.6</span><span class="p">,</span> <span class="mf">1.6</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">figure</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div style="height:460px; width:100%;">                            <div id="sphx_glr_replay_thresholds_001" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("sphx_glr_replay_thresholds_001")) {                    Plotly.newPlot(                        "sphx_glr_replay_thresholds_001",                        [{"line":{"color":"#64748b","dash":"solid","shape":"linear","width":1},"marker":{"color":"#64748b","size":6,"symbol":"circle"},"mode":"lines","opacity":1,"showlegend":false,"x":{"dtype":"f8","bdata":"AAAAAAAAAACZmZmZmZm5P5mZmZmZmck\u002fMzMzMzMz0z+ZmZmZmZnZPwAAAAAAAOA\u002fMzMzMzMz4z9mZmZmZmbmP5mZmZmZmek\u002fzMzMzMzM7D8AAAAAAADwP5qZmZmZmfE\u002fMzMzMzMz8z\u002fNzMzMzMz0P2ZmZmZmZvY\u002fAAAAAAAA+D+ZmZmZmZn5PzMzMzMzM\u002fs\u002fzMzMzMzM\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\u002fQJmZmZmZGT9AMzMzMzMzP0DNzMzMzEw\u002fQGZmZmZmZj9AAAAAAACAP0CamZmZmZk\u002fQDMzMzMzsz9AzczMzMzMP0BnZmZmZuY\u002fQAAAAAAAAEBAzczMzMwMQECZmZmZmRlAQGZmZmZmJkBAMzMzMzMzQEAAAAAAAEBAQM3MzMzMTEBAmpmZmZlZQEBmZmZmZmZAQDMzMzMzc0BAAAAAAACAQEDNzMzMzIxAQJqZmZmZmUBAZ2ZmZmamQEAzMzMzM7NAQAAAAAAAwEBAzMzMzMzMQECZmZmZmdlAQGdmZmZm5kBAMzMzMzPzQEAAAAAAAABBQM3MzMzMDEFAmZmZmZkZQUBmZmZmZiZBQDQzMzMzM0FAAAAAAABAQUDNzMzMzExBQJqZmZmZWUFAZmZmZmZmQUAzMzMzM3NBQAAAAAAAgEFAzczMzMyMQUCamZmZmZlBQGZmZmZmpkFAMzMzMzOzQUAAAAAAAMBBQM3MzMzMzEFAmpmZmZnZQUBnZmZmZuZBQDMzMzMz80FAAAAAAAAAQkDNzMzMzAxCQJmZmZmZGUJAZ2ZmZmYmQkAzMzMzMzNCQAAAAAAAQEJAzczMzMxMQkCZmZmZmVlCQGZmZmZmZkJANDMzMzNzQkAAAAAAAIBCQM3MzMzMjEJAmpmZmZmZQkBmZmZmZqZCQDMzMzMzs0JAAAAAAADAQkDNzMzMzMxCQJqZmZmZ2UJAZmZmZmbmQkAzMzMzM\u002fNCQAAAAAAAAENAzMzMzMwMQ0CamZmZmRlDQGdmZmZmJkNAMzMzMzMzQ0AAAAAAAEBDQM3MzMzMTENAmZmZmZlZQ0BnZmZmZmZDQDMzMzMzc0NAAAAAAACAQ0DNzMzMzIxDQJmZmZmZmUNAZmZmZmamQ0A0MzMzM7NDQAAAAAAAwENAzczMzMzMQ0CamZmZmdlDQGZmZmZm5kNAMzMzMzPzQ0AAAAAAAABEQM3MzMzMDERAmpmZmZkZREBmZmZmZiZEQDMzMzMzM0RAAAAAAABAREDMzMzMzExEQJqZmZmZWURAZ2ZmZmZmREAzMzMzM3NEQAAAAAAAgERAzczMzMyMRECZmZmZmZlEQGdmZmZmpkRAMzMzMzOzREAAAAAAAMBEQM3MzMzMzERAmZmZmZnZREBmZmZmZuZEQDMzMzMz80RAAAAAAAAARUDNzMzMzAxFQJqZmZmZGUVAZmZmZmYmRUAzMzMzMzNFQAAAAAAAQEVAzczMzMxMRUCamZmZmVlFQGZmZmZmZkVAMzMzMzNzRUAAAAAAAIBFQMzMzMzMjEVAmpmZmZmZRUBnZmZmZqZFQDMzMzMzs0VAAAAAAADARUDNzMzMzMxFQJmZmZmZ2UVAZ2ZmZmbmRUA0MzMzM\u002fNFQAAAAAAAAEZAzczMzMwMRkCZmZmZmRlGQGZmZmZmJkZAMzMzMzMzRkAAAAAAAEBGQM3MzMzMTEZAmpmZmZlZRkBmZmZmZmZGQDMzMzMzc0ZAAAAAAACARkDNzMzMzIxGQJqZmZmZmUZAZ2ZmZmamRkAzMzMzM7NGQAAAAAAAwEZAzMzMzMzMRkCamZmZmdlGQGdmZmZm5kZAMzMzMzPzRkAAAAAAAABHQM3MzMzMDEdAmZmZmZkZR0BmZmZmZiZHQDQzMzMzM0dAAAAAAABAR0DNzMzMzExHQJmZmZmZWUdAZmZmZmZmR0AzMzMzM3NHQAAAAAAAgEdAzczMzMyMR0CamZmZmZlHQGZmZmZmpkdAMzMzMzOzR0AAAAAAAMBHQM3MzMzMzEdAmpmZmZnZR0BnZmZmZuZHQDMzMzMz80dAAAAAAAAASEDMzMzMzAxIQJqZmZmZGUhAZ2ZmZmYmSEAzMzMzMzNIQAAAAAAAQEhAzczMzMxMSECZmZmZmVlIQGZmZmZmZkhANDMzMzNzSEAAAAAAAIBIQM3MzMzMjEhAmpmZmZmZSEBmZmZmZqZIQDMzMzMzs0hAAAAAAADASEDNzMzMzMxIQJqZmZmZ2UhAZmZmZmbmSEAzMzMzM\u002fNIQAAAAAAAAElAzczMzMwMSUCamZmZmRlJQGdmZmZmJklAMzMzMzMzSUAAAAAAAEBJQMzMzMzMTElAmZmZmZlZSUBnZmZmZmZJQDMzMzMzc0lAAAAAAACASUDNzMzMzIxJQJmZmZmZmUlAZmZmZmamSUA0MzMzM7NJQAAAAAAAwElAzczMzMzMSUCamZmZmdlJQGZmZmZm5klAMzMzMzPzSUAAAAAAAABKQM3MzMzMDEpAmpmZmZkZSkBmZmZmZiZKQDMzMzMzM0pAAAAAAABASkDMzMzMzExKQJqZmZmZWUpAZ2ZmZmZmSkAzMzMzM3NKQAAAAAAAgEpAzczMzMyMSkCZmZmZmZlKQGdmZmZmpkpAMzMzMzOzSkAAAAAAAMBKQM3MzMzMzEpAmZmZmZnZSkBmZmZmZuZKQDQzMzMz80pAAAAAAAAAS0DNzMzMzAxLQJqZmZmZGUtAZmZmZmYmS0AzMzMzMzNLQAAAAAAAQEtAzczMzMxMS0CamZmZmVlLQGZmZmZmZktAMzMzMzNzS0AAAAAAAIBLQMzMzMzMjEtAmpmZmZmZS0BnZmZmZqZLQDMzMzMzs0tAAAAAAADAS0DNzMzMzMxLQJmZmZmZ2UtAZ2ZmZmbmS0AzMzMzM\u002fNLQAAAAAAAAExAzczMzMwMTECZmZmZmRlMQGZmZmZmJkxAMzMzMzMzTEAAAAAAAEBMQM3MzMzMTExAmpmZmZlZTEBmZmZmZmZMQDMzMzMzc0xAAAAAAACATEDNzMzMzIxMQJqZmZmZmUxAZmZmZmamTEAzMzMzM7NMQAAAAAAAwExAzMzMzMzMTECamZmZmdlMQGdmZmZm5kxAMzMzMzPzTEAAAAAAAABNQM3MzMzMDE1AmZmZmZkZTUBnZmZmZiZNQDQzMzMzM01AAAAAAABATUDNzMzMzExNQJmZmZmZWU1AZmZmZmZmTUAzMzMzM3NNQAAAAAAAgE1AzczMzMyMTUCamZmZmZlNQGZmZmZmpk1AMzMzMzOzTUAAAAAAAMBNQM3MzMzMzE1AmpmZmZnZTUBmZmZmZuZNQDMzMzMz801AAAAAAAAATkDMzMzMzAxOQJqZmZmZGU5AZ2ZmZmYmTkAzMzMzMzNOQAAAAAAAQE5AzczMzMxMTkCZmZmZmVlOQGZmZmZmZk5ANDMzMzNzTkAAAAAAAIBOQMzMzMzMjE5AmZmZmZmZTkBmZmZmZqZOQDMzMzMzs05AAQAAAADATkDOzMzMzMxOQJmZmZmZ2U5AZmZmZmbmTkAzMzMzM\u002fNOQAAAAAAAAE9AzszMzMwMT0CZmZmZmRlPQGZmZmZmJk9AMzMzMzMzT0AAAAAAAEBPQM3MzMzMTE9AmpmZmZlZT0BmZmZmZmZPQDMzMzMzc09AAAAAAACAT0DNzMzMzIxPQJqZmZmZmU9AZmZmZmamT0AzMzMzM7NPQAAAAAAAwE9AzczMzMzMT0CamZmZmdlPQGdmZmZm5k9AMjMzMzPzT0AAAAAAAABQQGZmZmZmBlBAzczMzMwMUEA0MzMzMxNQQJmZmZmZGVBAAAAAAAAgUEBmZmZmZiZQQM3MzMzMLFBAMzMzMzMzUECamZmZmTlQQAAAAAAAQFBAZmZmZmZGUEDNzMzMzExQQDMzMzMzU1BAmpmZmZlZUEAAAAAAAGBQQGZmZmZmZlBAzczMzMxsUEAzMzMzM3NQQJqZmZmZeVBAAAAAAACAUEBmZmZmZoZQQM3MzMzMjFBAMzMzMzOTUECamZmZmZlQQAAAAAAAoFBAZ2ZmZmamUEDMzMzMzKxQQDMzMzMzs1BAmpmZmZm5UEAAAAAAAMBQQGdmZmZmxlBAzMzMzMzMUEAzMzMzM9NQQJmZmZmZ2VBAAAAAAADgUEBnZmZmZuZQQM3MzMzM7FBAMzMzMzPzUECZmZmZmflQQAAAAAAAAFFAZ2ZmZmYGUUDNzMzMzAxRQDQzMzMzE1FAmZmZmZkZUUAAAAAAACBRQGZmZmZmJlFAzczMzMwsUUA0MzMzMzNRQJmZmZmZOVFAAAAAAABAUUBmZmZmZkZRQM3MzMzMTFFAMzMzMzNTUUCamZmZmVlRQAAAAAAAYFFAZmZmZmZmUUDNzMzMzGxRQDMzMzMzc1FAmpmZmZl5UUAAAAAAAIBRQGZmZmZmhlFAzczMzMyMUUAzMzMzM5NRQJqZmZmZmVFAAAAAAACgUUBmZmZmZqZRQM3MzMzMrFFAMzMzMzOzUUCamZmZmblRQAAAAAAAwFFAZmZmZmbGUUDNzMzMzMxRQDMzMzMz01FAmpmZmZnZUUAAAAAAAOBRQGdmZmZm5lFAzMzMzMzsUUAzMzMzM\u002fNRQJqZmZmZ+VFAAAAAAAAAUkBnZmZmZgZSQM3MzMzMDFJAMzMzMzMTUkCZmZmZmRlSQAAAAAAAIFJAZ2ZmZmYmUkDNzMzMzCxSQDMzMzMzM1JAmZmZmZk5UkAAAAAAAEBSQGdmZmZmRlJAzczMzMxMUkA0MzMzM1NSQJmZmZmZWVJAAAAAAABgUkBmZmZmZmZSQM3MzMzMbFJANDMzMzNzUkCZmZmZmXlSQAAAAAAAgFJAZmZmZmaGUkDNzMzMzIxSQDMzMzMzk1JAmpmZmZmZUkAAAAAAAKBSQGZmZmZmplJAzczMzMysUkAzMzMzM7NSQJqZmZmZuVJAAAAAAADAUkBmZmZmZsZSQM3MzMzMzFJAMzMzMzPTUkCamZmZmdlSQAAAAAAA4FJAZmZmZmbmUkDNzMzMzOxSQDMzMzMz81JAmpmZmZn5UkAAAAAAAABTQGdmZmZmBlNAzMzMzMwMU0AzMzMzMxNTQJqZmZmZGVNAAAAAAAAgU0BnZmZmZiZTQMzMzMzMLFNAMzMzMzMzU0CamZmZmTlTQAAAAAAAQFNAZ2ZmZmZGU0DNzMzMzExTQDMzMzMzU1NAmZmZmZlZU0AAAAAAAGBTQGdmZmZmZlNAzczMzMxsU0AzMzMzM3NTQJmZmZmZeVNAAAAAAACAU0BmZmZmZoZTQM3MzMzMjFNANDMzMzOTU0CZmZmZmZlTQAAAAAAAoFNAZmZmZmamU0DNzMzMzKxTQDQzMzMzs1NAmZmZmZm5U0AAAAAAAMBTQGZmZmZmxlNAzczMzMzMU0AzMzMzM9NTQJqZmZmZ2VNAAAAAAADgU0BmZmZmZuZTQM3MzMzM7FNAMzMzMzPzU0CamZmZmflTQAAAAAAAAFRAZmZmZmYGVEDNzMzMzAxUQDMzMzMzE1RAmpmZmZkZVEAAAAAAACBUQGZmZmZmJlRAzczMzMwsVEAzMzMzMzNUQJqZmZmZOVRAAAAAAABAVEBnZmZmZkZUQMzMzMzMTFRAMzMzMzNTVECamZmZmVlUQAAAAAAAYFRAZ2ZmZmZmVEDMzMzMzGxUQDMzMzMzc1RAmZmZmZl5VEAAAAAAAIBUQGdmZmZmhlRAzczMzMyMVEAzMzMzM5NUQJmZmZmZmVRAAAAAAACgVEBnZmZmZqZUQM3MzMzMrFRAMzMzMzOzVECZmZmZmblUQAAAAAAAwFRAZmZmZmbGVEDNzMzMzMxUQDQzMzMz01RAmZmZmZnZVEAAAAAAAOBUQGZmZmZm5lRAzczMzMzsVEAzMzMzM\u002fNUQJqZmZmZ+VRAAAAAAAAAVUBmZmZmZgZVQM3MzMzMDFVAMzMzMzMTVUCamZmZmRlVQAAAAAAAIFVAZmZmZmYmVUDNzMzMzCxVQDMzMzMzM1VAmpmZmZk5VUAAAAAAAEBVQGZmZmZmRlVAzczMzMxMVUAzMzMzM1NVQJqZmZmZWVVAAAAAAABgVUBmZmZmZmZVQM3MzMzMbFVAMzMzMzNzVUCamZmZmXlVQAAAAAAAgFVAZ2ZmZmaGVUDMzMzMzIxVQDMzMzMzk1VAmpmZmZmZVUAAAAAAAKBVQGdmZmZmplVAzczMzMysVUAzMzMzM7NVQJmZmZmZuVVAAAAAAADAVUBnZmZmZsZVQM3MzMzMzFVAMzMzMzPTVUCZmZmZmdlVQAAAAAAA4FVAZ2ZmZmbmVUDNzMzMzOxVQDQzMzMz81VAmZmZmZn5VUAAAAAAAABWQGZmZmZmBlZAzczMzMwMVkA0MzMzMxNWQJmZmZmZGVZAAAAAAAAgVkBmZmZmZiZWQM3MzMzMLFZAMzMzMzMzVkCamZmZmTlWQAAAAAAAQFZAZmZmZmZGVkDNzMzMzExWQDMzMzMzU1ZAmpmZmZlZVkAAAAAAAGBWQGZmZmZmZlZAzczMzMxsVkAzMzMzM3NWQJqZmZmZeVZAAAAAAACAVkBmZmZmZoZWQM3MzMzMjFZAMzMzMzOTVkCamZmZmZlWQAAAAAAAoFZAZ2ZmZmamVkDMzMzMzKxWQDMzMzMzs1ZAmpmZmZm5VkAAAAAAAMBWQGdmZmZmxlZAzMzMzMzMVkAzMzMzM9NWQJqZmZmZ2VZAAAAAAADgVkBnZmZmZuZWQM3MzMzM7FZAMzMzMzPzVkCZmZmZmflWQAAAAAAAAFdAZ2ZmZmYGV0DNzMzMzAxXQDMzMzMzE1dAmZmZmZkZV0AAAAAAACBXQGZmZmZmJldAzczMzMwsV0A0MzMzMzNXQJmZmZmZOVdAAAAAAABAV0BmZmZmZkZXQM3MzMzMTFdANDMzMzNTV0CZmZmZmVlXQAAAAAAAYFdAZmZmZmZmV0DNzMzMzGxXQDMzMzMzc1dAmpmZmZl5V0AAAAAAAIBXQGZmZmZmhldAzczMzMyMV0AzMzMzM5NXQJqZmZmZmVdAAAAAAACgV0BmZmZmZqZXQM3MzMzMrFdAMzMzMzOzV0CamZmZmblXQAAAAAAAwFdAZmZmZmbGV0DNzMzMzMxXQDMzMzMz01dAmpmZmZnZV0AAAAAAAOBXQGdmZmZm5ldAzMzMzMzsV0AzMzMzM\u002fNXQJqZmZmZ+VdAAAAAAAAAWEBnZmZmZgZYQMzMzMzMDFhAMzMzMzMTWECamZmZmRlYQAAAAAAAIFhAZ2ZmZmYmWEDNzMzMzCxYQDMzMzMzM1hAmZmZmZk5WEAAAAAAAEBYQGdmZmZmRlhAzczMzMxMWEAzMzMzM1NYQJmZmZmZWVhAAAAAAABgWEBmZmZmZmZYQM3MzMzMbFhANDMzMzNzWECZmZmZmXlYQAAAAAAAgFhAZmZmZmaGWEDNzMzMzIxYQDMzMzMzk1hAmpmZmZmZWEAAAAAAAKBYQGZmZmZmplhAzczMzMysWEAzMzMzM7NYQJqZmZmZuVhAAAAAAADAWEBmZmZmZsZYQM3MzMzMzFhAMzMzMzPTWECamZmZmdlYQAAAAAAA4FhAZmZmZmbmWEDNzMzMzOxYQDMzMzMz81hAmpmZmZn5WEAAAAAAAABZQGZmZmZmBllAzczMzMwMWUAzMzMzMxNZQJqZmZmZGVlAAAAAAAAgWUBnZmZmZiZZQMzMzMzMLFlAMzMzMzMzWUCamZmZmTlZQAAAAAAAQFlAZ2ZmZmZGWUDMzMzMzExZQDMzMzMzU1lAmZmZmZlZWUAAAAAAAGBZQGdmZmZmZllAzczMzMxsWUAzMzMzM3NZQJmZmZmZeVlAAAAAAACAWUBnZmZmZoZZQM3MzMzMjFlANDMzMzOTWUCZmZmZmZlZQAAAAAAAoFlAZmZmZmamWUDNzMzMzKxZQDQzMzMzs1lAmZmZmZm5WUAAAAAAAMBZQGZmZmZmxllAzczMzMzMWUAzMzMzM9NZQJqZmZmZ2VlAAAAAAADgWUBmZmZmZuZZQM3MzMzM7FlAMzMzMzPzWUCamZmZmflZQAAAAAAAAFpAZmZmZmYGWkDNzMzMzAxaQDMzMzMzE1pAmpmZmZkZWkAAAAAAACBaQGZmZmZmJlpAzczMzMwsWkAzMzMzMzNaQJqZmZmZOVpAAAAAAABAWkBmZmZmZkZaQMzMzMzMTFpAMzMzMzNTWkCamZmZmVlaQAAAAAAAYFpAZ2ZmZmZmWkDMzMzMzGxaQDMzMzMzc1pAmpmZmZl5WkAAAAAAAIBaQGdmZmZmhlpAzczMzMyMWkAzMzMzM5NaQJmZmZmZmVpAAAAAAACgWkBnZmZmZqZaQM3MzMzMrFpAMzMzMzOzWkCZmZmZmblaQAAAAAAAwFpAZmZmZmbGWkDNzMzMzMxaQDQzMzMz01pAmZmZmZnZWkAAAAAAAOBaQGZmZmZm5lpAzczMzMzsWkA0MzMzM\u002fNaQJmZmZmZ+VpAAAAAAAAAW0BmZmZmZgZbQM3MzMzMDFtAMzMzMzMTW0CamZmZmRlbQAAAAAAAIFtAZmZmZmYmW0DNzMzMzCxbQDMzMzMzM1tAmpmZmZk5W0AAAAAAAEBbQGZmZmZmRltAzczMzMxMW0AzMzMzM1NbQJqZmZmZWVtAAAAAAABgW0BmZmZmZmZbQM3MzMzMbFtAMzMzMzNzW0CamZmZmXlbQAAAAAAAgFtAZ2ZmZmaGW0DMzMzMzIxbQDMzMzMzk1tAmpmZmZmZW0AAAAAAAKBbQGdmZmZmpltAzMzMzMysW0AzMzMzM7NbQJqZmZmZuVtAAAAAAADAW0BnZmZmZsZbQM3MzMzMzFtAMzMzMzPTW0CZmZmZmdlbQAAAAAAA4FtAZ2ZmZmbmW0DNzMzMzOxbQDMzMzMz81tAmZmZmZn5W0AAAAAAAABcQGZmZmZmBlxAzczMzMwMXEA0MzMzMxNcQJmZmZmZGVxAAAAAAAAgXEBmZmZmZiZcQM3MzMzMLFxAMzMzMzMzXECamZmZmTlcQAAAAAAAQFxAZmZmZmZGXEDNzMzMzExcQDMzMzMzU1xAmpmZmZlZXEAAAAAAAGBcQGZmZmZmZlxAzczMzMxsXEAzMzMzM3NcQJqZmZmZeVxAAAAAAACAXEBmZmZmZoZcQM3MzMzMjFxAMzMzMzOTXECamZmZmZlcQAAAAAAAoFxAZmZmZmamXEDNzMzMzKxcQDMzMzMzs1xAmpmZmZm5XEAAAAAAAMBcQGdmZmZmxlxAzMzMzMzMXEAzMzMzM9NcQJqZmZmZ2VxAAAAAAADgXEBnZmZmZuZcQMzMzMzM7FxAMzMzMzPzXECZmZmZmflcQAAAAAAAAF1AZ2ZmZmYGXUDNzMzMzAxdQDMzMzMzE11AmZmZmZkZXUAAAAAAACBdQGdmZmZmJl1AzczMzMwsXUA0MzMzMzNdQJmZmZmZOV1AAAAAAABAXUBmZmZmZkZdQM3MzMzMTF1ANDMzMzNTXUCZmZmZmVldQAAAAAAAYF1AZmZmZmZmXUDNzMzMzGxdQDMzMzMzc11AmpmZmZl5XUAAAAAAAIBdQGZmZmZmhl1AzczMzMyMXUAzMzMzM5NdQJqZmZmZmV1AAAAAAACgXUBmZmZmZqZdQM3MzMzMrF1AMzMzMzOzXUCamZmZmbldQAAAAAAAwF1AZmZmZmbGXUDNzMzMzMxdQDMzMzMz011AmpmZmZnZXUAAAAAAAOBdQGZmZmZm5l1AzczMzMzsXUAzMzMzM\u002fNdQJqZmZmZ+V1A"},"xaxis":"x","y":{"dtype":"f8","bdata":"mzEjn7yXxj8ENNxViefIP+S66nFQHMo\u002fmv+hIzt7xz8ORT\u002fdYuTKPwzW+1K9xMg\u002f8FWFUwMFxT8UGM6ZBtDHP6MQsLQLd8o\u002fh9lGTqBNyT9WdYPiTRXJP9ITaF1bZcg\u002fFy3x4UnqxT9BsuHBSv\u002fGPyvEHuoCQcY\u002foehM2NxOyT85GWJH61jGP5Z6AbePocg\u002fdUwK8rwwyz+ZJPBvXvPMPy+lA\u002fyyZMw\u002f0bukU6ndxz\u002fP1wKKfFvIPz5\u002fgEtSBsw\u002fCDNIpglJzj+8JkcBAhbKP2d1bO6W0Mc\u002fAZXXVLX4zD+AK0Nd0lvLPwGJAHm\u002fMtA\u002fucflEVBEzz82GZhUXjDNP3gWWPyqWMY\u002fYcDrbr4bzD+JtA4pKXrHP1y0Qgr4\u002fMY\u002feicNvV\u002fZyj98C+ksvZXQPwz8TnpefNA\u002flNhM5\u002fvdzj\u002fLdCtGdh\u002fSP1jZQRI1Z9I\u002frmOLW20O0z8YDxseNazUP30Q4Libf9M\u002fCSvSuRwP1j8\u002fCMrj\u002fVfZP8\u002fhmaWX9do\u002fJLQl0OAN4D9wJELNYHXdP9PADtCL6eA\u002fk7xlW3cF3z\u002fh+BI+\u002fa3gP9oZI4AfrOI\u002fSADTKsQP4D8tbGG4FNzhP9rm718x6OE\u002fKBs0AA1N4T90LfhrnH7dPzl1k4w2ptk\u002fe+jT3e1H2j+dEijr3bbbPy+qsVYSEdc\u002fDen69m5U0T+hVPTCN2HTP4uM2uQaQdM\u002foYQ7R+\u002fA0j9KFXkW0lTNP+CYbISFvs0\u002fxw3GFlZ6zz9h+e8ape7OPwEraEtr7sk\u002ffTPjBsnpyz\u002fLtmCuLcfKP4KWQ3w2Z8o\u002fq\u002foD+9xUyT++26AlERfNPwqKf8Zdz8s\u002fCEaIxT7kxz+Hpwjt6iPIPwbcf9QaT8Y\u002fZcyKkMgHzD+ZURU+eKDOP\u002fRisbexusU\u002f+XEgAbS2xz9M3fQBSfDJP03vA9CsF9A\u002fmFazdpSayj8qP5tINsjMPxKuZD9Trss\u002fSCnvR9b\u002fyj87WFcWz1bLP127PvVDZcs\u002fVt2xldXByD+IQ+O+dD\u002fLPyhlP4V7RdI\u002fg09fHlIm1T\u002fpNmbZyC3XPzDF9j8FEdI\u002f1JonSpnazz9r1+lCR9rVP7TT+jRHD9Q\u002fzJjlT9B+1D\u002fgg9Z6c4fRP5owoGYMUNc\u002fYMGDCUyF3D9GMfTOzljZP4z85lo9N9o\u002fPYlTBi+u2T9ayitiD\u002fPbP\u002fQZ\u002fDDgFdg\u002fmc7jU2W32j+os0ZQk\u002fnaP9HN6zCut9I\u002f5GGUGAYk0D+bOIRjtq\u002fLP1toMs018s8\u002fPqgGiJup0z82EUcagsHQP77ehXKALcw\u002fFH2aO9UW0D8HNLTXejfKPz7xGyvYjcQ\u002fpmdRokmvxz\u002f9dTusn2HGPxptwovJNMY\u002fEn9pCBsoyT+grZOdUp\u002fKP5skLO31Zcc\u002fbU7wVVm7zD9Fz7rMCbjJPxteVQoCsco\u002f3Op8gzRlyT945GqMNLnQPw7EL4i7384\u002fsEEuRmRFxj9g+eBW6UDLP9Xn\u002fl7Vl8g\u002flnbwNG7rzD+U2htkDwLNP7aCojVbvNE\u002f077mwqUz0D+u0kIVWe3YP8xqHOAEg9U\u002f47yS0wHe0z+oDyIFt0zVP3DIS4M\u002fqtg\u002fWgqaZqLU2D8\u002fD2pG1pnUP4FcIHlA\u002f9k\u002fmsQfIe422j8bZLqn\u002fQ7bP9Sr6fMVvdk\u002fBz6hcqG92T+trfHgUUXbP4Zh2\u002fwzrtQ\u002fP3Pp80lp0z9BjSyZ4sLVP9ihgTXGJtg\u002fxKiSWxKf0z9aaN5hIBzNP4w9nZnFdsY\u002fVAQnGbB0xj8M6zUbjTDEP3uZlClJDMw\u002fMS2JWkvA0D+BzxJnfzzRP+1wDoZQO8s\u002fm2K9dnxKzD\u002fwHBTBQn\u002fKP0xRQK3UDcQ\u002ffFK1IJdYvz9oAYlX+5DDPyrmONZ+nMk\u002fba+NIv20xj95vGI6lunMP19jKmauKM0\u002f5gXRVZgQ0D\u002fa6a2xxwvIP3QyG2tXK8o\u002fOdWDomHpyD+3JqzYuz3OPyJcedUbJs8\u002fzn6MyEUxyj+DAlq\u002fLL3OP9VVeZ1RN8s\u002fPm0rneLDxD\u002ftszZPPqDKP\u002f+ZUAmLJ8g\u002fid6ztSwtxz8VEDXaiJvGPzfAh7SWnMo\u002fe40i9Khmxj\u002fuH1c0gDDKP7RwmZlEdcc\u002fZswKqAvkxT9WK9dDWMLJP1pw8YsHk8c\u002fA9karZPMyD+4XAiKVeXLP1noFCxvMsY\u002fEp+zY6ymyD91SPGjsaPHPyg\u002fziGVWsc\u002fihZNklX+xD9KIP+BVxXEPwEp3p6SFMo\u002fh8ibYHNSyj81tirmXkrIPxoeoWWFSM4\u002fHMlWjbk6yT9DZcT7gcHKP7o46MyFwcg\u002f\u002fze2O5m+yD9qSWzY37zHPwM0Z5vpfsc\u002f0iJOTb+qyj\u002f5OofxWqXBP2flQg\u002fTFMg\u002fjqJbj29Fyz8b1gDqICXQPxZDDyr2qNA\u002fWGvd1Zhwzj\u002f+8TQ3tOvJP8av+5bYjMw\u002fS+J1ikgFyj\u002f7jrDYiWDJP9KjxeS9lMc\u002fn8LyJWCwxz\u002fgcLLNuC\u002fJP\u002f34t4ZFm84\u002f8RWmkakEzT\u002fXanFXpNfOP0W684GXJtE\u002fGKFGK1tjzj8osH3V+rvTP2SquNAQh9M\u002fFQ8g184B0j9Cy1T5mhnVP1iboY8d5dE\u002fzYvjC6Rq1T9qnGydROzXP4oasfmXEdc\u002fhVVe3T6L2D8UoYRrI8\u002fXP6E4lOhLndU\u002f4FnNuv1J1T+a7N\u002flb7vWP46BtVvCctU\u002fJ5\u002f67SMt1j+LCOM9qIbWP2\u002fHSYOInNY\u002fWwOsh3rZ1D9AypZnSCjTPzEObCaoetI\u002fqchP9tUEzj\u002fhnfmuOqTOP5xjk\u002f5a3s0\u002f94wPauSXyj\u002fHI8fwTizKPwo2dyL4c8s\u002fgc8eeDZbzD\u002filld8UbrDP3Qi1B7AX8I\u002fuD8Nh8kjzD9xb2SZn6TFPzeEOcNuhsc\u002f0McwE9mUxD8woGHi8KbAP9R7v920osY\u002fFph0MruKyD+wq9m5FhHKP7HXLwhC\u002f8c\u002fNNbi91xnyT9J21VvpBjKP2ZykCc0hM0\u002fPjXnoX4HyD8jWxlzdo\u002fEP7ags54kZc0\u002f8QV3GEGzyz95tqq0RHHMP+v6DUhQnMc\u002fRKziWSr2yT9fPBCRoAvLPwQW1HM1jsM\u002fjM77oCudxz+7Uv3giiTIP4vJlvgbpcY\u002f4vgNp7Jlxj+aucKlvN3KP0EzjEP1JsY\u002fYYqVbh\u002f1wz9XK2rVcX3BP1H+PNQRDMc\u002fGyU66Vwayj8NiiyPR73MP9roDDDazNA\u002fICHZfP7\u002f0D9jftS4VNHNP02fGqXvSMo\u002fduqc0UZM0D8dpcojA27QP++hJLWu5s4\u002fVISry9IryT\u002fqhjxOWcPLP7Y9Lsh1rso\u002fxOfAhAMTyT+i0PGz82vFPx9pGHIVXMg\u002f24eoX6a9yT9iC1kb3p7IP3qs4AQrg8o\u002f69qbnYz+yD9flGE0K6fJP2l1TNShSc0\u002fsJIEWCHFwz+1hoqjzgjNP3HYNhYG0c0\u002f+Ugn8k2tzj+OBCGEaQDGP2rczKRjXcY\u002fmuzl4hbGyT8SAt2GKW\u002fDPzt3bVBuqck\u002fBPHr0W1lzj+1R14eB3rJPwUDiJxlisk\u002f\u002fOUTiBY6yT+qOQjUiT\u002fJP17kmz\u002foq8o\u002fLAD6rxdcyD9+2heyRIbEP276gW9O5Mc\u002fmwV3R1J2yD\u002fChBuHQPzHP9La8vGvysU\u002fTLJla+2oyj\u002fNlo3b63bMP+Lqd8gAzs0\u002f6D4LN0HgwT9YVVFqlTrCP7SHN\u002f7g5cY\u002fIXCqBGueyz9Ejao4hJvHPzb44wny3sk\u002fx2GNuOfgwz9dhwhg3cHLP\u002fxyNs8vysg\u002fI+GjXzoCyT8CVxPFjffHPwFENe\u002fKQcg\u002f+p6jqa3Rwj93jnZ\u002fekbJP8CWyChLktI\u002fy8R8Nq2O0D+HgKp+w+7PPw6Wcedk480\u002frOk4KR870j\u002fS6SMU+HHRP77iMi+WZdU\u002fbaQsWeMh0z\u002fMDU5qaWPWPwIguubqgdQ\u002fbo1c\u002fHAZ1T9HLVj3DxTaP97QiiOEHtk\u002fCbQ9GKr71T8an3qtBSrYP38rjTz+5Nk\u002faNX\u002ffPXP2D8HhQcNLB3VP5xqP1nflNY\u002fAdE4\u002fdRM0z+ZaYvNDD\u002fGP6vQd8CZosg\u002ft9oXTKQg0T\u002fGL9pFZZHSP1eVjwQoQtE\u002ffMcofClMyz818E\u002fFgPbJPyxlk6QM6cc\u002fG0WZvLEqwz9cf85ZEMHHP\u002f4XAAf+7cU\u002fGevirWUFyz9ilnQUlG7NPx9JdLkZ3sw\u002fyR+YTTTdxz+LGi\u002f+yQPJP1CC\u002fEMJYsM\u002f+9la7mMWxj81qjyzFoTOPyrpXc6WnMg\u002fJfH5qVzSwz+9O2P9Tx7FP0lgCM2gCMU\u002f9+SRyK7Byj+tP9bep9\u002fNP43jD2y+s8o\u002fD6jDUjdczD9VGCkhhJzGP\u002fMWJowrg8Q\u002fbIwJY2ybyj8b6a7z\u002fCnFP\u002f3QBfD1Jcg\u002fEOwwRF1X0D+qnAd2SnXDP5e7LZjxIMk\u002f\u002fvuH74qexj84NgOwnCPNP8j8uosmG8g\u002fXyGgxuE10D9HqGsLBjjOPzhyhmcvccg\u002f6U4ouFUuyz9I38UeK2HIP5tT74eA8MU\u002fidhMheP2zT\u002fBJo8bvzrGP3vKr55fLco\u002fSHa4EHFdzT8bNiJwYA\u002fJP+PJriaDv8g\u002fhMAjqzwy0T+\u002f2IqAsRPLP+02VLh4zMg\u002fNYvibcfTyT9AwEA5eLPMP5OL\u002f702d8g\u002fDN3C9QH0xz9ZLQm\u002f9OnOPzujYIWExMg\u002f9VPzyeNtyz9Ge3+u5ZrKP+Unt+k9r80\u002ffbNYnCJKyj\u002fkudU0mLXGP9FiHjvn0cY\u002f0HXEjDoNwz+deRrQmZTGPxZMst7eg80\u002fEFCYybaPyz96PquC\u002f\u002fbKPx35RP7nAM0\u002fkAq5V24lxj86gMsYZV7KP4ya97NGvc8\u002fXrZTPZEYyT9HzFONmDzLP9GUlQqseNA\u002fC1AR0cw90T911bA+uV\u002fOP8MtNS7ONsw\u002f10pQh+Od0z9b\u002fZMu2lnXP1ige5PiO9c\u002f41w9nZoJ2z+fNLvfQdTTP31OGlpeVtc\u002fYSl+FIrg1j8pyRQuI\u002fjVPxKho4ja4dY\u002fKy2P2r\u002fR1T9qMdKHO3XUP1keQupUV9c\u002fRCKKAGeu0j9BIGkxsY\u002fZP\u002fN8Ex3zXtY\u002fHHnkBXRm1D\u002fHfwA71ujOPxP+uakzKNE\u002fXNp17vnO0D+uwhFD+NHQPwfj2c5n1Mo\u002fpxYh3muUxz+soJkkQ4vNP29R6K9gM8s\u002f3W\u002fjhrg+yT\u002ftgZfXo8zKP2HNks52QcQ\u002fbYE8R4h8xj\u002fQEA3Rql\u002fGP\u002f7QeTxoZcs\u002fSlua9vBuzT\u002fQkurdvqXIPy8SAZHlMMQ\u002fS6vrYyrayz\u002f50U+HmcbMP0UrInja2Mc\u002f0EquZtTUzD8eXGma4ZjHP+ay7l2L9c0\u002fw76PiNIfyD\u002f3PzuJVR\u002fEP5jlydv6KcY\u002fhk4Jbrx7zT\u002f9x\u002f93nSzMP5nGH+7QZco\u002fhKXM23edzD\u002f8Qzo6oPvFP4QvfPtpGss\u002fwrhJP3luyT8ElePdE1PHPxdlR5jzSsc\u002fW+Z9YgI7xD80vZBUZfTCP+nsu0mutsQ\u002fwVArKQESyT8Zx3HYCAnDP3rI1geFzbw\u002f7jFO3PPvwz\u002fgUl1cfsPGP5KnDVXwq8Y\u002fZCoIINoPyD\u002fCVYKIz\u002fDQPwbVKG55NM8\u002fC39qjGLDyj9MrDesThTNP+XZvmqPr8c\u002fGXtLUEQsyD9H4xSHE7fHP6i5vCjFlck\u002faUUCRbpIyj9p2SBtSLXKP7JfrDzndMg\u002fCTXsoANOxD\u002fv+RcTeBXKP+knFcYNddE\u002fSAgBtwXTyD84o6U8CJvCP7+m5aLDJMw\u002f9nonIPhMzD8wI+CSHZzGP4bzZnZU8ck\u002f2ikExu3UzD\u002f324wnqXjJP8rzACsi2co\u002f8Al65pxaxz8Vup78fOXFP\u002fGaCX6OpMo\u002ftMdQOAdyzj86t7EngPPQPyEOKxLI6tA\u002flaXsSXK0zD+b\u002fnOacQvHPxgsUdQPZMw\u002fCYznq8c7zT9VJ8htHOzDP9j0D4cqDcU\u002fOwALYSkvyT\u002fNlB7x7kHKP1C0lBS9YM4\u002fzykkvkimyT+aizxJO0jGP1BsCQovVcU\u002f4G6OggNTxT+xMqQvL4fPP11i3SQG3Ms\u002fceVEyeQOxz8ZcmHVCTnQP2LJnNPnyc0\u002fx2+NMBNlyj+5dri6b9HJPyOOhLYibcg\u002fQxF\u002fEJfGyj84TCiVIrfNPyjKkIsEeMY\u002fiWzTmomEyD9Zg7iTL6fGP64rWwqkM8c\u002fT43lBnEKyT9PRY++eoDHP2b5lvzEwMs\u002fvHuwVJBxyj9AtoyAuyTJP20f8GzxYcg\u002fNqwa8PsfxD8\u002fJF1eFQzDP\u002f5wFNn\u002f9MY\u002flko2bKWmwz9YMvUxa+\u002fGP\u002fFOXvQCtcY\u002fDMQHcuXsxD+stv+teKDHPzUzTFgCt8Q\u002foh4t\u002fKT1xj\u002f5J2lguK7MPztbLc2XAsg\u002f4ysS+E4Yyj9nqFDt5MnKP\u002feR+xH4QMw\u002f\u002fXTmQY7Ryj9exNTBIGjJPxSfnmgxFsM\u002fzg8iCZDCxz8EH1fIy5nPP+pykcmgrdI\u002fU3nM\u002fCG30D+z5\u002f95eRrTP7tSBOfTUdQ\u002f3ogXhRrP0D\u002f+01m6v6PRP4CGK0nDBNI\u002fHEX5gy2i1T+G2Z3D14jYP7wxjZHtANc\u002fxDRpgEcV1T9JibzDrKDZP7yH48BP2tY\u002f1UeYWQpI1T+Jk1P610HUP0OAwTNfhdc\u002f58HvLvKq0z+QLg5zDa3TPy666C7LY9M\u002fbpQr\u002fIQC1D+ZSNQHb0LTP9tnWnoMBdc\u002fTYWhwxR10j\u002f2OoMHzuTQP7jynzcgwNQ\u002fg2nZpcFWzz\u002f0eWR9qiXQP5\u002fp68cWOs8\u002fiXnd3Q1Kzj+WvX\u002fN5F\u002fQP+ra7i8pAdA\u002fCJ6Lwqmn0z\u002ff+C7pmoTSP8TOpOxnzdU\u002fFt0hksL20j82r8tDCaDXPxtCXyMYe9k\u002fUll3cfxv3D91+YGlk5TaP3jEygjyntg\u002fRCjqo9uc1j\u002fZC5UmsPvWP+3E2i4lDtc\u002fOmGvXHii1z9pYRQnJQrUPzF6r8d04tY\u002fUIg+T1O51j+CxCniqybVP+mW5H3cg9A\u002fah4k+YUIyT\u002fBarXfIr7FP3bUkS1kycw\u002fn+DLlcTh0T+SqRhGSozRP\u002fVpXU2\u002fKcs\u002fBeMiIELXxj9dIMa4yD3GPxpOkZUgJso\u002fl6rreSDvxz9ZwecTl9\u002fKPz5EAIiHv8c\u002f8Ld030sP0D8tfqcZ9RbRPyTBpLf0\u002f8g\u002fP5xIRf7ezD97D5mSFUDNP8nxB4jT2cw\u002fD0yPaFVBzz\u002fQSBNdgkPMPxGAkVjFNMo\u002fxjvIBm9ezD8DbgszsBfHPwZZxSdvoMU\u002f7lGeKmu0xT8eId5BomTJP7yNVYU1eck\u002flDrKjG53xz96YXVOSUHMP1uUJnWRus4\u002f4CyprI1Szz8HcrHdPWbIP4NIJCqWGMo\u002fA1lqaT7ZxD\u002fvlake8dTFP8CqLrVj0s4\u002f3qwPvIhwyT\u002fESQWg9gnKP5xSNSdk0cM\u002f6a2cBXQLwj+J4\u002fyzEt7IP506cq8qU8c\u002fOpzekhRYwD+KinsnlHHHPwpsHTCO4MM\u002ffEcfKsf8yT9KtAKnhgnKPwBM+SGztcs\u002fDFdElQ1Myz8Ei2kh\u002fAPIP5ZzBVA0lM0\u002fqv+Y4GkZzD+UowDtPpjIP78Feluglck\u002fesfEEsxozT+5x4rdJkzNP28D8QxTVss\u002fslwEaVh5xT\u002f2ZDjOVQ\u002fEP8TGP4\u002fQwsc\u002f68acQuGHwj95WZhi4e3EPxCMr096HMk\u002fBe694PR6yD+8Wqt7foDIPxhgHScMTMg\u002fiuUGVGBXzD9dtr9DxHrJP4mxJe\u002fXcss\u002fparOeXgnyj\u002fQv8DocjzEPyM8WKl7hcY\u002fng+\u002f44rxzD8J5jofttDLP9srzL4n8ck\u002fg1E1NW55zj9eau9vxG3HPycjX6SRJ8U\u002faLYv+bwfyT+t9PM5FZbPP9LQSknkHck\u002fTJhnNSwexT+i9Y1waC\u002fFP2h\u002fnTn6MMY\u002fZr5CG0c6xD+r1ZQZmLTEPySZOFGqpMo\u002fVjV4uckmzT8xvhfs8XLJP1oF1DPTHMU\u002f3OPhEmi9wT+z1MC+BU3LPyWeOOM+q8o\u002fRRJuCn4Yzz\u002fvdl3LyHHQP\u002fz6FZZB7sc\u002fBb8UpKkpyj\u002f6HtixD+3JPxKztQxAz9E\u002fj3DjQFHwzz+gdYBeYl\u002fHP68rLZ+gQ8Y\u002f4p1kz09WxT+NDdIBefDKP2FgMQ8kico\u002f3kEg6Ntgxz9pMzPUgdjJP5fdmNtlMsk\u002fcSIQ56WZyT+FMnzGGHvBP+\u002fHfhnwasU\u002fPrBXdUaWyj9LjXb5EqPKPyK3CRDoqcg\u002fxItXTvwsyD9WTR1UdWHGP5g9GNMqc8k\u002feplXviTYxj8jTM7RyhDHP\u002fHsHN\u002ffL8o\u002fjpsYByA4zD+RdMKBFwXMP2Cg2ZByTdE\u002f1Z2Z7tfH0D9f0b+ppyHOPy2\u002f2p4Dm8s\u002fW8Lic+HNyj+FaqPSfzTLP1LVVqavXM4\u002f+TUjRV7Myj9dM8gJu\u002f3KP+P00jJEzcU\u002fb57Z0BIhzT9r8KbuMcHQP\u002fgmjkf4x80\u002fl5NQcNJ3yD+Joc4+wWXKP2az1rvY28k\u002f\u002fAFVlCNNyT\u002fCd2LaRvLKPxAGkXiu0sE\u002f6FNfrH4HyD\u002fe4ii5X9zFP9ezypNii8g\u002fIvjJhtVXxj8cl3wxiwvGP0lHFA6am8w\u002ffSNzQGKI0D+mzhqzNQzPPxDWb5rv48M\u002fhtdzVEL\u002fxD99\u002fOqDgHfCP5qWTtgIPMY\u002fT0wA7fFFyT\u002f4dsdz8bvLP0TPOxc588s\u002fqe6ZZdLvyT8g7gIw+i7HPzka7hlEMsY\u002fuCIdcOhDxj\u002fGNZNEPLHFPy\u002f1zZ5SQcw\u002fug0\u002f\u002fLI9yj94GhzqXrHIP3SKAOKeGdA\u002fvR5n2Zlk0D+aJDYaauTIPwCO6+v758k\u002fKiVn+VW7yj\u002frxbaResLFP0W4x+RVdsk\u002fnw6PtUvoyz\u002fD20MFsifMPywSFdzMtsk\u002fd4na0oe5wz8t8D7wO3nJP1YpEzxiWcY\u002f0Sa3kosuyD\u002fK6mtpzkDMPzIxo62dtMs\u002f44SpGs8MzT+DZBrPxMbNP3sGCbfylMo\u002fky5JkVZBxz\u002fe22AHcH3OP\u002fybm1fgfs0\u002fVyCgra94xz+01Dw9913KP4eGVnuvyM4\u002fvexT\u002f0Hvyz8DkF4RY3XKP7+C+VJLtMc\u002fHEiCejJtxz\u002f0j7YdDTfHP\u002faMPfDD5cs\u002fx1qSPZByyz9YVGWvpWXLP3f\u002fUM8Un8w\u002fBtuBcZF5yz\u002fY+ma+FW\u002fKPyoWBV+rj8g\u002f+YAUtjrDzD9L3e55EGnLP2gewKywmsg\u002f3Zp18QpTxj\u002fkWv+RVLzJP1bR8XoH58g\u002fsL0AcCQ2yz8VYHzXXQvOP6eLAwJBncg\u002fYz5uEgaswz9XfaYZ1n\u002fLP+43KOIZV8g\u002fRFkVd6GsxT+M9MHta6PMPy4t+CVKq8s\u002fhXAU67RPyT9OBe9\u002fbRbPP5RcYPUwE8g\u002fjDQE6TSEyT+6LpNDhSbOP70CXX\u002fyLcg\u002f462CiVq6xz93VqyqFV7MPzxlc0vY5Mw\u002fo1oTdv7myT\u002fH5JAG+BnGP2+GhPMPhMI\u002fQnJ1As7bwj\u002ff0SLKwcfOP0WmgRnrw8Y\u002fPLkgumlsxT+\u002far4PSd3MP7ZdjY2tVMo\u002fblt6iaDSyT9gB+gdG6bGP5+TOM9X9ck\u002fpiDqUcDSyj9hsbinkOXLP0fJqR7LJso\u002ftDoxsZJrzj+2NB+sexzIP+JjMXO9q8k\u002fX5ZcT0S6yz9crggJpC3MP1NKOUGmcM8\u002fqy3R99qczD+Eaa9F7NbQP+LMka88Y8o\u002f8mtQAUoBxD\u002fpiwnJrtrJPyQ9FxSx7Mk\u002fFWsoVIVvwz+PbgTjbJXGP6\u002fdco\u002fljso\u002fsZRP9IyYvD+IFlTik1W9P9YXuUb+isk\u002f0ovjtKVBzz8mZVgAAsbKPzzQGEjta8o\u002fXehjm\u002fz8xT+5g\u002fvRzEjKP4hyblEVMs0\u002fPE\u002fdnDJ2zT+ODfihJ7fIP0KPhJC7P8M\u002fEQ6WKc4rxT9ZrDfeISTHPxH4KN3XWcw\u002fGAyx+n4ryj9uXdefNwjKP\u002fWE2kAv78Y\u002fvUWQHiapxz\u002fjuiiwhJrHPx+vFwEz+cQ\u002fteTebZKEwz\u002fWGtqL5gnHP13TC7QmVsk\u002f2HDrdhdMxT\u002f\u002fLLhJcsfJP8J8\u002fYn8DsY\u002fe\u002fHy16TExj85bmpW8+PMPymmRPLrysk\u002f1CDjlT1ZwT\u002f1mc2Lfr\u002fDP2pkOm3yLcA\u002fBKLS1rA1wz8RfUPVVzzKP+pR0CpBess\u002fTYPpDwocyT+gmYhyJabLPxkQmZHDIss\u002fVmCEWoJ6xj+xf7VzKrfHPxnAlExMqsY\u002fOWqrolWByz9ucl+s6lrLPwMNt7nvOM4\u002fKkmnA\u002f0zzT96JJNjUAvKP4xjaTCLgck\u002fRyIT3Bb1zT97bxFdUdTJPyHee6851co\u002fMdOYwqwsyj8BI4k4Co\u002fQP1D13DLEBs0\u002fCmUpBYglyz8gE+mGOdvUP+yfblV4gtM\u002fWmpMGmhy2D+6pRR0gLjVP6yBospsm9U\u002fG80y8P8Y2j\u002fRgGhGSF7YP3XuBgM09NM\u002f8B7j\u002fOPo1j+FlHH0SHbVP\u002fcYvJ1h9tA\u002fz7tVZVvC0D+FSCHdQX3SP6ivNEgRf9Q\u002fdo0uWV3v0T\u002f86qlLy1PQPxhghYULGtI\u002f8t2vq9ze0T8Oi\u002fv61KzTP7ZwWFgQ4tE\u002f1DB3tAwxzT8jAub7JOHNP+JVUKfii8c\u002fnm7UUG4jyj96TJY\u002fuCjHP6BhBVzOlcc\u002fHcYUcMfHxz88sL1PbXvGP0hxftp0Vsk\u002fcDEp+vKtyj\u002fT1rurWiHDPzgfRnGHrMg\u002fMAgouSh9xz9rdBRUwn\u002fMP3\u002fpTJuatdA\u002fDXeB6wvLyD9oIQNFxTjLP+DhmW0J+so\u002frEqrEmSOxD8yGUNhNszIP+4fSnR7Xc8\u002fj8xhzNhwyT8+yw0lev7JP74gMpriWsc\u002fdZWlXQft0D+TUq7nXf7QP\u002fwFjviviss\u002fsu9kVUSdyD98PwA25UzIP9rn\u002fVUGKcc\u002f+PVTGbWHyT95jja+ecLHP0WtMKSRWss\u002fDUcOs0FDyT+8n6o424zKP\u002fWmWKz+Rcs\u002fFHlnfzJlyj897P1oJs7IPyFsFBWNNcw\u002fLZE9uedOxD8EouHHDv\u002fGP\u002fPZDmDgkMs\u002fiQliMd23xz\u002fecyRrodPFP+r0uAhotcc\u002fSWMWD2C9zz9XPmi2Y\u002frNP9A6AeqOPc8\u002fFI4ciwa7zD8fcL39wq3TP72K3qRD6tI\u002fzmfMmNob0z+6YoVWF0rTP\u002fBdaO4ZjNM\u002f+bN8Hr390z\u002fMqWfBFWrSP94VnHG91Nc\u002fY5cBl6sX2T80khzBbTPYP3j3evLvitc\u002f4QwDVWbu2j8W2oq1Yg7ZP8Vtn2Unx9U\u002fZFZqWN+u1T+lN4NsSXjVP1QrcLmyYM8\u002fwTc89UcA0D\u002fZ5D3+UsrOP9mroueZWc4\u002fOWbouzN50D\u002f+i3au1njRP4OqH+nBMco\u002fpcFyIYSdyT87ckXB20rKP3HIIjDGhco\u002fpoIHuTJfyD9g0QgeK9jIP9dkXQiVrsw\u002fMnELHSDvyT85bqa2grTJP1hH53YAick\u002fYyGbR2UhzT+lPGZkmF7SPzBTOrZuEdE\u002fP\u002fbUy0jyzT\u002fE8XP5qITPP77pLHuYKsY\u002fJB\u002fT1U4nyD8tmTDXEwLQP2M7TXr\u002fsMc\u002f5+JDpo5mxz\u002fPhI8yN0XPPwdXRByJFM0\u002fQK7bvxCNxz8Q1\u002fmOnu3IP4\u002f7ob1QYdA\u002f\u002fVb02uy6yD+KM3s4CZDEP1Wnx1DiEMQ\u002fZWMC2Bcjxz8q5EzS1GDEP5D24u9ZDcY\u002fe4H1Ihk+yT8zEKv1CoHQP3WUYfKNB8c\u002fwRphjoMexz8\u002fCPy2j1TIP1TR+sHWbsg\u002f4YETKc6yxz9KR02Jc8rHP\u002fPCqRFfRsY\u002foMzd1BKszD\u002fLBUwydp\u002fKPwympixTTso\u002fUz0XLDWkxj\u002fKMu+L0LzKP65Mb4r\u002flcM\u002fGg\u002fmxWCsxT+wX04U5+zGP2ej1xkTC8o\u002fI5eOcacAyT9FvfzEGnjGP53d3u\u002f5f8g\u002fydm9Cf9Uyz8csOAueWrGPzhrORJ1Ocg\u002fMF5KlPTuyz+ynY\u002fYXUTKP9mqjcKZJ8s\u002fIaxZk9jFxD8CY3yPvGrJP5Mb1y0xS9M\u002fgT+pVYgJ1T9DMkZVtbPWP0YfaF1Aodk\u002fGmAJqIma2T\u002feu1aoowfXPyEB8x7sh9c\u002fQVhdblqT2D+zDvbnvRbYP+9lzPnVLdk\u002ffm0fvGQ11z+81KY07hTXPzUkHkSKBtQ\u002f3EmUb4S\u002f0z85YfltqXHUP5YpWY0Y2NQ\u002f9eJJ3PZP0j\u002fJAsLyOgLQPzyJyGHBhs4\u002fkALTUONjzT\u002fkUogE2aLRPxruJUgbZcs\u002fm8JhoC3CxT8z43PCncLEP6PQHyBPHM0\u002fsY\u002fYNXhYzz+ZOfObMQrFP3djBgfhv8I\u002fbdbURoyzyD\u002f7zx1myh3DPzJGmD8Kesg\u002fdx3R5GJ3xj+sfNDWE3XIP5AiW1vx1sk\u002f7rsxGptNxz8zc6\u002fh7C\u002fDP83urfbQS8U\u002fYvehBIvLxz\u002fn13\u002fzWJTLP1eILd6zH8k\u002f9vAoFaKuyD+KV99aEYPEP8mB5aEdKso\u002f0RAh1JEr0j\u002fxa89+b1XOP61lxoAB8sk\u002fsG0ok6jCxz+QuMwY9xDKP9fTXzxCCcw\u002fzEXkSC3mxj+m+pbDwF3CP4JHB0xBLcU\u002fmgtQ9DQvwj81m389cV\u002fGP6z1xDec08s\u002fo8HCOzfRxj8wOUaF0P3HP0ou00\u002fbMMg\u002fw9Z9mLH3yz86X7Ttt9LLP9KUoawLbcw\u002fXa6fX09Lyj+dNr84V0PIPxPZ34ZMtck\u002fxj7f5eJTzD8hhEWhmLLHPx4983\u002f+QMk\u002fG+GS0PTZyD8iJY0nhFHGP\u002fesAr+8mMc\u002fa3pFDsDjyj+tvl9YLYfKP8FpkjQiqsw\u002fz5I0y+SKxz\u002fD\u002fEQOZsnOPwTssDdr\u002f8c\u002f+qgNPo+qxD\u002fDlrSdu9zKP\u002fQkcDLVFck\u002f3isyEY63zD8Ah6hHrsPFPwb0+q\u002f7rME\u002fsqGrNbiQxD8+8ut2MWbGPyJ2ZcGNgsU\u002f3vI1sgg5yD+BznCxUUXKPzNgLMXkzcQ\u002fq7K6Qn5kxz9cdRhpi4XKP8f3t5iOe8w\u002fak5SnQyixz8rNrq5wPbJPwHoSOUlys0\u002f"},"yaxis":"y","type":"scatter"},{"base":[4.0,13.7,23.5,35.4,44.9,59.8,95.2,102.6,110.3,123.6,132.29999999999998,168.3,177.4,184.4,200.5,208.8,232.20000000000002,256.4,265.0,276.2,285.0,294.09999999999997,312.90000000000003,332.1,363.6,371.8,398.2,407.9,449.4,457.1,465.59999999999997,487.7,510.9,574.9000000000001,631.1,640.1999999999999,659.0,665.8000000000001,673.9,683.6,690.1999999999999,707.1999999999999,729.5999999999999,737.2,753.5,782.0,793.3000000000001,816.0,846.3000000000001,862.1,876.1,903.2,913.1,945.3000000000001,952.3,961.3,971.7,980.5,987.3,995.1999999999999,1003.5,1011.0,1022.3999999999999,1058.5,1067.7,1078.1,1084.8999999999999,1095.8000000000002,1114.8,1127.0,1145.0,1151.8,1167.5,1175.8,1185.1,1193.7,1206.5,1214.1000000000001,1228.3999999999999,1247.3,1266.3,1296.4,1364.8,1373.3,1386.5,1393.1,1412.6,1420.7,1431.5,1440.0,1450.8,1460.1,1471.2,1481.8,1491.3999999999999,1498.3,1504.9,1519.0,1534.5,1542.4,1555.9,1579.1,1587.7,1598.1999999999998,1610.8,1640.6000000000001,1649.5,1676.4,1683.5,1700.3000000000002,1733.5,1756.5,1786.8999999999999,1797.8,1814.7,1822.8999999999999,1833.9,1846.9,1863.1,1917.2,1934.8,1949.1000000000001,1971.3999999999999,1980.8999999999999,1993.3],"marker":{"color":"#007d79"},"orientation":"h","showlegend":false,"width":0.44,"x":{"dtype":"f8","bdata":"AAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAIAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQBAAAAAAABpAAAAAAAAAGkAgAAAAAAAaQOD\u002f\u002f\u002f\u002f\u002f\u002fxlAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkDg\u002f\u002f\u002f\u002f\u002f\u002f8ZQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQMD\u002f\u002f\u002f\u002f\u002f\u002fxlAAAAAAAAAGkDA\u002f\u002f\u002f\u002f\u002f\u002f8ZQEAAAAAAABpAAAAAAAAAGkBAAAAAAAAaQMD\u002f\u002f\u002f\u002f\u002f\u002fxlAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQIAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAA\u002f\u002f\u002f\u002f\u002f\u002f8ZQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAP\u002f\u002f\u002f\u002f\u002f\u002fGUAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQA=="},"xaxis":"x2","y":{"dtype":"i1","bdata":"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},"yaxis":"y2","type":"bar"},{"base":[4.300000000000001,174.3,277.2,408.90000000000003,471.0,659.7,685.3000000000001,709.6999999999999,756.5,817.0,1069.3,1078.6000000000001,1096.4,1127.9,1413.3,1426.8,1472.6,1700.7,1798.5],"marker":{"color":"#c55520"},"orientation":"h","showlegend":false,"width":0.44,"x":{"dtype":"f8","bdata":"AAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAgP\u002f\u002f\u002f\u002f\u002f\u002fGUAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAP\u002f\u002f\u002f\u002f\u002f\u002fGUAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkAAAAAAAAAaQAAAAAAAABpAAAAAAAAAGkA="},"xaxis":"x2","y":{"dtype":"i1","bdata":"AQEBAQEBAQEBAQEBAQEBAQEBAQ=="},"yaxis":"y2","type":"bar"}],                        {"annotations":[{"showarrow":false,"text":"\u003cb\u003eOne acquisition\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"\u003cb\u003eRetained intervals\u003c\u002fb\u003e","x":0.5,"xref":"x2 domain","y":1.02,"yanchor":"bottom","yref":"y2 domain"}],"colorway":["#007d79","#c55520","#3458ae","#9c4680","#64748b","#805718","#6a43b0"],"font":{"color":"#183957","family":"Arial, sans-serif","size":13},"height":460,"hoverlabel":{"namelength":-1},"hovermode":"closest","legend":{"font":{"size":11},"orientation":"h","y":-0.2,"yanchor":"top"},"margin":{"b":55,"l":50,"r":30,"t":45},"shapes":[{"fillcolor":"#007d79","line":{"color":"#007d79","dash":"dash","width":1.5},"name":"0.33 nV","opacity":1,"showlegend":true,"type":"line","x0":0,"x1":1,"xref":"x domain","y0":0.33,"y1":0.33,"yref":"y"},{"fillcolor":"#c55520","line":{"color":"#c55520","dash":"dash","width":1.5},"name":"0.5 nV","opacity":1,"showlegend":true,"type":"line","x0":0,"x1":1,"xref":"x domain","y0":0.5,"y1":0.5,"yref":"y"}],"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","automargin":true,"domain":[0.0,0.43],"gridcolor":"#e2e9ef","range":[0,120],"title":{"text":"Time (\u00b5s)"},"zerolinecolor":"#c8d6df"},"yaxis":{"anchor":"x","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"Signal (nV)"},"zerolinecolor":"#c8d6df"},"xaxis2":{"anchor":"y2","automargin":true,"domain":[0.5700000000000001,1.0],"gridcolor":"#e2e9ef","range":[0,120],"title":{"text":"Time (\u00b5s)"},"zerolinecolor":"#c8d6df"},"yaxis2":{"anchor":"x2","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","range":[-0.6,1.6],"ticktext":["0.33 nV","0.50 nV"],"tickvals":[0,1],"zerolinecolor":"#c8d6df"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>0.33 125 windows over 2 ms
+0.5 19 windows over 2 ms
+</pre></div>
+</div>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.331 seconds)</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-recipes-replay-thresholds-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../../_downloads/4974865c55462c340ac994d6b617651f/replay_thresholds.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">replay_thresholds.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../../_downloads/15641b07ec98a9e0b0f4eecb3339ade7/replay_thresholds.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">replay_thresholds.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../../_downloads/e2406106c33deb902b5e183a2169fba5/replay_thresholds.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">replay_thresholds.zip</span></code></a></p>
+</div>
+</div>
+</section>
+
+<section class="fc-related">
+  <h2>Related examples</h2>
+  <a href="../studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks →</a><a href="compare_peak_locators.html">Compare peak locators on identical samples →</a>
+</section>
+
+  
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

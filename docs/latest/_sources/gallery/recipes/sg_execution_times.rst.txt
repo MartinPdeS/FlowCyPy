@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**01:10.507** total execution time for 17 files **from gallery/recipes**:
+**00:57.826** total execution time for 17 files **from gallery/recipes**:
 
 .. container::
 
@@ -33,53 +33,53 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_recipes_save_parameter_sweep.py` (``save_parameter_sweep.py``)
-     - 00:29.617
+     - 00:23.725
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_label_variability.py` (``label_variability.py``)
-     - 00:08.835
+     - 00:07.187
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_paired_detectors.py` (``paired_detectors.py``)
-     - 00:06.246
+     - 00:05.343
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_timing_tolerance.py` (``timing_tolerance.py``)
-     - 00:04.075
+     - 00:03.318
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_label_density.py` (``label_density.py``)
-     - 00:02.731
+     - 00:02.318
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_truncate_a_population.py` (``truncate_a_population.py``)
-     - 00:02.676
+     - 00:02.300
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_independent_batches.py` (``independent_batches.py``)
-     - 00:02.152
-     - 0.0
-   * - :ref:`sphx_glr_gallery_recipes_peak_rank_pairing.py` (``peak_rank_pairing.py``)
-     - 00:02.051
+     - 00:01.776
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_compare_peak_locators.py` (``compare_peak_locators.py``)
-     - 00:01.986
+     - 00:01.639
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_peak_rank_pairing.py` (``peak_rank_pairing.py``)
+     - 00:01.638
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_platelets_and_debris.py` (``platelets_and_debris.py``)
-     - 00:01.893
+     - 00:01.611
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_reuse_response_table.py` (``reuse_response_table.py``)
-     - 00:01.822
-     - 0.0
-   * - :ref:`sphx_glr_gallery_recipes_filter_bandwidth.py` (``filter_bandwidth.py``)
-     - 00:01.577
+     - 00:01.547
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_replay_thresholds.py` (``replay_thresholds.py``)
-     - 00:01.537
+     - 00:01.331
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_filter_bandwidth.py` (``filter_bandwidth.py``)
+     - 00:01.295
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_baseline_drift.py` (``baseline_drift.py``)
-     - 00:01.523
+     - 00:01.290
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_stock_counts.py` (``stock_counts.py``)
-     - 00:01.454
+     - 00:01.182
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_inspect_fcs.py` (``inspect_fcs.py``)
-     - 00:00.199
+     - 00:00.166
      - 0.0
    * - :ref:`sphx_glr_gallery_recipes_import_emission_spectrum.py` (``import_emission_spectrum.py``)
-     - 00:00.131
+     - 00:00.161
      - 0.0

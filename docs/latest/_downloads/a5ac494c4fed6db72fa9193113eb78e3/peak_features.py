@@ -10,7 +10,7 @@ length. The height is a maximum, and area includes the baseline. Counts are samp
 every 0.1 µs.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -99,29 +99,27 @@ times = np.arange(len(codes)) / 10
 # %%
 # Convert sample widths to time using the acquisition sampling rate.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.fill_between(times, codes, alpha=0.2, label="Full window")
-left.plot(times, codes)
-left.scatter(times[codes.argmax()], codes.max(), c=colors[1], zorder=4, label="Maximum")
-left.set(title="Digital samples", xlabel="Time from window start (µs)", ylabel="Forward signal (counts)")
-left.legend(frameon=False)
+left.band(times, 0, codes, opacity=0.2, name="Full window")
+left.series(
+    times,
+    codes,
+)
+left.series(times[codes.argmax()], codes.max(), mode="markers", name="Maximum", color=colors[1])
+left.axes(
+    title="Digital samples", xlabel="Time from window start (µs)", ylabel="Forward signal (counts)"
+)
 truth = measured.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-occupancy = truth.events.TriggerID.value_counts()
-multiple = peaks.index.get_level_values("SegmentID").isin(occupancy[occupancy > 1].index)
-for mask, label in [(~multiple, "At most one arrival"), (multiple, "Multiple arrivals")]:
-    right.scatter(peaks.Height[mask], peaks.Area[mask], s=13, alpha=0.55, edgecolors="none", label=label)
-right.legend(frameon=False, fontsize=8)
-right.set(
+labels = (
+    truth.peaks["WindowArrivals"].gt(1).map({True: "Multiple arrivals", False: "At most one arrival"})
+)
+measured.plot_peaks(
+    x="forward",
+    y=("forward", "Area"),
+    labels=labels,
+    panel=right,
     title=f"Median support · {peaks.Width.median() / 10:.2f} µs",
-    xlabel="Height (counts)",
     ylabel="Area (count samples)",
 )
-
-plt.show()
+figure.show()

@@ -11,7 +11,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
 from FlowCyPy.io import read_fcs
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+from FlowCyPy.plotting.distributions import histogram
+import plotly.graph_objects as go
 from FlowCyPy.samples import lipoproteins, vesicles
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
@@ -40,40 +42,34 @@ record = instrument.run(run_time=15 * ureg.millisecond, random_state=42)
 truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.microsecond)
 print(truth.summary())
 print(truth.efficiency())
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+figure, (left, right) = panels(rows=1, columns=2)
 pairs = record.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
-occupancy = truth.events.TriggerID.value_counts()
-single = pairs.index.get_level_values("SegmentID").isin(occupancy[occupancy == 1].index)
-labels = truth.peaks.Population.reindex(pairs.index).where(single).fillna("Ambiguous")
-for name, color in zip(["Ambiguous", "Exosome", "VLDL"], ["#8697ae", "#007d79", "#c55520"], strict=True):
-    rows = pairs.loc[labels == name]
-    left.scatter(
-        rows["forward-H"],
-        rows["side-H"],
-        color=color,
-        s=12,
-        alpha=0.55,
-        linewidths=0,
-        label=f"{name} ({len(rows)})",
-    )
-left.set(title="Single-arrival labels", xlabel="Forward height (counts)", ylabel="Side height (counts)")
-left.legend(frameon=False, fontsize=8)
+record.plot_peaks(
+    x="forward", y="side", panel=left, labels=truth.population_labels(), title="Single-arrival labels"
+)
 rates = truth.efficiency()
 positions = np.arange(len(rates))
 for label, offset, color in [("Capture", -0.17, "#3458ae"), ("Recall", 0.17, "#007d79")]:
-    bars = right.barh(positions + offset, rates[label] * 100, height=0.31, color=color, label=label)
-    right.bar_label(bars, fmt="%.1f%%", padding=3, fontsize=9)
-right.set(
+    bars = right.add(
+        go.Bar(
+            x=np.atleast_1d(rates[label] * 100),
+            y=np.atleast_1d(positions + offset),
+            name=label,
+            showlegend=True,
+            orientation="h",
+            width=0.31,
+            marker_color=color,
+        )
+    )
+    bars.update(texttemplate="%{x:.1f}%", textposition="outside")
+right.axes(
     yticks=positions,
     yticklabels=rates.index,
     xlim=(0, 110),
     title="All simulated arrivals",
     xlabel="Fraction of arrivals (%)",
 )
-right.legend(frameon=False, fontsize=8, loc="lower right")
-for axis in (left, right):
-    axis.spines[["top", "right"]].set_visible(False)
-plt.show()
+figure.show()
 
 # %%
 # Inspect possible merges and splits
@@ -85,19 +81,25 @@ plt.show()
 print(truth.peaks.query("Candidates > 1").head())
 print(truth.events.query("Candidates > 1").head())
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+figure, (left, right) = panels(rows=1, columns=2)
 errors = truth.peaks.TimingError.dropna() * 1e6
-left.hist(errors, bins=np.linspace(-0.5, 0.5, 41), color="#007d79", edgecolor="white")
-left.set(title=f"{len(errors)} matched peaks", ylabel="Matched peaks")
-right.scatter(
-    errors, pairs.loc[errors.index, "forward-H"], color="#007d79", s=12, alpha=0.5, linewidths=0
+left.add(
+    histogram(
+        values=errors,
+        edges=np.histogram_bin_edges(errors, bins=np.linspace(-0.5, 0.5, 41)),
+        marker_color="#007d79",
+        showlegend=False,
+    )
 )
-right.set(title="Timing and brightness", ylabel="Forward height (counts)")
+left.axes(title=f"{len(errors)} matched peaks", ylabel="Matched peaks")
+right.series(
+    errors, pairs.loc[errors.index, "forward-H"], mode="markers", color="#007d79", size=4.7, opacity=0.5
+)
+right.axes(title="Timing and brightness", ylabel="Forward height (counts)")
 for axis in (left, right):
-    axis.axvline(0, color="#c55520", ls="--")
-    axis.set(xlabel="Peak minus arrival (µs)", xlim=(-0.5, 0.5))
-    axis.spines[["top", "right"]].set_visible(False)
-plt.show()
+    axis.reference(axis="x", start=0, color="#c55520", dash="dash")
+    axis.axes(xlabel="Peak minus arrival (µs)", xlim=(-0.5, 0.5))
+figure.show()
 
 # %%
 # Read back the detector table

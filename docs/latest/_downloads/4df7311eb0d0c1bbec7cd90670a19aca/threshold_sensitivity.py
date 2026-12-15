@@ -11,7 +11,7 @@ is linear to 100/s, then logarithmic. At low thresholds, chance timing matches c
 inflate recovery.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -100,10 +100,15 @@ print(f"Threshold {threshold:.3f} nV")
 def trace(*, axis, x, values, label, marker="o"):
     """Draw the mean and full range of replicate rows at each x value."""
     values = np.asarray(values)
-    (line,) = axis.plot(x, values.mean(axis=0), marker=marker, label=label, lw=2)
-    axis.fill_between(
-        x, values.min(axis=0), values.max(axis=0), color=line.get_color(), lw=0, alpha=0.16
+    line = axis.series(
+        x,
+        values.mean(axis=0),
+        mode="lines+markers",
+        name=label,
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+        width=2,
     )
+    axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 
 
 def recovery(*, result):
@@ -131,26 +136,18 @@ for seed in range(41, 44):
 # Pick a threshold from a stated blank-rate budget and report the resulting recovery. A
 # quiet short blank gives limited evidence.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 trace(axis=left, x=multipliers, values=false_rates, marker="s", label="Blank")
-left.set_yscale("symlog", linthresh=100)
-left.set(
+left.signed_scale(axis="y", cofactor=100, ticks=[0, 100, 1000, 10000, 50000])
+left.axes(
     title="Held-out blanks · 15 ms total",
     ylabel="Blank triggers/s",
-    yticks=[0, 100, 1000, 10000, 50000],
-    yticklabels=["0", "100", "1k", "10k", "50k"],
 )
 trace(axis=right, x=multipliers, values=recalls, label="Recovery")
-right.set(title="70 nm spheres · index 1.39", ylabel="Matched arrivals (%)", ylim=(-3, 104))
+right.axes(title="70 nm spheres · index 1.39", ylabel="Matched arrivals (%)", ylim=(-3, 104))
 for panel in (left, right):
-    panel.axvline(5, ls=":", color=colors[4])
-    panel.set_xlabel("Threshold above median (blank SD)")
+    panel.reference(axis="x", start=5, color=colors[4], dash="dot")
+    panel.axes(xlabel="Threshold above median (blank SD)")
 
-plt.show()
+figure.show()

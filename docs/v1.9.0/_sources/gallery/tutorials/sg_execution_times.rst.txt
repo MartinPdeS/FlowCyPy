@@ -1,0 +1,109 @@
+
+:orphan:
+
+.. _sphx_glr_gallery_tutorials_sg_execution_times:
+
+
+Computation times
+=================
+**01:28.484** total execution time for 25 files **from gallery/tutorials**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_gallery_tutorials_cluster_particles_by_scatter.py` (``cluster_particles_by_scatter.py``)
+     - 00:10.026
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_serial_dilution.py` (``serial_dilution.py``)
+     - 00:08.513
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_acquire_scatter_on_facs_canto.py` (``acquire_scatter_on_facs_canto.py``)
+     - 00:08.397
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_first_gate.py` (``first_gate.py``)
+     - 00:07.390
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_peak_height_distribution.py` (``peak_height_distribution.py``)
+     - 00:06.476
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_first_acquisition.py` (``first_acquisition.py``)
+     - 00:05.521
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_mixture_proportions.py` (``mixture_proportions.py``)
+     - 00:05.521
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_peak_features.py` (``peak_features.py``)
+     - 00:04.229
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_transfer_a_sample.py` (``transfer_a_sample.py``)
+     - 00:03.817
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_trigger_from_blank.py` (``trigger_from_blank.py``)
+     - 00:03.570
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_size_spread.py` (``size_spread.py``)
+     - 00:03.183
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_coated_particles.py` (``coated_particles.py``)
+     - 00:02.257
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_select_a_laser_on_sony_id7000.py` (``select_a_laser_on_sony_id7000.py``)
+     - 00:02.249
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_repeat_acquisitions.py` (``repeat_acquisitions.py``)
+     - 00:02.146
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_focused_flow.py` (``focused_flow.py``)
+     - 00:01.754
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_assemble_a_flow_cytometer.py` (``assemble_a_flow_cytometer.py``)
+     - 00:01.647
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_read_a_run.py` (``read_a_run.py``)
+     - 00:01.569
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_simulate_ev_lipoprotein_mixture.py` (``simulate_ev_lipoprotein_mixture.py``)
+     - 00:01.454
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_detect_labeled_beads.py` (``detect_labeled_beads.py``)
+     - 00:01.364
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_define_custom_dye_spectra.py` (``define_custom_dye_spectra.py``)
+     - 00:01.307
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``build_a_reusable_scatter_system.py``)
+     - 00:01.296
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_excite_one_bead_with_two_lasers.py` (``excite_one_bead_with_two_lasers.py``)
+     - 00:01.236
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_beam_position.py` (``beam_position.py``)
+     - 00:01.204
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_sample_volume.py` (``sample_volume.py``)
+     - 00:01.203
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_index_contrast.py` (``index_contrast.py``)
+     - 00:01.156
+     - 0.0

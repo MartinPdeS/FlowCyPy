@@ -11,7 +11,7 @@ assumed independent background of 0.1 positives/µL. It assumes constant recover
 ignores coincidence.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -111,25 +111,17 @@ false_events = generator.poisson(0.1 * volumes, size=matches.shape)
 # Plan acquisition volume. FlowCyPy rounds explicit population counts, so sample
 # abundances externally if modeling counting fluctuations.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for minimum in (1, 5, 10):
-    left.plot(volumes, 100 * (matches >= minimum).mean(axis=0), label=f"At least {minimum}")
-left.set(
+    left.series(volumes, 100 * (matches >= minimum).mean(axis=0), name=f"At least {minimum}")
+left.axes(
     title=f"Reference recovery · {probability:.0%}", ylabel="Runs reaching target (%)", xscale="log"
 )
-left.legend(frameon=False)
-right.plot(volumes, matches.mean(axis=0), label="Matched targets")
-right.plot(volumes, false_events.mean(axis=0), label="False positives", ls="--")
-right.set(title="Illustrative gate contamination", ylabel="Mean count per run")
-right.legend(frameon=False)
+right.series(volumes, matches.mean(axis=0), name="Matched targets")
+right.series(volumes, false_events.mean(axis=0), name="False positives", dash="dash")
+right.axes(title="Illustrative gate contamination", ylabel="Mean count per run")
 for panel in (left, right):
-    panel.set_xlabel("Sample volume (µL)")
+    panel.axes(xlabel="Sample volume (µL)")
 
-plt.show()
+figure.show()

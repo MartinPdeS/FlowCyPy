@@ -8,7 +8,7 @@ a tidy CSV.
 Use a persistent directory to retain the CSV after the script exits.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import pandas as pd
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -107,25 +107,24 @@ saved["rate"] = saved.windows / saved.duration_ms
 # %%
 # Verify that a colleague can recover the plotted data without rerunning the optics.
 
-figure, axis = plt.subplots(figsize=(7, 3.8), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (axis,) = panels(rows=1, columns=1)
 
 
 summary = saved.groupby("power_mW").rate
-axis.plot(summary.mean().index, summary.mean().values, lw=2.5, color=colors[0], label="Mean")
-axis.scatter(
-    saved.power_mW, saved.rate, color=colors[1], s=36, alpha=0.65, label="Individual runs", zorder=3
+axis.series(summary.mean().index, summary.mean().values, name="Mean", color=colors[0], width=2.5)
+axis.series(
+    saved.power_mW,
+    saved.rate,
+    mode="markers",
+    name="Individual runs",
+    color=colors[1],
+    size=8.1,
+    opacity=0.65,
 )
-axis.set(
+axis.axes(
     title="70 nm beads · three runs per setting",
     xlabel="Laser power (mW)",
     ylabel="Recorded windows per ms",
     ylim=(0, None),
 )
-axis.legend(frameon=False)
-plt.show()
+figure.show()

@@ -9,7 +9,7 @@ An analytical 73.2 mV Gaussian with 0.37 µs standard deviation peaks between sa
 Phase and quantization can make errors nonmonotone.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.opto_electronics import Digitizer
@@ -24,13 +24,7 @@ exact_area = amplitude * width * np.sqrt(2 * np.pi)
 # %%
 # Distinguish temporal sampling error from amplitude quantization.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for bits, marker in [(8, "o"), (12, "s"), (16, "^")]:
     errors = []
@@ -55,12 +49,22 @@ for bits, marker in [(8, "o"), (12, "s"), (16, "^")]:
         )
     timing, area, height = np.array(errors).T
     print(bits, "bits · absolute height error (%)", height)
-    left.plot(1000 / rates, timing, marker=marker, label=f"{bits} bits")
-    right.plot(1000 / rates, area, marker=marker)
-left.set(title="Time of largest sample", ylabel="Absolute timing error (ns)")
-left.legend(frameon=False)
-right.set(title="Rectangle-rule integral", ylabel="Absolute area error (%)", yscale="log")
+    left.series(
+        1000 / rates,
+        timing,
+        mode="lines+markers",
+        name=f"{bits} bits",
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+    )
+    right.series(
+        1000 / rates,
+        area,
+        mode="lines+markers",
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+    )
+left.axes(title="Time of largest sample", ylabel="Absolute timing error (ns)")
+right.axes(title="Rectangle-rule integral", ylabel="Absolute area error (%)", yscale="log")
 for axis in (left, right):
-    axis.set(xlabel="Sample spacing (ns)", xscale="log")
+    axis.axes(xlabel="Sample spacing (ns)", xscale="log")
 
-plt.show()
+figure.show()

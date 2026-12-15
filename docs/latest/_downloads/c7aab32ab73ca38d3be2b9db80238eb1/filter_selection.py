@@ -10,7 +10,8 @@ Add five background electrons and use the 99th percentile of the orange Poisson
 control as the cutoff. The binned spectra cause steps at band edges.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.fluorescence import Bandpass, Fluorophore
@@ -52,30 +53,24 @@ for i, width in enumerate(widths):
 # %%
 # Look for a region that tolerates small changes in filter center.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for fraction, dye in zip(np.array(fractions).T, dyes):
-    left.step(centers, 100 * fraction, where="mid", label=dye.name)
-left.set(title="30 nm passband", ylabel="Photons transmitted (%)")
-left.legend(frameon=False)
-mesh = right.imshow(
-    100 * score,
-    origin="lower",
-    aspect="auto",
-    extent=[502.5, 582.5, 5, 55],
-    cmap="viridis",
-    vmin=0,
-    vmax=100,
+    left.series(centers, 100 * fraction, name=dye.name, shape="hvh")
+left.axes(title="30 nm passband", ylabel="Photons transmitted (%)")
+mesh = right.add(
+    go.Heatmap(
+        x=centers,
+        y=widths,
+        z=np.asarray(100 * score),
+        colorscale="viridis",
+        zmin=0,
+        zmax=100,
+        showscale=True,
+    )
 )
-right.set(title="Green acceptance (%)", ylabel="Full width (nm)")
-figure.colorbar(mesh, ax=right)
+right.axes(title="Green acceptance (%)", ylabel="Full width (nm)")
 for axis in [left, right]:
-    axis.set_xlabel("Filter center (nm)")
+    axis.axes(xlabel="Filter center (nm)")
 
-plt.show()
+figure.show()

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Flow cytometer &#8212; FlowCyPy 1.8.2 documentation</title>
+    <title>Flow cytometer &#8212; FlowCyPy 1.9.0 documentation</title>
   
   
   
@@ -36,9 +36,10 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=8ab1ff7f" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=41407907" />
     <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=0a4cfd6e" />
-    <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=c53b28a6" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=10b023ef" />
+    <link rel="stylesheet" type="text/css" href="../_static/explorer.css?v=dc23d1a2" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
@@ -46,7 +47,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=57d2e109"></script>
+    <script src="../_static/documentation_options.js?v=baecdfc0"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +70,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.2" />
+  <meta name="docsearch:version" content="1.9.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -503,6 +504,10 @@
   
   <ul class="nav flex-column compact-api-links">
     
+    <li class="nav-item"><a class="nav-link" href="#plot-detected-peak-heights">Plot detected peak heights</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#plotly-figures-and-exports">Plotly figures and exports</a></li>
+    
     <li class="nav-item"><a class="nav-link" href="#migrating-existing-scripts">Migrating existing scripts</a></li>
     
   </ul>
@@ -584,6 +589,58 @@ and process the returned record with each digital processing configuration:</p>
 </div>
 <p>Each result has its own triggered segments and peaks. The first processing call
 applies the analog circuits, and subsequent calls reuse the filtered waveform.</p>
+<section id="plot-detected-peak-heights">
+<h2>Plot detected peak heights<a class="headerlink" href="#plot-detected-peak-heights" title="Link to this heading">#</a></h2>
+<p>For a run with forward and side detectors, pass their names to plot the
+detected heights in ADC counts. The histograms show the same pairs as the
+scatter plot. Hover over a point to see its window and peak rank. Click a
+legend entry to hide or restore a group in all three views.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"side"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">truth</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">match_ground_truth</span><span class="p">(</span><span class="n">detector</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.5</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="p">)</span>
+<span class="n">truth</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"side"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"Population"</span><span class="p">)</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>The second figure labels a point when its forward peak matches the only
+arrival in its window. Other points remain visible in grey. To supply your
+own categories, use a pandas Series indexed by <code class="docutils literal notranslate"><span class="pre">SegmentID</span></code> and <code class="docutils literal notranslate"><span class="pre">PeakID</span></code>.</p>
+<p>With one maximum per detector per window, each point represents one window.
+For multiple peaks, pairs share a window and a detector-local rank. Equal
+ranks alone cannot establish that the peaks came from the same particle.
+To compare different features, use a tuple such as <code class="docutils literal notranslate"><span class="pre">y=(&quot;forward&quot;,</span> <span class="pre">&quot;Area&quot;)</span></code>
+when the locator computes area.</p>
+</section>
+<section id="plotly-figures-and-exports">
+<h2>Plotly figures and exports<a class="headerlink" href="#plotly-figures-and-exports" title="Link to this heading">#</a></h2>
+<p>Plotting methods return a Plotly figure. Call <code class="docutils literal notranslate"><span class="pre">.show()</span></code> to display it.
+Use <code class="docutils literal notranslate"><span class="pre">show_arrivals=False</span></code> to hide the timeline or select specific detectors.
+The analog threshold is shown when the discriminator has resolved it.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">signals</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">plot_analog</span><span class="p">(</span><span class="n">detectors</span><span class="o">=</span><span class="p">[</span><span class="s2">"forward"</span><span class="p">,</span> <span class="s2">"side"</span><span class="p">],</span> <span class="n">show_threshold</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">signals</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+
+<span class="n">figure</span> <span class="o">=</span> <span class="n">truth</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"side"</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">"Diameter"</span><span class="p">)</span>
+<span class="n">figure</span><span class="o">.</span><span class="n">write_html</span><span class="p">(</span><span class="s2">"beads.html"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>HTML exports are self-contained. For static images, install
+<code class="docutils literal notranslate"><span class="pre">FlowCyPy[export]</span></code> and Chrome or Chromium, then call
+<code class="docutils literal notranslate"><span class="pre">figure.write_image(&quot;beads.png&quot;)</span></code>. The documentation build also needs
+Chrome or Chromium to generate static gallery thumbnails.</p>
+<p>To migrate a Matplotlib script, replace <code class="docutils literal notranslate"><span class="pre">plt.show()</span></code> with <code class="docutils literal notranslate"><span class="pre">figure.show()</span></code>
+and <code class="docutils literal notranslate"><span class="pre">ax=</span></code> with a FlowCyPy panel. Each panel draws into the same Plotly
+figure and omits the marginal distributions. For a standalone figure,
+pass <code class="docutils literal notranslate"><span class="pre">marginals=False</span></code> to omit them or <code class="docutils literal notranslate"><span class="pre">scale=&quot;log&quot;</span></code> for positive pairs.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.plotting</span><span class="w"> </span><span class="kn">import</span> <span class="n">panels</span>
+
+<span class="n">figure</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">panels</span><span class="p">(</span><span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">result</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"side"</span><span class="p">,</span> <span class="n">panel</span><span class="o">=</span><span class="n">left</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Measured"</span><span class="p">)</span>
+<span class="n">truth</span><span class="o">.</span><span class="n">plot_peaks</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="s2">"forward"</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="s2">"side"</span><span class="p">,</span> <span class="n">panel</span><span class="o">=</span><span class="n">right</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="s2">"Arrival labels"</span><span class="p">)</span>
+<span class="n">figure</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>Use <code class="docutils literal notranslate"><span class="pre">plot_type=&quot;density&quot;</span></code> for rectangular count bins in place of the old
+hexbin view. The optional KDE view uses <code class="docutils literal notranslate"><span class="pre">plot_type=&quot;kde&quot;</span></code>.</p>
+</section>
 <section id="migrating-existing-scripts">
 <h2>Migrating existing scripts<a class="headerlink" href="#migrating-existing-scripts" title="Link to this heading">#</a></h2>
 <p>Replace <code class="docutils literal notranslate"><span class="pre">Workflow.from_components(...)</span></code> with <code class="docutils literal notranslate"><span class="pre">FlowCytometer(...)</span></code> using the
@@ -858,6 +915,8 @@ and digitizer ranges reset at boundaries. Use run for continuous traces.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plot-detected-peak-heights">Plot detected peak heights</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#plotly-figures-and-exports">Plotly figures and exports</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#migrating-existing-scripts">Migrating existing scripts</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.flow_cytometer.FlowCytometer"><code class="docutils literal notranslate"><span class="pre">FlowCytometer</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.flow_cytometer.FlowCytometer.acquire"><code class="docutils literal notranslate"><span class="pre">FlowCytometer.acquire()</span></code></a></li>

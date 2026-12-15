@@ -9,7 +9,7 @@ Add a known drift to the simulated raw voltage. Remove the median residual in ea
 series before comparing variation with the drift-free reference.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -68,22 +68,14 @@ steady = time > 75
 # %%
 # Check whether dim pulses are lost when the baseline changes.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(time, observed, lw=0.8, label="Input")
-left.plot(time, observed - corrected, label="Estimated baseline")
-left.set(title="Added sinusoidal drift", xlabel="Time (µs)", ylabel="Voltage (nV)")
-left.legend(frameon=False)
+left.series(time, observed, name="Input", width=0.8)
+left.series(time, observed - corrected, name="Estimated baseline")
+left.axes(title="Added sinusoidal drift", xlabel="Time (µs)", ylabel="Voltage (nV)")
 for values, label in [(observed, "Before"), (corrected, "After")]:
     residual = values - reference
-    right.plot(time[steady], (residual - np.median(residual[steady]))[steady], label=label)
-right.set(title="Residual after five time constants", xlabel="Time (µs)", ylabel="Centered error (nV)")
-right.legend(frameon=False)
+    right.series(time[steady], (residual - np.median(residual[steady]))[steady], name=label)
+right.axes(title="Residual after five time constants", xlabel="Time (µs)", ylabel="Centered error (nV)")
 
-plt.show()
+figure.show()
