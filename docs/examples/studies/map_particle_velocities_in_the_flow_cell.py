@@ -17,7 +17,7 @@ particle distribution before optical interrogation.
 
 # sphinx_gallery_thumbnail_number = 1
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 
 from FlowCyPy.units import ureg
 from FlowCyPy.fluidics import (
@@ -25,7 +25,6 @@ from FlowCyPy.fluidics import (
     FlowCell,
     ScattererCollection,
     SampleFlowRate,
-    SheathFlowRate,
     populations,
     distributions,
 )
@@ -109,20 +108,25 @@ df = event_collection[0].to_dataframe()
 # The inner rectangle represents the focused sample core.
 # Particle positions are colored by their local velocity.
 
-figure, ax = plt.subplots()
+figure, (ax,) = panels(rows=1, columns=1)
 for region, label in [(flow_cell.sheath, "Sheath"), (flow_cell.sample, "Sample")]:
     width = region.width.m_as("micrometer")
     height = region.height.m_as("micrometer")
-    channel_outline = plt.Rectangle((-width / 2, -height / 2), width, height, fill=False)
-    ax.add_patch(channel_outline)
-    ax.annotate(label, (0, height / 2))
+    ax.shape(type="rect", x0=-width / 2, x1=width / 2, y0=-height / 2, y1=height / 2)
+    ax.note(x=0, y=height / 2, text=label)
 
-particles = ax.scatter(
+particles = ax.series(
     df.x.to("micrometer").magnitude,
     df.y.to("micrometer").magnitude,
-    c=df.Velocity.to("meter/second").magnitude,
+    mode="markers",
+    color=df.Velocity.to("meter/second").magnitude,
 )
 ratio = (flow_cell.sheath.volume_flow / flow_cell.sample.volume_flow).magnitude
-ax.set(xlabel="x position [µm]", ylabel="y position [µm]", title=f"Sheath/sample flow ratio = {ratio:.2f}", aspect="equal")
-figure.colorbar(particles, ax=ax, label="Velocity [m/s]")
-plt.show()
+ax.axes(
+    xlabel="x position [µm]",
+    ylabel="y position [µm]",
+    title=f"Sheath/sample flow ratio = {ratio:.2f}",
+    aspect="equal",
+)
+particles.update(marker_colorbar_title="Velocity [m/s]")
+figure.show()

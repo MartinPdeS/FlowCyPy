@@ -9,7 +9,8 @@ Set a voltage threshold four standard deviations above the blank median. Both te
 acquisitions last 5 ms. An arrival in a window does not guarantee a resolved peak.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -91,37 +92,43 @@ sample = acquire(diameter=75, seed=44)
 # %%
 # Identify an empty window and explain why it is different from a missed bead.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
+figure.update_layout(barmode="stack")
 for acquisition, label in [(validation, "Blank"), (sample, "75 nm beads")]:
     signal = acquisition.signal.analog["forward"].m_as("nV")
-    left.hist(signal, bins=np.linspace(0, 1, 100), histtype="step", linewidth=2, label=label)
+    counts, edges = np.histogram(signal, bins=np.linspace(0, 1, 100))
+    left.series(edges, np.r_[counts, counts[-1]], shape="hv", name=label)
     result = process(acquisition=acquisition, threshold=threshold)
     occupancy = result.coincidence_statistics()
     empty = occupancy["EmptySegments"]
-    right.bar(label, empty, color=colors[1], label="Empty" if label == "Blank" else None)
-    right.bar(
-        label,
-        occupancy["TriggerSegments"],
-        bottom=empty,
-        color=colors[0],
-        label="Occupied" if label == "Blank" else None,
+    right.add(
+        go.Bar(
+            x=[label],
+            y=[empty],
+            name="Empty",
+            legendgroup="Empty",
+            showlegend=label == "Blank",
+            marker_color=colors[1],
+        )
     )
-left.axvline(threshold, color=colors[2], ls="--", label=f"{threshold:.2f} nV")
-left.set(
+    right.add(
+        go.Bar(
+            x=[label],
+            y=[occupancy["TriggerSegments"]],
+            name="Occupied",
+            legendgroup="Occupied",
+            showlegend=label == "Blank",
+            marker_color=colors[0],
+        )
+    )
+left.reference(axis="x", start=threshold, color=colors[2], dash="dash", name=f"{threshold:.2f} nV")
+left.axes(
     yscale="log",
     xlabel="Forward voltage (nV)",
     ylabel="Samples per bin",
     title="Threshold from an independent blank",
 )
-left.legend(frameon=False)
-right.set(ylabel="Windows in 5 ms", title="Did an arrival fall inside?")
-right.legend(frameon=False)
+right.axes(ylabel="Windows in 5 ms", title="Did an arrival fall inside?")
 
-plt.show()
+figure.show()

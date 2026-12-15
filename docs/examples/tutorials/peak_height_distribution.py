@@ -10,7 +10,8 @@ The CV is the sample standard deviation divided by the mean. This distribution
 describes triggered windows and can include coincidences.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+from FlowCyPy.plotting.distributions import histogram
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -43,37 +44,22 @@ cv = height.std(ddof=1) / height.mean()
 # %%
 # Explain what the spread means and how a clipped tail would change it.
 
-figure, (axis, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (axis, right) = panels(rows=1, columns=2)
 
 
-axis.axvspan(low, high, color=colors[0], alpha=0.12, label="Central 80%")
-axis.hist(height, bins="fd", color=colors[0], edgecolor="white")
-axis.axvline(median, color=colors[1], lw=2, label=f"Median {median:,.0f}")
-axis.set(title=f"{len(height)} peaks · CV {cv:.1%}", xlabel="Forward height (counts)", ylabel="Windows")
-axis.legend(frameon=False, fontsize=9)
-truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-pairs = record.peaks.get_flattened_dataframe()
-occupancy = pairs["SegmentID"].map(truth.events.TriggerID.value_counts()).fillna(0)
-for selected, label in [(occupancy <= 1, "At most one arrival"), (occupancy > 1, "Multiple arrivals")]:
-    group = pairs.loc[selected]
-    right.scatter(
-        group["forward-H"],
-        group["side-H"],
-        s=12,
-        alpha=0.55,
-        linewidths=0,
-        label=f"{label} ({len(group)})",
+axis.reference(axis="x", start=low, stop=high, color=colors[0], opacity=0.12, name="Central 80%")
+axis.add(
+    histogram(
+        values=height,
+        edges=np.histogram_bin_edges(height, bins="fd"),
+        marker_color=colors[0],
+        showlegend=False,
     )
-right.set(
-    title="What contributes to the tail?",
-    xlabel="Forward height (counts)",
-    ylabel="Side height (counts)",
 )
-right.legend(frameon=False, fontsize=9)
-plt.show()
+axis.reference(axis="x", start=median, color=colors[1], width=2, name=f"Median {median:,.0f}")
+axis.axes(title=f"{len(height)} peaks · CV {cv:.1%}", xlabel="Forward height (counts)", ylabel="Windows")
+truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+record.plot_peaks(
+    x="forward", y="side", panel=right, labels=truth.population_labels(), title="Single-arrival matches"
+)
+figure.show()

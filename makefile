@@ -29,7 +29,7 @@ docs-install:
 	$(PYTHON) -m pip install -e ".[documentation]"
 
 docs:
-	MPLBACKEND=Agg $(PYTHON) -m sphinx -M html docs/source $(DOCS_BUILD_DIR) $(SPHINXOPTS)
+	$(PYTHON) -m sphinx -M html docs/source $(DOCS_BUILD_DIR) $(SPHINXOPTS)
 
 quality:
 	$(PYTHON) -m ruff check FlowCyPy tests

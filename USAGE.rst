@@ -186,16 +186,16 @@ Simulate a simple flow cytometer experiment:
         run_time=1 * ureg.millisecond,
     )
 
-    run_record.event_collection.plot(x="Diameter")
+    run_record.event_collection.plot(x="Diameter").show()
 
-    run_record.event_collection.plot(x="forward")
+    run_record.event_collection.plot(x="forward").show()
 
-    run_record.plot_analog()
+    run_record.plot_analog().show()
 
-    run_record.plot_digital()
+    run_record.plot_digital().show()
 
 
-    run_record.peaks.plot(x=("forward", "Height"))
+    run_record.peaks.plot(x=("forward", "Height")).show()
 
 
 
@@ -206,7 +206,6 @@ Simulate a simple flow cytometer experiment:
 
     _ = run_record.plot_analog(
         figure_size=(12, 8),
-        show=False,
         save_as=f"{dir_path}/../images/readme_analog.png",
     )
 
@@ -217,13 +216,12 @@ Simulate a simple flow cytometer experiment:
 
     _ = run_record.plot_digital(
         figure_size=(12, 8),
-        show=False,
         save_as=f"{dir_path}/../images/readme_digital.png",
     )
 
 |readme_digital|
 
-Explore more examples in the `FlowCyPy Examples <https://martinpdes.github.io/FlowCyPy/gallery/index.html>`_.
+Explore more examples in the `FlowCyPy Examples <https://martinpdes.github.io/FlowCyPy/docs/latest/examples.html>`_.
 
 Code structure
 --------------
@@ -268,7 +266,7 @@ first capture and SegmentID identifies the actual matched peak.
     truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.microsecond)
     print(truth.summary())
     print(truth.efficiency())
-    truth.plot_detection_efficiency()
+    truth.plot_detection_efficiency().show()
     record.export_fcs(path="mixture.FCS", cytometer="Virtual cytometer")
     dataset = read_fcs(path="mixture.FCS")
     print(dataset.to_dataframe().head())

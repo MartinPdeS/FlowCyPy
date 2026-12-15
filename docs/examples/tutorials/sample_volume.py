@@ -9,7 +9,7 @@ FlowCyPy rounds explicit population counts per run. These steps show rounding at
 small sample volumes.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -47,17 +47,10 @@ np.testing.assert_allclose(
 # %%
 # Repeat in µL and mL and check identical predictions.
 
-figure, axis = plt.subplots(figsize=(7, 3.8), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (axis,) = panels(rows=1, columns=1)
 
-axis.plot(volume, expected, ls="--", label="Volume × concentration")
-axis.step(volume, counts, where="mid", label="Generated arrivals")
-axis.set(xlabel="Sample volume (nL)", ylabel="Particles", title="Small samples have integer counts")
-axis.legend(frameon=False)
+axis.series(volume, expected, name="Volume × concentration", dash="dash")
+axis.series(volume, counts, name="Generated arrivals", shape="hvh")
+axis.axes(xlabel="Sample volume (nL)", ylabel="Particles", title="Small samples have integer counts")
 
-plt.show()
+figure.show()

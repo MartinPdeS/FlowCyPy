@@ -7,7 +7,7 @@ single interrogation spot. The preset supplies a shared Gaussian beam profile.
 """
 
 import numpy as np
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import fitc
 from FlowCyPy.fluorescence import Bandpass, Label
@@ -61,7 +61,7 @@ for channel in ("Green[405 nm]", "Green[488 nm]", "Green"):
 powers = np.array([events.get_quantity(name).m_as("pW") for name in ("Green[405 nm]", "Green[488 nm]")])
 total = events.get_quantity("Green").m_as("pW")
 np.testing.assert_allclose(powers.sum(axis=0), total)
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
+figure, (left, right) = panels(rows=1, columns=2)
 
 # Hold the 488 nm line fixed. Under a linear excitation model the violet
 # contribution scales in proportion to its power. Evaluate that prediction
@@ -70,18 +70,22 @@ settings = np.linspace(0, 40, 101)
 violet_power = powers[0].mean() * settings / 8
 blue_power = powers[1].mean()
 fraction = 100 * violet_power / (blue_power + violet_power)
-left.plot(settings, fraction, color="#6454b5", lw=2)
+left.series(settings, fraction, color="#6454b5", width=2)
 share = 100 * powers[0].sum() / total.sum()
-left.plot(8, share, "o", color="#c55520", label=f"Simulated · {share:.1f}% at 8 mW")
-left.set(
+left.series(
+    8,
+    share,
+    mode="lines+markers",
+    name=f"Simulated · {share:.1f}% at 8 mW",
+    color="#c55520",
+    symbol="circle",
+)
+left.axes(
     title="Predicted 405 nm contribution",
     xlabel="405 nm laser power (mW)",
     ylabel="Share of green emission (%)",
 )
-left.legend(frameon=False)
 signal = record.signal.analog
-right.plot(signal["Time"].m_as("us"), signal["Green"].m_as("nV"), color="#007d79")
-right.set(title="8 mW violet and 20 mW blue", xlabel="Time (µs)", ylabel="Green voltage (nV)")
-for axis in (left, right):
-    axis.spines[["top", "right"]].set_visible(False)
-plt.show()
+right.series(signal["Time"].m_as("us"), signal["Green"].m_as("nV"), color="#007d79")
+right.axes(title="8 mW violet and 20 mW blue", xlabel="Time (µs)", ylabel="Green voltage (nV)")
+figure.show()

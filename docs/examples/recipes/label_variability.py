@@ -9,7 +9,7 @@ Spread is half the central 68% interval. Trajectory variation remains in all fou
 runs. Windows are centered on known arrival times.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -78,24 +78,22 @@ samples = [
 # %%
 # Attribute changes to the factors varied and report the interaction.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for axis, offset in zip((left, right), (0, 2)):
     for i, name in enumerate(["Fixed", "Sampled"]):
         values = samples[offset + i]
         spread = np.diff(np.percentile(values, [16, 84]))[0] / 2
-        axis.ecdf(values, label=f"{name} · spread {spread:.2g} nV")
-    axis.set(
+        axis.series(
+            np.sort(values),
+            np.arange(1, len(values) + 1) / len(values),
+            name=f"{name} · spread {spread:.2g} nV",
+            shape="hv",
+        )
+    axis.axes(
         title="Shot noise on" if offset else "Shot noise off",
         xlabel="Green maximum (nV)",
         ylabel="Cumulative fraction",
     )
-    axis.legend(frameon=False, fontsize=9)
 
-plt.show()
+figure.show()

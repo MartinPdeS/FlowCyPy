@@ -9,7 +9,8 @@ Each batch has its own time origin and periodic boundaries. Accumulate exposure
 before dividing, since each duration need not be equal.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -40,40 +41,48 @@ rate = counts[-1] / exposure[-1]
 # %%
 # Report the pooled rate and disclose filter resets and per-batch rounding.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 
 duration = np.diff(exposure)
 centers = np.asarray(exposure[:-1]) + duration / 2
-left.bar(centers, np.diff(counts), width=0.9 * duration, color=colors[0])
-left.bar(
-    centers[-1],
-    np.diff(counts)[-1],
-    width=0.9 * duration[-1],
-    color=colors[1],
-    label=f"Final {duration[-1]:g} ms",
+left.add(
+    go.Bar(
+        x=np.atleast_1d(centers),
+        y=np.atleast_1d(np.diff(counts)),
+        showlegend=False,
+        width=0.9 * duration,
+        marker_color=colors[0],
+    )
 )
-left.set(
+left.add(
+    go.Bar(
+        x=np.atleast_1d(centers[-1]),
+        y=np.atleast_1d(np.diff(counts)[-1]),
+        name=f"Final {duration[-1]:g} ms",
+        showlegend=True,
+        width=0.9 * duration[-1],
+        marker_color=colors[1],
+    )
+)
+left.axes(
     title=f"{counts[-1]} windows in {exposure[-1]:g} ms",
     xlabel="Elapsed exposure (ms)",
     ylabel="Windows per batch",
 )
-left.legend(frameon=False, loc="upper right")
-left.set_ylim(0, 1.3 * np.max(np.diff(counts)))
-right.scatter(centers, np.diff(counts) / duration, s=38, label="Batch rate")
-right.plot(
-    exposure[1:], np.divide(counts[1:], exposure[1:]), "o-", color=colors[1], label="Pooled so far"
+left.axes(ylim=(0, 1.3 * np.max(np.diff(counts))))
+right.series(centers, np.diff(counts) / duration, mode="markers", name="Batch rate", size=8.3)
+right.series(
+    exposure[1:],
+    np.divide(counts[1:], exposure[1:]),
+    mode="lines+markers",
+    name="Pooled so far",
+    color=colors[1],
+    symbol="circle",
 )
-right.set(
+right.axes(
     title=f"Final pooled rate · {rate:.1f} per ms",
     xlabel="Elapsed exposure (ms)",
     ylabel="Windows per ms",
 )
-right.legend(frameon=False, fontsize=9)
-plt.show()
+figure.show()

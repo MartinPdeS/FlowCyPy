@@ -10,7 +10,7 @@ Dvoretzky–Kiefer–Wolfowitz band assumes independent draws from a specified
 distribution.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -44,21 +44,13 @@ bound = np.sqrt(np.log(200) / (2 * len(sizes)))
 # %%
 # Check both support limits and the retained fraction using independent draws.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.step(sizes, empirical, label="Sample", where="post")
-left.plot(sizes, expected, ls="--", label="Conditional CDF")
-left.set(title=f"{len(sizes):,} draws", xlabel="Diameter (nm)", ylabel="Cumulative fraction")
-left.legend(frameon=False)
-right.axhspan(-bound, bound, alpha=0.15, label="99% DKW band")
-right.plot(sizes, empirical - expected, lw=1)
-right.set(title="Sampling discrepancy", xlabel="Diameter (nm)", ylabel="Empirical minus analytic CDF")
-right.legend(frameon=False)
+left.series(sizes, empirical, name="Sample", shape="hv")
+left.series(sizes, expected, name="Conditional CDF", dash="dash")
+left.axes(title=f"{len(sizes):,} draws", xlabel="Diameter (nm)", ylabel="Cumulative fraction")
+right.reference(axis="y", start=-bound, stop=bound, opacity=0.15, name="99% DKW band")
+right.series(sizes, empirical - expected, width=1)
+right.axes(title="Sampling discrepancy", xlabel="Diameter (nm)", ylabel="Empirical minus analytic CDF")
 
-plt.show()
+figure.show()

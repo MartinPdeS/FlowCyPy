@@ -1,0 +1,31 @@
+{% macro card(item) %}
+<a href="{{ pathto(item.doc) }}" class="mpd-card" data-type="{{ item.kind }}" data-level="{{ item.difficulty }}" data-search="{{ item.doc|e }} {{ item.title|e }}">
+  {% if item.image %}<img loading="lazy" src="{{ pathto(item.image, 1) }}" alt="">{% endif %}
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>{{ item.kind }}</span><span>{{ item.difficulty }}</span></div>
+    <strong>{{ item.title|e }}</strong>
+    <p>{{ item.summary|e }}</p>
+  </div>
+</a>
+{% endmacro %}
+{% set columns = mpd_gallery.max_columns %}
+{% set width = mpd_gallery.card_width %}
+<div class="fc-library mpd-explorer" style="--mpd-card:{{ width }}px;--mpd-row:calc({{ columns * width }}px + {{ columns - 1 }} * var(--mpd-gap))">
+  <section id="explore">
+    <form class="fc-filters" role="search" hidden>
+      <label>Search<input type="search" name="q" placeholder="Try Cytek or peak height"></label>
+      <label>Topic<select name="topic"><option value="">All topics</option>{% for topic in topics %}<option>{{ topic|e }}</option>{% endfor %}</select></label>
+      <label>Level<select name="level"><option value="">All levels</option>{% for level in ['Beginner','Intermediate','Advanced'] %}<option>{{ level }}</option>{% endfor %}</select></label>
+      <label>Type<select name="type"><option value="">All types</option>{% for kind in types %}<option>{{ kind }}</option>{% endfor %}</select></label>
+      <output aria-live="polite"></output><button type="reset">Clear filters</button>
+    </form>
+    {% for topic, entries in topics.items() %}
+    <section class="fc-topic" data-topic="{{ topic|e }}">
+      <h2>{{ topic|e }} <span>{{ entries|length }}</span></h2>
+      <div class="mpd-cards">{% for name in entries %}{{ card(items[name]) }}{% endfor %}</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    {% endfor %}
+    <p id="fc-empty" hidden>No examples match these filters. Try a broader search or clear the filters.</p>
+  </section>
+</div>

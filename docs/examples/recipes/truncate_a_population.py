@@ -9,7 +9,7 @@ Use equal acquisition volumes and raw counts so removed particles remain visible
 the comparison.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -37,29 +37,17 @@ selected = vesicles.exosome(
 # %%
 # Check that a renormalized histogram does not hide particle loss.
 
-figure, axis = plt.subplots(figsize=(7, 3.8), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (axis,) = panels(rows=1, columns=1)
 
-axis.axvspan(*bounds, color=colors[0], alpha=0.1)
+axis.reference(axis="x", start=bounds[0], stop=bounds[1], color=colors[0], opacity=0.1)
 for sample, name in [(parent, "Stock"), (selected, "Retained")]:
     block = sample_events(population=sample)
-    axis.hist(
-        block["Diameter"].m_as("nm"),
-        bins=np.arange(40, 81, 0.5),
-        histtype="step",
-        lw=2,
-        label=f"{name} · {len(block):,}",
-    )
-axis.set(
+    counts, edges = np.histogram(block["Diameter"].m_as("nm"), bins=np.arange(40, 81, 0.5))
+    axis.series(edges, np.r_[counts, counts[-1]], shape="hv", name=f"{name} · {len(block):,}")
+axis.axes(
     xlabel="Diameter (nm)",
     ylabel="Particles per 0.5 nm",
     title=f"Retained concentration · {selected.get_effective_concentration().m_as(unit):.2e} / mL",
 )
-axis.legend(frameon=False, loc="upper left")
 
-plt.show()
+figure.show()

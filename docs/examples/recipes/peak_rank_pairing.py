@@ -8,7 +8,9 @@ The labels are ranks in descending height. Overlapping subwindows can duplicate
 maxima. Check time consistency before pairing channel features.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+from FlowCyPy.plotting.distributions import histogram
+import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
@@ -95,27 +97,22 @@ digital = segmented.signal.digital.loc[segment]
 # Compare the time difference with the sampling interval and any known detector delay.
 # Large discrepancies need inspection.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for name in ["forward", "side"]:
     values = digital[name].to_numpy()
-    left.plot(values / values.max(), label=name)
+    left.series(np.arange(len(values / values.max())), values / values.max(), name=name)
     for rank, position in valid.loc[segment, name].items():
-        left.annotate(str(rank + 1), (position, values[int(position)] / values.max()))
-left.set(title=f"Height ranks · window {segment}", xlabel="Sample index", ylabel="Relative height")
-left.legend(frameon=False)
-right.hist(offset / 10, bins=20, edgecolor="white")
-right.set(
+        left.note(x=position, y=values[int(position)] / values.max(), text=str(rank + 1))
+left.axes(title=f"Height ranks · window {segment}", xlabel="Sample index", ylabel="Relative height")
+right.add(
+    histogram(values=offset / 10, edges=np.histogram_bin_edges(offset / 10, bins=20), showlegend=False)
+)
+right.axes(
     title="Same rank across channels",
     xlabel="Absolute timing difference (µs)",
     ylabel="Paired candidates",
     yscale="log",
 )
 
-plt.show()
+figure.show()

@@ -10,7 +10,7 @@ detection and fixed time bins. This isolates coincidence before spillover, wavef
 processing or threshold losses.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -46,24 +46,19 @@ for rate in rates:
 # The shaded intervals contain particles of both colors. No individual bead carries both
 # labels.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 mixed = np.flatnonzero((green > 0) & (orange > 0))
 start = max(0, bins[mixed[0]] - 80)
 for row, times in enumerate(arrivals):
-    left.vlines(
-        times[(times >= start) & (times < start + 180)], row - 0.28, row + 0.28, color=colors[row]
-    )
+    for position in np.atleast_1d(times[(times >= start) & (times < start + 180)]):
+        left.shape(
+            type="line", x0=position, x1=position, y0=row - 0.28, y1=row + 0.28, line_color=colors[row]
+        )
 for i in mixed:
     if start <= bins[i] < start + 180:
-        left.axvspan(bins[i], bins[i + 1], color=colors[2], alpha=0.16)
-left.set(
+        left.reference(axis="x", start=bins[i], stop=bins[i + 1], color=colors[2], opacity=0.16)
+left.axes(
     yticks=[0, 1],
     yticklabels=["Green", "Orange"],
     xlim=(start, start + 180),
@@ -71,12 +66,11 @@ left.set(
     title="Mixed 6 µs bins at 80 million/mL",
 )
 for width, values in zip(windows, np.array(fractions).T):
-    right.plot(rates, 100 * values, "o-", label=f"{width} µs")
-right.set(
+    right.series(rates, 100 * values, mode="lines+markers", name=f"{width} µs", symbol="circle")
+right.axes(
     title="Apparent dual positives",
     xlabel="Total concentration (million/mL)",
     ylabel="Mixed bins / occupied bins (%)",
 )
-right.legend(frameon=False)
 
-plt.show()
+figure.show()

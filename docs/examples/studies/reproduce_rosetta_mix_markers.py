@@ -15,7 +15,7 @@ The fit assigns two marker centers and leaves the other scatter peaks unsized.
 """
 
 from pathlib import Path
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import fitc
@@ -136,7 +136,7 @@ with np.load(data_path) as data:
 # Apply the same log axes to both panels. Report nonpositive pairs separately
 # because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
-figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained", figsize=(10, 4.5))
+figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
 for axis, values, title, opacity in zip(
     axes,
     (measured / reference_peaks[0], peaks / marker_peaks[0]),
@@ -146,25 +146,23 @@ for axis, values, title, opacity in zip(
 ):
     positive = (values > 0).all(axis=1)
     print(title, "nonpositive pairs", (~positive).sum())
-    axis.scatter(*values[positive].T, s=4, alpha=opacity, color="#006f73", linewidths=0, rasterized=True)
-    axis.scatter(
+    axis.series(*values[positive].T, mode="markers", color="#006f73", size=2.7, opacity=opacity)
+    axis.series(
         *(reference_peaks / reference_peaks[0]).T,
-        marker="x",
-        s=72,
-        linewidths=2,
+        mode="markers",
+        name="CAL003 fit",
         color="#bc441d",
-        label="CAL003 fit",
+        symbol="x",
+        size=11.5,
     )
-    axis.set(
+    axis.axes(
         xscale="log",
         yscale="log",
         xlabel="Scatter peak / dim marker",
         title=f"{title} · {positive.sum():,} events",
     )
-    axis.spines[["top", "right"]].set_visible(False)
-axes[0].set_ylabel("Green peak / dim marker")
-axes[0].legend(frameon=False, loc="upper left")
-plt.show()
+axes[0].axes(ylabel="Green peak / dim marker")
+figure.show()
 
 # %%
 simulated_ratios = marker_peaks[1] / marker_peaks[0]

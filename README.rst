@@ -52,7 +52,6 @@ shot noise and laser intensity noise to make the weak pulses visible.
 .. code-block:: python
 
    # %%
-   import matplotlib.pyplot as plt
    from FlowCyPy.samples import lipoproteins, vesicles
    from FlowCyPy.systems.bd import facs_canto
    from FlowCyPy.units import ureg
@@ -72,11 +71,13 @@ shot noise and laser intensity noise to make the weak pulses visible.
 
    # %%
    # Show both detector signals and the simulated particle arrivals on a shared time axis.
-   analog_figure = record.plot_analog(title="Detector signals and particle arrivals", figure_size=(6.3, 4.3))
-   time_unit = record.signal.analog.time_units
+   analog_figure = record.plot_analog(
+       title="Detector signals and particle arrivals", figure_size=(6.3, 4.3)
+   )
+   time_unit = record.signal.analog["Time"].max().to_compact().units
    window_end = (100 * ureg.microsecond).m_as(time_unit)
-   analog_figure.axes[0].set_xlim(0, window_end)
-   plt.show()
+   analog_figure.update_xaxes(range=[0, window_end])
+   analog_figure.show()
 
    # %%
    # Plot paired peak heights and the distribution of each channel's peak heights.
@@ -89,8 +90,7 @@ shot noise and laser intensity noise to make the weak pulses visible.
        marginal_nbins=12,
        figure_size=(5.0, 4.3),
    )
-   peak_figure.subplots_adjust(left=0.19, bottom=0.14, top=0.90)
-   plt.show()
+   peak_figure.show()
 
 .. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_ev_lipoprotein_mixture.png
 

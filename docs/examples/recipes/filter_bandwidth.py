@@ -9,7 +9,7 @@ Use the same waveform throughout. Estimate noise at least 5 µs from arrivals an
 peaks separated from their neighbors by more than 10 µs.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -86,25 +86,18 @@ noise, height, delay = np.array(rows).T
 # %%
 # Identify settings that suppress noise without excessive amplitude loss.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(noise, height, "o-")
+left.series(noise, height, mode="lines+markers", symbol="circle")
 for x, y, cutoff in zip(noise, height, cutoffs, strict=True):
     if cutoff in [cutoffs[0], cutoffs[2], cutoffs[-1]]:
-        left.annotate(str(cutoff), (x, y), xytext=(0, 7), textcoords="offset points")
-left.margins(0.18)
-left.set(
+        left.note(x=x, y=y, text=str(cutoff), yshift=9)
+left.axes(
     title="Cutoff labels in MHz", xlabel="Baseline SD (nV)", ylabel="Median height above baseline (nV)"
 )
-right.plot(cutoffs, delay, "s-", color=colors[1])
-right.set(
+right.series(cutoffs, delay, mode="lines+markers", color=colors[1], symbol="square")
+right.axes(
     title=f"{len(separated)} isolated arrivals", xlabel="Cutoff (MHz)", ylabel="Median peak delay (µs)"
 )
 
-plt.show()
+figure.show()

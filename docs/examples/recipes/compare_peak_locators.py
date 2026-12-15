@@ -9,7 +9,8 @@ Local maxima are candidates, not particle counts. The same peak can appear in
 overlapping subwindows.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
+from FlowCyPy.plotting.distributions import histogram
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -96,30 +97,31 @@ reference = original.droplevel("PeakID").loc[highest.index]
 # %%
 # Separate disagreements about the number of peaks from differences in amplitude.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 
 aligned = reference.reindex(candidates.index.get_level_values("SegmentID"))
 offset = candidates.Index.to_numpy() - aligned.Index.to_numpy()
 relative = candidates.Height.to_numpy() / aligned.Height.to_numpy()
 other = offset != 0
-left.hist(offset[other], bins=np.arange(-65, 67, 3), color=colors[0])
-left.set(
+left.add(
+    histogram(
+        values=offset[other],
+        edges=np.histogram_bin_edges(offset[other], bins=np.arange(-65, 67, 3)),
+        marker_color=colors[0],
+        showlegend=False,
+    )
+)
+left.axes(
     title="Candidates away from the maximum",
     xlabel="Offset from global peak (samples)",
     ylabel="Candidates",
 )
-right.scatter(offset[other], relative[other], s=12, alpha=0.4)
-right.set(
+right.series(offset[other], relative[other], mode="markers", size=4.7, opacity=0.4)
+right.axes(
     title="Strength of secondary candidates",
     xlabel="Offset from global peak (samples)",
     ylabel="Height / global peak height",
 )
 print("Candidates at the global maximum", sum(~other), "of", len(offset))
-plt.show()
+figure.show()

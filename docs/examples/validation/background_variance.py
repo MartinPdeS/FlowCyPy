@@ -9,7 +9,7 @@ Use three 5 ms blanks at each laser-independent background level with no intensi
 noise and no analog filtering. The intercept is fitted, not constrained.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -69,21 +69,15 @@ print("Variance slope (nV)", slope, "Intercept (nV²)", intercept)
 # %%
 # Separate the intercept from the signal-dependent term.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.scatter(mean, variance)
-left.plot(mean, prediction, ls="--", color=colors[1])
-left.set(title="Shot noise on a steady background", ylabel="Variance (nV²)")
-right.scatter(mean, variance - prediction)
-right.axhline(0, ls="--", color=colors[1])
-right.set(title="Residual from a linear fit", ylabel="Variance residual (nV²)")
+left.series(mean, variance, mode="markers")
+left.series(mean, prediction, color=colors[1], dash="dash")
+left.axes(title="Shot noise on a steady background", ylabel="Variance (nV²)")
+right.series(mean, variance - prediction, mode="markers")
+right.reference(axis="y", start=0, color=colors[1], dash="dash")
+right.axes(title="Residual from a linear fit", ylabel="Variance residual (nV²)")
 for panel in (left, right):
-    panel.set_xlabel("Mean signal (nV)")
+    panel.axes(xlabel="Mean signal (nV)")
 
-plt.show()
+figure.show()

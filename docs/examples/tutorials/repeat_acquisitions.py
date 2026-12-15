@@ -9,7 +9,7 @@ The repeated run is checked peak by peak. Repeated seeds require
 the same native build and worker count.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -44,33 +44,40 @@ np.testing.assert_array_equal(heights[0], heights[1])
 # %%
 # Separate repeatability of a run from variation between runs.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 
 # Plot each peak in acquisition order. The open circles show the replay.
 window = np.arange(1, len(heights[0]) + 1)
-left.plot(window, heights[0], color=colors[0], lw=1, marker=".", label="Seed 42")
-left.scatter(window, heights[1], facecolors="none", edgecolors=colors[1], s=28, label="Replay")
-left.set(
+left.series(
+    window, heights[0], mode="lines+markers", name="Seed 42", color=colors[0], symbol="circle", width=1
+)
+left.series(
+    window, heights[1], mode="markers", name="Replay", color=colors[1], symbol="circle-open", size=7.1
+)
+left.axes(
     title=f"All {len(window)} heights reproduced",
     xlabel="Window number",
     ylabel="Forward height (counts)",
 )
-left.legend(frameon=False)
 for seed, values in enumerate(heights[1:], start=42):
     low, median, high = np.percentile(values, [10, 50, 90])
-    right.vlines(seed, low, high, color=colors[0], alpha=0.55, lw=3)
-    right.scatter(seed, median, color=colors[1], zorder=3)
-right.set(
+    for position in np.atleast_1d(seed):
+        right.shape(
+            type="line",
+            x0=position,
+            x1=position,
+            y0=low,
+            y1=high,
+            line_color=colors[0],
+            line_width=3,
+            opacity=0.55,
+        )
+    right.series(seed, median, mode="markers", color=colors[1])
+right.axes(
     title="Median and central 80% by run",
     xlabel="Random seed",
     ylabel="Forward height (counts)",
     xticks=range(42, 54, 2),
 )
-plt.show()
+figure.show()

@@ -10,7 +10,7 @@ background electrons. Use the same 99.9th percentile blank cutoff and 1,000 tria
 per size. Material dispersion is excluded.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
@@ -72,13 +72,7 @@ threshold = np.percentile(rng.poisson(background, 10000), 99.9)
 # Isolate wavelength from collection geometry. Comparing two different factory channels
 # changes both.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for wavelength in [405, 488]:
     power = collected_power(diameter=sizes, index=1.39, wavelength=wavelength)
@@ -86,12 +80,15 @@ for wavelength in [405, 488]:
     samples = rng.poisson(
         (background + efficiency * power * 1e-18 / energy)[:, None], (sizes.size, 1000)
     )
-    left.semilogy(sizes, power, label=f"{wavelength} nm")
-    right.plot(sizes, 100 * np.mean(samples > threshold, axis=1))
-left.set(title="20 mW at each wavelength", ylabel="Side scatter (pW)")
-left.legend(frameon=False)
-right.set(title=f"Above {threshold:.0f} photoelectrons", ylabel="Trials above threshold (%)")
+    left.axes(yscale="log")
+    left.series(sizes, power, name=f"{wavelength} nm")
+    right.series(
+        sizes,
+        100 * np.mean(samples > threshold, axis=1),
+    )
+left.axes(title="20 mW at each wavelength", ylabel="Side scatter (pW)")
+right.axes(title=f"Above {threshold:.0f} photoelectrons", ylabel="Trials above threshold (%)")
 for axis in [left, right]:
-    axis.set_xlabel("Sphere diameter (nm)")
+    axis.axes(xlabel="Sphere diameter (nm)")
 
-plt.show()
+figure.show()

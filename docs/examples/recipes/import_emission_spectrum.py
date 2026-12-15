@@ -8,7 +8,7 @@ area.
 
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 import pandas as pd
 from FlowCyPy.units import ureg
@@ -47,24 +47,24 @@ start, stop = np.flatnonzero(passed)[[0, -1]]
 # %%
 # Verify that nonuniform wavelength spacing is included in the integral.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(grid, spectrum / area[-1])
-left.scatter(wavelength, density / area[-1], s=20)
-left.fill_between(grid, 0, spectrum / area[-1], where=passed, color=colors[1], alpha=0.3)
-left.set(title="Photon spectrum · 530/30 filter", ylabel="Normalized density (1/nm)")
-right.plot(grid, 100 * fraction)
-right.axvspan(grid[start], grid[stop], alpha=0.15, color=colors[1])
-right.set(
+left.series(
+    grid,
+    spectrum / area[-1],
+)
+left.series(wavelength, density / area[-1], mode="markers", size=6.0)
+left.band(grid, 0, np.where(passed, spectrum / area[-1], 0), color=colors[1], opacity=0.3)
+left.axes(title="Photon spectrum · 530/30 filter", ylabel="Normalized density (1/nm)")
+right.series(
+    grid,
+    100 * fraction,
+)
+right.reference(axis="x", start=grid[start], stop=grid[stop], color=colors[1], opacity=0.15)
+right.axes(
     title=f"{fraction[stop] - fraction[start]:.1%} inside the band", ylabel="Cumulative photons (%)"
 )
 for axis in (left, right):
-    axis.set_xlabel("Wavelength (nm)")
+    axis.axes(xlabel="Wavelength (nm)")
 
-plt.show()
+figure.show()

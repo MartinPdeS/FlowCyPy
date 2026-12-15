@@ -1,5 +1,3 @@
-from unittest.mock import patch
-import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 from TypedUnit import Length, ureg
@@ -30,11 +28,10 @@ distributions = [
 # ----------------- TESTS -----------------
 
 
-@patch("matplotlib.pyplot.show")
 @pytest.mark.parametrize(
     "distribution", distributions, ids=lambda x: x.__class__.__name__
 )
-def test_number_of_samples(mock_show, distribution):
+def test_number_of_samples(distribution):
     """Test the generate method of the Distribution class."""
 
     # Generate particle sizes
@@ -54,7 +51,6 @@ def test_number_of_samples(mock_show, distribution):
         sizes > 0
     ), f"{distribution.__class__.__name__}: Generated sizes should all be positive."
 
-    plt.close()
 
 
 def test_uniform_properties():
