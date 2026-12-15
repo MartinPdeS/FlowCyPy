@@ -142,7 +142,7 @@ collection fraction cancel in the green/orange power ratio. Each photon
 contributes energy proportional to inverse wavelength. Use that weighting
 when predicting the ratio from the spectra.
 
-.. GENERATED FROM PYTHON SOURCE LINES 82-123
+.. GENERATED FROM PYTHON SOURCE LINES 82-121
 
 .. code-block:: Python
 
@@ -183,9 +183,7 @@ when predicting the ratio from the spectra.
         predicted = energy_weights[transmitted].sum() / energy_weights[orange_mask].sum()
         measured = (events.get_quantity("green") / events.get_quantity("orange")).m_as("")
         np.testing.assert_allclose(measured, predicted)
-        print(
-            f"{events.name}: green/orange power ratio {measured.mean():.3f} (predicted {predicted:.3f})"
-        )
+        print(f"{events.name}: green/orange power ratio {measured.mean():.3f} (predicted {predicted:.3f})")
 
 
 
@@ -201,15 +199,70 @@ when predicting the ratio from the spectra.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-126
+.. GENERATED FROM PYTHON SOURCE LINES 122-124
 
 Each ratio uses event-frame optical powers in watts. A voltage ratio from
 hardware also depends on the two channels' responsivities and amplifier gains.
 
+.. GENERATED FROM PYTHON SOURCE LINES 127-128
+
+With zero optical background, normalize each dye by its primary channel.
+
+.. GENERATED FROM PYTHON SOURCE LINES 128-156
+
+.. code-block:: Python
+
+    powers = np.array(
+        [
+            [np.median(block.get_quantity(channel).m_as("pW")) for block in record.event_collection]
+            for channel in filters
+        ]
+    )
+    print("Single-stain medians (pW)", powers)
+    matrix = powers / np.diag(powers)
+    figure, axis = plt.subplots(figsize=(5, 3.8), layout="constrained")
+    axis.imshow(matrix, cmap="Blues", vmin=0, vmax=1)
+    for (row, column), value in np.ndenumerate(matrix):
+        axis.text(
+            column,
+            row,
+            f"{value:.1%}",
+            ha="center",
+            va="center",
+            color="white" if value > 0.5 else "#18334d",
+        )
+    axis.set(
+        xticks=[0, 1],
+        xticklabels=[d.name for d in dyes],
+        yticks=[0, 1],
+        yticklabels=list(filters),
+        ylabel="Channel",
+        title="Optical spillover relative to primary channel",
+    )
+    plt.show()
+
+
+
+.. image-sg:: /gallery/tutorials/images/sphx_glr_define_custom_dye_spectra_002.png
+   :alt: Optical spillover relative to primary channel
+   :srcset: /gallery/tutorials/images/sphx_glr_define_custom_dye_spectra_002.png
+   :class: sphx-glr-single-img
+
+
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    Single-stain medians (pW) [[982.20651952  54.92064673]
+     [ 76.61781653 347.5246646 ]]
+
+
+
+
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.462 seconds)
+   **Total running time of the script:** (0 minutes 1.496 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_define_custom_dye_spectra.py:

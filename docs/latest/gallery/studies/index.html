@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Examples: Studies &#8212; FlowCyPy 1.8.1 documentation</title>
+    <title>Examples: Studies &#8212; FlowCyPy 1.8.2 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=77637be2"></script>
+    <script src="../../_static/documentation_options.js?v=57d2e109"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,12 +64,12 @@
     <link rel="icon" href="../../_static/favicon.ico"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Choose a digitizer range for dim and bright pulses" href="choose_digitizer_voltage_range.html" />
-    <link rel="prev" title="Simulate an EV and lipoprotein mixture" href="../tutorials/simulate_ev_lipoprotein_mixture.html" />
+    <link rel="next" title="When is an unresolved background a good approximation?" href="background_approximation.html" />
+    <link rel="prev" title="Compare a truncated sample with its parent" href="../recipes/truncate_a_population.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.1" />
+  <meta name="docsearch:version" content="1.8.2" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -494,36 +494,95 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials/index.html">Examples: Tutorials</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Build a reusable two-channel scatter system</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Cluster particles by forward and side scatter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/beam_position.html">Place a laser at the interrogation point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Does a scatter cluster correspond to a real population?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/coated_particles.html">Describe a particle with a core and shell</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_gate.html">Draw and evaluate your first gate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/focused_flow.html">Follow particles through the flow cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/index_contrast.html">Specify particle and medium indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/mixture_proportions.html">Build a mixture with known proportions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_features.html">Measure peak height, area and width</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/read_a_run.html">Read the three tables in a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/sample_volume.html">Choose physical units and a sample volume</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/serial_dilution.html">Prepare a serial dilution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/size_spread.html">Create a distribution of particle diameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/trigger_from_blank.html">Set a trigger from a blank</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../recipes/index.html">Examples: Recipes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/baseline_drift.html">Recover a drifting baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/compare_peak_locators.html">Compare peak locators on identical samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/import_emission_spectrum.html">Import an emission spectrum from CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/independent_batches.html">Pool independent acquisition batches</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/inspect_fcs.html">Inspect measured peaks after FCS conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/label_density.html">Compare surface and volume labeling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/label_variability.html">Separate labeling variability from detector noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/reuse_response_table.html">Reuse a sphere response table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/stock_counts.html">Check a stock concentration before acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/truncate_a_population.html">Compare a truncated sample with its parent</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a aria-current="page" class="current reference internal" href="#">Examples: Studies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="background_approximation.html">When is an unresolved background a good approximation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="collection_geometry.html">Which collection angles separate two populations best?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_scatter_systems.html">Which differences between two presets come from the optics?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="concentration_sweep.html">Concentration and coincidence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="limit_of_detection.html">Limit of Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="concentration_sweep.html">When does doubling the concentration stop doubling the count?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="filter_selection.html">Which emission filter gives the cleanest separation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flow_throughput.html">How does sample flow affect throughput and precision?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="illumination_range.html">How much laser power is enough?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="label_detection.html">How dim can a labeled population be and still separate from controls?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="limit_of_detection.html">Which particles disappear below the trigger?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="map_particle_velocities_in_the_flow_cell.html">Map particle velocities across a focused flow cell</a></li>
 <li class="toctree-l2"><a class="reference internal" href="match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rare_events.html">How long must I acquire to see a rare population?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
-<li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">Threshold sensitivity</a></li>
-<li class="toctree-l2"><a class="reference internal" href="two_particle_resolution.html">Resolving two overlapping particle pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vesicle_gate.html">What is actually inside my EV gate?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wavelength_comparison.html">Would a shorter wavelength help this assay?</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../validation/index.html">Examples: Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">J estimator validation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">K estimator validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/adc_convergence.html">Verify time sampling and digitization convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/assignment_oracle.html">Verify one-to-one matching in ambiguous windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/background_variance.html">Check shot-noise scaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/conditional_distribution.html">Check the sampled diameter distribution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/interpolation_error.html">Check interpolation between response-table nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">Test the J estimate across illumination powers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">Test the K estimate across bead sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/linear_power.html">Test power scaling in a linear model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/unit_invariance.html">Verify unit invariance</a></li>
 </ul>
 </details></li>
 </ul></div>
@@ -591,34 +650,64 @@
   
   <section id="examples-studies">
 <h1>Examples: Studies<a class="headerlink" href="#examples-studies" title="Link to this heading">#</a></h1>
-<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="A narrow voltage range resolves small changes but can clip bright peaks. Digitize the same two pulses with three settings to see which peak information survives. Known input voltages let us measure the errors directly."><img alt="" src="../../_images/sphx_glr_choose_digitizer_voltage_range_thumb.png" />
+<div id='sg-tag-list' class='sphx-glr-tag-list'></div><div class="sphx-glr-thumbnails"><div class="sphx-glr-thumbcontainer" tooltip="Compare explicit VLDL arrivals with a gamma approximation using 500 sampled particles. Switch off laser and shot noise so the voltage variation comes from the background model."><img alt="" src="../../_images/sphx_glr_background_approximation_thumb.png" />
+<p><a class="reference internal" href="background_approximation.html"><span class="doc">When is an unresolved background a good approximation?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">When is an unresolved background a good approximation?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Build a scatter-to-diameter curve for reference beads. Apply it to spheres of known lower refractive index and compare with truth."><img alt="" src="../../_images/sphx_glr_bead_equivalent_size_thumb.png" />
+<p><a class="reference internal" href="bead_equivalent_size.html"><span class="doc">What size would a bead calibration assign to a vesicle?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">What size would a bead calibration assign to a vesicle?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Can a smaller number of larger spheres produce a similar count to many dim spheres? Compare two monodisperse samples under the same threshold."><img alt="" src="../../_images/sphx_glr_brightness_or_concentration_thumb.png" />
+<p><a class="reference internal" href="brightness_or_concentration.html"><span class="doc">Can I distinguish more vesicles from brighter vesicles?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Can I distinguish more vesicles from brighter vesicles?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="A narrow voltage range resolves small changes but can clip bright peaks. Digitize the same two pulses with three settings to see which peak information survives. Known input voltages let us measure the errors directly."><img alt="" src="../../_images/sphx_glr_choose_digitizer_voltage_range_thumb.png" />
 <p><a class="reference internal" href="choose_digitizer_voltage_range.html"><span class="doc">Choose a digitizer range for dim and bright pulses</span></a></p>
   <div class="sphx-glr-thumbnail-title">Choose a digitizer range for dim and bright pulses</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Vary aperture and collection angle independently for two populations with overlapping sizes. Hold wavelength, gain and flow fixed."><img alt="" src="../../_images/sphx_glr_collection_geometry_thumb.png" />
+<p><a class="reference internal" href="collection_geometry.html"><span class="doc">Which collection angles separate two populations best?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Which collection angles separate two populations best?</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Acquire one forward-scatter waveform on the FACSCanto preset and apply two analog filters to it. Using the same waveform keeps particle arrivals and detector noise identical across the comparison."><img alt="" src="../../_images/sphx_glr_compare_analog_filters_thumb.png" />
 <p><a class="reference internal" href="compare_analog_filters.html"><span class="doc">Compare baseline restoration and low-pass filtering</span></a></p>
   <div class="sphx-glr-thumbnail-title">Compare baseline restoration and low-pass filtering</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Can a fluctuation in a bead pulse be traced back to one laser? Acquire the same beads twice, switching relative intensity noise (RIN) on and off. Two PMTs collect 405 nm scatter at different angles and a third collects 488 nm scatter at 90 degrees. Each narrow bandpass isolates one excitation line."><img alt="" src="../../_images/sphx_glr_compare_laser_intensity_noise_thumb.png" />
 <p><a class="reference internal" href="compare_laser_intensity_noise.html"><span class="doc">Compare intensity noise from two co-located lasers</span></a></p>
   <div class="sphx-glr-thumbnail-title">Compare intensity noise from two co-located lasers</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="The BD FACSCanto II and nanoFCM NanoAnalyzer presets both illuminate the sample at 488 nm. How does the same bead pulse appear on their modeled side-scatter detectors? These presets share FlowCyPy reference fluidics and electronics, so the comparison describes their modeled collection optics."><img alt="" src="../../_images/sphx_glr_compare_scatter_systems_thumb.png" />
-<p><a class="reference internal" href="compare_scatter_systems.html"><span class="doc">Compare side-scatter collection at 488 nm</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Compare side-scatter collection at 488 nm</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Where do six simulated Rosetta bead sizes fall in the measured forward- and side-scatter peak-height distribution? Use FlowCyPy&#x27;s 488 nm Cytek reference preset and compare both datasets in the same peak-height bins."><img alt="" src="../../_images/sphx_glr_compare_scatter_with_cytek_bead_data_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Compare the same simulated beads through two collection presets. Use the known arrival times to measure peak voltage before triggering."><img alt="" src="../../_images/sphx_glr_compare_scatter_systems_thumb.png" />
+<p><a class="reference internal" href="compare_scatter_systems.html"><span class="doc">Which differences between two presets come from the optics?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Which differences between two presets come from the optics?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Where do six simulated Rosetta bead sizes fall in the measured forward- and side-scatter peak-height distribution? Use FlowCyPy&#x27;s 488 nm Cytek reference preset and compare individual peaks on shared axes. The model uses illustrative detector settings. The measured file has no simulated arrival labels."><img alt="" src="../../_images/sphx_glr_compare_scatter_with_cytek_bead_data_thumb.png" />
 <p><a class="reference internal" href="compare_scatter_with_cytek_bead_data.html"><span class="doc">Compare simulated scatter with Cytek bead measurements</span></a></p>
   <div class="sphx-glr-thumbnail-title">Compare simulated scatter with Cytek bead measurements</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="How does removing small particles change the detected scatter of an extracellular vesicle (EV) and lipoprotein (LP) mixture? Model size-exclusion chromatography as a sharp minimum diameter and compare four samples on the same simulated BD FACSCanto II. The exosome and very-low-density lipoprotein (VLDL) presets have characteristic diameters of 70 nm and 50 nm, respectively."><img alt="" src="../../_images/sphx_glr_compare_size_exclusion_cutoffs_thumb.png" />
-<p><a class="reference internal" href="compare_size_exclusion_cutoffs.html"><span class="doc">Compare size-exclusion cutoffs for vesicles and lipoproteins</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Compare size-exclusion cutoffs for vesicles and lipoproteins</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="How often does one trigger window contain several particle arrivals? Compare four concentrations on the Aurora preset and inspect the same 100 µs interval from each acquisition."><img alt="" src="../../_images/sphx_glr_concentration_sweep_thumb.png" />
-<p><a class="reference internal" href="concentration_sweep.html"><span class="doc">Concentration and coincidence</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Concentration and coincidence</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="This example simulates the detection of small nanoparticles (50-150 nm diameter) in a flow cytometry setup using a dual-detector configuration (side and forward scatter). The simulation includes noise models, realistic fluidics, analog amplification, digitization, triggering, and peak detection."><img alt="" src="../../_images/sphx_glr_limit_of_detection_thumb.png" />
-<p><a class="reference internal" href="limit_of_detection.html"><span class="doc">Limit of Detection</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Limit of Detection</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep an ideal lower size cutoff on a known vesicle and VLDL mixture. Compare retained particles before detection with the subset later measured."><img alt="" src="../../_images/sphx_glr_compare_size_exclusion_cutoffs_thumb.png" />
+<p><a class="reference internal" href="compare_size_exclusion_cutoffs.html"><span class="doc">Does a stricter size cutoff improve the recovered sample?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Does a stricter size cutoff improve the recovered sample?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Run a dilution series of one bright bead population. Keep flow, thresholds and timing fixed."><img alt="" src="../../_images/sphx_glr_concentration_sweep_thumb.png" />
+<p><a class="reference internal" href="concentration_sweep.html"><span class="doc">When does doubling the concentration stop doubling the count?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">When does doubling the concentration stop doubling the count?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Count time bins containing both colors in a simulated stream of single-positive beads."><img alt="" src="../../_images/sphx_glr_false_dual_positives_thumb.png" />
+<p><a class="reference internal" href="false_dual_positives.html"><span class="doc">Can dual positivity arise from coincident single-positive particles?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Can dual positivity arise from coincident single-positive particles?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Simulate six bead populations and export their peak table. Convert the measured Cytek CSV to FCS, then read both with FCSBridge."><img alt="" src="../../_images/sphx_glr_fcs_comparison_thumb.png" />
+<p><a class="reference internal" href="fcs_comparison.html"><span class="doc">Does the same analysis work on simulated and measured FCS data?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Does the same analysis work on simulated and measured FCS data?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Choose a filter for green beads in a sample containing orange beads of equal brightness."><img alt="" src="../../_images/sphx_glr_filter_selection_thumb.png" />
+<p><a class="reference internal" href="filter_selection.html"><span class="doc">Which emission filter gives the cleanest separation?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Which emission filter gives the cleanest separation?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep sample flow at fixed sheath flow and concentration. Compare the recorded window rate and the variation in forward peak heights."><img alt="" src="../../_images/sphx_glr_flow_throughput_thumb.png" />
+<p><a class="reference internal" href="flow_throughput.html"><span class="doc">How does sample flow affect throughput and precision?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How does sample flow affect throughput and precision?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep laser power with shot noise and laser intensity noise enabled. Reuse the same arrival seed for both bead sizes."><img alt="" src="../../_images/sphx_glr_illumination_range_thumb.png" />
+<p><a class="reference internal" href="illumination_range.html"><span class="doc">How much laser power is enough?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How much laser power is enough?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep dye loading on identical beads. Define the positive gate from unlabeled controls and apply it to paired simulations. Add independent Gaussian read noise with an illustrative 0.01 nV standard deviation per sample before finding maxima."><img alt="" src="../../_images/sphx_glr_label_detection_thumb.png" />
+<p><a class="reference internal" href="label_detection.html"><span class="doc">How dim can a labeled population be and still separate from controls?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How dim can a labeled population be and still separate from controls?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep the diameter of two homogeneous sphere materials in the same medium. Use one voltage threshold fixed from a blank."><img alt="" src="../../_images/sphx_glr_limit_of_detection_thumb.png" />
+<p><a class="reference internal" href="limit_of_detection.html"><span class="doc">Which particles disappear below the trigger?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Which particles disappear below the trigger?</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate particle trajectories in a rectangular flow cell and visualize their transverse positions."><img alt="" src="../../_images/sphx_glr_map_particle_velocities_in_the_flow_cell_thumb.png" />
 <p><a class="reference internal" href="map_particle_velocities_in_the_flow_cell.html"><span class="doc">Map particle velocities across a focused flow cell</span></a></p>
   <div class="sphx-glr-thumbnail-title">Map particle velocities across a focused flow cell</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Several particles can share a trigger even when the peak finder returns only one maximum. Use a low threshold with source noise disabled to expose weak pulses in this example."><img alt="" src="../../_images/sphx_glr_match_arrivals_and_export_peaks_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Several particles can share a trigger even when the peak finder returns only one maximum. Enable laser intensity noise and shot noise to test the timing match on a noisy signal. The 100 pV threshold is illustrative."><img alt="" src="../../_images/sphx_glr_match_arrivals_and_export_peaks_thumb.png" />
 <p><a class="reference internal" href="match_arrivals_and_export_peaks.html"><span class="doc">Match individual particles and exchange peak tables</span></a></p>
   <div class="sphx-glr-thumbnail-title">Match individual particles and exchange peak tables</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="A threshold crossing can come from the optical background alone. Estimate thresholds on one blank, then count triggered segments in four independent blanks. Reuse each acquired waveform across thresholds so every setting sees the same noise realization."><img alt="" src="../../_images/sphx_glr_measure_blank_trigger_rate_thumb.png" />
@@ -627,15 +716,30 @@
 </div><div class="sphx-glr-thumbcontainer" tooltip="Illuminate a dye for 4 ns and close the gate when the light switches off. Compare prompt emission with the FITC and ATTO 647N preset lifetimes. This controlled input isolates the detector chain from particle arrivals and beam geometry."><img alt="" src="../../_images/sphx_glr_measure_fluorescence_gate_loss_thumb.png" />
 <p><a class="reference internal" href="measure_fluorescence_gate_loss.html"><span class="doc">How much fluorescence arrives after the gate closes?</span></a></p>
   <div class="sphx-glr-thumbnail-title">How much fluorescence arrives after the gate closes?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Match outer diameter and medium for homogeneous and core-shell spheres. Sweep shell thickness across a range of outer diameters."><img alt="" src="../../_images/sphx_glr_membrane_response_thumb.png" />
+<p><a class="reference internal" href="membrane_response.html"><span class="doc">Can a homogeneous sphere represent a membrane-bound particle?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Can a homogeneous sphere represent a membrane-bound particle?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Estimate recovery from a FlowCyPy bead run, then propagate random rare-particle counts outside the simulator. The false-positive rate here is an assumption to replace with a negative control."><img alt="" src="../../_images/sphx_glr_rare_events_thumb.png" />
+<p><a class="reference internal" href="rare_events.html"><span class="doc">How long must I acquire to see a rare population?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How long must I acquire to see a rare population?</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="The RosettaX CAL003 standard contains twelve sizes of polystyrene bead in water. Ten sizes scatter light only. The 140 nm and 380 nm populations also emit green fluorescence. Simulate the whole mixture and compare the two marker populations with the RosettaX analysis of a measured CAL003 acquisition."><img alt="" src="../../_images/sphx_glr_reproduce_rosetta_mix_markers_thumb.png" />
 <p><a class="reference internal" href="reproduce_rosetta_mix_markers.html"><span class="doc">Compare Rosetta Mix marker peaks with CAL003</span></a></p>
   <div class="sphx-glr-thumbnail-title">Compare Rosetta Mix marker peaks with CAL003</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="This tutorial investigates how discriminator threshold affects event recovery for weak signals close to baseline noise."><img alt="" src="../../_images/sphx_glr_threshold_sensitivity_thumb.png" />
-<p><a class="reference internal" href="threshold_sensitivity.html"><span class="doc">Threshold sensitivity</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Threshold sensitivity</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Two particles can arrive in the same trigger window even though the discriminator reports only one event. This example sends two identical Gaussian voltage pulses through the dynamic-window discriminator and varies their separation. The noiseless signal isolates the role of pulse overlap."><img alt="" src="../../_images/sphx_glr_two_particle_resolution_thumb.png" />
-<p><a class="reference internal" href="two_particle_resolution.html"><span class="doc">Resolving two overlapping particle pulses</span></a></p>
-  <div class="sphx-glr-thumbnail-title">Resolving two overlapping particle pulses</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Generate one broad size distribution. Reprocess the same waveform at three thresholds."><img alt="" src="../../_images/sphx_glr_size_selection_thumb.png" />
+<p><a class="reference internal" href="size_selection.html"><span class="doc">Does the trigger change the apparent size distribution?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Does the trigger change the apparent size distribution?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Calibrate on one blank. Replay held-out blank and dim sample waveforms over the same absolute thresholds."><img alt="" src="../../_images/sphx_glr_threshold_sensitivity_thumb.png" />
+<p><a class="reference internal" href="threshold_sensitivity.html"><span class="doc">How much recovery does a quieter blank cost?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">How much recovery does a quieter blank cost?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Replay identical acquisitions with short and long post-trigger windows and the same pre-trigger buffer."><img alt="" src="../../_images/sphx_glr_trigger_window_bias_thumb.png" />
+<p><a class="reference internal" href="trigger_window_bias.html"><span class="doc">Can bright particles trigger too early to be measured?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Can bright particles trigger too early to be measured?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Define a gate on single-population controls and freeze it. Apply it to a held-out vesicle and VLDL mixture at several mixing ratios."><img alt="" src="../../_images/sphx_glr_vesicle_gate_thumb.png" />
+<p><a class="reference internal" href="vesicle_gate.html"><span class="doc">What is actually inside my EV gate?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">What is actually inside my EV gate?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Compare 405 and 488 nm with identical angle, aperture, beam geometry and sample. Specify equal power or equal photon flux."><img alt="" src="../../_images/sphx_glr_wavelength_comparison_thumb.png" />
+<p><a class="reference internal" href="wavelength_comparison.html"><span class="doc">Would a shorter wavelength help this assay?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Would a shorter wavelength help this assay?</div>
 </div></div><div class="toctree-wrapper compound">
 </div>
 </section>

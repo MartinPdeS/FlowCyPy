@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Measure false triggers with particle-free blanks &#8212; FlowCyPy 1.8.1 documentation</title>
+    <title>Measure false triggers with particle-free blanks &#8212; FlowCyPy 1.8.2 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=77637be2"></script>
+    <script src="../../_static/documentation_options.js?v=57d2e109"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.1" />
+  <meta name="docsearch:version" content="1.8.2" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -498,36 +498,95 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials/index.html">Examples: Tutorials</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Build a reusable two-channel scatter system</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Cluster particles by forward and side scatter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/beam_position.html">Place a laser at the interrogation point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Does a scatter cluster correspond to a real population?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/coated_particles.html">Describe a particle with a core and shell</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_gate.html">Draw and evaluate your first gate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/focused_flow.html">Follow particles through the flow cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/index_contrast.html">Specify particle and medium indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/mixture_proportions.html">Build a mixture with known proportions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_features.html">Measure peak height, area and width</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/read_a_run.html">Read the three tables in a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/sample_volume.html">Choose physical units and a sample volume</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/serial_dilution.html">Prepare a serial dilution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/size_spread.html">Create a distribution of particle diameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/trigger_from_blank.html">Set a trigger from a blank</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../recipes/index.html">Examples: Recipes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/baseline_drift.html">Recover a drifting baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/compare_peak_locators.html">Compare peak locators on identical samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/import_emission_spectrum.html">Import an emission spectrum from CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/independent_batches.html">Pool independent acquisition batches</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/inspect_fcs.html">Inspect measured peaks after FCS conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/label_density.html">Compare surface and volume labeling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/label_variability.html">Separate labeling variability from detector noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/reuse_response_table.html">Reuse a sphere response table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/stock_counts.html">Check a stock concentration before acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/truncate_a_population.html">Compare a truncated sample with its parent</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Examples: Studies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="background_approximation.html">When is an unresolved background a good approximation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="collection_geometry.html">Which collection angles separate two populations best?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_scatter_systems.html">Which differences between two presets come from the optics?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></li>
-<li class="toctree-l2"><a class="reference internal" href="concentration_sweep.html">Concentration and coincidence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="limit_of_detection.html">Limit of Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="concentration_sweep.html">When does doubling the concentration stop doubling the count?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="filter_selection.html">Which emission filter gives the cleanest separation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flow_throughput.html">How does sample flow affect throughput and precision?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="illumination_range.html">How much laser power is enough?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="label_detection.html">How dim can a labeled population be and still separate from controls?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="limit_of_detection.html">Which particles disappear below the trigger?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="map_particle_velocities_in_the_flow_cell.html">Map particle velocities across a focused flow cell</a></li>
 <li class="toctree-l2"><a class="reference internal" href="match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a></li>
 <li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Measure false triggers with particle-free blanks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rare_events.html">How long must I acquire to see a rare population?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
-<li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">Threshold sensitivity</a></li>
-<li class="toctree-l2"><a class="reference internal" href="two_particle_resolution.html">Resolving two overlapping particle pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vesicle_gate.html">What is actually inside my EV gate?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wavelength_comparison.html">Would a shorter wavelength help this assay?</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../validation/index.html">Examples: Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">J estimator validation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">K estimator validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/adc_convergence.html">Verify time sampling and digitization convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/assignment_oracle.html">Verify one-to-one matching in ambiguous windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/background_variance.html">Check shot-noise scaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/conditional_distribution.html">Check the sampled diameter distribution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/interpolation_error.html">Check interpolation between response-table nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">Test the J estimate across illumination powers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">Test the K estimate across bead sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/linear_power.html">Test power scaling in a linear model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/unit_invariance.html">Verify unit invariance</a></li>
 </ul>
 </details></li>
 </ul></div>
@@ -687,7 +746,7 @@ rate because neighboring high samples can belong to one trigger.</p>
 milliseconds. Longer blanks can resolve rarer false triggers. To measure
 the sensitivity cost of raising a threshold, apply the same voltage levels
 to a sample with known particles.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.444 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.439 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-studies-measure-blank-trigger-rate-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/7250d23a88b70eae3bf7ca20b70aed40/measure_blank_trigger_rate.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">measure_blank_trigger_rate.ipynb</span></code></a></p>

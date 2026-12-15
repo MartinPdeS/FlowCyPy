@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Computation times &#8212; FlowCyPy 1.8.1 documentation</title>
+    <title>Computation times &#8212; FlowCyPy 1.8.2 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=77637be2"></script>
+    <script src="_static/documentation_options.js?v=57d2e109"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.1" />
+  <meta name="docsearch:version" content="1.8.2" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -496,36 +496,95 @@
 <li class="toctree-l2 has-children"><a class="reference internal" href="gallery/tutorials/index.html">Examples: Tutorials</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/build_a_reusable_scatter_system.html">Build a reusable two-channel scatter system</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/cluster_particles_by_scatter.html">Cluster particles by forward and side scatter</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/beam_position.html">Place a laser at the interrogation point</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/cluster_particles_by_scatter.html">Does a scatter cluster correspond to a real population?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/coated_particles.html">Describe a particle with a core and shell</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/first_gate.html">Draw and evaluate your first gate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/focused_flow.html">Follow particles through the flow cell</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/index_contrast.html">Specify particle and medium indices</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/mixture_proportions.html">Build a mixture with known proportions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/peak_features.html">Measure peak height, area and width</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/read_a_run.html">Read the three tables in a run</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/sample_volume.html">Choose physical units and a sample volume</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/serial_dilution.html">Prepare a serial dilution</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/size_spread.html">Create a distribution of particle diameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/tutorials/trigger_from_blank.html">Set a trigger from a blank</a></li>
+</ul>
+</details></li>
+<li class="toctree-l2 has-children"><a class="reference internal" href="gallery/recipes/index.html">Examples: Recipes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/baseline_drift.html">Recover a drifting baseline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/import_emission_spectrum.html">Import an emission spectrum from CSV</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/independent_batches.html">Pool independent acquisition batches</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/inspect_fcs.html">Inspect measured peaks after FCS conversion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/label_density.html">Compare surface and volume labeling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/reuse_response_table.html">Reuse a sphere response table</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/stock_counts.html">Check a stock concentration before acquisition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/recipes/truncate_a_population.html">Compare a truncated sample with its parent</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="gallery/studies/index.html">Examples: Studies</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/background_approximation.html">When is an unresolved background a good approximation?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/concentration_sweep.html">Concentration and coincidence</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/limit_of_detection.html">Limit of Detection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/concentration_sweep.html">When does doubling the concentration stop doubling the count?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/filter_selection.html">Which emission filter gives the cleanest separation?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/illumination_range.html">How much laser power is enough?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/limit_of_detection.html">Which particles disappear below the trigger?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/map_particle_velocities_in_the_flow_cell.html">Map particle velocities across a focused flow cell</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/rare_events.html">How long must I acquire to see a rare population?</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/threshold_sensitivity.html">Threshold sensitivity</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/studies/two_particle_resolution.html">Resolving two overlapping particle pulses</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/vesicle_gate.html">What is actually inside my EV gate?</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a></li>
 </ul>
 </details></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="gallery/validation/index.html">Examples: Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l3"><a class="reference internal" href="gallery/validation/j_estimator.html">J estimator validation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gallery/validation/k_estimator.html">K estimator validation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/adc_convergence.html">Verify time sampling and digitization convergence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/assignment_oracle.html">Verify one-to-one matching in ambiguous windows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/background_variance.html">Check shot-noise scaling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/conditional_distribution.html">Check the sampled diameter distribution</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/interpolation_error.html">Check interpolation between response-table nodes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/j_estimator.html">Test the J estimate across illumination powers</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/k_estimator.html">Test the K estimate across bead sizes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/linear_power.html">Test power scaling in a linear model</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gallery/validation/unit_invariance.html">Verify unit invariance</a></li>
 </ul>
 </details></li>
 </ul>
@@ -623,7 +682,7 @@
   
   <section id="computation-times">
 <span id="sphx-glr-sg-execution-times"></span><h1>Computation times<a class="headerlink" href="#computation-times" title="Link to this heading">#</a></h1>
-<p><strong>02:50.269</strong> total execution time for 26 files <strong>from all galleries</strong>:</p>
+<p><strong>12:58.009</strong> total execution time for 82 files <strong>from all galleries</strong>:</p>
 <div class="docutils container">
 <style scoped>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
@@ -644,108 +703,332 @@ $(document).ready( function () {
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/j_estimator.html#sphx-glr-gallery-validation-j-estimator-py"><span class="std std-ref">J estimator validation</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/j_estimator.py</span></code>)</p></td>
-<td><p>00:43.089</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/limit_of_detection.html#sphx-glr-gallery-studies-limit-of-detection-py"><span class="std std-ref">Which particles disappear below the trigger?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/limit_of_detection.py</span></code>)</p></td>
+<td><p>02:04.234</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/k_estimator.html#sphx-glr-gallery-validation-k-estimator-py"><span class="std std-ref">K estimator validation</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/k_estimator.py</span></code>)</p></td>
-<td><p>00:43.012</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/concentration_sweep.html#sphx-glr-gallery-studies-concentration-sweep-py"><span class="std std-ref">When does doubling the concentration stop doubling the count?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/concentration_sweep.py</span></code>)</p></td>
+<td><p>00:57.962</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/compare_size_exclusion_cutoffs.html#sphx-glr-gallery-studies-compare-size-exclusion-cutoffs-py"><span class="std std-ref">Compare size-exclusion cutoffs for vesicles and lipoproteins</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_size_exclusion_cutoffs.py</span></code>)</p></td>
-<td><p>00:18.427</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/reproduce_rosetta_mix_markers.html#sphx-glr-gallery-studies-reproduce-rosetta-mix-markers-py"><span class="std std-ref">Compare Rosetta Mix marker peaks with CAL003</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/reproduce_rosetta_mix_markers.py</span></code>)</p></td>
+<td><p>00:32.083</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/reproduce_rosetta_mix_markers.html#sphx-glr-gallery-studies-reproduce-rosetta-mix-markers-py"><span class="std std-ref">Compare Rosetta Mix marker peaks with CAL003</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/reproduce_rosetta_mix_markers.py</span></code>)</p></td>
-<td><p>00:12.016</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/background_variance.html#sphx-glr-gallery-validation-background-variance-py"><span class="std std-ref">Check shot-noise scaling</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/background_variance.py</span></code>)</p></td>
+<td><p>00:32.028</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/limit_of_detection.html#sphx-glr-gallery-studies-limit-of-detection-py"><span class="std std-ref">Limit of Detection</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/limit_of_detection.py</span></code>)</p></td>
-<td><p>00:08.054</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/trigger_window_bias.html#sphx-glr-gallery-studies-trigger-window-bias-py"><span class="std std-ref">Can bright particles trigger too early to be measured?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/trigger_window_bias.py</span></code>)</p></td>
+<td><p>00:31.657</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/concentration_sweep.html#sphx-glr-gallery-studies-concentration-sweep-py"><span class="std std-ref">Concentration and coincidence</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/concentration_sweep.py</span></code>)</p></td>
-<td><p>00:07.896</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/k_estimator.html#sphx-glr-gallery-validation-k-estimator-py"><span class="std std-ref">Test the K estimate across bead sizes</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/k_estimator.py</span></code>)</p></td>
+<td><p>00:30.494</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/compare_scatter_with_cytek_bead_data.html#sphx-glr-gallery-studies-compare-scatter-with-cytek-bead-data-py"><span class="std std-ref">Compare simulated scatter with Cytek bead measurements</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_scatter_with_cytek_bead_data.py</span></code>)</p></td>
-<td><p>00:05.615</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/j_estimator.html#sphx-glr-gallery-validation-j-estimator-py"><span class="std std-ref">Test the J estimate across illumination powers</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/j_estimator.py</span></code>)</p></td>
+<td><p>00:30.447</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/build_a_reusable_scatter_system.html#sphx-glr-gallery-tutorials-build-a-reusable-scatter-system-py"><span class="std std-ref">Build a reusable two-channel scatter system</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/build_a_reusable_scatter_system.py</span></code>)</p></td>
-<td><p>00:02.841</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/save_parameter_sweep.html#sphx-glr-gallery-recipes-save-parameter-sweep-py"><span class="std std-ref">Export a reproducible parameter sweep</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/save_parameter_sweep.py</span></code>)</p></td>
+<td><p>00:29.617</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/select_a_laser_on_sony_id7000.html#sphx-glr-gallery-tutorials-select-a-laser-on-sony-id7000-py"><span class="std std-ref">Choose a laser on the Sony ID7000</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/select_a_laser_on_sony_id7000.py</span></code>)</p></td>
-<td><p>00:02.771</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/collection_geometry.html#sphx-glr-gallery-studies-collection-geometry-py"><span class="std std-ref">Which collection angles separate two populations best?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/collection_geometry.py</span></code>)</p></td>
+<td><p>00:26.203</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/compare_scatter_systems.html#sphx-glr-gallery-studies-compare-scatter-systems-py"><span class="std std-ref">Compare side-scatter collection at 488 nm</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_scatter_systems.py</span></code>)</p></td>
-<td><p>00:02.715</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/illumination_range.html#sphx-glr-gallery-studies-illumination-range-py"><span class="std std-ref">How much laser power is enough?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/illumination_range.py</span></code>)</p></td>
+<td><p>00:25.179</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/vesicle_gate.html#sphx-glr-gallery-studies-vesicle-gate-py"><span class="std std-ref">What is actually inside my EV gate?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/vesicle_gate.py</span></code>)</p></td>
+<td><p>00:23.056</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/flow_throughput.html#sphx-glr-gallery-studies-flow-throughput-py"><span class="std std-ref">How does sample flow affect throughput and precision?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/flow_throughput.py</span></code>)</p></td>
+<td><p>00:22.687</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/label_detection.html#sphx-glr-gallery-studies-label-detection-py"><span class="std std-ref">How dim can a labeled population be and still separate from controls?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/label_detection.py</span></code>)</p></td>
+<td><p>00:17.401</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/compare_scatter_with_cytek_bead_data.html#sphx-glr-gallery-studies-compare-scatter-with-cytek-bead-data-py"><span class="std std-ref">Compare simulated scatter with Cytek bead measurements</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_scatter_with_cytek_bead_data.py</span></code>)</p></td>
+<td><p>00:16.389</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/compare_scatter_systems.html#sphx-glr-gallery-studies-compare-scatter-systems-py"><span class="std std-ref">Which differences between two presets come from the optics?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_scatter_systems.py</span></code>)</p></td>
+<td><p>00:16.075</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/brightness_or_concentration.html#sphx-glr-gallery-studies-brightness-or-concentration-py"><span class="std std-ref">Can I distinguish more vesicles from brighter vesicles?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/brightness_or_concentration.py</span></code>)</p></td>
+<td><p>00:15.112</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/background_approximation.html#sphx-glr-gallery-studies-background-approximation-py"><span class="std std-ref">When is an unresolved background a good approximation?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/background_approximation.py</span></code>)</p></td>
+<td><p>00:13.771</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/membrane_response.html#sphx-glr-gallery-studies-membrane-response-py"><span class="std std-ref">Can a homogeneous sphere represent a membrane-bound particle?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/membrane_response.py</span></code>)</p></td>
+<td><p>00:13.296</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/cluster_particles_by_scatter.html#sphx-glr-gallery-tutorials-cluster-particles-by-scatter-py"><span class="std std-ref">Does a scatter cluster correspond to a real population?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/cluster_particles_by_scatter.py</span></code>)</p></td>
+<td><p>00:13.048</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/linear_power.html#sphx-glr-gallery-validation-linear-power-py"><span class="std std-ref">Test power scaling in a linear model</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/linear_power.py</span></code>)</p></td>
+<td><p>00:12.036</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/threshold_sensitivity.html#sphx-glr-gallery-studies-threshold-sensitivity-py"><span class="std std-ref">How much recovery does a quieter blank cost?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/threshold_sensitivity.py</span></code>)</p></td>
+<td><p>00:10.840</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/serial_dilution.html#sphx-glr-gallery-tutorials-serial-dilution-py"><span class="std std-ref">Prepare a serial dilution</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/serial_dilution.py</span></code>)</p></td>
+<td><p>00:10.579</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/first_gate.html#sphx-glr-gallery-tutorials-first-gate-py"><span class="std std-ref">Draw and evaluate your first gate</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/first_gate.py</span></code>)</p></td>
+<td><p>00:10.358</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/label_variability.html#sphx-glr-gallery-recipes-label-variability-py"><span class="std std-ref">Separate labeling variability from detector noise</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/label_variability.py</span></code>)</p></td>
+<td><p>00:08.835</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/false_dual_positives.html#sphx-glr-gallery-studies-false-dual-positives-py"><span class="std std-ref">Can dual positivity arise from coincident single-positive particles?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/false_dual_positives.py</span></code>)</p></td>
+<td><p>00:07.960</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/peak_height_distribution.html#sphx-glr-gallery-tutorials-peak-height-distribution-py"><span class="std std-ref">Interpret a peak-height histogram</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/peak_height_distribution.py</span></code>)</p></td>
+<td><p>00:07.674</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/size_selection.html#sphx-glr-gallery-studies-size-selection-py"><span class="std std-ref">Does the trigger change the apparent size distribution?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/size_selection.py</span></code>)</p></td>
+<td><p>00:06.686</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/first_acquisition.html#sphx-glr-gallery-tutorials-first-acquisition-py"><span class="std std-ref">From a bead mixture to a scatter plot</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/first_acquisition.py</span></code>)</p></td>
+<td><p>00:06.408</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/mixture_proportions.html#sphx-glr-gallery-tutorials-mixture-proportions-py"><span class="std std-ref">Build a mixture with known proportions</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/mixture_proportions.py</span></code>)</p></td>
+<td><p>00:06.322</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/paired_detectors.html#sphx-glr-gallery-recipes-paired-detectors-py"><span class="std std-ref">Reuse one set of arrivals for several detectors</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/paired_detectors.py</span></code>)</p></td>
+<td><p>00:06.246</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/match_arrivals_and_export_peaks.html#sphx-glr-gallery-studies-match-arrivals-and-export-peaks-py"><span class="std std-ref">Match individual particles and exchange peak tables</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/match_arrivals_and_export_peaks.py</span></code>)</p></td>
+<td><p>00:05.928</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/compare_size_exclusion_cutoffs.html#sphx-glr-gallery-studies-compare-size-exclusion-cutoffs-py"><span class="std std-ref">Does a stricter size cutoff improve the recovered sample?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_size_exclusion_cutoffs.py</span></code>)</p></td>
+<td><p>00:05.475</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/fcs_comparison.html#sphx-glr-gallery-studies-fcs-comparison-py"><span class="std std-ref">Does the same analysis work on simulated and measured FCS data?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/fcs_comparison.py</span></code>)</p></td>
+<td><p>00:05.413</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/peak_features.html#sphx-glr-gallery-tutorials-peak-features-py"><span class="std std-ref">Measure peak height, area and width</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/peak_features.py</span></code>)</p></td>
+<td><p>00:05.013</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/transfer_a_sample.html#sphx-glr-gallery-tutorials-transfer-a-sample-py"><span class="std std-ref">Transfer a sample between instrument presets</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/transfer_a_sample.py</span></code>)</p></td>
+<td><p>00:04.670</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/trigger_from_blank.html#sphx-glr-gallery-tutorials-trigger-from-blank-py"><span class="std std-ref">Set a trigger from a blank</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/trigger_from_blank.py</span></code>)</p></td>
+<td><p>00:04.292</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/timing_tolerance.html#sphx-glr-gallery-recipes-timing-tolerance-py"><span class="std std-ref">Choose a timing tolerance from isolated beads</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/timing_tolerance.py</span></code>)</p></td>
+<td><p>00:04.075</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/size_spread.html#sphx-glr-gallery-tutorials-size-spread-py"><span class="std std-ref">Create a distribution of particle diameters</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/size_spread.py</span></code>)</p></td>
+<td><p>00:03.785</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/unit_invariance.html#sphx-glr-gallery-validation-unit-invariance-py"><span class="std std-ref">Verify unit invariance</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/unit_invariance.py</span></code>)</p></td>
+<td><p>00:02.941</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/homogeneous_limit.html#sphx-glr-gallery-validation-homogeneous-limit-py"><span class="std std-ref">Verify a homogeneous core-shell limit</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/homogeneous_limit.py</span></code>)</p></td>
+<td><p>00:02.858</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/bead_equivalent_size.html#sphx-glr-gallery-studies-bead-equivalent-size-py"><span class="std std-ref">What size would a bead calibration assign to a vesicle?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/bead_equivalent_size.py</span></code>)</p></td>
+<td><p>00:02.855</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/coated_particles.html#sphx-glr-gallery-tutorials-coated-particles-py"><span class="std std-ref">Describe a particle with a core and shell</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/coated_particles.py</span></code>)</p></td>
+<td><p>00:02.851</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/wavelength_comparison.html#sphx-glr-gallery-studies-wavelength-comparison-py"><span class="std std-ref">Would a shorter wavelength help this assay?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/wavelength_comparison.py</span></code>)</p></td>
+<td><p>00:02.820</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/select_a_laser_on_sony_id7000.html#sphx-glr-gallery-tutorials-select-a-laser-on-sony-id7000-py"><span class="std std-ref">Choose a laser on the Sony ID7000</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/select_a_laser_on_sony_id7000.py</span></code>)</p></td>
+<td><p>00:02.755</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/label_density.html#sphx-glr-gallery-recipes-label-density-py"><span class="std std-ref">Compare surface and volume labeling</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/label_density.py</span></code>)</p></td>
+<td><p>00:02.731</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/truncate_a_population.html#sphx-glr-gallery-recipes-truncate-a-population-py"><span class="std std-ref">Compare a truncated sample with its parent</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/truncate_a_population.py</span></code>)</p></td>
+<td><p>00:02.676</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/repeat_acquisitions.html#sphx-glr-gallery-tutorials-repeat-acquisitions-py"><span class="std std-ref">Repeat an experiment with a random seed</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/repeat_acquisitions.py</span></code>)</p></td>
+<td><p>00:02.620</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/rare_events.html#sphx-glr-gallery-studies-rare-events-py"><span class="std std-ref">How long must I acquire to see a rare population?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/rare_events.py</span></code>)</p></td>
+<td><p>00:02.396</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/acquire_scatter_on_facs_canto.html#sphx-glr-gallery-tutorials-acquire-scatter-on-facs-canto-py"><span class="std std-ref">Acquire bead scatter on the FACSCanto</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/acquire_scatter_on_facs_canto.py</span></code>)</p></td>
+<td><p>00:02.223</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/independent_batches.html#sphx-glr-gallery-recipes-independent-batches-py"><span class="std std-ref">Pool independent acquisition batches</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/independent_batches.py</span></code>)</p></td>
+<td><p>00:02.152</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/peak_rank_pairing.html#sphx-glr-gallery-recipes-peak-rank-pairing-py"><span class="std std-ref">Do not pair unrelated peaks across channels</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/peak_rank_pairing.py</span></code>)</p></td>
+<td><p>00:02.051</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/compare_peak_locators.html#sphx-glr-gallery-recipes-compare-peak-locators-py"><span class="std std-ref">Compare peak locators on identical samples</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/compare_peak_locators.py</span></code>)</p></td>
+<td><p>00:01.986</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/read_a_run.html#sphx-glr-gallery-tutorials-read-a-run-py"><span class="std std-ref">Read the three tables in a run</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/read_a_run.py</span></code>)</p></td>
+<td><p>00:01.972</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/platelets_and_debris.html#sphx-glr-gallery-recipes-platelets-and-debris-py"><span class="std std-ref">Mix a platelet preset with cellular debris</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/platelets_and_debris.py</span></code>)</p></td>
+<td><p>00:01.893</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/assemble_a_flow_cytometer.html#sphx-glr-gallery-tutorials-assemble-a-flow-cytometer-py"><span class="std std-ref">Assemble a flow cytometer from components</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/assemble_a_flow_cytometer.py</span></code>)</p></td>
-<td><p>00:02.502</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/acquire_scatter_on_facs_canto.html#sphx-glr-gallery-tutorials-acquire-scatter-on-facs-canto-py"><span class="std std-ref">Acquire bead scatter on the FACSCanto</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/acquire_scatter_on_facs_canto.py</span></code>)</p></td>
-<td><p>00:02.215</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/cluster_particles_by_scatter.html#sphx-glr-gallery-tutorials-cluster-particles-by-scatter-py"><span class="std std-ref">Cluster particles by forward and side scatter</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/cluster_particles_by_scatter.py</span></code>)</p></td>
-<td><p>00:02.101</p></td>
-<td><p>0.0</p></td>
-</tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/compare_laser_intensity_noise.html#sphx-glr-gallery-studies-compare-laser-intensity-noise-py"><span class="std std-ref">Compare intensity noise from two co-located lasers</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_laser_intensity_noise.py</span></code>)</p></td>
 <td><p>00:01.877</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/threshold_sensitivity.html#sphx-glr-gallery-studies-threshold-sensitivity-py"><span class="std std-ref">Threshold sensitivity</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/threshold_sensitivity.py</span></code>)</p></td>
-<td><p>00:01.646</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/compare_laser_intensity_noise.html#sphx-glr-gallery-studies-compare-laser-intensity-noise-py"><span class="std std-ref">Compare intensity noise from two co-located lasers</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_laser_intensity_noise.py</span></code>)</p></td>
+<td><p>00:01.874</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/simulate_ev_lipoprotein_mixture.html#sphx-glr-gallery-tutorials-simulate-ev-lipoprotein-mixture-py"><span class="std std-ref">Simulate an EV and lipoprotein mixture</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/simulate_ev_lipoprotein_mixture.py</span></code>)</p></td>
-<td><p>00:01.595</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/reuse_response_table.html#sphx-glr-gallery-recipes-reuse-response-table-py"><span class="std std-ref">Reuse a sphere response table</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/reuse_response_table.py</span></code>)</p></td>
+<td><p>00:01.822</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/detect_labeled_beads.html#sphx-glr-gallery-tutorials-detect-labeled-beads-py"><span class="std std-ref">Detect fluorescent beads alongside unlabeled beads</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/detect_labeled_beads.py</span></code>)</p></td>
-<td><p>00:01.565</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/interpolation_error.html#sphx-glr-gallery-validation-interpolation-error-py"><span class="std std-ref">Check interpolation between response-table nodes</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/interpolation_error.py</span></code>)</p></td>
+<td><p>00:01.680</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/match_arrivals_and_export_peaks.html#sphx-glr-gallery-studies-match-arrivals-and-export-peaks-py"><span class="std std-ref">Match individual particles and exchange peak tables</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/match_arrivals_and_export_peaks.py</span></code>)</p></td>
-<td><p>00:01.471</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/build_a_reusable_scatter_system.html#sphx-glr-gallery-tutorials-build-a-reusable-scatter-system-py"><span class="std std-ref">Define two scatter detectors</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/build_a_reusable_scatter_system.py</span></code>)</p></td>
+<td><p>00:01.679</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/measure_fluorescence_gate_loss.html#sphx-glr-gallery-studies-measure-fluorescence-gate-loss-py"><span class="std std-ref">How much fluorescence arrives after the gate closes?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/measure_fluorescence_gate_loss.py</span></code>)</p></td>
-<td><p>00:01.465</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/filter_bandwidth.html#sphx-glr-gallery-recipes-filter-bandwidth-py"><span class="std std-ref">Choose a low-pass bandwidth</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/filter_bandwidth.py</span></code>)</p></td>
+<td><p>00:01.577</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/simulate_ev_lipoprotein_mixture.html#sphx-glr-gallery-tutorials-simulate-ev-lipoprotein-mixture-py"><span class="std std-ref">Simulate an EV and lipoprotein mixture</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/simulate_ev_lipoprotein_mixture.py</span></code>)</p></td>
+<td><p>00:01.575</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/detect_labeled_beads.html#sphx-glr-gallery-tutorials-detect-labeled-beads-py"><span class="std std-ref">Detect fluorescent beads alongside unlabeled beads</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/detect_labeled_beads.py</span></code>)</p></td>
+<td><p>00:01.567</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/replay_thresholds.html#sphx-glr-gallery-recipes-replay-thresholds-py"><span class="std std-ref">Change the trigger without repeating the simulation</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/replay_thresholds.py</span></code>)</p></td>
+<td><p>00:01.537</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/baseline_drift.html#sphx-glr-gallery-recipes-baseline-drift-py"><span class="std std-ref">Recover a drifting baseline</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/baseline_drift.py</span></code>)</p></td>
+<td><p>00:01.523</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/focused_flow.html#sphx-glr-gallery-tutorials-focused-flow-py"><span class="std std-ref">Follow particles through the flow cell</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/focused_flow.py</span></code>)</p></td>
+<td><p>00:01.503</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/define_custom_dye_spectra.html#sphx-glr-gallery-tutorials-define-custom-dye-spectra-py"><span class="std std-ref">Define custom dyes and predict spectral spillover</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/define_custom_dye_spectra.py</span></code>)</p></td>
-<td><p>00:01.462</p></td>
+<td><p>00:01.496</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/excite_one_bead_with_two_lasers.html#sphx-glr-gallery-tutorials-excite-one-bead-with-two-lasers-py"><span class="std std-ref">Excite the same bead with two lasers</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/excite_one_bead_with_two_lasers.py</span></code>)</p></td>
-<td><p>00:01.458</p></td>
+<td><p>00:01.488</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/measure_blank_trigger_rate.html#sphx-glr-gallery-studies-measure-blank-trigger-rate-py"><span class="std std-ref">Measure false triggers with particle-free blanks</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/measure_blank_trigger_rate.py</span></code>)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/measure_fluorescence_gate_loss.html#sphx-glr-gallery-studies-measure-fluorescence-gate-loss-py"><span class="std std-ref">How much fluorescence arrives after the gate closes?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/measure_fluorescence_gate_loss.py</span></code>)</p></td>
+<td><p>00:01.461</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/conditional_distribution.html#sphx-glr-gallery-validation-conditional-distribution-py"><span class="std std-ref">Check the sampled diameter distribution</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/conditional_distribution.py</span></code>)</p></td>
+<td><p>00:01.455</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/recipes/stock_counts.html#sphx-glr-gallery-recipes-stock-counts-py"><span class="std std-ref">Check a stock concentration before acquisition</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/stock_counts.py</span></code>)</p></td>
+<td><p>00:01.454</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/beam_position.html#sphx-glr-gallery-tutorials-beam-position-py"><span class="std std-ref">Place a laser at the interrogation point</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/beam_position.py</span></code>)</p></td>
 <td><p>00:01.444</p></td>
 <td><p>0.0</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/measure_blank_trigger_rate.html#sphx-glr-gallery-studies-measure-blank-trigger-rate-py"><span class="std std-ref">Measure false triggers with particle-free blanks</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/measure_blank_trigger_rate.py</span></code>)</p></td>
+<td><p>00:01.439</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/tutorials/sample_volume.html#sphx-glr-gallery-tutorials-sample-volume-py"><span class="std std-ref">Choose physical units and a sample volume</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/sample_volume.py</span></code>)</p></td>
+<td><p>00:01.430</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/tutorials/index_contrast.html#sphx-glr-gallery-tutorials-index-contrast-py"><span class="std std-ref">Specify particle and medium indices</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/tutorials/index_contrast.py</span></code>)</p></td>
+<td><p>00:01.405</p></td>
+<td><p>0.0</p></td>
+</tr>
 <tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/compare_analog_filters.html#sphx-glr-gallery-studies-compare-analog-filters-py"><span class="std std-ref">Compare baseline restoration and low-pass filtering</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/compare_analog_filters.py</span></code>)</p></td>
-<td><p>00:01.404</p></td>
+<td><p>00:01.390</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/map_particle_velocities_in_the_flow_cell.html#sphx-glr-gallery-studies-map-particle-velocities-in-the-flow-cell-py"><span class="std std-ref">Map particle velocities across a focused flow cell</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/map_particle_velocities_in_the_flow_cell.py</span></code>)</p></td>
-<td><p>00:01.194</p></td>
+<td><p>00:01.188</p></td>
 <td><p>0.0</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="gallery/studies/two_particle_resolution.html#sphx-glr-gallery-studies-two-particle-resolution-py"><span class="std std-ref">Resolving two overlapping particle pulses</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/two_particle_resolution.py</span></code>)</p></td>
-<td><p>00:00.297</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/validation/adc_convergence.html#sphx-glr-gallery-validation-adc-convergence-py"><span class="std std-ref">Verify time sampling and digitization convergence</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/adc_convergence.py</span></code>)</p></td>
+<td><p>00:00.288</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/filter_selection.html#sphx-glr-gallery-studies-filter-selection-py"><span class="std std-ref">Which emission filter gives the cleanest separation?</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/filter_selection.py</span></code>)</p></td>
+<td><p>00:00.213</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/inspect_fcs.html#sphx-glr-gallery-recipes-inspect-fcs-py"><span class="std std-ref">Inspect measured peaks after FCS conversion</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/inspect_fcs.py</span></code>)</p></td>
+<td><p>00:00.199</p></td>
 <td><p>0.0</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="gallery/studies/choose_digitizer_voltage_range.html#sphx-glr-gallery-studies-choose-digitizer-voltage-range-py"><span class="std std-ref">Choose a digitizer range for dim and bright pulses</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/studies/choose_digitizer_voltage_range.py</span></code>)</p></td>
 <td><p>00:00.138</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="gallery/recipes/import_emission_spectrum.html#sphx-glr-gallery-recipes-import-emission-spectrum-py"><span class="std std-ref">Import an emission spectrum from CSV</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/recipes/import_emission_spectrum.py</span></code>)</p></td>
+<td><p>00:00.131</p></td>
+<td><p>0.0</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="gallery/validation/assignment_oracle.html#sphx-glr-gallery-validation-assignment-oracle-py"><span class="std std-ref">Verify one-to-one matching in ambiguous windows</span></a> (<code class="docutils literal notranslate"><span class="pre">../examples/validation/assignment_oracle.py</span></code>)</p></td>
+<td><p>00:00.062</p></td>
 <td><p>0.0</p></td>
 </tr>
 </tbody>

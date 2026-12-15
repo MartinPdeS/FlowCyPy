@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:18.511** total execution time for 9 files **from gallery/tutorials**:
+**01:40.035** total execution time for 25 files **from gallery/tutorials**:
 
 .. container::
 
@@ -32,30 +32,78 @@ Computation times
    * - Example
      - Time
      - Mem (MB)
-   * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``build_a_reusable_scatter_system.py``)
-     - 00:02.841
+   * - :ref:`sphx_glr_gallery_tutorials_cluster_particles_by_scatter.py` (``cluster_particles_by_scatter.py``)
+     - 00:13.048
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_serial_dilution.py` (``serial_dilution.py``)
+     - 00:10.579
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_first_gate.py` (``first_gate.py``)
+     - 00:10.358
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_peak_height_distribution.py` (``peak_height_distribution.py``)
+     - 00:07.674
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_first_acquisition.py` (``first_acquisition.py``)
+     - 00:06.408
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_mixture_proportions.py` (``mixture_proportions.py``)
+     - 00:06.322
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_peak_features.py` (``peak_features.py``)
+     - 00:05.013
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_transfer_a_sample.py` (``transfer_a_sample.py``)
+     - 00:04.670
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_trigger_from_blank.py` (``trigger_from_blank.py``)
+     - 00:04.292
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_size_spread.py` (``size_spread.py``)
+     - 00:03.785
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_coated_particles.py` (``coated_particles.py``)
+     - 00:02.851
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_select_a_laser_on_sony_id7000.py` (``select_a_laser_on_sony_id7000.py``)
-     - 00:02.771
+     - 00:02.755
      - 0.0
-   * - :ref:`sphx_glr_gallery_tutorials_assemble_a_flow_cytometer.py` (``assemble_a_flow_cytometer.py``)
-     - 00:02.502
+   * - :ref:`sphx_glr_gallery_tutorials_repeat_acquisitions.py` (``repeat_acquisitions.py``)
+     - 00:02.620
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_acquire_scatter_on_facs_canto.py` (``acquire_scatter_on_facs_canto.py``)
-     - 00:02.215
+     - 00:02.223
      - 0.0
-   * - :ref:`sphx_glr_gallery_tutorials_cluster_particles_by_scatter.py` (``cluster_particles_by_scatter.py``)
-     - 00:02.101
+   * - :ref:`sphx_glr_gallery_tutorials_read_a_run.py` (``read_a_run.py``)
+     - 00:01.972
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_assemble_a_flow_cytometer.py` (``assemble_a_flow_cytometer.py``)
+     - 00:01.877
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``build_a_reusable_scatter_system.py``)
+     - 00:01.679
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_simulate_ev_lipoprotein_mixture.py` (``simulate_ev_lipoprotein_mixture.py``)
-     - 00:01.595
+     - 00:01.575
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_detect_labeled_beads.py` (``detect_labeled_beads.py``)
-     - 00:01.565
+     - 00:01.567
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_focused_flow.py` (``focused_flow.py``)
+     - 00:01.503
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_define_custom_dye_spectra.py` (``define_custom_dye_spectra.py``)
-     - 00:01.462
+     - 00:01.496
      - 0.0
    * - :ref:`sphx_glr_gallery_tutorials_excite_one_bead_with_two_lasers.py` (``excite_one_bead_with_two_lasers.py``)
-     - 00:01.458
+     - 00:01.488
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_beam_position.py` (``beam_position.py``)
+     - 00:01.444
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_sample_volume.py` (``sample_volume.py``)
+     - 00:01.430
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_index_contrast.py` (``index_contrast.py``)
+     - 00:01.405
      - 0.0

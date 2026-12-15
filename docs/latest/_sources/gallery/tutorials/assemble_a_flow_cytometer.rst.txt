@@ -22,18 +22,15 @@ Assemble a flow cytometer from components
 =========================================
 
 Build the flow cell, illumination, collection optics and acquisition electronics
-individually. Follow a particle mixture from its diameter distribution to
-forward-scatter voltages, triggered segments and peak heights.
+individually. Compare both analog channels and inspect the peak heights
+retained by the side-scatter trigger.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-14
-
-Step 1: Define Flow Cell and Fluidics
--------------------------------------
-
-.. GENERATED FROM PYTHON SOURCE LINES 14-87
+.. GENERATED FROM PYTHON SOURCE LINES 9-37
 
 .. code-block:: Python
 
+
+    import matplotlib.pyplot as plt
     from FlowCyPy.units import ureg
     from FlowCyPy.fluidics import (
         Fluidics,
@@ -43,8 +40,40 @@ Step 1: Define Flow Cell and Fluidics
         SampleFlowRate,
         SheathFlowRate,
     )
-
     from FlowCyPy.fluidics import distributions
+    from FlowCyPy.opto_electronics import (
+        Detector,
+        Digitizer,
+        OptoElectronics,
+        Amplifier,
+        source,
+        circuits,
+    )
+    from FlowCyPy.digital_processing import (
+        DigitalProcessing,
+        peak_locator,
+        discriminator,
+    )
+    from FlowCyPy import FlowCytometer
+
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 38-40
+
+Step 1: Define Flow Cell and Fluidics
+-------------------------------------
+
+.. GENERATED FROM PYTHON SOURCE LINES 40-103
+
+.. code-block:: Python
+
+
 
     flow_cell = FlowCell(
         sample_volume_flow=SampleFlowRate.MEDIUM.value,
@@ -114,23 +143,15 @@ Step 1: Define Flow Cell and Fluidics
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-90
+.. GENERATED FROM PYTHON SOURCE LINES 104-106
 
 Step 2: Define Optical Subsystem
 --------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-150
+.. GENERATED FROM PYTHON SOURCE LINES 106-158
 
 .. code-block:: Python
 
-    from FlowCyPy.opto_electronics import (
-        Detector,
-        Digitizer,
-        OptoElectronics,
-        Amplifier,
-        source,
-        circuits,
-    )
 
     baseline_restoration = circuits.BaselineRestorationServo(time_constant=100 * ureg.microsecond)
     low_pass_filter = circuits.BesselLowPass(cutoff_frequency=2 * ureg.megahertz, order=4, gain=2)
@@ -190,20 +211,15 @@ Step 2: Define Optical Subsystem
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 151-153
+.. GENERATED FROM PYTHON SOURCE LINES 159-161
 
 Step 3: Signal Processing Configuration
 ---------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 153-174
+.. GENERATED FROM PYTHON SOURCE LINES 161-177
 
 .. code-block:: Python
 
-    from FlowCyPy.digital_processing import (
-        DigitalProcessing,
-        peak_locator,
-        discriminator,
-    )
 
     triggering = discriminator.FixedWindow(
         trigger_channel="side",
@@ -227,16 +243,15 @@ Step 3: Signal Processing Configuration
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 175-177
+.. GENERATED FROM PYTHON SOURCE LINES 178-180
 
 Step 4: Run Simulation
 ----------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 177-189
+.. GENERATED FROM PYTHON SOURCE LINES 180-191
 
 .. code-block:: Python
 
-    from FlowCyPy import FlowCytometer
 
     cytometer = FlowCytometer(
         fluidics=fluidics,
@@ -255,175 +270,47 @@ Step 4: Run Simulation
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 190-193
+.. GENERATED FROM PYTHON SOURCE LINES 192-193
 
-Inspect particle sizes
-----------------------
-Check the sampled diameter distribution before examining the detector response.
+Compare the two detectors on the same recorded windows.
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-200
+.. GENERATED FROM PYTHON SOURCE LINES 193-210
 
 .. code-block:: Python
 
 
-    run_record.event_collection.plot(
-        x="Diameter",
-        yscale="log",
-        title="Particle diameter distributions",
-    )
 
+    analog = run_record.signal.analog
+    time = analog["Time"].m_as("us")
+    peaks = run_record.peaks.get_flattened_dataframe()
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    for channel, color in zip(("forward", "side"), ("#007d79", "#c55520")):
+        left.plot(time[time < 100], analog[channel].m_as("uV")[time < 100], label=channel, color=color)
+    left.set(title="First 100 µs", xlabel="Time (µs)", ylabel="Analog voltage (µV)")
+    left.legend(frameon=False)
+    right.scatter(peaks["forward-H"], peaks["side-H"], s=15, alpha=0.6, color="#007d79")
+    right.set(
+        title=f"{len(peaks)} recorded peak pairs",
+        xlabel="Forward height (counts)",
+        ylabel="Side height (counts)",
+    )
+    plt.show()
 
 
 
 .. image-sg:: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_001.png
-   :alt: Particle diameter distributions
+   :alt: First 100 µs, 87 recorded peak pairs
    :srcset: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_001.png
    :class: sphx-glr-single-img
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-
-    <Figure size 600x600 with 1 Axes>
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 201-203
-
-Step 5: Plot Events and Raw Analog Signals
-------------------------------------------
-
-.. GENERATED FROM PYTHON SOURCE LINES 203-209
-
-.. code-block:: Python
-
-    run_record.event_collection.plot(
-        x="forward",
-        title="Forward-scatter event distribution",
-    )
-
-
-
-
-
-.. image-sg:: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_002.png
-   :alt: Forward-scatter event distribution
-   :srcset: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_002.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-
-    <Figure size 600x600 with 1 Axes>
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 210-212
-
-Plot raw analog signals
------------------------
-
-.. GENERATED FROM PYTHON SOURCE LINES 212-217
-
-.. code-block:: Python
-
-    figure = run_record.plot_analog(include_scatterer=False)
-    window_end = (100 * ureg.microsecond).m_as(run_record.signal.analog.attrs["units"]["Time"])
-    figure.axes[0].set_xlim(0, window_end)
-
-
-
-
-
-.. image-sg:: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_003.png
-   :alt: assemble a flow cytometer
-   :srcset: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_003.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
-
-    (0.0, 100.0)
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 218-220
-
-Step 6: Plot Triggered Analog Segments
---------------------------------------
-
-.. GENERATED FROM PYTHON SOURCE LINES 220-225
-
-.. code-block:: Python
-
-    figure = run_record.plot_digital(include_scatterer=False)
-    window_end = (100 * ureg.microsecond).m_as(run_record.signal.digital.attrs["units"]["Time"])
-    figure.axes[0].set_xlim(0, window_end)
-
-
-
-
-
-.. image-sg:: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_004.png
-   :alt: assemble a flow cytometer
-   :srcset: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_004.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-
-    (0.0, 100.0)
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 226-228
-
-Step 7: Plot Peak Features
---------------------------
-
-.. GENERATED FROM PYTHON SOURCE LINES 228-232
-
-.. code-block:: Python
-
-    run_record.plot_peaks(
-        x=("forward", "Height"),
-        title="Forward-scatter peak heights",
-    )
-
-
-
-.. image-sg:: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_005.png
-   :alt: Forward-scatter peak heights
-   :srcset: /gallery/tutorials/images/sphx_glr_assemble_a_flow_cytometer_005.png
-   :class: sphx-glr-single-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-
-    <Figure size 600x600 with 1 Axes>
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.502 seconds)
+   **Total running time of the script:** (0 minutes 1.877 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_assemble_a_flow_cytometer.py:

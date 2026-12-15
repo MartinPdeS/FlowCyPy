@@ -116,10 +116,40 @@ for dye, events in zip(dyes, record.event_collection, strict=True):
     predicted = energy_weights[transmitted].sum() / energy_weights[orange_mask].sum()
     measured = (events.get_quantity("green") / events.get_quantity("orange")).m_as("")
     np.testing.assert_allclose(measured, predicted)
-    print(
-        f"{events.name}: green/orange power ratio {measured.mean():.3f} (predicted {predicted:.3f})"
-    )
+    print(f"{events.name}: green/orange power ratio {measured.mean():.3f} (predicted {predicted:.3f})")
 
 # %%
 # Each ratio uses event-frame optical powers in watts. A voltage ratio from
 # hardware also depends on the two channels' responsivities and amplifier gains.
+
+
+# %%
+# With zero optical background, normalize each dye by its primary channel.
+powers = np.array(
+    [
+        [np.median(block.get_quantity(channel).m_as("pW")) for block in record.event_collection]
+        for channel in filters
+    ]
+)
+print("Single-stain medians (pW)", powers)
+matrix = powers / np.diag(powers)
+figure, axis = plt.subplots(figsize=(5, 3.8), layout="constrained")
+axis.imshow(matrix, cmap="Blues", vmin=0, vmax=1)
+for (row, column), value in np.ndenumerate(matrix):
+    axis.text(
+        column,
+        row,
+        f"{value:.1%}",
+        ha="center",
+        va="center",
+        color="white" if value > 0.5 else "#18334d",
+    )
+axis.set(
+    xticks=[0, 1],
+    xticklabels=[d.name for d in dyes],
+    yticks=[0, 1],
+    yticklabels=list(filters),
+    ylabel="Channel",
+    title="Optical spillover relative to primary channel",
+)
+plt.show()

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Concentration and coincidence &#8212; FlowCyPy 1.8.1 documentation</title>
+    <title>When does doubling the concentration stop doubling the count? &#8212; FlowCyPy 1.8.2 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=77637be2"></script>
+    <script src="../../_static/documentation_options.js?v=57d2e109"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -64,12 +64,12 @@
     <link rel="icon" href="../../_static/favicon.ico"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
-    <link rel="next" title="Limit of Detection" href="limit_of_detection.html" />
-    <link rel="prev" title="Compare size-exclusion cutoffs for vesicles and lipoproteins" href="compare_size_exclusion_cutoffs.html" />
+    <link rel="next" title="Can dual positivity arise from coincident single-positive particles?" href="false_dual_positives.html" />
+    <link rel="prev" title="Does a stricter size cutoff improve the recovered sample?" href="compare_size_exclusion_cutoffs.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.1" />
+  <meta name="docsearch:version" content="1.8.2" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -498,36 +498,95 @@
 <li class="toctree-l1 has-children"><a class="reference internal" href="../tutorials/index.html">Examples: Tutorials</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Build a reusable two-channel scatter system</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Cluster particles by forward and side scatter</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/beam_position.html">Place a laser at the interrogation point</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/cluster_particles_by_scatter.html">Does a scatter cluster correspond to a real population?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/coated_particles.html">Describe a particle with a core and shell</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/first_gate.html">Draw and evaluate your first gate</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/focused_flow.html">Follow particles through the flow cell</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/index_contrast.html">Specify particle and medium indices</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/mixture_proportions.html">Build a mixture with known proportions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_features.html">Measure peak height, area and width</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/read_a_run.html">Read the three tables in a run</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/sample_volume.html">Choose physical units and a sample volume</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/serial_dilution.html">Prepare a serial dilution</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/size_spread.html">Create a distribution of particle diameters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../tutorials/trigger_from_blank.html">Set a trigger from a blank</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../recipes/index.html">Examples: Recipes</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/baseline_drift.html">Recover a drifting baseline</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/compare_peak_locators.html">Compare peak locators on identical samples</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/import_emission_spectrum.html">Import an emission spectrum from CSV</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/independent_batches.html">Pool independent acquisition batches</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/inspect_fcs.html">Inspect measured peaks after FCS conversion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/label_density.html">Compare surface and volume labeling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/label_variability.html">Separate labeling variability from detector noise</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/reuse_response_table.html">Reuse a sphere response table</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/stock_counts.html">Check a stock concentration before acquisition</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../recipes/truncate_a_population.html">Compare a truncated sample with its parent</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Examples: Studies</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="background_approximation.html">When is an unresolved background a good approximation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="choose_digitizer_voltage_range.html">Choose a digitizer range for dim and bright pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="collection_geometry.html">Which collection angles separate two populations best?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></li>
-<li class="toctree-l2"><a class="reference internal" href="compare_scatter_systems.html">Compare side-scatter collection at 488 nm</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_scatter_systems.html">Which differences between two presets come from the optics?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a></li>
-<li class="toctree-l2"><a class="reference internal" href="compare_size_exclusion_cutoffs.html">Compare size-exclusion cutoffs for vesicles and lipoproteins</a></li>
-<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">Concentration and coincidence</a></li>
-<li class="toctree-l2"><a class="reference internal" href="limit_of_detection.html">Limit of Detection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a></li>
+<li class="toctree-l2 current active"><a aria-current="page" class="current reference internal" href="#">When does doubling the concentration stop doubling the count?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="filter_selection.html">Which emission filter gives the cleanest separation?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="flow_throughput.html">How does sample flow affect throughput and precision?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="illumination_range.html">How much laser power is enough?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="label_detection.html">How dim can a labeled population be and still separate from controls?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="limit_of_detection.html">Which particles disappear below the trigger?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="map_particle_velocities_in_the_flow_cell.html">Map particle velocities across a focused flow cell</a></li>
 <li class="toctree-l2"><a class="reference internal" href="match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a></li>
 <li class="toctree-l2"><a class="reference internal" href="measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="rare_events.html">How long must I acquire to see a rare population?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
-<li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">Threshold sensitivity</a></li>
-<li class="toctree-l2"><a class="reference internal" href="two_particle_resolution.html">Resolving two overlapping particle pulses</a></li>
+<li class="toctree-l2"><a class="reference internal" href="size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vesicle_gate.html">What is actually inside my EV gate?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="wavelength_comparison.html">Would a shorter wavelength help this assay?</a></li>
 </ul>
 </details></li>
 <li class="toctree-l1 has-children"><a class="reference internal" href="../validation/index.html">Examples: Validation</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
-<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">J estimator validation</a></li>
-<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">K estimator validation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/adc_convergence.html">Verify time sampling and digitization convergence</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/assignment_oracle.html">Verify one-to-one matching in ambiguous windows</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/background_variance.html">Check shot-noise scaling</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/conditional_distribution.html">Check the sampled diameter distribution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/interpolation_error.html">Check interpolation between response-table nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/j_estimator.html">Test the J estimate across illumination powers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/k_estimator.html">Test the K estimate across bead sizes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/linear_power.html">Test power scaling in a linear model</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../validation/unit_invariance.html">Verify unit invariance</a></li>
 </ul>
 </details></li>
 </ul></div>
@@ -576,7 +635,7 @@
     
     <li class="breadcrumb-item"><a href="index.html" class="nav-link">Examples: Studies</a></li>
     
-    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Concentration and coincidence</span></li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">When does doubling the concentration stop doubling the count?</span></li>
   </ul>
 </nav>
 </div>
@@ -601,88 +660,185 @@
 <p><a class="reference internal" href="#sphx-glr-download-gallery-studies-concentration-sweep-py"><span class="std std-ref">Go to the end</span></a>
 to download the full example code.</p>
 </div>
-<section class="sphx-glr-example-title" id="concentration-and-coincidence">
-<span id="sphx-glr-gallery-studies-concentration-sweep-py"></span><h1>Concentration and coincidence<a class="headerlink" href="#concentration-and-coincidence" title="Link to this heading">#</a></h1>
-<p>How often does one trigger window contain several particle arrivals? Compare
-four concentrations on the Aurora preset and inspect the same 100 µs interval
-from each acquisition.</p>
+<section class="sphx-glr-example-title" id="when-does-doubling-the-concentration-stop-doubling-the-count">
+<span id="sphx-glr-gallery-studies-concentration-sweep-py"></span><h1>When does doubling the concentration stop doubling the count?<a class="headerlink" href="#when-does-doubling-the-concentration-stop-doubling-the-count" title="Link to this heading">#</a></h1>
+<p>Run a dilution series of one bright bead population. Keep flow, thresholds and timing
+fixed.</p>
+<p>Points are means across three 5 ms runs. Bands span the three runs, not confidence
+intervals. The laser is set to 200 mW and analog filters are bypassed. Count each
+occupied window once. A window may contain multiple particles even if only one peak
+is recorded.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">fluidics</span><span class="w"> </span><span class="kn">import</span> <span class="n">distributions</span><span class="p">,</span> <span class="n">populations</span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">systems</span><span class="nn">.</span><span class="nn">cytek</span><span class="w"> </span><span class="kn">import</span> <span class="n">aurora</span><span class="w">
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span><span class="w">
-</span></pre></div></div>
-<section id="sweep-concentration-on-the-aurora-preset">
-<h2>Sweep concentration on the Aurora preset<a class="headerlink" href="#sweep-concentration-on-the-aurora-preset" title="Link to this heading">#</a></h2>
-<p>Each acquisition uses the same side-scatter trigger and a fresh sample.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Delta" title="FlowCyPy.fluidics.distributions.Delta"><span class="n">medium_refractive_index</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Delta" title="FlowCyPy.fluidics.distributions.Delta"><span class="n">distributions</span><span class="o">.</span><span class="n">Delta</span></a><span class="p">(</span><span class="mf">1.33</span><span class="p">)</span><span class="w">
-</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler" title="FlowCyPy.fluidics.distributions.RosinRammler"><span class="n">diameter_distribution</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler" title="FlowCyPy.fluidics.distributions.RosinRammler"><span class="n">distributions</span><span class="o">.</span><span class="n">RosinRammler</span></a><span class="p">(</span><span class="w">
-</span>    <span class="n">scale</span><span class="o">=</span><span class="mi">120</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span><span class="w">
-</span>    <span class="n">shape</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
-</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Normal" title="FlowCyPy.fluidics.distributions.Normal"><span class="n">refractive_index_distribution</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Normal" title="FlowCyPy.fluidics.distributions.Normal"><span class="n">distributions</span><span class="o">.</span><span class="n">Normal</span></a><span class="p">(</span><span class="w">
-</span>    <span class="n">mean</span><span class="o">=</span><span class="mf">1.44</span><span class="p">,</span><span class="w">
-</span>    <span class="n">standard_deviation</span><span class="o">=</span><span class="mf">0.002</span><span class="p">,</span><span class="w">
-</span>    <span class="n">low_cutoff</span><span class="o">=</span><span class="mf">1.33</span><span class="p">,</span><span class="w">
-</span><span class="p">)</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">systems</span><span class="nn">.</span><span class="nn">bd</span><span class="w"> </span><span class="kn">import</span> <span class="n">facs_canto</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">samples</span><span class="nn">.</span><span class="nn">beads</span><span class="w"> </span><span class="kn">import</span> <span class="n">microbeads</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="nn">.</span><span class="nn">digital_processing</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">,</span> <span class="n">discriminator</span><span class="p">,</span> <span class="n">peak_locator</span><span class="w">
 </span><span class="w">
-</span><span class="n">concentration_values</span> <span class="o">=</span> <span class="p">[</span><span class="mf">1e8</span><span class="p">,</span> <span class="mf">5e8</span><span class="p">,</span> <span class="mf">1e9</span><span class="p">,</span> <span class="mf">5e9</span><span class="p">]</span><span class="w">
 </span><span class="w">
-</span><span class="n">traces</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span><span class="n">window_counts</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
-</span><span class="w">
-</span><span class="k">for</span> <span class="n">concentration_value</span> <span class="ow">in</span> <span class="n">concentration_values</span><span class="p">:</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.FlowCytometer"><span class="n">instrument</span></a> <span class="o">=</span> <span class="n">aurora</span><span class="p">(</span><span class="n">optical_power</span><span class="o">=</span><span class="mi">100</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">)</span><span class="w">
-</span><span class="w">
-</span>    <span class="n">sampling_method</span> <span class="o">=</span> <span class="n">populations</span><span class="o">.</span><span class="n">ExplicitModel</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">population</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">populations</span><span class="o">.</span><span class="n">SpherePopulation</span></a><span class="p">(</span><span class="w">
-</span>        <span class="n">name</span><span class="o">=</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">concentration_value</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2"> particles_per_mL</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
-</span>        <a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Delta" title="FlowCyPy.fluidics.distributions.Delta"><span class="n">medium_refractive_index</span></a><span class="o">=</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Delta" title="FlowCyPy.fluidics.distributions.Delta"><span class="n">medium_refractive_index</span></a><span class="p">,</span><span class="w">
-</span>        <span class="n">concentration</span><span class="o">=</span><span class="n">concentration_value</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">particle</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliliter</span><span class="p">,</span><span class="w">
-</span>        <span class="n">diameter</span><span class="o">=</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler" title="FlowCyPy.fluidics.distributions.RosinRammler"><span class="n">diameter_distribution</span></a><span class="p">,</span><span class="w">
-</span>        <span class="n">refractive_index</span><span class="o">=</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-distributions sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.distributions.Normal" title="FlowCyPy.fluidics.distributions.Normal"><span class="n">refractive_index_distribution</span></a><span class="p">,</span><span class="w">
-</span>        <span class="n">sampling_method</span><span class="o">=</span><span class="n">sampling_method</span><span class="p">,</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">acquire</span><span class="p">(</span><span class="w">
+</span>    <span class="o">*</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="mf">1.39</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="mf">1e7</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">,</span> <span class="n">power</span><span class="o">=</span><span class="mi">200</span><span class="p">,</span> <span class="n">background</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">noise</span><span class="o">=</span><span class="kc">True</span><span class="w">
+</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Simulate a raw waveform for identical spheres.
+
+    Parameters
+    ----------
+    diameter, index, density : float
+        Diameter in nm, particle index and concentration in particles/mL.
+    duration, seed : int
+        Duration in ms and random seed.
+    power, background : float
+        Laser power in mW and background in nW.
+    noise : bool
+        Include shot noise.
+
+    Returns
+    -------
+    RunRecord
+        Unfiltered acquisition with the laser intensity noise disabled.
+    &quot;&quot;&quot;</span><span class="w">
+</span>    <span class="n">instrument</span> <span class="o">=</span> <span class="n">facs_canto</span><span class="p">(</span><span class="w">
+</span>        <span class="n">optical_power</span><span class="o">=</span><span class="n">power</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mW</span><span class="p">,</span><span class="w">
+</span>        <span class="n">background_power</span><span class="o">=</span><span class="n">background</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nW</span><span class="p">,</span><span class="w">
+</span>        <span class="n">include_rin_noise</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
+</span>        <span class="n">include_shot_noise</span><span class="o">=</span><span class="n">noise</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">instrument</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">analog_processing</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span>    <span class="n">sample</span> <span class="o">=</span> <span class="n">microbeads</span><span class="p">(</span><span class="w">
+</span>        <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Beads</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">diameter</span><span class="o">=</span><span class="n">diameter</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nm</span><span class="p">,</span><span class="w">
+</span>        <span class="n">refractive_index</span><span class="o">=</span><span class="n">index</span><span class="p">,</span><span class="w">
+</span>        <span class="n">concentration</span><span class="o">=</span><span class="n">density</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">particle</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mL</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">instrument</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span><span class="p">(</span><span class="n">sample</span><span class="p">)</span><span class="w">
+</span>    <span class="k">return</span> <span class="n">instrument</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="n">duration</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">ms</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics.scatterer_collection" title="FlowCyPy.Fluidics.scatterer_collection"><span class="n">instrument</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span></a><span class="p">(</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">population</span></a><span class="p">)</span><span class="w">
-</span>    <span class="n">run_record</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-method reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer.run" title="FlowCyPy.FlowCytometer.run"><span class="n">instrument</span><span class="o">.</span><span class="n">run</span></a><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millisecond</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="w">
-</span>    <span class="n">occupancy</span> <span class="o">=</span> <span class="n">run_record</span><span class="o">.</span><span class="n">coincidence_statistics</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">window_counts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="p">{</span><span class="w">
-</span>        <span class="s2">&quot;</span><span class="s2">Particles/mL</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">concentration_value</span><span class="p">,</span><span class="w">
-</span>        <span class="s2">&quot;</span><span class="s2">Trigger windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">TotalTriggerSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="s2">&quot;</span><span class="s2">Empty windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">EmptySegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="s2">&quot;</span><span class="s2">Single-arrival windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SingleEventSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="s2">&quot;</span><span class="s2">Multiple-arrival windows</span><span class="s2">&quot;</span><span class="p">:</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">CoincidentSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>    <span class="p">}</span><span class="p">)</span><span class="w">
-</span>    <span class="n">traces</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run_record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">window_counts</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Particles/mL</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">acquisition</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">0.351</span><span class="p">,</span> <span class="n">post</span><span class="o">=</span><span class="mi">60</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Trigger on forward voltage and report one maximum per channel.
+
+    Parameters
+    ----------
+    acquisition : RunRecord
+        Raw signal sampled at 10 MHz.
+    threshold, post : float, int
+        Absolute threshold in nV and samples after crossing.
+
+    Returns
+    -------
+    RunRecord
+        Processed acquisition including digital segments.
+    &quot;&quot;&quot;</span><span class="w">
+</span>    <span class="n">trigger</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-digital_processing-discriminator sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.discriminator.FixedWindow" title="FlowCyPy.digital_processing.discriminator.FixedWindow"><span class="n">discriminator</span><span class="o">.</span><span class="n">FixedWindow</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">trigger_channel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">forward</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nV</span><span class="p">,</span><span class="w">
+</span>        <span class="n">pre_buffer</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span><span class="w">
+</span>        <span class="n">post_buffer</span><span class="o">=</span><span class="n">post</span><span class="p">,</span><span class="w">
+</span>        <span class="n">max_triggers</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">locator</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-digital_processing-peak_locator sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.peak_locator.GlobalPeakLocator" title="FlowCyPy.digital_processing.peak_locator.GlobalPeakLocator"><span class="n">peak_locator</span><span class="o">.</span><span class="n">GlobalPeakLocator</span></a><span class="p">(</span><span class="n">compute_width</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span>    <span class="n">processing</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class reference internal" href="../../code/digital_processing.html#FlowCyPy.digital_processing.DigitalProcessing" title="FlowCyPy.DigitalProcessing"><span class="n">DigitalProcessing</span></a><span class="p">(</span><span class="n">discriminator</span><span class="o">=</span><span class="n">trigger</span><span class="p">,</span> <span class="n">peak_locator</span><span class="o">=</span><span class="n">locator</span><span class="p">)</span><span class="w">
+</span>    <span class="k">return</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">process</span><span class="p">(</span><span class="n">digital_processing</span><span class="o">=</span><span class="n">processing</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>              Trigger windows  Empty windows  Single-arrival windows  Multiple-arrival windows
-Particles/mL
-1.000000e+08               57             24                      19                        14
-5.000000e+08               10              0                       0                        10
-1.000000e+09                8              0                       0                         8
-5.000000e+09                0              0                       0                         0
+<section id="freeze-one-voltage-threshold-before-comparing-samples">
+<h2>Freeze one voltage threshold before comparing samples<a class="headerlink" href="#freeze-one-voltage-threshold-before-comparing-samples" title="Link to this heading">#</a></h2>
+<p>A separate 10 ms blank sets the baseline and noise scale. Keep that
+calibration fixed across all settings and independent test seeds.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">blank</span> <span class="o">=</span> <span class="n">acquire</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="w">
+</span><span class="n">voltage</span> <span class="o">=</span> <span class="n">blank</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">forward</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nV</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">baseline</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">voltage</span><span class="p">)</span><span class="w">
+</span><span class="n">noise_scale</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">voltage</span><span class="p">)</span><span class="w">
+</span><span class="n">threshold</span> <span class="o">=</span> <span class="n">baseline</span> <span class="o">+</span> <span class="mi">5</span> <span class="o">*</span> <span class="n">noise_scale</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="s2">Threshold </span><span class="si">{</span><span class="n">threshold</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> nV</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">trace</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">axis</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">label</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">o</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span><span class="w">    </span><span class="sd">&quot;&quot;&quot;Draw the mean and full range of replicate rows at each x value.&quot;&quot;&quot;</span><span class="w">
+</span>    <span class="n">values</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">values</span><span class="p">)</span><span class="w">
+</span>    <span class="p">(</span><span class="n">line</span><span class="p">,</span><span class="p">)</span> <span class="o">=</span> <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="n">marker</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="w">
+</span>    <span class="n">axis</span><span class="o">.</span><span class="n">fill_between</span><span class="p">(</span><span class="w">
+</span>        <span class="n">x</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">min</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="p">,</span> <span class="n">values</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="n">line</span><span class="o">.</span><span class="n">get_color</span><span class="p">(</span><span class="p">)</span><span class="p">,</span> <span class="n">lw</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">alpha</span><span class="o">=</span><span class="mf">0.16</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Threshold 0.351 nV
 </pre></div>
 </div>
-</section>
-<section id="inspect-pulse-overlap">
-<h2>Inspect pulse overlap<a class="headerlink" href="#inspect-pulse-overlap" title="Link to this heading">#</a></h2>
-<p>At the highest concentration, the overlapping pulses keep the SSC voltage
-elevated. Read the trigger count alongside the trace: even a window count
-of zero can occur while many particles are passing the detector.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">figure</span><span class="p">,</span> <span class="n">axes</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">sharex</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">sharey</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">constrained</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="k">for</span> <span class="n">axis</span><span class="p">,</span> <span class="n">concentration</span><span class="p">,</span> <span class="n">trace</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">axes</span><span class="o">.</span><span class="n">flat</span><span class="p">,</span> <span class="n">concentration_values</span><span class="p">,</span> <span class="n">traces</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="p">:</span><span class="w">
-</span>    <span class="n">time</span> <span class="o">=</span> <span class="n">trace</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">microsecond</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>    <span class="n">window</span> <span class="o">=</span> <span class="n">time</span> <span class="o">&lt;</span><span class="o">=</span> <span class="mi">100</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">time</span><span class="p">[</span><span class="n">window</span><span class="p">]</span><span class="p">,</span> <span class="n">trace</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">microvolt</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">[</span><span class="n">window</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span>    <span class="n">axis</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">concentration</span><span class="si">:</span><span class="s2">.0e</span><span class="si">}</span><span class="s2"> particles/mL</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="n">figure</span><span class="o">.</span><span class="n">supxlabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Time (µs)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="n">figure</span><span class="o">.</span><span class="n">supylabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Side-scatter voltage (µV)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+<p>Keep the trigger, size and flow rate fixed throughout the dilution series.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">densities</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="p">[</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">200</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">1000</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span><span class="n">rows</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span><span class="k">for</span> <span class="n">seed</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">41</span><span class="p">,</span> <span class="mi">44</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="k">for</span> <span class="n">density</span> <span class="ow">in</span> <span class="n">densities</span><span class="p">:</span><span class="w">
+</span>        <span class="n">acquisition</span> <span class="o">=</span> <span class="n">acquire</span><span class="p">(</span><span class="n">density</span><span class="o">=</span><span class="n">density</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">,</span> <span class="n">seed</span><span class="o">=</span><span class="n">seed</span><span class="p">)</span><span class="w">
+</span>        <span class="n">result</span> <span class="o">=</span> <span class="n">process</span><span class="p">(</span><span class="n">acquisition</span><span class="o">=</span><span class="n">acquisition</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="n">threshold</span><span class="p">)</span><span class="w">
+</span>        <span class="n">occupancy</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">coincidence_statistics</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>        <span class="n">occupied</span> <span class="o">=</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">TriggerSegments</span><span class="s2">&quot;</span><span class="p">]</span><span class="w">
+</span>        <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="w">
+</span>            <span class="p">(</span><span class="w">
+</span>                <span class="n">density</span><span class="p">,</span><span class="w">
+</span>                <span class="n">seed</span><span class="p">,</span><span class="w">
+</span>                <span class="n">result</span><span class="o">.</span><span class="n">number_of_scatterers</span> <span class="o">/</span> <span class="mi">5</span><span class="p">,</span><span class="w">
+</span>                <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">TotalTriggerSegments</span><span class="s2">&quot;</span><span class="p">]</span> <span class="o">/</span> <span class="mi">5</span><span class="p">,</span><span class="w">
+</span>                <span class="mi">100</span> <span class="o">*</span> <span class="n">occupancy</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">CoincidenceRate</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>            <span class="p">)</span><span class="w">
+</span>        <span class="p">)</span><span class="w">
+</span><span class="n">results</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">density</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">seed</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">input</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">rate</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">multiple</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span><span class="nb">print</span><span class="p">(</span><span class="n">results</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">density</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>         seed   input       rate   multiple
+density
+10       42.0    10.0   9.666667   2.777778
+20       42.0    20.0  17.333333  11.973013
+50       42.0    50.0  37.666667  22.255991
+100      42.0   100.0  60.466667  37.409367
+200      42.0   200.0  81.333333  59.634448
+500      42.0   500.0  81.933333  89.571051
+1000     42.0  1000.0  41.200000  97.896674
+</pre></div>
+</div>
+<p>Choose the range where a count can be scaled back to the original sample. State the
+allowed bias.</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">figure</span><span class="p">,</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="n">figsize</span><span class="o">=</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mf">3.9</span><span class="p">)</span><span class="p">,</span> <span class="n">layout</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">constrained</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">colors</span> <span class="o">=</span> <span class="p">(</span><span class="s2">&quot;</span><span class="s2">#007d79</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#c55520</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#3458ae</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#9c4680</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">#64748b</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">panel</span> <span class="ow">in</span> <span class="n">figure</span><span class="o">.</span><span class="n">axes</span><span class="p">:</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">set_prop_cycle</span><span class="p">(</span><span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">)</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">set_axisbelow</span><span class="p">(</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">grid</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">y</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">#e2e9ef</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mf">0.8</span><span class="p">)</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">spines</span><span class="p">[</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">top</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">right</span><span class="s2">&quot;</span><span class="p">]</span><span class="p">]</span><span class="o">.</span><span class="n">set_visible</span><span class="p">(</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">left</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="w">
+</span>    <span class="n">densities</span><span class="p">,</span><span class="w">
+</span>    <span class="n">results</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">density</span><span class="s2">&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">input</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="s2">&quot;</span><span class="s2">--</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">color</span><span class="o">=</span><span class="n">colors</span><span class="p">[</span><span class="mi">4</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">One window per arrival</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">trace</span><span class="p">(</span><span class="w">
+</span>    <span class="n">axis</span><span class="o">=</span><span class="n">left</span><span class="p">,</span><span class="w">
+</span>    <span class="n">x</span><span class="o">=</span><span class="n">densities</span><span class="p">,</span><span class="w">
+</span>    <span class="n">values</span><span class="o">=</span><span class="n">results</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">seed</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">density</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">rate</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Recorded triggers</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">left</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Where counts depart from linearity</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Rate (thousands/s)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">left</span><span class="o">.</span><span class="n">legend</span><span class="p">(</span><span class="n">frameon</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
+</span><span class="n">trace</span><span class="p">(</span><span class="w">
+</span>    <span class="n">axis</span><span class="o">=</span><span class="n">right</span><span class="p">,</span><span class="w">
+</span>    <span class="n">x</span><span class="o">=</span><span class="n">densities</span><span class="p">,</span><span class="w">
+</span>    <span class="n">values</span><span class="o">=</span><span class="n">results</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">seed</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">density</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">multiple</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">s</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">label</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Multiple arrivals</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">right</span><span class="o">.</span><span class="n">set</span><span class="p">(</span><span class="w">
+</span>    <span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Coincidence among occupied windows</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Windows with ≥2 arrivals (</span><span class="s2">%</span><span class="s2">)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ylim</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">3</span><span class="p">,</span> <span class="mi">104</span><span class="p">)</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">panel</span> <span class="ow">in</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">set_xscale</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">set_xticks</span><span class="p">(</span><span class="n">densities</span><span class="p">,</span> <span class="n">densities</span><span class="p">)</span><span class="w">
+</span>    <span class="n">panel</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Concentration (million particles/mL)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_concentration_sweep_001.png" srcset="../../_images/sphx_glr_concentration_sweep_001.png" alt="1e+08 particles/mL, 5e+08 particles/mL, 1e+09 particles/mL, 5e+09 particles/mL" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 7.896 seconds)</p>
+<img src="../../_images/sphx_glr_concentration_sweep_001.png" srcset="../../_images/sphx_glr_concentration_sweep_001.png" alt="Where counts depart from linearity, Coincidence among occupied windows" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 57.962 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-studies-concentration-sweep-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/6c2f44bdbe64e8b2fe58c75e0b2234f5/concentration_sweep.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">concentration_sweep.ipynb</span></code></a></p>
@@ -722,8 +878,7 @@ of zero can occur while many particles are passing the detector.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#sweep-concentration-on-the-aurora-preset">Sweep concentration on the Aurora preset</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#inspect-pulse-overlap">Inspect pulse overlap</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#freeze-one-voltage-threshold-before-comparing-samples">Freeze one voltage threshold before comparing samples</a></li>
 </ul>
   </nav></div>
 

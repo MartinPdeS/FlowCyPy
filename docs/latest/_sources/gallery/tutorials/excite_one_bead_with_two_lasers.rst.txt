@@ -24,11 +24,12 @@ Excite the same bead with two lasers
 Compare the green fluorescence excited by 405 nm and 488 nm lasers at a
 single interrogation spot. The preset supplies a shared Gaussian beam profile.
 
-.. GENERATED FROM PYTHON SOURCE LINES 8-22
+.. GENERATED FROM PYTHON SOURCE LINES 8-23
 
 .. code-block:: Python
 
 
+    import numpy as np
     import matplotlib.pyplot as plt
     from FlowCyPy.detectors.photomultipliers import pmt
     from FlowCyPy.dyes import fitc
@@ -49,13 +50,13 @@ single interrogation spot. The preset supplies a shared Gaussian beam profile.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 23-26
+.. GENERATED FROM PYTHON SOURCE LINES 24-27
 
 Specify the excitation strength at each line. These fractions are
 illustrative. For quantitative use, read them from the dye absorption
 spectrum in the intended medium. Each bead carries one shared dye count.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-49
+.. GENERATED FROM PYTHON SOURCE LINES 27-50
 
 .. code-block:: Python
 
@@ -89,12 +90,12 @@ spectrum in the intended medium. Each bead carries one shared dye count.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-52
+.. GENERATED FROM PYTHON SOURCE LINES 51-53
 
 Each event column below is in pW. The wavelength in brackets identifies
 the excitation laser. The green PMT records one combined voltage waveform.
 
-.. GENERATED FROM PYTHON SOURCE LINES 52-58
+.. GENERATED FROM PYTHON SOURCE LINES 53-59
 
 .. code-block:: Python
 
@@ -119,33 +120,49 @@ the excitation laser. The green PMT records one combined voltage waveform.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-61
+.. GENERATED FROM PYTHON SOURCE LINES 60-61
 
-Compare the forward scatter, side scatter and combined green fluorescence
-voltages on the same acquisition time axis.
+Verify that the combined power accounts for both excitation lines.
 
-.. GENERATED FROM PYTHON SOURCE LINES 61-64
+.. GENERATED FROM PYTHON SOURCE LINES 61-88
 
 .. code-block:: Python
 
+    powers = np.array([events.get_quantity(name).m_as("pW") for name in ("Green[405 nm]", "Green[488 nm]")])
+    total = events.get_quantity("Green").m_as("pW")
+    np.testing.assert_allclose(powers.sum(axis=0), total)
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.8), layout="constrained")
 
-    record.plot_analog(include_scatterer=False)
+    # Hold the 488 nm line fixed. Under a linear excitation model the violet
+    # contribution scales in proportion to its power. Evaluate that prediction
+    # using the two simulated contributions at the original 8 mW setting.
+    settings = np.linspace(0, 40, 101)
+    violet_power = powers[0].mean() * settings / 8
+    blue_power = powers[1].mean()
+    fraction = 100 * violet_power / (blue_power + violet_power)
+    left.plot(settings, fraction, color="#6454b5", lw=2)
+    share = 100 * powers[0].sum() / total.sum()
+    left.plot(8, share, "o", color="#c55520", label=f"Simulated · {share:.1f}% at 8 mW")
+    left.set(
+        title="Predicted 405 nm contribution",
+        xlabel="405 nm laser power (mW)",
+        ylabel="Share of green emission (%)",
+    )
+    left.legend(frameon=False)
+    signal = record.signal.analog
+    right.plot(signal["Time"].m_as("us"), signal["Green"].m_as("nV"), color="#007d79")
+    right.set(title="8 mW violet and 20 mW blue", xlabel="Time (µs)", ylabel="Green voltage (nV)")
+    for axis in (left, right):
+        axis.spines[["top", "right"]].set_visible(False)
     plt.show()
 
 
 
 .. image-sg:: /gallery/tutorials/images/sphx_glr_excite_one_bead_with_two_lasers_001.png
-   :alt: excite one bead with two lasers
+   :alt: Predicted 405 nm contribution, 8 mW violet and 20 mW blue
    :srcset: /gallery/tutorials/images/sphx_glr_excite_one_bead_with_two_lasers_001.png
    :class: sphx-glr-single-img
 
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
 
 
 
@@ -153,7 +170,7 @@ voltages on the same acquisition time axis.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.458 seconds)
+   **Total running time of the script:** (0 minutes 1.488 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_excite_one_bead_with_two_lasers.py:

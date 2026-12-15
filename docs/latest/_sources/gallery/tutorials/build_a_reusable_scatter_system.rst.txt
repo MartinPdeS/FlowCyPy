@@ -18,60 +18,48 @@
 .. _sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py:
 
 
-Build a reusable two-channel scatter system
-===========================================
+Define two scatter detectors
+============================
 
-Define the collection geometry once, then use it to create instruments with
-different laser powers. This approach uses FlowCyPy's reference flow cell and
-electronics. The component assembly tutorial shows how to choose those too.
+Create detector channels with explicit collection angles, apertures and obscurations.
+Keep the source and sample fixed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 9-14
+The forward cone has a central obscuration. The colored sectors sketch the collection
+apertures in air. Each median uses 40 beads.
+
+.. GENERATED FROM PYTHON SOURCE LINES 11-40
 
 .. code-block:: Python
 
 
-    from FlowCyPy.samples.beads import microbeads
-    from FlowCyPy.systems import ScatterChannel, ScatterSystem
+    import matplotlib.pyplot as plt
+    import numpy as np
     from FlowCyPy.units import ureg
+    from FlowCyPy.systems import ScatterChannel, ScatterSystem
+    from FlowCyPy.samples.beads import microbeads
 
 
-
-
-
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 15-19
-
-Define the illumination and collection angles
----------------------------------------------
-The first channel is the default trigger. The forward detector has a central
-obscuration, specified by its inner numerical aperture.
-
-.. GENERATED FROM PYTHON SOURCE LINES 19-40
-
-.. code-block:: Python
-
-
-    ssc = ScatterChannel(
-        name="SSC",
-        phi_angle=90 * ureg.degree,
-        numerical_aperture=1.0,
-        sampling=500,
-    )
-
-    fsc = ScatterChannel(
+    side = ScatterChannel(name="SSC", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=500)
+    forward = ScatterChannel(
         name="FSC",
         phi_angle=0 * ureg.degree,
         numerical_aperture=0.3,
         cache_numerical_aperture=0.1,
         sampling=500,
     )
+    system = ScatterSystem(wavelength=488 * ureg.nm, channels=(side, forward))
+    instrument = system(optical_power=20 * ureg.mW)
+    sizes = [80, 120, 180, 240]
+    for size in sizes:
+        beads = microbeads(
+            name=f"{size} nm",
+            diameter=size * ureg.nm,
+            refractive_index=1.45,
+            concentration=2e7 * ureg.particle / ureg.mL,
+        )
+        instrument.fluidics.scatterer_collection.add_population(beads)
+    blocks = instrument.acquire(run_time=2 * ureg.ms, random_state=42).event_collection
 
-    scatter_system = ScatterSystem(
-        wavelength=488 * ureg.nanometer,
-        channels=(ssc, fsc),
-    )
 
 
 
@@ -79,59 +67,48 @@ obscuration, specified by its inner numerical aperture.
 
 
 
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-45
+Explain which optical settings the detector names alone leave unspecified.
 
-Instantiate and acquire at two laser powers
--------------------------------------------
-Each call creates a fresh sample collection. Use identical beads and a fixed
-seed in both instruments so the particle arrivals match.
-
-.. GENERATED FROM PYTHON SOURCE LINES 45-57
+.. GENERATED FROM PYTHON SOURCE LINES 42-68
 
 .. code-block:: Python
 
 
-    for power in (10, 20) * ureg.milliwatt:
-        instrument = scatter_system(optical_power=power)
-        beads = microbeads(
-            name="200 nm beads",
-            diameter=200 * ureg.nanometer,
-            refractive_index=1.59,
-            concentration=1e8 * ureg.particle / ureg.milliliter,
-        )
-        instrument.fluidics.scatterer_collection.add_population(beads)
-        record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
-        record.plot_analog(title=f"Scatter at {power:~P}", include_scatterer=False)
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
+    colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
+    for panel in figure.axes:
+        panel.set_prop_cycle(color=colors)
+        panel.set_axisbelow(True)
+        panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
+        panel.spines[["top", "right"]].set_visible(False)
+
+    left.annotate(
+        "", xy=(0.05, 0), xytext=(-1, 0), arrowprops={"arrowstyle": "->", "color": colors[2], "lw": 3}
+    )
+    left.scatter(0, 0, s=80, c=colors[1])
+    for name, angle, color in [("FSC", 0, colors[0]), ("SSC", 90, colors[1])]:
+        limits = [(-17, -6), (6, 17)] if name == "FSC" else [(49, 131)]
+        for start, stop in limits:
+            theta = np.deg2rad(np.linspace(start, stop, 60))
+            left.fill(np.r_[0, np.cos(theta)], np.r_[0, np.sin(theta)], color=color, alpha=0.35)
+        left.text(1.1 if angle == 0 else 0, 1.1 if angle else 0, name, ha="center")
+        right.plot(sizes, [np.median(block[name].m_as("pW")) for block in blocks], "o-", label=name)
+    left.set(title="Collection geometry · schematic", aspect="equal", xlim=(-1.2, 1.35), ylim=(-0.55, 1.35))
+    left.axis("off")
+    right.set(title="Median power per bead", xlabel="Diameter (nm)", ylabel="Power (pW)", yscale="log")
+    right.legend(frameon=False)
+
+    plt.show()
 
 
 
-.. rst-class:: sphx-glr-horizontal
+.. image-sg:: /gallery/tutorials/images/sphx_glr_build_a_reusable_scatter_system_001.png
+   :alt: Collection geometry · schematic, Median power per bead
+   :srcset: /gallery/tutorials/images/sphx_glr_build_a_reusable_scatter_system_001.png
+   :class: sphx-glr-single-img
 
-
-    *
-
-      .. image-sg:: /gallery/tutorials/images/sphx_glr_build_a_reusable_scatter_system_001.png
-         :alt: Scatter at 10 mW
-         :srcset: /gallery/tutorials/images/sphx_glr_build_a_reusable_scatter_system_001.png
-         :class: sphx-glr-multi-img
-
-    *
-
-      .. image-sg:: /gallery/tutorials/images/sphx_glr_build_a_reusable_scatter_system_002.png
-         :alt: Scatter at 20 mW
-         :srcset: /gallery/tutorials/images/sphx_glr_build_a_reusable_scatter_system_002.png
-         :class: sphx-glr-multi-img
-
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
-    /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/matplotlib/cbook.py:1355: UnitStrippedWarning: The unit of the quantity is stripped when downcasting to ndarray.
-      return np.asarray(x, float)
 
 
 
@@ -139,7 +116,7 @@ seed in both instruments so the particle arrivals match.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.841 seconds)
+   **Total running time of the script:** (0 minutes 1.679 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_build_a_reusable_scatter_system.py:

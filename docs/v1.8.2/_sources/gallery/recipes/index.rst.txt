@@ -1,0 +1,336 @@
+:orphan:
+
+Examples: Recipes
+=================
+
+Reuse a single step in your own analysis. Each script includes its sample and instrument settings.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare the same waveform before and after baseline restoration. Exclude initialization transients explicitly.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_baseline_drift_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/baseline_drift`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Recover a drifting baseline</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Run two locators on identical digital segments. Compare each forward candidate with the maximum of its window.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_compare_peak_locators_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/compare_peak_locators`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare peak locators on identical samples</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Replay identical noisy pulses at several filter cutoffs. Account for delay when comparing peak locations.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_filter_bandwidth_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/filter_bandwidth`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choose a low-pass bandwidth</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Read wavelength and intensity columns, check ordering and normalize by integrated area.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_import_emission_spectrum_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/import_emission_spectrum`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Import an emission spectrum from CSV</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Consume bounded batches one at a time. Sum counts and exposure, including the final partial batch.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_independent_batches_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/independent_batches`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Pool independent acquisition batches</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Read stored event values with FCSBridge. Check the numeric range before choosing an axis transform. An inverse hyperbolic sine axis retains negative areas.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_inspect_fcs_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/inspect_fcs`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Inspect measured peaks after FCS conversion</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Set equal expected labels at one reference diameter. Vary diameter while holding the two densities fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_label_density_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/label_density`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare surface and volume labeling</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare fixed versus sampled label counts and repeat with optical noise disabled and enabled.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_label_variability_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/label_variability`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Separate labeling variability from detector noise</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Generate one event collection and evaluate matched channels on the same particles. Retain row identity.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_paired_detectors_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/paired_detectors`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Reuse one set of arrivals for several detectors</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Check whether peaks with the same height rank occur at the same time in both channels.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_peak_rank_pairing_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/peak_rank_pairing`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Do not pair unrelated peaks across channels</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Inspect the two built-in sphere approximations and combine them at a stated ratio.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_platelets_and_debris_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/platelets_and_debris`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Mix a platelet preset with cellular debris</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Acquire once and reprocess the same waveform with two discriminators.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_replay_thresholds_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/replay_thresholds`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Change the trigger without repeating the simulation</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Build and save a table, reload it for matching optics and compare with direct scattering on independent particles.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_reuse_response_table_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/reuse_response_table`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Reuse a sphere response table</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Store settings, unit conventions, seeds, exposure and one result row per replicate in a tidy CSV.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_save_parameter_sweep_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/save_parameter_sweep`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Export a reproducible parameter sweep</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Calculate expected particles for each component from concentration and sample volume. Flag populations rounded to zero.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_stock_counts_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/stock_counts`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Check a stock concentration before acquisition</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Measure the delay from known arrivals to isolated maxima before matching a fresh sample.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_timing_tolerance_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/timing_tolerance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choose a timing tolerance from isolated beads</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Set lower and upper diameter bounds on a fresh population and read its effective concentration.">
+
+.. only:: html
+
+  .. image:: /gallery/recipes/images/thumb/sphx_glr_truncate_a_population_thumb.png
+    :alt:
+
+  :doc:`/gallery/recipes/truncate_a_population`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare a truncated sample with its parent</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /gallery/recipes/baseline_drift
+   /gallery/recipes/compare_peak_locators
+   /gallery/recipes/filter_bandwidth
+   /gallery/recipes/import_emission_spectrum
+   /gallery/recipes/independent_batches
+   /gallery/recipes/inspect_fcs
+   /gallery/recipes/label_density
+   /gallery/recipes/label_variability
+   /gallery/recipes/paired_detectors
+   /gallery/recipes/peak_rank_pairing
+   /gallery/recipes/platelets_and_debris
+   /gallery/recipes/replay_thresholds
+   /gallery/recipes/reuse_response_table
+   /gallery/recipes/save_parameter_sweep
+   /gallery/recipes/stock_counts
+   /gallery/recipes/timing_tolerance
+   /gallery/recipes/truncate_a_population
+

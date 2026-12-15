@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Digital processing &#8212; FlowCyPy 1.8.1 documentation</title>
+    <title>Digital processing &#8212; FlowCyPy 1.8.2 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=77637be2"></script>
+    <script src="../_static/documentation_options.js?v=57d2e109"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.8.2';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -69,7 +69,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.8.1" />
+  <meta name="docsearch:version" content="1.8.2" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -630,7 +630,7 @@ configuration. Its implementation lives in <code class="docutils literal notrans
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">peak_locator</span></span><a class="headerlink" href="#FlowCyPy.digital_processing.DigitalProcessing.peak_locator" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/threshold_sensitivity.html">Threshold sensitivity</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a> · <a class="reference internal" href="../gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a> · <a class="reference internal" href="../gallery/recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a> · <a class="reference internal" href="../gallery/recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a> · <a class="reference internal" href="../gallery/recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a> · <a class="reference internal" href="../gallery/studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a> · <a class="reference internal" href="../gallery/studies/concentration_sweep.html">When does doubling the concentration stop doubling the count?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/limit_of_detection.html">Which particles disappear below the trigger?</a> · <a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/rare_events.html">How long must I acquire to see a rare population?</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/studies/threshold_sensitivity.html">How much recovery does a quieter blank cost?</a> · <a class="reference internal" href="../gallery/studies/trigger_window_bias.html">Can bright particles trigger too early to be measured?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/peak_features.html">Measure peak height, area and width</a> · <a class="reference internal" href="../gallery/tutorials/trigger_from_blank.html">Set a trigger from a blank</a></p>
 </dd></dl>
 
 </section>
@@ -662,7 +662,7 @@ counts around the crossing.</p>
 <dd><p>Threshold object storing the symbolic expression and resolved numeric value.</p>
 </dd></dl>
 
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a> · <a class="reference internal" href="../gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a> · <a class="reference internal" href="../gallery/recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a> · <a class="reference internal" href="../gallery/recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a> · <a class="reference internal" href="../gallery/recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a> · <a class="reference internal" href="../gallery/studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a> · <a class="reference internal" href="../gallery/studies/concentration_sweep.html">When does doubling the concentration stop doubling the count?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/limit_of_detection.html">Which particles disappear below the trigger?</a> · <a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/rare_events.html">How long must I acquire to see a rare population?</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/studies/threshold_sensitivity.html">How much recovery does a quieter blank cost?</a> · <a class="reference internal" href="../gallery/studies/trigger_window_bias.html">Can bright particles trigger too early to be measured?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/peak_features.html">Measure peak height, area and width</a> · <a class="reference internal" href="../gallery/tutorials/trigger_from_blank.html">Set a trigger from a blank</a></p>
 </dd></dl>
 
 </section>
@@ -689,7 +689,7 @@ surrounding samples.</p>
 <dd><p>Threshold object storing the symbolic expression and resolved numeric value.</p>
 </dd></dl>
 
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/threshold_sensitivity.html">Threshold sensitivity</a> · <a class="reference internal" href="../gallery/studies/two_particle_resolution.html">Resolving two overlapping particle pulses</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></p>
 </dd></dl>
 
 </section>
@@ -774,7 +774,7 @@ object.</p>
 <dd><p>Measurement polarity used to select the event sample.</p>
 </dd></dl>
 
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/threshold_sensitivity.html">Threshold sensitivity</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">J estimator validation</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">K estimator validation</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a> · <a class="reference internal" href="../gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a> · <a class="reference internal" href="../gallery/recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a> · <a class="reference internal" href="../gallery/recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a> · <a class="reference internal" href="../gallery/recipes/timing_tolerance.html">Choose a timing tolerance from isolated beads</a> · <a class="reference internal" href="../gallery/studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a> · <a class="reference internal" href="../gallery/studies/concentration_sweep.html">When does doubling the concentration stop doubling the count?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/limit_of_detection.html">Which particles disappear below the trigger?</a> · <a class="reference internal" href="../gallery/studies/rare_events.html">How long must I acquire to see a rare population?</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/studies/threshold_sensitivity.html">How much recovery does a quieter blank cost?</a> · <a class="reference internal" href="../gallery/studies/trigger_window_bias.html">Can bright particles trigger too early to be measured?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/peak_features.html">Measure peak height, area and width</a> · <a class="reference internal" href="../gallery/tutorials/trigger_from_blank.html">Set a trigger from a blank</a></p>
 </dd></dl>
 
 </section>
@@ -792,6 +792,7 @@ sorted by descending height, and the strongest peaks are returned in
 fixed-size output arrays.</p>
 <p>Width and area semantics are controlled by the supplied support
 object.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a> · <a class="reference internal" href="../gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a></p>
 </dd></dl>
 
 </section>

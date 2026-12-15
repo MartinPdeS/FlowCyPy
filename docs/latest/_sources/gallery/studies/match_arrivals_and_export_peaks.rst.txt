@@ -22,8 +22,8 @@ Match individual particles and exchange peak tables
 ===================================================
 
 Several particles can share a trigger even when the peak finder returns only
-one maximum. Use a low threshold with source noise disabled to expose weak
-pulses in this example.
+one maximum. Enable laser intensity noise and shot noise to test the timing
+match on a noisy signal. The 100 pV threshold is illustrative.
 
 .. GENERATED FROM PYTHON SOURCE LINES 9-32
 
@@ -42,15 +42,15 @@ pulses in this example.
     instrument = facs_canto(
         optical_power=200 * ureg.milliwatt,
         threshold=100 * ureg.picovolt,
-        include_shot_noise=False,
-        include_rin_noise=False,
+        include_shot_noise=True,
+        include_rin_noise=True,
     )
     concentration = 5e7 * ureg.particle / ureg.milliliter
     exosomes = vesicles.exosome(concentration=concentration)
     vldl = lipoproteins.vldl(concentration=concentration)
     instrument.fluidics.scatterer_collection.add_population(exosomes, vldl)
 
-    record = instrument.run(run_time=400 * ureg.microsecond, random_state=42)
+    record = instrument.run(run_time=15 * ureg.millisecond, random_state=42)
 
 
 
@@ -68,7 +68,7 @@ be used once across overlapping segments. The assignment maximizes the
 number of matches, then minimizes total absolute timing error. The tolerance
 includes any filter delay. Choose it from timing calibration for your system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-47
+.. GENERATED FROM PYTHON SOURCE LINES 39-78
 
 .. code-block:: Python
 
@@ -76,15 +76,46 @@ includes any filter delay. Choose it from timing calibration for your system.
     truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.microsecond)
     print(truth.summary())
     print(truth.efficiency())
-    truth.plot_detection_efficiency()
-    plt.tight_layout()
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    pairs = record.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
+    occupancy = truth.events.TriggerID.value_counts()
+    single = pairs.index.get_level_values("SegmentID").isin(occupancy[occupancy == 1].index)
+    labels = truth.peaks.Population.reindex(pairs.index).where(single).fillna("Ambiguous")
+    for name, color in zip(["Ambiguous", "Exosome", "VLDL"], ["#8697ae", "#007d79", "#c55520"], strict=True):
+        rows = pairs.loc[labels == name]
+        left.scatter(
+            rows["forward-H"],
+            rows["side-H"],
+            color=color,
+            s=12,
+            alpha=0.55,
+            linewidths=0,
+            label=f"{name} ({len(rows)})",
+        )
+    left.set(title="Single-arrival labels", xlabel="Forward height (counts)", ylabel="Side height (counts)")
+    left.legend(frameon=False, fontsize=8)
+    rates = truth.efficiency()
+    positions = np.arange(len(rates))
+    for label, offset, color in [("Capture", -0.17, "#3458ae"), ("Recall", 0.17, "#007d79")]:
+        bars = right.barh(positions + offset, rates[label] * 100, height=0.31, color=color, label=label)
+        right.bar_label(bars, fmt="%.1f%%", padding=3, fontsize=9)
+    right.set(
+        yticks=positions,
+        yticklabels=rates.index,
+        xlim=(0, 110),
+        title="All simulated arrivals",
+        xlabel="Fraction of arrivals (%)",
+    )
+    right.legend(frameon=False, fontsize=8, loc="lower right")
+    for axis in (left, right):
+        axis.spines[["top", "right"]].set_visible(False)
     plt.show()
 
 
 
 
 .. image-sg:: /gallery/studies/images/sphx_glr_match_arrivals_and_export_peaks_001.png
-   :alt: match arrivals and export peaks
+   :alt: Single-arrival labels, All simulated arrivals
    :srcset: /gallery/studies/images/sphx_glr_match_arrivals_and_export_peaks_001.png
    :class: sphx-glr-single-img
 
@@ -93,16 +124,16 @@ includes any filter delay. Choose it from timing calibration for your system.
 
  .. code-block:: none
 
-    {'Arrivals': 40, 'Captured': 25, 'Matched': 19, 'Missed': 21, 'FalsePeaks': 0, 'MergeCandidates': 2, 'SplitCandidates': 0, 'Recall': 0.475, 'Precision': 1.0}
-                Arrivals  Capture  Recall
-    Population                           
-    Exosome           20     0.75    0.60
-    VLDL              20     0.50    0.35
+    {'Arrivals': 1500, 'Captured': 1024, 'Matched': 723, 'Missed': 777, 'FalsePeaks': 44, 'MergeCandidates': 68, 'SplitCandidates': 0, 'Recall': 0.482, 'Precision': 0.9426336375488917}
+                Arrivals   Capture  Recall
+    Population                            
+    Exosome          750  0.733333   0.560
+    VLDL             750  0.632000   0.404
 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-53
+.. GENERATED FROM PYTHON SOURCE LINES 79-84
 
 Inspect possible merges and splits
 ----------------------------------
@@ -110,21 +141,33 @@ Multiple candidates indicate timing ambiguity. Timing alone cannot establish
 whether a pair of physical pulses actually merged. Inspect signed errors in
 seconds and compare the underlying waveforms when interpreting these flags.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-59
+.. GENERATED FROM PYTHON SOURCE LINES 84-102
 
 .. code-block:: Python
 
 
-    print(truth.peaks.query("Candidates > 1"))
-    print(truth.events.query("Candidates > 1"))
-    truth.plot_timing_error()
+    print(truth.peaks.query("Candidates > 1").head())
+    print(truth.events.query("Candidates > 1").head())
+
+    figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
+    errors = truth.peaks.TimingError.dropna() * 1e6
+    left.hist(errors, bins=np.linspace(-0.5, 0.5, 41), color="#007d79", edgecolor="white")
+    left.set(title=f"{len(errors)} matched peaks", ylabel="Matched peaks")
+    right.scatter(
+        errors, pairs.loc[errors.index, "forward-H"], color="#007d79", s=12, alpha=0.5, linewidths=0
+    )
+    right.set(title="Timing and brightness", ylabel="Forward height (counts)")
+    for axis in (left, right):
+        axis.axvline(0, color="#c55520", ls="--")
+        axis.set(xlabel="Peak minus arrival (µs)", xlim=(-0.5, 0.5))
+        axis.spines[["top", "right"]].set_visible(False)
     plt.show()
 
 
 
 
 .. image-sg:: /gallery/studies/images/sphx_glr_match_arrivals_and_export_peaks_002.png
-   :alt: match arrivals and export peaks
+   :alt: 723 matched peaks, Timing and brightness
    :srcset: /gallery/studies/images/sphx_glr_match_arrivals_and_export_peaks_002.png
    :class: sphx-glr-single-img
 
@@ -133,12 +176,15 @@ seconds and compare the underlying waveforms when interpreting these flags.
 
  .. code-block:: none
 
-                      Index   Height  TimeSeconds  ...  EventID  Population   TimingError
-    SegmentID PeakID                               ...                                   
-    12        0        32.0  16383.0     0.000243  ...       11     Exosome  1.160078e-07
-    14        0        28.0   6867.0     0.000285  ...       14     Exosome  1.632204e-07
+                      Index  Height  TimeSeconds  ...  EventID  Population   TimingError
+    SegmentID PeakID                              ...                                   
+    1         0        22.0  2500.0     0.000031  ...      751        VLDL -4.771892e-08
+    30        0         7.0  6966.0     0.000490  ...       27     Exosome  1.488049e-08
+    46        0        29.0  2893.0     0.000743  ...      794        VLDL  1.106221e-07
+    48        0        24.0  2210.0     0.000779  ...       48     Exosome  8.585435e-08
+    82        0        28.0  2692.0     0.001455  ...      838        VLDL  2.185553e-07
 
-    [2 rows x 7 columns]
+    [5 rows x 7 columns]
     Empty EventDataFrame
     Columns: [Population, level_1, MediumRefractiveIndex, RefractiveIndex, Diameter, x, y, Velocity, Time, forward, side, Detected, TriggerID, Candidates, Matched, Height, TimingError, SegmentID, PeakID]
     Index: []
@@ -146,7 +192,7 @@ seconds and compare the underlying waveforms when interpreting these flags.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-66
+.. GENERATED FROM PYTHON SOURCE LINES 103-109
 
 Read back the detector table
 ----------------------------
@@ -155,7 +201,7 @@ population labels. Each row represents a segment and a peak rank. For
 multi-peak locators the ranks are ordered by height within each detector
 and may refer to different particles. Indices are local sample positions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-74
+.. GENERATED FROM PYTHON SOURCE LINES 109-117
 
 .. code-block:: Python
 
@@ -176,11 +222,11 @@ and may refer to different particles. Indices are local sample positions.
  .. code-block:: none
 
        SegmentID  PeakID  forward-H  forward-I  side-H  side-I
-    0        0.0     0.0     4573.0       26.0  1333.0    26.0
-    1        1.0     0.0     3304.0       20.0  1219.0    20.0
-    2        2.0     0.0     3341.0       21.0  1222.0    21.0
-    3        3.0     0.0     3454.0       22.0  1232.0    22.0
-    4        4.0     0.0     6022.0       27.0  1462.0    27.0
+    0        0.0     0.0     2599.0       24.0  1113.0    29.0
+    1        1.0     0.0     2500.0       22.0   999.0    28.0
+    2        2.0     0.0     2190.0       28.0  1128.0    30.0
+    3        3.0     0.0     1985.0       21.0   920.0    14.0
+    4        4.0     0.0     1875.0       20.0   986.0    17.0
 
 
 
@@ -188,7 +234,7 @@ and may refer to different particles. Indices are local sample positions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.471 seconds)
+   **Total running time of the script:** (0 minutes 5.928 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_match_arrivals_and_export_peaks.py:

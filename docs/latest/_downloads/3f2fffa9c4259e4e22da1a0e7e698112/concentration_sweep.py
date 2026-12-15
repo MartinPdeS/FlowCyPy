@@ -1,79 +1,174 @@
 """
-Concentration and coincidence
-=============================
+When does doubling the concentration stop doubling the count?
+=============================================================
 
-How often does one trigger window contain several particle arrivals? Compare
-four concentrations on the Aurora preset and inspect the same 100 µs interval
-from each acquisition.
+Run a dilution series of one bright bead population. Keep flow, thresholds and timing
+fixed.
+
+Points are means across three 5 ms runs. Bands span the three runs, not confidence
+intervals. The laser is set to 200 mW and analog filters are bypassed. Count each
+occupied window once. A window may contain multiple particles even if only one peak
+is recorded.
 """
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
-from FlowCyPy.fluidics import distributions, populations
-from FlowCyPy.systems.cytek import aurora
 from FlowCyPy.units import ureg
+from FlowCyPy.systems.bd import facs_canto
+from FlowCyPy.samples.beads import microbeads
+from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_locator
+
+
+def acquire(
+    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+):
+    """Simulate a raw waveform for identical spheres.
+
+    Parameters
+    ----------
+    diameter, index, density : float
+        Diameter in nm, particle index and concentration in particles/mL.
+    duration, seed : int
+        Duration in ms and random seed.
+    power, background : float
+        Laser power in mW and background in nW.
+    noise : bool
+        Include shot noise.
+
+    Returns
+    -------
+    RunRecord
+        Unfiltered acquisition with the laser intensity noise disabled.
+    """
+    instrument = facs_canto(
+        optical_power=power * ureg.mW,
+        background_power=background * ureg.nW,
+        include_rin_noise=False,
+        include_shot_noise=noise,
+    )
+    instrument.opto_electronics.analog_processing = []
+    sample = microbeads(
+        name="Beads",
+        diameter=diameter * ureg.nm,
+        refractive_index=index,
+        concentration=density * ureg.particle / ureg.mL,
+    )
+    instrument.fluidics.scatterer_collection.add_population(sample)
+    return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
+
+
+def process(*, acquisition, threshold=0.351, post=60):
+    """Trigger on forward voltage and report one maximum per channel.
+
+    Parameters
+    ----------
+    acquisition : RunRecord
+        Raw signal sampled at 10 MHz.
+    threshold, post : float, int
+        Absolute threshold in nV and samples after crossing.
+
+    Returns
+    -------
+    RunRecord
+        Processed acquisition including digital segments.
+    """
+    trigger = discriminator.FixedWindow(
+        trigger_channel="forward",
+        threshold=threshold * ureg.nV,
+        pre_buffer=5,
+        post_buffer=post,
+        max_triggers=-1,
+    )
+    locator = peak_locator.GlobalPeakLocator(compute_width=False)
+    processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
+    return acquisition.process(digital_processing=processing)
+
 
 # %%
-# Sweep concentration on the Aurora preset
-# ----------------------------------------
-# Each acquisition uses the same side-scatter trigger and a fresh sample.
+# Freeze one voltage threshold before comparing samples
+# ------------------------------------------------------
+# A separate 10 ms blank sets the baseline and noise scale. Keep that
+# calibration fixed across all settings and independent test seeds.
+blank = acquire(density=0, seed=10, duration=10)
+voltage = blank.signal.analog["forward"].m_as("nV")
+baseline = np.median(voltage)
+noise_scale = np.std(voltage)
+threshold = baseline + 5 * noise_scale
+print(f"Threshold {threshold:.3f} nV")
 
-medium_refractive_index = distributions.Delta(1.33)
-diameter_distribution = distributions.RosinRammler(
-    scale=120 * ureg.nanometer,
-    shape=8,
-)
-refractive_index_distribution = distributions.Normal(
-    mean=1.44,
-    standard_deviation=0.002,
-    low_cutoff=1.33,
-)
 
-concentration_values = [1e8, 5e8, 1e9, 5e9]
-
-traces = []
-window_counts = []
-
-for concentration_value in concentration_values:
-    instrument = aurora(optical_power=100 * ureg.milliwatt)
-
-    sampling_method = populations.ExplicitModel()
-    population = populations.SpherePopulation(
-        name=f"{concentration_value:.0e} particles_per_mL",
-        medium_refractive_index=medium_refractive_index,
-        concentration=concentration_value * ureg.particle / ureg.milliliter,
-        diameter=diameter_distribution,
-        refractive_index=refractive_index_distribution,
-        sampling_method=sampling_method,
+def trace(*, axis, x, values, label, marker="o"):
+    """Draw the mean and full range of replicate rows at each x value."""
+    values = np.asarray(values)
+    (line,) = axis.plot(x, values.mean(axis=0), marker=marker, label=label, lw=2)
+    axis.fill_between(
+        x, values.min(axis=0), values.max(axis=0), color=line.get_color(), lw=0, alpha=0.16
     )
 
-    instrument.fluidics.scatterer_collection.add_population(population)
-    run_record = instrument.run(run_time=1 * ureg.millisecond, random_state=42)
-    occupancy = run_record.coincidence_statistics()
-    window_counts.append({
-        "Particles/mL": concentration_value,
-        "Trigger windows": occupancy["TotalTriggerSegments"],
-        "Empty windows": occupancy["EmptySegments"],
-        "Single-arrival windows": occupancy["SingleEventSegments"],
-        "Multiple-arrival windows": occupancy["CoincidentSegments"],
-    })
-    traces.append(run_record.signal.analog)
-
-print(pd.DataFrame(window_counts).set_index("Particles/mL").to_string())
 
 # %%
-# Inspect pulse overlap
-# ---------------------
-# At the highest concentration, the overlapping pulses keep the SSC voltage
-# elevated. Read the trigger count alongside the trace: even a window count
-# of zero can occur while many particles are passing the detector.
+# Keep the trigger, size and flow rate fixed throughout the dilution series.
+densities = np.array([10, 20, 50, 100, 200, 500, 1000])
+rows = []
+for seed in range(41, 44):
+    for density in densities:
+        acquisition = acquire(density=density * 1e6, seed=seed)
+        result = process(acquisition=acquisition, threshold=threshold)
+        occupancy = result.coincidence_statistics()
+        occupied = occupancy["TriggerSegments"]
+        rows.append(
+            (
+                density,
+                seed,
+                result.number_of_scatterers / 5,
+                occupancy["TotalTriggerSegments"] / 5,
+                100 * occupancy["CoincidenceRate"],
+            )
+        )
+results = pd.DataFrame(rows, columns=["density", "seed", "input", "rate", "multiple"])
+print(results.groupby("density").mean())
 
-figure, axes = plt.subplots(2, 2, sharex=True, sharey=True, layout="constrained")
-for axis, concentration, trace in zip(axes.flat, concentration_values, traces, strict=True):
-    time = trace["Time"].m_as("microsecond")
-    window = time <= 100
-    axis.plot(time[window], trace["SSC"].m_as("microvolt")[window])
-    axis.set_title(f"{concentration:.0e} particles/mL")
-figure.supxlabel("Time (µs)")
-figure.supylabel("Side-scatter voltage (µV)")
+# %%
+# Choose the range where a count can be scaled back to the original sample. State the
+# allowed bias.
+
+figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
+colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
+for panel in figure.axes:
+    panel.set_prop_cycle(color=colors)
+    panel.set_axisbelow(True)
+    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
+    panel.spines[["top", "right"]].set_visible(False)
+
+left.loglog(
+    densities,
+    results.groupby("density").input.mean(),
+    "--",
+    color=colors[4],
+    label="One window per arrival",
+)
+trace(
+    axis=left,
+    x=densities,
+    values=results.pivot(index="seed", columns="density", values="rate"),
+    label="Recorded triggers",
+)
+left.set(title="Where counts depart from linearity", ylabel="Rate (thousands/s)")
+left.legend(frameon=False)
+trace(
+    axis=right,
+    x=densities,
+    values=results.pivot(index="seed", columns="density", values="multiple"),
+    marker="s",
+    label="Multiple arrivals",
+)
+right.set(
+    title="Coincidence among occupied windows", ylabel="Windows with ≥2 arrivals (%)", ylim=(-3, 104)
+)
+for panel in (left, right):
+    panel.set_xscale("log")
+    panel.set_xticks(densities, densities)
+    panel.set_xlabel("Concentration (million particles/mL)")
+
 plt.show()

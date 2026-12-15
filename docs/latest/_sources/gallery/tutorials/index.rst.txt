@@ -34,7 +34,7 @@ Examples: Tutorials
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Build the flow cell, illumination, collection optics and acquisition electronics individually. Follow a particle mixture from its diameter distribution to forward-scatter voltages, triggered segments and peak heights.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Build the flow cell, illumination, collection optics and acquisition electronics individually. Compare both analog channels and inspect the peak heights retained by the side-scatter trigger.">
 
 .. only:: html
 
@@ -51,7 +51,24 @@ Examples: Tutorials
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Define the collection geometry once, then use it to create instruments with different laser powers. This approach uses FlowCyPy&#x27;s reference flow cell and electronics. The component assembly tutorial shows how to choose those too.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Configure a Gaussian beam. Evaluate illumination for particles at several transverse positions and compare speeds on the central trajectory.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_beam_position_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/beam_position`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Place a laser at the interrogation point</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Create detector channels with explicit collection angles, apertures and obscurations. Keep the source and sample fixed.">
 
 .. only:: html
 
@@ -62,13 +79,13 @@ Examples: Tutorials
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">Build a reusable two-channel scatter system</div>
+      <div class="sphx-glr-thumbnail-title">Define two scatter detectors</div>
     </div>
 
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Configure a two-population acquisition on the FACSCanto preset. Extract paired peak heights and use k-means to divide the measured events into two clusters. The cluster labels describe similarity in scatter space.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Fit clusters on a training sample. Resolve cluster labels with training identities and score an independent mixture using arrival truth.">
 
 .. only:: html
 
@@ -79,7 +96,24 @@ Examples: Tutorials
 
 .. raw:: html
 
-      <div class="sphx-glr-thumbnail-title">Cluster particles by forward and side scatter</div>
+      <div class="sphx-glr-thumbnail-title">Does a scatter cluster correspond to a real population?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Set core diameter, radial shell thickness and material indices. Match the outer diameter to a homogeneous reference.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_coated_particles_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/coated_particles`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Describe a particle with a core and shell</div>
     </div>
 
 
@@ -136,6 +170,176 @@ Examples: Tutorials
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Can two bead sizes be distinguished in a single measurement? Run a simulated sample and compare what the detector records with the known bead identities.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_first_acquisition_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/first_acquisition`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">From a bead mixture to a scatter plot</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Choose a fixed rectangular gate from controls. Apply it to a new mixture with known identities.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_first_gate_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/first_gate`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Draw and evaluate your first gate</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use the preset flow rates to sample transverse coordinates and velocities.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_focused_flow_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/focused_flow`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Follow particles through the flow cell</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Hold bead size fixed, then change the material and surrounding medium separately. Track the refractive index contrast.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_index_contrast_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/index_contrast`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Specify particle and medium indices</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Set unequal concentrations for two populations. Trace the population labels through the event collection. Give each size an illustrative 4.5% diameter CV.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_mixture_proportions_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/mixture_proportions`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Build a mixture with known proportions</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Run a locator with area and width enabled. Check the baseline and support convention before comparing metrics.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_peak_features_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/peak_features`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Measure peak height, area and width</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Extract one channel of a single bead sample. Calculate the median, central interval and coefficient of variation. Use a nominal diameter of 100 nm and an illustrative 4.5% diameter CV. Compare the upper tail with the number of arrivals per window.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_peak_height_distribution_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/peak_height_distribution`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Interpret a peak-height histogram</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Find the arrival rows, the samples grouped by segment and the peak rows indexed by channel, segment and rank.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_read_a_run_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/read_a_run`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Read the three tables in a run</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Run twice with the same seed, then repeat with different seeds. Keep the build and worker count fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_repeat_acquisitions_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/repeat_acquisitions`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Repeat an experiment with a random seed</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Specify particle concentration, sample flow and duration with units. Calculate the expected sample volume before running.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_sample_volume_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/sample_volume`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choose physical units and a sample volume</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="The two ID7000 factories model different scatter channels. Use the 405 nm factory for side scatter (SSC) and the 488 nm factory for forward scatter (FSC). Here we configure the violet channel for a faster acquisition and inspect the analog voltage trace from each configuration.">
 
 .. only:: html
@@ -148,6 +352,23 @@ Examples: Tutorials
 .. raw:: html
 
       <div class="sphx-glr-thumbnail-title">Choose a laser on the Sony ID7000</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Make fresh samples from one stock specification and calculate each dilution factor. Keep acquisition time fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_serial_dilution_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/serial_dilution`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Prepare a serial dilution</div>
     </div>
 
 
@@ -168,6 +389,57 @@ Examples: Tutorials
     </div>
 
 
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare a fixed diameter and a bounded distribution at the same mean. Inspect the sampled values before acquisition.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_size_spread_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/size_spread`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Create a distribution of particle diameters</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Run the same bead definition on two named instruments. Inspect their channel names, optical settings and digitizer bit depths. Give each bead population an illustrative 4.5% diameter CV and use the same random seed on both instruments.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_transfer_a_sample_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/transfer_a_sample`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Transfer a sample between instrument presets</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Acquire a zero-concentration sample with background and noise enabled. Apply its threshold to a bead acquisition.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_trigger_from_blank_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/trigger_from_blank`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Set a trigger from a blank</div>
+    </div>
+
+
 .. thumbnail-parent-div-close
 
 .. raw:: html
@@ -180,11 +452,27 @@ Examples: Tutorials
 
    /gallery/tutorials/acquire_scatter_on_facs_canto
    /gallery/tutorials/assemble_a_flow_cytometer
+   /gallery/tutorials/beam_position
    /gallery/tutorials/build_a_reusable_scatter_system
    /gallery/tutorials/cluster_particles_by_scatter
+   /gallery/tutorials/coated_particles
    /gallery/tutorials/define_custom_dye_spectra
    /gallery/tutorials/detect_labeled_beads
    /gallery/tutorials/excite_one_bead_with_two_lasers
+   /gallery/tutorials/first_acquisition
+   /gallery/tutorials/first_gate
+   /gallery/tutorials/focused_flow
+   /gallery/tutorials/index_contrast
+   /gallery/tutorials/mixture_proportions
+   /gallery/tutorials/peak_features
+   /gallery/tutorials/peak_height_distribution
+   /gallery/tutorials/read_a_run
+   /gallery/tutorials/repeat_acquisitions
+   /gallery/tutorials/sample_volume
    /gallery/tutorials/select_a_laser_on_sony_id7000
+   /gallery/tutorials/serial_dilution
    /gallery/tutorials/simulate_ev_lipoprotein_mixture
+   /gallery/tutorials/size_spread
+   /gallery/tutorials/transfer_a_sample
+   /gallery/tutorials/trigger_from_blank
 
