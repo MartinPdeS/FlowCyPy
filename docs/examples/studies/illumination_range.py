@@ -15,45 +15,6 @@ from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
 
-
-def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
-):
-    """Simulate a raw waveform for identical spheres.
-
-    Parameters
-    ----------
-    diameter, index, density : float
-        Diameter in nm, particle index and concentration in particles/mL.
-    duration, seed : int
-        Duration in ms and random seed.
-    power, background : float
-        Laser power in mW and background in nW.
-    noise : bool
-        Include shot noise.
-
-    Returns
-    -------
-    RunRecord
-        Unfiltered acquisition with the laser intensity noise enabled.
-    """
-    instrument = facs_canto(
-        optical_power=power * ureg.mW,
-        background_power=background * ureg.nW,
-        include_rin_noise=True,
-        include_shot_noise=noise,
-    )
-    instrument.opto_electronics.analog_processing = []
-    sample = microbeads(
-        name="Beads",
-        diameter=diameter * ureg.nm,
-        refractive_index=index,
-        concentration=density * ureg.particle / ureg.mL,
-    )
-    instrument.fluidics.scatterer_collection.add_population(sample)
-    return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
-
-
 powers = [10, 20, 50, 100, 150, 200, 300, 400]
 limits = [0.4, 15]
 
@@ -66,13 +27,25 @@ for size in [75, 150]:
     fractions = []
     variation = []
     for power in powers:
-        record = acquire(diameter=size, power=power, duration=10)
-        time = record.signal.analog["Time"].m_as("us")
-        signal = record.signal.analog["forward"].m_as("nV")
-        arrivals = np.sort(record.event_collection[0].get_quantity("Time").m_as("us"))
-        gaps = np.diff(np.r_[0, arrivals, 10000])
-        isolated = arrivals[np.minimum(gaps[1:], gaps[:-1]) > 8]
-        maxima = np.array([signal[i - 20 : i + 21].max() for i in np.searchsorted(time, isolated)])
+        instrument = facs_canto(
+            optical_power=power * ureg.mW,
+            background_power=0.1 * ureg.nW,
+            include_rin_noise=True,
+            include_shot_noise=True,
+        )
+        instrument.opto_electronics.analog_processing = []
+        beads = microbeads(
+            name="Beads",
+            diameter=size * ureg.nm,
+            refractive_index=1.39,
+            concentration=1e7 * ureg.particle / ureg.mL,
+        )
+        instrument.fluidics.scatterer_collection.add_population(beads)
+        record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+        peaks = record.analog_peaks(
+            detector="forward", half_window=2 * ureg.us, minimum_separation=8 * ureg.us
+        )
+        maxima = peaks["Height"].m_as("nV")
         fractions.append(100 * np.mean(maxima > limits[int(size == 150)]))
         variation.append(50 * np.diff(np.percentile(maxima, [16, 84]))[0] / np.median(maxima))
     left.axes(xscale="log")

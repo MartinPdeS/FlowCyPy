@@ -19,7 +19,15 @@ from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_l
 
 
 def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+    *,
+    diameter=100,
+    index=1.39,
+    density=1e7,
+    duration=5,
+    seed=42,
+    power=200,
+    background=0.1,
+    noise=True,
 ):
     """Simulate a raw waveform for identical spheres.
 
@@ -56,33 +64,6 @@ def acquire(
     return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
-def process(*, acquisition, threshold=0.351, post=60):
-    """Trigger on forward voltage and report one maximum per channel.
-
-    Parameters
-    ----------
-    acquisition : RunRecord
-        Raw signal sampled at 10 MHz.
-    threshold, post : float, int
-        Absolute threshold in nV and samples after crossing.
-
-    Returns
-    -------
-    RunRecord
-        Processed acquisition including digital segments.
-    """
-    trigger = discriminator.FixedWindow(
-        trigger_channel="forward",
-        threshold=threshold * ureg.nV,
-        pre_buffer=5,
-        post_buffer=post,
-        max_triggers=-1,
-    )
-    locator = peak_locator.GlobalPeakLocator(compute_width=False)
-    processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-    return acquisition.process(digital_processing=processing)
-
-
 blank = acquire(density=0, seed=12)
 control = blank.signal.analog["forward"].m_as("nV")
 threshold = np.median(control) + 4 * np.std(control)
@@ -99,7 +80,16 @@ for acquisition, label in [(validation, "Blank"), (sample, "75 nm beads")]:
     signal = acquisition.signal.analog["forward"].m_as("nV")
     counts, edges = np.histogram(signal, bins=np.linspace(0, 1, 100))
     left.series(edges, np.r_[counts, counts[-1]], shape="hv", name=label)
-    result = process(acquisition=acquisition, threshold=threshold)
+    trigger = discriminator.FixedWindow(
+        trigger_channel="forward",
+        threshold=threshold * ureg.nV,
+        pre_buffer=5,
+        post_buffer=60,
+        max_triggers=-1,
+    )
+    global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+    processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+    result = acquisition.process(digital_processing=processing)
     occupancy = result.coincidence_statistics()
     empty = occupancy["EmptySegments"]
     right.add(

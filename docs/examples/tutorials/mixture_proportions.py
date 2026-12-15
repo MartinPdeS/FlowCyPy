@@ -51,14 +51,14 @@ large_beads = microbeads(
 instrument.fluidics.scatterer_collection.add_population(small_beads, large_beads)
 result = instrument.run(run_time=25 * ureg.ms, random_state=42)
 truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-counts = truth.events.groupby("Population").Matched.agg(["size", "sum"])
+counts = truth.efficiency()
 counts["stock"] = {"70 nm": 3, "110 nm": 1}
 print(counts)
 
 # %%
 # Compare the mixture at each stage using the same population order as the scatter plot.
 
-composition = counts[["stock", "size", "sum"]].T
+composition = counts[["stock", "Arrivals", "Matched"]].T
 composition.index = [
     "Stock",
     f"Arrivals ({len(truth.events)})",

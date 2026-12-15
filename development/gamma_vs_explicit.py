@@ -20,7 +20,7 @@ from FlowCyPy.units import  ureg
 DETECTOR_NAME = "side"
 
 
-def build_flow_cytometer(sampling_method, concentration):
+def run_model(label, sampling_method, concentration, run_time, source_name):
     flow_cell = FlowCell(
         sample_volume_flow=SampleFlowRate.MEDIUM.value,
         sheath_volume_flow=SheathFlowRate.MEDIUM.value,
@@ -42,10 +42,8 @@ def build_flow_cytometer(sampling_method, concentration):
 
     fluidics = Fluidics(scatterer_collection=scatterer_collection, flow_cell=flow_cell)
 
-    return FlowCytometer(fluidics=fluidics, background_power=0 * ureg.milliwatt)
+    cytometer = FlowCytometer(fluidics=fluidics, background_power=0 * ureg.milliwatt)
 
-
-def build_opto_electronics(source_name):
     source_kwargs = dict(
         waist_z=10 * ureg.micrometer,
         waist_y=60 * ureg.micrometer,
@@ -87,21 +85,13 @@ def build_opto_electronics(source_name):
         channel_range_mode="shared",
     )
 
-    return OptoElectronics(
+    opto_electronics = OptoElectronics(
         detectors=[detector],
         source=source_model,
         amplifier=amplifier,
         digitizer=digitizer,
         analog_processing=tuple(),
     )
-
-
-def run_model(label, sampling_method, concentration, run_time, source_name):
-    cytometer = build_flow_cytometer(
-        sampling_method=sampling_method,
-        concentration=concentration,
-    )
-    opto_electronics = build_opto_electronics(source_name=source_name)
 
     run_record = cytometer.acquire(
         run_time=run_time,
@@ -127,60 +117,7 @@ def run_model(label, sampling_method, concentration, run_time, source_name):
     }
 
 
-def plot_comparison(explicit_result, gamma_result, concentration, run_time, source_name):
-    figure, axes = plt.subplots(2, 1, figsize=(11, 8), constrained_layout=True)
-
-    for result in (explicit_result, gamma_result):
-        axes[0].plot(
-            result["time"].magnitude,
-            result["signal"].magnitude,
-            label=(
-                f"{result['label']} | mean={result['stats']['mean'].magnitude:.3g} "
-                f"{result['signal'].units:~P} | std={result['stats']['std'].magnitude:.3g}"
-            ),
-            linewidth=1.4,
-        )
-
-    combined_signal = np.concatenate(
-        [explicit_result["signal"].magnitude, gamma_result["signal"].magnitude]
-    )
-    histogram_bins = np.linspace(combined_signal.min(), combined_signal.max(), 120)
-
-    for result in (explicit_result, gamma_result):
-        axes[1].hist(
-            result["signal"].magnitude,
-            bins=histogram_bins,
-            histtype="step",
-            linewidth=1.6,
-            density=False,
-            label=result["label"],
-        )
-
-    axes[0].set_title(
-        "Explicit vs Gamma analog trace comparison\n"
-        f"source={source_name}, concentration={concentration:~P}, run_time={run_time:~P}"
-    )
-    axes[0].set_ylabel(f"{DETECTOR_NAME} [{explicit_result['signal'].units:~P}]")
-    axes[0].legend()
-
-    axes[1].set_xlabel(f"{DETECTOR_NAME} [{explicit_result['signal'].units:~P}]")
-    axes[1].set_ylabel("Count")
-    axes[1].set_yscale("log")
-    axes[1].legend()
-
-    event_count = explicit_result["events"].metadata.get("NumberOfEvents", 0)
-    expected_particles = gamma_result["events"].metadata.get(
-        "ExpectedNumberOfParticles", 0
-    )
-    axes[1].set_title(
-        "Trace histogram\n"
-        f"explicit events={event_count}, gamma expected particles/bin={expected_particles:.3g}"
-    )
-
-    return figure
-
-
-def parse_args():
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description=(
             "Compare detector traces from ExplicitModel and GammaModel for a single "
@@ -217,11 +154,7 @@ def parse_args():
         default="",
         help="Optional path to save the figure instead of showing it.",
     )
-    return parser.parse_args()
-
-
-def main():
-    args = parse_args()
+    args = parser.parse_args()
 
     concentration = args.concentration * ureg.particle / ureg.milliliter
     run_time = args.run_time_us * ureg.microsecond
@@ -256,21 +189,57 @@ def main():
         f"max={gamma_result['stats']['max']:~P}",
     )
 
-    figure = plot_comparison(
-        explicit_result=explicit_result,
-        gamma_result=gamma_result,
-        concentration=concentration,
-        run_time=run_time,
-        source_name=args.source,
+    figure, axes = plt.subplots(2, 1, figsize=(11, 8), constrained_layout=True)
+
+    for result in (explicit_result, gamma_result):
+        axes[0].plot(
+            result["time"].magnitude,
+            result["signal"].magnitude,
+            label=(
+                f"{result['label']} | mean={result['stats']['mean'].magnitude:.3g} "
+                f"{result['signal'].units:~P} | std={result['stats']['std'].magnitude:.3g}"
+            ),
+            linewidth=1.4,
+        )
+
+    combined_signal = np.concatenate(
+        [explicit_result["signal"].magnitude, gamma_result["signal"].magnitude]
+    )
+    histogram_bins = np.linspace(combined_signal.min(), combined_signal.max(), 120)
+
+    for result in (explicit_result, gamma_result):
+        axes[1].hist(
+            result["signal"].magnitude,
+            bins=histogram_bins,
+            histtype="step",
+            linewidth=1.6,
+            density=False,
+            label=result["label"],
+        )
+
+    axes[0].set_title(
+        "Explicit vs Gamma analog trace comparison\n"
+        f"source={args.source}, concentration={concentration:~P}, run_time={run_time:~P}"
+    )
+    axes[0].set_ylabel(f"{DETECTOR_NAME} [{explicit_result['signal'].units:~P}]")
+    axes[0].legend()
+
+    axes[1].set_xlabel(f"{DETECTOR_NAME} [{explicit_result['signal'].units:~P}]")
+    axes[1].set_ylabel("Count")
+    axes[1].set_yscale("log")
+    axes[1].legend()
+
+    event_count = explicit_result["events"].metadata.get("NumberOfEvents", 0)
+    expected_particles = gamma_result["events"].metadata.get(
+        "ExpectedNumberOfParticles", 0
+    )
+    axes[1].set_title(
+        "Trace histogram\n"
+        f"explicit events={event_count}, gamma expected particles/bin={expected_particles:.3g}"
     )
 
     if args.output:
         figure.savefig(args.output, dpi=200)
         print(f"Saved figure to {args.output}")
-        return
-
-    plt.show()
-
-
-if __name__ == "__main__":
-    main()
+    else:
+        plt.show()

@@ -1,4 +1,4 @@
-"""Opt-in interpolation of single-laser sphere scattering."""
+"""Direct and interpolated single-laser sphere scattering."""
 
 import numpy as np
 from scipy.interpolate import RegularGridInterpolator
@@ -7,6 +7,93 @@ from importlib.metadata import version
 from .opto_electronics import ScatteringModel
 from .sub_frames.events import EventDataFrame
 from .units import ureg
+
+
+def sphere_power(
+    *,
+    instrument,
+    detector,
+    diameter,
+    refractive_index,
+    medium=1.33,
+    shell_thickness=None,
+    shell_index=None,
+):
+    """Compute on-axis scatter before detector noise for a single laser.
+
+    Parameters
+    ----------
+    instrument : FlowCytometer
+        Configured instrument with a single illuminating wavelength.
+    detector : str
+        Name of an unfiltered scatter channel.
+    diameter : Quantity
+        Outer diameter with length units, scalar or array.
+    refractive_index, medium : array_like
+        Positive real refractive indices of the particle core and medium.
+    shell_thickness : Quantity, optional
+        Positive radial thickness with length units, less than half the diameter.
+    shell_index : array_like, optional
+        Positive real shell index. Supply both shell inputs for coated spheres.
+
+    Returns
+    -------
+    Quantity
+        Collected power in watts with the broadcast shape of the particle and
+        medium parameters. Every particle is placed at the beam center.
+    """
+    optics = instrument.opto_electronics
+    channel = next((item for item in optics.detectors if item.name == detector), None)
+    if channel is None:
+        raise ValueError(f"Unknown detector {detector!r}.")
+    if (
+        optics.source._has_multiple_lasers
+        or channel.optical_filter is not None
+        or list(channel.signals) != ["scatter"]
+    ):
+        raise ValueError("Use one laser and an unfiltered scatter detector.")
+    if (shell_thickness is None) != (shell_index is None):
+        raise ValueError("Supply both shell_thickness and shell_index.")
+
+    inputs = [diameter.m_as("m"), refractive_index, medium]
+    if shell_thickness is not None:
+        inputs.extend([shell_thickness.m_as("m"), shell_index])
+    sizes, indices, media, *shell = np.broadcast_arrays(*inputs)
+    for values in (sizes, indices, media, *shell):
+        if (
+            not values.size
+            or not np.isrealobj(values)
+            or not np.isfinite(values).all()
+            or np.any(values <= 0)
+        ):
+            raise ValueError("Lengths and indices must be nonempty, finite, positive and real.")
+
+    frame = EventDataFrame(index=range(sizes.size))
+    frame.set_column("x", np.zeros(sizes.size), unit=ureg.meter)
+    frame.set_column("y", np.zeros(sizes.size), unit=ureg.meter)
+    frame.set_column("MediumRefractiveIndex", media.ravel(), unit=ureg.RIU)
+    if shell:
+        thickness, coating = shell
+        core = sizes - 2 * thickness
+        if np.any(core <= 0):
+            raise ValueError("The shell must leave a positive core diameter.")
+        frame.set_column("CoreDiameter", core.ravel(), unit=ureg.meter)
+        frame.set_column("ShellThickness", thickness.ravel(), unit=ureg.meter)
+        frame.set_column("CoreRefractiveIndex", indices.ravel(), unit=ureg.RIU)
+        frame.set_column("ShellRefractiveIndex", coating.ravel(), unit=ureg.RIU)
+    else:
+        frame.set_column("Diameter", sizes.ravel(), unit=ureg.meter)
+        frame.set_column("RefractiveIndex", indices.ravel(), unit=ureg.RIU)
+    particles = PopulationEvents(
+        dataframe=frame,
+        population=None,
+        sampling_method=None,
+        name="Sweep",
+        scatterer_type="CoreShellPopulation" if shell else "SpherePopulation",
+        metadata={},
+    )
+    ScatteringModel(source=optics.source, detector=channel).run([particles])
+    return frame[detector].to("W").reshape(sizes.shape)
 
 
 def _configuration(*, optics):
@@ -53,7 +140,10 @@ class OpticalResponseTable:
     def __init__(self, *, instrument, diameter, refractive_index, medium=1.33, rtol=0.01):
         self._optics = instrument.opto_electronics
         self._key = _configuration(optics=self._optics)
-        self._axes = (np.array(diameter.m_as("m"), dtype=float), np.array(refractive_index, dtype=float))
+        self._axes = (
+            np.array(diameter.m_as("m"), dtype=float),
+            np.array(refractive_index, dtype=float),
+        )
         for axis in self._axes:
             if (
                 axis.ndim != 1
@@ -115,7 +205,9 @@ class OpticalResponseTable:
             failed = ~(error <= self._rtol).all(axis=2)
             if iteration == refinements or not failed.any():
                 break
-            axes = tuple(np.union1d(axis, centers[i][failed.any(axis=1 - i)]) for i, axis in enumerate(axes))
+            axes = tuple(
+                np.union1d(axis, centers[i][failed.any(axis=1 - i)]) for i, axis in enumerate(axes)
+            )
         self._axes = axes
         self._interpolate = interpolate
         self._failed = failed
@@ -148,7 +240,9 @@ class OpticalResponseTable:
                 medium=float(data["medium"]),
                 rtol=float(data["tolerance"]),
             )
-            if str(data["configuration"]) != repr(table._key) or str(data["backend"]) != version("PyMieSim"):
+            if str(data["configuration"]) != repr(table._key) or str(data["backend"]) != version(
+                "PyMieSim"
+            ):
                 raise ValueError("Incompatible optical configuration or PyMieSim version.")
             table._interpolate = RegularGridInterpolator(table._axes, data["response"])
             table._error = data["errors"]

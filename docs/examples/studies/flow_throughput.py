@@ -16,34 +16,6 @@ from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_locator
 
-
-def process(*, acquisition, threshold=0.351, post=60):
-    """Trigger on forward voltage and report one maximum per channel.
-
-    Parameters
-    ----------
-    acquisition : RunRecord
-        Raw signal sampled at 10 MHz.
-    threshold, post : float, int
-        Absolute threshold in nV and samples after crossing.
-
-    Returns
-    -------
-    RunRecord
-        Processed acquisition including digital segments.
-    """
-    trigger = discriminator.FixedWindow(
-        trigger_channel="forward",
-        threshold=threshold * ureg.nV,
-        pre_buffer=5,
-        post_buffer=post,
-        max_triggers=-1,
-    )
-    locator = peak_locator.GlobalPeakLocator(compute_width=False)
-    processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-    return acquisition.process(digital_processing=processing)
-
-
 flows = [5, 10, 20, 40, 60, 80, 120]
 rates = []
 spreads = []
@@ -63,7 +35,16 @@ for flow in flows:
     )
     instrument.fluidics.scatterer_collection.add_population(sample)
     acquisition = instrument.acquire(run_time=20 * ureg.ms, random_state=42)
-    result = process(acquisition=acquisition, threshold=0.4)
+    trigger = discriminator.FixedWindow(
+        trigger_channel="forward",
+        threshold=0.4 * ureg.nV,
+        pre_buffer=5,
+        post_buffer=60,
+        max_triggers=-1,
+    )
+    global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+    processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+    result = acquisition.process(digital_processing=processing)
     heights = result.peaks.xs("forward", level="Detector").Height
     rates.append(len(heights) / 20)
     spreads.append(50 * np.diff(np.percentile(heights, [16, 84]))[0] / np.median(heights))

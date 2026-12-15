@@ -21,7 +21,15 @@ from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_l
 
 
 def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+    *,
+    diameter=100,
+    index=1.39,
+    density=1e7,
+    duration=5,
+    seed=42,
+    power=200,
+    background=0.1,
+    noise=True,
 ):
     """Simulate a raw waveform for identical spheres.
 
@@ -58,33 +66,6 @@ def acquire(
     return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
-def process(*, acquisition, threshold=0.351, post=60):
-    """Trigger on forward voltage and report one maximum per channel.
-
-    Parameters
-    ----------
-    acquisition : RunRecord
-        Raw signal sampled at 10 MHz.
-    threshold, post : float, int
-        Absolute threshold in nV and samples after crossing.
-
-    Returns
-    -------
-    RunRecord
-        Processed acquisition including digital segments.
-    """
-    trigger = discriminator.FixedWindow(
-        trigger_channel="forward",
-        threshold=threshold * ureg.nV,
-        pre_buffer=5,
-        post_buffer=post,
-        max_triggers=-1,
-    )
-    locator = peak_locator.GlobalPeakLocator(compute_width=False)
-    processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-    return acquisition.process(digital_processing=processing)
-
-
 # %%
 # Freeze one voltage threshold before comparing samples
 # ------------------------------------------------------
@@ -119,7 +100,16 @@ rows = []
 for seed in range(41, 44):
     for density in densities:
         acquisition = acquire(density=density * 1e6, seed=seed)
-        result = process(acquisition=acquisition, threshold=threshold)
+        trigger = discriminator.FixedWindow(
+            trigger_channel="forward",
+            threshold=threshold * ureg.nV,
+            pre_buffer=5,
+            post_buffer=60,
+            max_triggers=-1,
+        )
+        global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+        processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+        result = acquisition.process(digital_processing=processing)
         occupancy = result.coincidence_statistics()
         occupied = occupancy["TriggerSegments"]
         rows.append(
@@ -163,7 +153,9 @@ trace(
     label="Multiple arrivals",
 )
 right.axes(
-    title="Coincidence among occupied windows", ylabel="Windows with ≥2 arrivals (%)", ylim=(-3, 104)
+    title="Coincidence among occupied windows",
+    ylabel="Windows with ≥2 arrivals (%)",
+    ylim=(-3, 104),
 )
 for panel in (left, right):
     panel.axes(xscale="log")

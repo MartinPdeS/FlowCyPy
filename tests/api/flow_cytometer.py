@@ -180,21 +180,18 @@ def make_short_run_record(flow_cytometer, opto_electronics) -> RunRecord:
     )
 
 
-def make_dynamic_window_discriminator() -> discriminator.DynamicWindow:
-    return discriminator.DynamicWindow(
+def test_configured_cytometer_reuses_acquisition_settings(flow_cytometer, opto_electronics):
+    trigger = discriminator.DynamicWindow(
         trigger_channel="default",
         threshold="3 sigma",
         max_triggers=-1,
         pre_buffer=20,
         post_buffer=20,
     )
-
-
-def test_configured_cytometer_reuses_acquisition_settings(flow_cytometer, opto_electronics):
     instrument = FlowCytometer(
         fluidics=flow_cytometer.fluidics,
         opto_electronics=opto_electronics,
-        digital_processing=DigitalProcessing(discriminator=make_dynamic_window_discriminator()),
+        digital_processing=DigitalProcessing(discriminator=trigger),
     )
     settings = {"run_time": 0.05 * ureg.millisecond, "random_state": 123}
     acquisition = instrument.acquire(**settings)

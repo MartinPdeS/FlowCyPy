@@ -95,24 +95,14 @@ peak_blocks = []
 population_names = []
 for seed in range(42, 66):
     record = instrument.acquire(run_time=5 * ureg.millisecond, random_state=seed)
-    signal = record.signal.analog
-    time = signal["Time"].m_as("microsecond")
-    voltage = np.column_stack([signal[channel].m_as("volt") for channel in ("SSC", "Green")])
-    arrivals = [events.get_quantity("Time").m_as("microsecond") for events in record.event_collection]
-    names = np.repeat(
-        [events.name for events in record.event_collection], [len(times) for times in arrivals]
+    scatter = record.analog_peaks(
+        detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
     )
-    times = np.concatenate(arrivals)
-    order = np.argsort(times)
-    times = times[order]
-    gaps = np.diff(times, prepend=time[0], append=time[-1])
-    isolated = (gaps[:-1] >= 4) & (gaps[1:] >= 4)
-    starts = np.searchsorted(time, times[isolated] - 1)
-    stops = np.searchsorted(time, times[isolated] + 1, side="right")
-    peak_blocks.extend(
-        voltage[start:stop].max(axis=0) for start, stop in zip(starts, stops, strict=True)
+    green = record.analog_peaks(
+        detector="Green", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
     )
-    population_names.extend(names[order][isolated])
+    peak_blocks.extend(np.column_stack([scatter["Height"].m_as("V"), green["Height"].m_as("V")]))
+    population_names.extend(scatter.index.get_level_values("Population"))
 
 peaks = np.asarray(peak_blocks)
 population_names = np.asarray(population_names)

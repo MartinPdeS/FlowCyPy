@@ -64,12 +64,22 @@ class GroundTruth:
             Event column, e.g. Diameter or RefractiveIndex.
         bins : array-like, optional
             Bin edges in the stored column units.
+
+        Returns
+        -------
+        pandas.DataFrame
+            Arrivals and Matched are counts. Capture and Recall are fractions
+            of arrivals inside trigger windows and matched to peaks, respectively.
         """
-        groups = self.events[by]
+        # Use the stored magnitudes so pandas retains the event index during binning.
+        groups = pd.DataFrame(self.events)[by]
         if bins is not None:
             groups = pd.cut(groups, bins, include_lowest=True)
         return self.events.groupby(groups, observed=True).agg(
-            Arrivals=("Matched", "size"), Capture=("Detected", "mean"), Recall=("Matched", "mean")
+            Arrivals=("Matched", "size"),
+            Capture=("Detected", "mean"),
+            Recall=("Matched", "mean"),
+            Matched=("Matched", "sum"),
         )
 
     def confusion_matrix(self, *, predictions):

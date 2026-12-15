@@ -51,23 +51,22 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
     blocks = record.event_collection
     values = [block["SSC"].m_as("pW") for block in blocks]
     left.series(
-        sizes, [np.median(value) for value in values], mode="lines+markers", name=label, symbol="circle"
+        sizes,
+        [np.median(value) for value in values],
+        mode="lines+markers",
+        name=label,
+        symbol="circle",
     )
 
     # Exclude nearby arrivals from every population before measuring a
     # local maximum in the two microseconds around each 120 nm bead.
-    times = np.sort(np.concatenate([block["Time"].m_as("us") for block in blocks]))
-    gaps = np.diff(times, prepend=0, append=10000)
-    isolated = times[np.minimum(gaps[:-1], gaps[1:]) > 4]
-    arrivals = blocks[1]["Time"].m_as("us")
-    keep = np.isin(arrivals, isolated)
-    analog = record.signal.analog
-    voltage = analog["SSC"].m_as("nV")
-    indices = np.searchsorted(analog["Time"].m_as("us"), arrivals[keep])
-    heights = np.array([voltage[i - 10 : i + 11].max() for i in indices])
+    peaks = record.analog_peaks(
+        detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
+    )
+    selected = peaks.xs("120", level="Population")
     right.series(
-        blocks[1]["Diameter"].m_as("nm")[keep],
-        heights,
+        selected["Diameter"].m_as("nm"),
+        selected["Height"].m_as("nV"),
         mode="markers",
         name=label,
         size=5.7,

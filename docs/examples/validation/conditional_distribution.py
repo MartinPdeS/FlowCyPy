@@ -16,22 +16,16 @@ from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples import vesicles
 
-
-def sample_events(*, population, duration=5, seed=42):
-    """Draw one event block for a population over duration in ms using the supplied seed."""
-    instrument = facs_canto()
-    instrument.fluidics.scatterer_collection.add_population(population)
-    events = instrument.fluidics.generate_event_collection(
-        run_time=duration * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=seed
-    )
-    return events[0]
-
-
 unit = ureg.particle / ureg.mL
 sample = vesicles.exosome(
     concentration=1e9 * unit, minimum_diameter=65 * ureg.nm, maximum_diameter=72 * ureg.nm
 )
-sizes = np.sort(sample_events(population=sample)["Diameter"].m_as("nm"))
+instrument = facs_canto()
+instrument.fluidics.scatterer_collection.add_population(sample)
+events = instrument.fluidics.generate_event_collection(
+    run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=42
+)
+sizes = np.sort(events[0]["Diameter"].m_as("nm"))
 lower, upper = 1 - np.exp(-((np.array([65.0, 72.0]) / 70) ** 20))
 expected = (1 - np.exp(-((sizes / 70) ** 20)) - lower) / (upper - lower)
 empirical = np.arange(1, len(sizes) + 1) / len(sizes)
@@ -51,6 +45,8 @@ left.series(sizes, expected, name="Conditional CDF", dash="dash")
 left.axes(title=f"{len(sizes):,} draws", xlabel="Diameter (nm)", ylabel="Cumulative fraction")
 right.reference(axis="y", start=-bound, stop=bound, opacity=0.15, name="99% DKW band")
 right.series(sizes, empirical - expected, width=1)
-right.axes(title="Sampling discrepancy", xlabel="Diameter (nm)", ylabel="Empirical minus analytic CDF")
+right.axes(
+    title="Sampling discrepancy", xlabel="Diameter (nm)", ylabel="Empirical minus analytic CDF"
+)
 
 figure.show()

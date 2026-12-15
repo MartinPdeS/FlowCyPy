@@ -1,5 +1,6 @@
 """Organize the Sphinx-Gallery examples without changing their public paths."""
 
+import ast
 from collections import Counter
 import json
 from pathlib import Path
@@ -18,36 +19,54 @@ COURSE = {
 TYPES = {"tutorials": "Tutorial", "recipes": "Recipe", "studies": "Study", "validation": "Validation"}
 
 
-def index_examples(*, root):
-    """Match each script to exactly one topic and fail the build on drift."""
-    paths = sorted(root.glob("*/*.py"))
-    scripts = {path.stem: f"gallery/{path.parent.name}/{path.stem}" for path in paths}
-    if len(paths) != len(scripts):
-        raise ValueError("Gallery scripts must have distinct filenames to share a topic index.")
-    entries = Counter(name for section in TOPICS.values() for name in section)
-    missing = scripts.keys() - entries.keys()
-    extra = entries - Counter(scripts.keys())
-    if missing or extra:
-        raise ValueError(
-            f"Check topics.json for missing {sorted(missing)} or unexpected {sorted(extra)} examples."
-        )
-    unknown = COURSE.keys() - scripts.keys()
-    if unknown:
-        raise ValueError(f"Unknown course examples {sorted(unknown)}")
-    return {
-        name: dict(
-            doc=scripts[name],
-            topic=topic,
-            difficulty=level,
-            summary=summary,
-            kind=TYPES[scripts[name].split("/")[1]],
-        )
-        for topic, section in TOPICS.items()
-        for name, (level, summary) in section.items()
-    }
+examples_root = Path(__file__).resolve().parents[1] / "examples"
+paths = sorted(examples_root.glob("*/*.py"))
+scripts = {path.stem: f"gallery/{path.parent.name}/{path.stem}" for path in paths}
+if len(paths) != len(scripts):
+    raise ValueError("Gallery scripts must have distinct filenames to share a topic index.")
+entries = Counter(name for section in TOPICS.values() for name in section)
+missing = scripts.keys() - entries.keys()
+extra = entries - Counter(scripts.keys())
+if missing or extra:
+    raise ValueError(
+        f"Check topics.json for missing {sorted(missing)} or unexpected {sorted(extra)} examples."
+    )
+unknown = COURSE.keys() - scripts.keys()
+if unknown:
+    raise ValueError(f"Unknown course examples {sorted(unknown)}")
+EXAMPLES = {
+    name: dict(
+        doc=scripts[name],
+        topic=topic,
+        difficulty=level,
+        summary=summary,
+        kind=TYPES[scripts[name].split("/")[1]],
+    )
+    for topic, section in TOPICS.items()
+    for name, (level, summary) in section.items()
+}
 
 
-EXAMPLES = index_examples(root=Path(__file__).resolve().parents[1] / "examples")
+for script in paths:
+    tree = ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
+    references = Counter(
+        node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+    )
+    for definition in tree.body:
+        if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)) or definition.decorator_list:
+            continue
+        # A function passed to an API as a callback has no direct call in the script.
+        direct_call = any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == definition.name
+            for node in ast.walk(tree)
+        )
+        if references[definition.name] == 0 or (direct_call and references[definition.name] == 1):
+            raise ValueError(
+                f"{script.name}:{definition.lineno} — inline or remove {definition.name} "
+                "so readers can follow the example in order."
+            )
 
 
 def render_gallery(app, pagename, templatename, context, doctree):

@@ -71,53 +71,6 @@ def make_wide_dataframe(
     return pd.DataFrame(data_matrix, index=index, columns=columns)
 
 
-def make_two_blob_wide_dataframe(
-    number_of_samples_per_blob: int = 80,
-    random_seed: int = 123,
-) -> pd.DataFrame:
-    """
-    Build a simple two cluster DataFrame for detector based classification tests.
-
-    Parameters
-    ----------
-    number_of_samples_per_blob : int, default=80
-        Number of samples per blob.
-    random_seed : int, default=123
-        Seed for reproducible synthetic data generation.
-
-    Returns
-    -------
-    pandas.DataFrame
-        Wide DataFrame with two clearly separated blobs.
-    """
-    random_generator = np.random.default_rng(random_seed)
-
-    blob_a_forward = random_generator.normal(
-        loc=0.0, scale=0.25, size=(number_of_samples_per_blob, 1)
-    )
-    blob_a_side = random_generator.normal(
-        loc=0.2, scale=0.25, size=(number_of_samples_per_blob, 1)
-    )
-
-    blob_b_forward = random_generator.normal(
-        loc=3.0, scale=0.25, size=(number_of_samples_per_blob, 1)
-    )
-    blob_b_side = random_generator.normal(
-        loc=3.2, scale=0.25, size=(number_of_samples_per_blob, 1)
-    )
-
-    blob_a = np.hstack([blob_a_forward, blob_a_side])
-    blob_b = np.hstack([blob_b_forward, blob_b_side])
-
-    data_matrix = np.vstack([blob_a, blob_b])
-
-    return make_wide_dataframe(
-        data_matrix=data_matrix,
-        features=["Height"],
-        detectors=["forward", "side"],
-    )
-
-
 def test_kmeans_basic_clustering():
     """
     Test that KmeansClassifier returns a classified DataFrame with one label per event.
@@ -259,9 +212,31 @@ def test_dbscan_two_blobs_clustering():
     DBScanClassifier should find two main clusters on a simple two blob dataset.
     """
     number_of_samples_per_blob = 80
-    dataframe = make_two_blob_wide_dataframe(
-        number_of_samples_per_blob=number_of_samples_per_blob,
-        random_seed=123,
+    random_generator = np.random.default_rng(123)
+
+    blob_a_forward = random_generator.normal(
+        loc=0.0, scale=0.25, size=(number_of_samples_per_blob, 1)
+    )
+    blob_a_side = random_generator.normal(
+        loc=0.2, scale=0.25, size=(number_of_samples_per_blob, 1)
+    )
+
+    blob_b_forward = random_generator.normal(
+        loc=3.0, scale=0.25, size=(number_of_samples_per_blob, 1)
+    )
+    blob_b_side = random_generator.normal(
+        loc=3.2, scale=0.25, size=(number_of_samples_per_blob, 1)
+    )
+
+    blob_a = np.hstack([blob_a_forward, blob_a_side])
+    blob_b = np.hstack([blob_b_forward, blob_b_side])
+
+    data_matrix = np.vstack([blob_a, blob_b])
+
+    dataframe = make_wide_dataframe(
+        data_matrix=data_matrix,
+        features=["Height"],
+        detectors=["forward", "side"],
     )
 
     classifier = DBScanClassifier(epsilon=0.6, minimum_samples=5)

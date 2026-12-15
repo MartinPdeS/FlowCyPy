@@ -20,7 +20,15 @@ from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_l
 
 
 def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+    *,
+    diameter=100,
+    index=1.39,
+    density=1e7,
+    duration=5,
+    seed=42,
+    power=200,
+    background=0.1,
+    noise=True,
 ):
     """Simulate a raw waveform for identical spheres.
 
@@ -111,12 +119,6 @@ def trace(*, axis, x, values, label, marker="o"):
     axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 
 
-def recovery(*, result):
-    """Return percent of arrivals matched one-to-one within 0.5 µs in their window."""
-    truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-    return 100 * truth.summary()["Recall"]
-
-
 multipliers = np.arange(2.5, 8.1, 0.5)
 false_rates = []
 recalls = []
@@ -130,7 +132,8 @@ for seed in range(41, 44):
         empty = process(acquisition=control, threshold=level)
         measured = process(acquisition=sample, threshold=level)
         false_rates[-1].append((empty.number_of_triggers or 0) / 0.005)
-        recalls[-1].append(recovery(result=measured))
+        truth = measured.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+        recalls[-1].append(100 * truth.summary()["Recall"])
 
 # %%
 # Pick a threshold from a stated blank-rate budget and report the resulting recovery. A
