@@ -1,6 +1,6 @@
 """Regression cases for arrival matching, FCS storage and repeated acquisitions."""
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,6 +9,7 @@ from FlowCyPy.io import read_fcs, write_fcs
 from FlowCyPy.response import OpticalResponseTable
 from FlowCyPy.run_record import RunRecord, SignalRecord
 from FlowCyPy.samples import lipoproteins
+from FlowCyPy.sub_frames.triggered import TriggerDataFrame
 from FlowCyPy.sub_frames.peaks import PeakDataFrame
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
@@ -68,7 +69,7 @@ def test_global_assignment_and_population_errors():
     truth.plot_detection_efficiency()
     truth.plot_coincidence_matrix()
     truth.plot_timing_error()
-    plt.close("all")
+
 
 
 @pytest.mark.parametrize("windows", [{5: [0, 5], 2: [2, 3]}, {5: [2, 3], 2: [0, 5]}])
@@ -207,3 +208,117 @@ def test_window_assignment_against_exhaustive_search():
         record.event_collection.get_concatenated_dataframe = lambda: events
         expected = [next((i for i, (a, b) in windows.items() if a <= t <= b), -1) for t in arrivals]
         np.testing.assert_array_equal(record.annotate_detected_events()["TriggerID"].fillna(-1), expected)
+
+
+def test_single_arrival_labels_count_overlapping_windows():
+    """An arrival assigned to the first trigger still occupies the next window."""
+    record = make_record(arrivals=[1, 3], windows={0: [0, 1, 2], 1: [1, 2, 3]}, indices={0: [1], 1: [2]})
+    truth = record.match_ground_truth(detector="SSC", tolerance=0 * ureg.us)
+    assert truth.peaks["WindowArrivals"].tolist() == [1, 2]
+    labels = truth.population_labels()
+    assert labels.loc[(0, 0)] == "A"
+    assert pd.isna(labels.loc[(1, 0)])
+
+
+def test_detector_height_scatter_alignment_and_labels():
+    """Align missing ranks and shuffled labels, excluding padded peak slots."""
+    record = make_record(arrivals=[], windows={0: [0]}, indices={0: [0]})
+    record.peaks = PeakDataFrame._construct_from_dict(
+        {
+            1: {
+                "FSC": {"Height": [1, 2, 3], "Index": [0, 1, 2]},
+                "SSC": {"Height": [10, 20, -1], "Index": [0, 1, -1]},
+            },
+            2: {"FSC": {"Height": [4], "Index": [0]}},
+        }
+    )
+    labels = pd.Series(
+        ["B", "A"], index=pd.MultiIndex.from_tuples([(1, 1), (1, 0)], names=["SegmentID", "PeakID"])
+    )
+    figure = record.plot_peaks(x="FSC", y="SSC", labels=labels)
+    assert figure.layout.xaxis2.title.text == "FSC height (ADC counts)"
+    traces = list(figure.select_traces(selector={"type": "scatter"}))
+    assert [list(zip(trace.x, trace.y)) for trace in traces] == [[(1, 10)], [(2, 20)]]
+    assert (
+        sum(
+            sum(bar.y)
+            for bar in figure.select_traces(selector={"type": "bar"})
+            if bar.orientation == "v"
+        )
+        == 2
+    )
+    assert (
+        sum(
+            sum(bar.x)
+            for bar in figure.select_traces(selector={"type": "bar"})
+            if bar.orientation == "h"
+        )
+        == 2
+    )
+    figure = record.plot_peaks(x="FSC", y="SSC", labels=labels.iloc[:1], show_marginals=False)
+    assert [trace.name for trace in figure.data] == ["B (1)", "Unassigned (1)"]
+
+    with pytest.raises(ValueError, match="unique"):
+        record.plot_peaks(x="FSC", y="SSC", labels=pd.concat([labels, labels]))
+
+
+def test_peak_scatter_clips_by_key_and_reuses_axes():
+    """Different tails must remove whole pairs rather than shift their ranks."""
+    record = make_record(arrivals=[], windows={0: [0]}, indices={0: [0]})
+    record.peaks = PeakDataFrame._construct_from_dict(
+        {
+            0: {"FSC": {"Height": [1, 2, 99]}, "SSC": {"Height": [99, 20, 30]}},
+        }
+    )
+    figure, (left, right) = panels()
+    assert record.plot_peaks(x="FSC", y="SSC", panel=right, clip_data=50) is figure
+    assert len(figure.data) == 1
+    assert figure.data[0].xaxis == "x2"
+    assert list(zip(figure.data[0].x, figure.data[0].y)) == [(2, 20)]
+
+
+def test_truth_plot_keeps_unassigned_points_and_event_units():
+    """Numeric event colors and labels use the same unambiguous matches."""
+    record = make_record(arrivals=[1, 3], windows={0: [0, 1, 2], 1: [1, 2, 3]}, indices={0: [1], 1: [2]})
+    truth = record.match_ground_truth(detector="SSC", tolerance=0 * ureg.us)
+    truth.events["Diameter"] = [90, 110]
+    truth.events.attrs["units"] = {"Diameter": ureg.nm}
+    figure = truth.plot_peaks(x="SSC", y=("SSC", "Width"), color="Diameter", marginals=False)
+    matched, unassigned = figure.data
+    assert list(matched.marker.color) == [90]
+    assert figure.layout.coloraxis.colorbar.title.text == "Diameter [nm]"
+    assert list(unassigned.customdata[0]) == [1, 0]
+    assert unassigned.name == "Unassigned (1)"
+    assert len(truth.plot_coincidence_matrix().data) == 1
+    assert len(truth.plot_detection_efficiency().data) == 2
+    assert len(truth.plot_timing_error().data) == 1
+    assert (
+        truth.plot_confusion_matrix(predictions=truth.population_labels().fillna("Unknown")).data[0].type
+        == "heatmap"
+    )
+
+
+def test_log_marginals_keep_extremes_and_nonpositive_filtering():
+    """The marginal totals include both endpoints and only positive pairs."""
+    record = make_record(arrivals=[], windows={0: [0]}, indices={0: [0]})
+    record.peaks = PeakDataFrame._construct_from_dict(
+        {0: {"FSC": {"Height": [-1, 0.3, 83.1]}, "SSC": {"Height": [5, 0.7, 99.9]}}}
+    )
+    figure = record.plot_peaks(x="FSC", y="SSC", scale="log")
+    top, side, points = figure.data
+    assert sum(top.y) == sum(side.x) == len(points.x) == 2
+    assert list(points.customdata[:, 1]) == [1, 2]
+
+
+def test_digital_timeline_preserves_gaps_and_original_units():
+    """Separate windows with NaN breaks and retain the original time metadata."""
+    record = make_record(arrivals=[], windows={0: [0, 1], 1: [8, 9]}, indices={0: [1], 1: [1]})
+    digital = TriggerDataFrame(record.signal.digital)
+    digital.attrs["units"] = {"Time": ureg.us}
+    digital["SSC"] = [1, 2, 3, 4]
+    record.signal.digital = digital
+    record.opto_electronics = SimpleNamespace(detectors=[SimpleNamespace(name="SSC")])
+    figure = record.plot_digital(show_arrivals=False)
+    np.testing.assert_allclose(figure.data[0].x, [0, 1, np.nan, 8, 9])
+    np.testing.assert_allclose(figure.data[0].y, [1, 2, np.nan, 3, 4])
+    assert digital.attrs["units"]["Time"] == ureg.us

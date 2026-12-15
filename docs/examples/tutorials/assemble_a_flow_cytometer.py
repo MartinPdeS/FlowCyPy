@@ -7,7 +7,7 @@ individually. Compare both analog channels and inspect the peak heights
 retained by the side-scatter trigger.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 from FlowCyPy.units import ureg
 from FlowCyPy.fluidics import (
     Fluidics,
@@ -194,16 +194,10 @@ run_record = cytometer.run(run_time=1 * ureg.millisecond, random_state=42)
 
 analog = run_record.signal.analog
 time = analog["Time"].m_as("us")
-peaks = run_record.peaks.get_flattened_dataframe()
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 4), layout="constrained")
-for channel, color in zip(("forward", "side"), ("#007d79", "#c55520")):
-    left.plot(time[time < 100], analog[channel].m_as("uV")[time < 100], label=channel, color=color)
-left.set(title="First 100 µs", xlabel="Time (µs)", ylabel="Analog voltage (µV)")
-left.legend(frameon=False)
-right.scatter(peaks["forward-H"], peaks["side-H"], s=15, alpha=0.6, color="#007d79")
-right.set(
-    title=f"{len(peaks)} recorded peak pairs",
-    xlabel="Forward height (counts)",
-    ylabel="Side height (counts)",
-)
-plt.show()
+figure, (left, right) = panels(rows=1, columns=2)
+window = time < 100
+left.series(time[window], analog["forward"].m_as("uV")[window], name="forward")
+left.series(time[window], analog["side"].m_as("uV")[window], name="side")
+left.axes(title="First 100 µs", xlabel="Time (µs)", ylabel="Analog voltage (µV)")
+run_record.plot_peaks(x="forward", y="side", panel=right, title="Detected peak pairs")
+figure.show()

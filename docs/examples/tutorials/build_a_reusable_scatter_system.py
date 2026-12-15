@@ -9,7 +9,7 @@ The forward cone has a central obscuration. The colored sectors sketch the colle
 apertures in air. Each median uses 40 beads.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
@@ -40,28 +40,26 @@ blocks = instrument.acquire(run_time=2 * ureg.ms, random_state=42).event_collect
 # %%
 # Explain which optical settings the detector names alone leave unspecified.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.annotate(
-    "", xy=(0.05, 0), xytext=(-1, 0), arrowprops={"arrowstyle": "->", "color": colors[2], "lw": 3}
-)
-left.scatter(0, 0, s=80, c=colors[1])
+left.note(x=0.05, y=0, text="Laser", showarrow=True, ay=0, ax=-85, arrowcolor=colors[2])
+left.series(0, 0, mode="markers", color=colors[1], size=12.1)
 for name, angle, color in [("FSC", 0, colors[0]), ("SSC", 90, colors[1])]:
     limits = [(-17, -6), (6, 17)] if name == "FSC" else [(49, 131)]
     for start, stop in limits:
         theta = np.deg2rad(np.linspace(start, stop, 60))
-        left.fill(np.r_[0, np.cos(theta)], np.r_[0, np.sin(theta)], color=color, alpha=0.35)
-    left.text(1.1 if angle == 0 else 0, 1.1 if angle else 0, name, ha="center")
-    right.plot(sizes, [np.median(block[name].m_as("pW")) for block in blocks], "o-", label=name)
-left.set(title="Collection geometry · schematic", aspect="equal", xlim=(-1.2, 1.35), ylim=(-0.55, 1.35))
-left.axis("off")
-right.set(title="Median power per bead", xlabel="Diameter (nm)", ylabel="Power (pW)", yscale="log")
-right.legend(frameon=False)
+        left.series(
+            np.r_[0, np.cos(theta)], np.r_[0, np.sin(theta)], color=color, opacity=0.35, fill="toself"
+        )
+    left.note(x=1.1 if angle == 0 else 0, y=1.1 if angle else 0, text=name)
+    right.series(
+        sizes,
+        [np.median(block[name].m_as("pW")) for block in blocks],
+        mode="lines+markers",
+        name=name,
+        symbol="circle",
+    )
+left.axes(title="Collection geometry · schematic", aspect="equal", xlim=(-1.2, 1.35), ylim=(-0.55, 1.35))
+right.axes(title="Median power per bead", xlabel="Diameter (nm)", ylabel="Power (pW)", yscale="log")
 
-plt.show()
+figure.show()

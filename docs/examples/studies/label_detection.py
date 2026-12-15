@@ -10,7 +10,7 @@ Arrival-centered windows estimate optical separation for known particles. This
 excludes losses at the scatter trigger.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -79,25 +79,26 @@ gate = np.percentile(samples[0], 99)
 # %%
 # A finite control sample limits how precisely we know the tail of the blank distribution.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for i in [0, 2, 4, 5]:
-    left.ecdf(samples[i], label=f"{loadings[i]} labels")
-left.axvline(gate, color="0.35", ls="--")
-left.set(title="Control and stained beads", xlabel="Green maximum (nV)", ylabel="Cumulative fraction")
-left.legend(frameon=False, fontsize=9)
-right.semilogx(loadings[1:], [100 * np.mean(x > gate) for x in samples[1:]], "o-")
-right.set(
+    left.series(
+        np.sort(samples[i]),
+        np.arange(1, len(samples[i]) + 1) / len(samples[i]),
+        name=f"{loadings[i]} labels",
+        shape="hv",
+    )
+left.reference(axis="x", start=gate, color="#596273", dash="dash")
+left.axes(title="Control and stained beads", xlabel="Green maximum (nV)", ylabel="Cumulative fraction")
+right.axes(xscale="log")
+right.series(
+    loadings[1:], [100 * np.mean(x > gate) for x in samples[1:]], mode="lines+markers", symbol="circle"
+)
+right.axes(
     title="Above the control’s 99th percentile",
     xlabel="Mean labels per bead",
     ylabel="Isolated beads above gate (%)",
     ylim=(-3, 103),
 )
 
-plt.show()
+figure.show()

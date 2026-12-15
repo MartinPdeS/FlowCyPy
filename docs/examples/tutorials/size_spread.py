@@ -9,7 +9,7 @@ Compare individual optical responses before any trigger selection. Particle posi
 varies even at a fixed diameter.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -34,13 +34,7 @@ for size in [fixed, spread]:
 # %%
 # Check whether a broad signal is possible even for identical particles.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for axis, values, title, unit in zip(
     (left, right),
@@ -50,10 +44,7 @@ for axis, values, title, unit in zip(
     strict=True,
 ):
     for series, label in zip(values, ("Fixed", "6 nm spread"), strict=True):
-        axis.step(
-            np.sort(series), np.arange(1, len(series) + 1) / len(series), where="post", label=label
-        )
-    axis.set(title=title, xlabel=unit, ylabel="Cumulative fraction")
-left.legend(frameon=False)
+        axis.series(np.sort(series), np.arange(1, len(series) + 1) / len(series), name=label, shape="hv")
+    axis.axes(title=title, xlabel=unit, ylabel="Cumulative fraction")
 
-plt.show()
+figure.show()

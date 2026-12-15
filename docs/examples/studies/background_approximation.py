@@ -11,7 +11,7 @@ sample variation within one 2 ms acquisition, not uncertainty. Timings depend on
 machine.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -26,13 +26,7 @@ levels = [1e8, 5e8, 1e9, 2e9]
 # Compare both the center and tails. A similar median does not establish agreement in rare
 # excursions or target recovery.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for name, marker in [("Explicit", "o"), ("Gamma", "s")]:
     quantiles = []
@@ -55,13 +49,24 @@ for name, marker in [("Explicit", "o"), ("Gamma", "s")]:
         elapsed.append(perf_counter() - start)
         quantiles.append(np.percentile(run.signal.analog["forward"].m_as("nV"), [10, 50, 90]))
     lower, center, upper = np.array(quantiles).T
-    left.plot(levels, center, marker=marker, label=name)
-    left.fill_between(levels, lower, upper, alpha=0.14)
-    right.plot(levels, elapsed, marker=marker, label=name)
-left.set(title="Median and central 80% of samples", ylabel="Background voltage (nV)")
-left.legend(frameon=False)
-right.set(title="Single-run wall time", ylabel="Acquisition time (s)")
+    left.series(
+        levels,
+        center,
+        mode="lines+markers",
+        name=name,
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+    )
+    left.band(levels, lower, upper, opacity=0.14)
+    right.series(
+        levels,
+        elapsed,
+        mode="lines+markers",
+        name=name,
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+    )
+left.axes(title="Median and central 80% of samples", ylabel="Background voltage (nV)")
+right.axes(title="Single-run wall time", ylabel="Acquisition time (s)")
 for panel in (left, right):
-    panel.set(xscale="log", xlabel="VLDL concentration (particles/mL)")
+    panel.axes(xscale="log", xlabel="VLDL concentration (particles/mL)")
 
-plt.show()
+figure.show()

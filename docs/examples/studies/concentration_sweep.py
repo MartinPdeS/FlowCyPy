@@ -11,7 +11,7 @@ occupied window once. A window may contain multiple particles even if only one p
 is recorded.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 import pandas as pd
 from FlowCyPy.units import ureg
@@ -101,10 +101,15 @@ print(f"Threshold {threshold:.3f} nV")
 def trace(*, axis, x, values, label, marker="o"):
     """Draw the mean and full range of replicate rows at each x value."""
     values = np.asarray(values)
-    (line,) = axis.plot(x, values.mean(axis=0), marker=marker, label=label, lw=2)
-    axis.fill_between(
-        x, values.min(axis=0), values.max(axis=0), color=line.get_color(), lw=0, alpha=0.16
+    line = axis.series(
+        x,
+        values.mean(axis=0),
+        mode="lines+markers",
+        name=label,
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+        width=2,
     )
+    axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 
 
 # %%
@@ -133,20 +138,15 @@ print(results.groupby("density").mean())
 # Choose the range where a count can be scaled back to the original sample. State the
 # allowed bias.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.loglog(
+left.axes(xscale="log", yscale="log")
+left.series(
     densities,
     results.groupby("density").input.mean(),
-    "--",
+    name="One window per arrival",
     color=colors[4],
-    label="One window per arrival",
+    dash="dash",
 )
 trace(
     axis=left,
@@ -154,8 +154,7 @@ trace(
     values=results.pivot(index="seed", columns="density", values="rate"),
     label="Recorded triggers",
 )
-left.set(title="Where counts depart from linearity", ylabel="Rate (thousands/s)")
-left.legend(frameon=False)
+left.axes(title="Where counts depart from linearity", ylabel="Rate (thousands/s)")
 trace(
     axis=right,
     x=densities,
@@ -163,12 +162,12 @@ trace(
     marker="s",
     label="Multiple arrivals",
 )
-right.set(
+right.axes(
     title="Coincidence among occupied windows", ylabel="Windows with ≥2 arrivals (%)", ylim=(-3, 104)
 )
 for panel in (left, right):
-    panel.set_xscale("log")
-    panel.set_xticks(densities, densities)
-    panel.set_xlabel("Concentration (million particles/mL)")
+    panel.axes(xscale="log")
+    panel.axes(xticks=densities, xticklabels=densities)
+    panel.axes(xlabel="Concentration (million particles/mL)")
 
-plt.show()
+figure.show()

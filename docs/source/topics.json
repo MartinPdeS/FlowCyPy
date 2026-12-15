@@ -1,0 +1,354 @@
+{
+  "Samples & populations": {
+    "sample_volume": [
+      "Beginner",
+      "Convert a sample flow rate and acquisition time into a volume."
+    ],
+    "stock_counts": [
+      "Beginner",
+      "Compare the expected particle count with the generated sample."
+    ],
+    "size_spread": [
+      "Beginner",
+      "See how diameter variability broadens the collected power distribution."
+    ],
+    "index_contrast": [
+      "Beginner",
+      "Change the refractive index contrast between a particle and its medium."
+    ],
+    "mixture_proportions": [
+      "Beginner",
+      "Follow a 3:1 bead mixture from stock concentrations to matched peaks."
+    ],
+    "serial_dilution": [
+      "Beginner",
+      "Predict how many particles of each size remain after dilution."
+    ],
+    "truncate_a_population": [
+      "Intermediate",
+      "Restrict a population to a specified diameter range."
+    ],
+    "coated_particles": [
+      "Intermediate",
+      "Compare the scattering of coated and homogeneous spheres."
+    ]
+  },
+  "Fluidics": {
+    "focused_flow": [
+      "Beginner",
+      "Trace particles across the focused stream and compare their transit times."
+    ],
+    "map_particle_velocities_in_the_flow_cell": [
+      "Intermediate",
+      "Map the velocity profile across the sample and sheath regions."
+    ],
+    "flow_throughput": [
+      "Intermediate",
+      "Compare event throughput with peak variability as sample flow increases."
+    ]
+  },
+  "Optical systems": {
+    "beam_position": [
+      "Beginner",
+      "See how beam position and particle velocity shape the pulse."
+    ],
+    "build_a_reusable_scatter_system": [
+      "Beginner",
+      "Set the collection angles for forward and side scatter."
+    ],
+    "assemble_a_flow_cytometer": [
+      "Intermediate",
+      "Connect the flow cell, illumination, detectors and electronics."
+    ],
+    "excite_one_bead_with_two_lasers": [
+      "Intermediate",
+      "Separate the contributions of two excitation wavelengths."
+    ],
+    "illumination_range": [
+      "Intermediate",
+      "Find where an increase in laser power starts clipping bright peaks."
+    ],
+    "collection_geometry": [
+      "Advanced",
+      "Compare angular acceptance using target and control populations."
+    ],
+    "wavelength_comparison": [
+      "Advanced",
+      "Evaluate how excitation wavelength changes the detected signal."
+    ]
+  },
+  "Fluorescence": {
+    "detect_labeled_beads": [
+      "Beginner",
+      "Identify the fluorescent beads in a mixed sample."
+    ],
+    "import_emission_spectrum": [
+      "Intermediate",
+      "Load a dye spectrum and integrate the emission inside a passband."
+    ],
+    "define_custom_dye_spectra": [
+      "Intermediate",
+      "Predict spillover between green and orange channels."
+    ],
+    "label_density": [
+      "Intermediate",
+      "Compare label counts that scale with surface area or particle volume."
+    ],
+    "label_variability": [
+      "Intermediate",
+      "Use repeated simulations to separate label variability from shot noise."
+    ],
+    "filter_selection": [
+      "Intermediate",
+      "Compare filter center wavelengths and bandwidths."
+    ],
+    "label_detection": [
+      "Advanced",
+      "Compare dim labeled populations with the tail of a negative control."
+    ],
+    "measure_fluorescence_gate_loss": [
+      "Advanced",
+      "Estimate how much delayed emission falls outside the acquisition gate."
+    ]
+  },
+  "Electronics & noise": {
+    "baseline_drift": [
+      "Intermediate",
+      "Measure the residual drift after baseline correction."
+    ],
+    "filter_bandwidth": [
+      "Intermediate",
+      "Balance noise suppression against pulse delay."
+    ],
+    "compare_analog_filters": [
+      "Intermediate",
+      "Compare two analog processing choices on the same waveform."
+    ],
+    "choose_digitizer_voltage_range": [
+      "Intermediate",
+      "Check digitization and clipping at two voltage ranges."
+    ],
+    "compare_laser_intensity_noise": [
+      "Advanced",
+      "Compare noise shared across detectors with noise from independent lasers."
+    ],
+    "background_approximation": [
+      "Advanced",
+      "Compare explicit and approximate background fluctuations."
+    ]
+  },
+  "Triggering & peak detection": {
+    "trigger_from_blank": [
+      "Beginner",
+      "Estimate a trigger level from a blank and test it on fresh data."
+    ],
+    "peak_features": [
+      "Beginner",
+      "Inspect the sample interval used for height, area and width."
+    ],
+    "replay_thresholds": [
+      "Intermediate",
+      "Process a single acquisition at several trigger levels."
+    ],
+    "measure_blank_trigger_rate": [
+      "Intermediate",
+      "Count false triggers per second across independent blanks."
+    ],
+    "compare_peak_locators": [
+      "Intermediate",
+      "Compare global and local peaks in the same recorded windows."
+    ],
+    "threshold_sensitivity": [
+      "Intermediate",
+      "Measure the tradeoff between background triggers and bead recovery."
+    ],
+    "trigger_window_bias": [
+      "Advanced",
+      "Check whether the recording window includes the maximum of a bright pulse."
+    ]
+  },
+  "Data analysis": {
+    "first_acquisition": [
+      "Beginner",
+      "Plot forward and side heights for two bead sizes, then reveal their identities."
+    ],
+    "read_a_run": [
+      "Beginner",
+      "Connect a simulated arrival to its recorded samples and peak row."
+    ],
+    "peak_height_distribution": [
+      "Beginner",
+      "Compare the central 80% of peak heights with the paired detector readings."
+    ],
+    "paired_detectors": [
+      "Beginner",
+      "Compare optical power at arrival with the detected peak heights."
+    ],
+    "first_gate": [
+      "Beginner",
+      "Draw a gate from a control and measure purity and recovery in a mixture."
+    ],
+    "inspect_fcs": [
+      "Beginner",
+      "Write four measured peak features to FCS, read them back and inspect their distributions."
+    ],
+    "repeat_acquisitions": [
+      "Beginner",
+      "Check reproducibility with fixed seeds and variability across independent runs."
+    ],
+    "cluster_particles_by_scatter": [
+      "Intermediate",
+      "Train a clustering model and check its predictions on a new acquisition."
+    ]
+  },
+  "Ground truth": {
+    "match_arrivals_and_export_peaks": [
+      "Intermediate",
+      "Match arrivals to peaks, inspect timing errors and export the detector table to FCS."
+    ],
+    "timing_tolerance": [
+      "Intermediate",
+      "Measure how the matching tolerance changes the number of assigned peaks."
+    ],
+    "peak_rank_pairing": [
+      "Intermediate",
+      "Check whether equal peak ranks correspond to the same arrival."
+    ],
+    "concentration_sweep": [
+      "Intermediate",
+      "Trace lost counts to windows containing several particles."
+    ],
+    "size_selection": [
+      "Intermediate",
+      "Compare the size distribution before and after triggering."
+    ],
+    "false_dual_positives": [
+      "Advanced",
+      "Estimate how often coincident particles appear positive in both channels."
+    ]
+  },
+  "Instruments & calibration": {
+    "acquire_scatter_on_facs_canto": [
+      "Beginner",
+      "Simulate bead scatter with a FACSCanto preset."
+    ],
+    "select_a_laser_on_sony_id7000": [
+      "Beginner",
+      "Select an excitation laser on the Sony ID7000."
+    ],
+    "transfer_a_sample": [
+      "Intermediate",
+      "Compare the same four bead sizes on two instruments."
+    ],
+    "compare_scatter_systems": [
+      "Intermediate",
+      "Separate optical collection from the effects of amplification."
+    ],
+    "bead_equivalent_size": [
+      "Intermediate",
+      "Relate signal intensity to an equivalent calibration bead diameter."
+    ],
+    "compare_scatter_with_cytek_bead_data": [
+      "Advanced",
+      "Compare a 488 nm simulation with measured Cytek bead peaks."
+    ],
+    "reproduce_rosetta_mix_markers": [
+      "Advanced",
+      "Compare two fluorescent marker populations with measured Rosetta Mix data."
+    ],
+    "fcs_comparison": [
+      "Advanced",
+      "Apply a common gate to simulated and measured FCS data."
+    ]
+  },
+  "Applications": {
+    "simulate_ev_lipoprotein_mixture": [
+      "Beginner",
+      "Inspect detector signals and peak pairs from an extracellular vesicle and VLDL mixture."
+    ],
+    "platelets_and_debris": [
+      "Intermediate",
+      "Explore scatter signals from platelets and smaller debris."
+    ],
+    "limit_of_detection": [
+      "Intermediate",
+      "Compare recovery across diameters for two refractive indices."
+    ],
+    "rare_events": [
+      "Intermediate",
+      "Estimate the acquisition volume needed to observe rare particles."
+    ],
+    "vesicle_gate": [
+      "Advanced",
+      "Test an extracellular vesicle gate against lipoprotein contamination."
+    ],
+    "compare_size_exclusion_cutoffs": [
+      "Advanced",
+      "Compare vesicle yield and purity across size exclusion cutoffs."
+    ],
+    "brightness_or_concentration": [
+      "Advanced",
+      "Distinguish a concentration change from a change in particle brightness."
+    ],
+    "membrane_response": [
+      "Advanced",
+      "Quantify the effect of replacing a membrane with a homogeneous sphere."
+    ]
+  },
+  "Performance": {
+    "independent_batches": [
+      "Intermediate",
+      "Pool short independent runs and account for the exposure of each batch."
+    ],
+    "save_parameter_sweep": [
+      "Intermediate",
+      "Save acquisition settings and results so a sweep can be analyzed again."
+    ],
+    "reuse_response_table": [
+      "Advanced",
+      "Measure when a reusable optical response table saves computation time."
+    ]
+  },
+  "Validation": {
+    "unit_invariance": [
+      "Beginner",
+      "Check identical physical inputs expressed in different units."
+    ],
+    "conditional_distribution": [
+      "Intermediate",
+      "Compare a truncated diameter distribution with its conditional CDF."
+    ],
+    "homogeneous_limit": [
+      "Intermediate",
+      "Check the core–shell model when both layers have the same index."
+    ],
+    "linear_power": [
+      "Intermediate",
+      "Test proportionality between detector response and illumination power."
+    ],
+    "background_variance": [
+      "Intermediate",
+      "Compare shot noise variance with the expected linear trend."
+    ],
+    "adc_convergence": [
+      "Intermediate",
+      "Check peak timing and integrated area across sampling rates and bit depths."
+    ],
+    "interpolation_error": [
+      "Advanced",
+      "Check interpolation errors against independent optical calculations."
+    ],
+    "assignment_oracle": [
+      "Advanced",
+      "Compare the matching algorithm with an exhaustive assignment."
+    ],
+    "j_estimator": [
+      "Advanced",
+      "Test the relationship between relative variability and peak height."
+    ],
+    "k_estimator": [
+      "Advanced",
+      "Examine the dependence of peak spread on signal level."
+    ]
+  }
+}

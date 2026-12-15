@@ -1,12 +1,10 @@
 from typing import Any
-import matplotlib.pyplot as plt
-import numpy
+import plotly.graph_objects as go
 import numpy as np
 import pandas as pd
 import pint_pandas
-import seaborn as sns
 from TypedUnit import Quantity
-from ._plotting import figure_options
+from FlowCyPy.plotting import distribution
 from .peak_metrics import PeakMetricsMixin
 
 
@@ -119,7 +117,7 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
 
                 metric_lengths = {}
                 for metric_name, metric_values in metric_dictionary.items():
-                    if not isinstance(metric_values, (list, tuple, numpy.ndarray)):
+                    if not isinstance(metric_values, (list, tuple, np.ndarray)):
                         raise TypeError(
                             f"Metric {metric_name!r} for segment {segment_id!r}, "
                             f"channel {channel_name!r} must be array-like."
@@ -186,31 +184,33 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
 
         return cls(dataframe)
 
-    def plot(self, **kwargs) -> Any:
-        """
-        Dispatch peak plotting to the appropriate dimensionality.
+    def plot(self, *, x, y=None, z=None, **options) -> go.Figure:
+        """Plot an aligned projection of peak measurements.
 
         Parameters
         ----------
-        **kwargs
-            Plot arguments forwarded to :meth:`plot_hist`, :meth:`plot_2d`, or
-            :meth:`plot_3d`. The presence of ``y`` selects 2D plotting and the
-            presence of ``z`` selects 3D plotting.
+        x, y, z : str or tuple of str
+            Detector names select height in ADC counts. Pass a detector and
+            feature pair to select an alternative metric.
+        **options
+            Additional options for the selected projection.
 
         Returns
         -------
-        Any
-            Figure, or figure and axes pair, returned by the selected plotting
-            method.
+        plotly.graph_objects.Figure
+            A histogram, joint plot or 3D scatter.
         """
-        if "z" in kwargs:
-            return self.plot_3d(**kwargs)
-
-        if "y" in kwargs:
-            figure, _ = self.plot_2d(**kwargs)
-            return figure
-
-        return self.plot_hist(**kwargs)
+        if x is None or (z is not None and y is None):
+            raise ValueError("Specify coordinates starting with x and without gaps.")
+        coordinates = []
+        for axis, key in zip("xyz", (x, y, z)):
+            if key is None:
+                break
+            if isinstance(key, str):
+                options.setdefault(axis + "label", f"{key} height (ADC counts)")
+                key = (key, "Height")
+            coordinates.append(key)
+        return self._projection(coordinates=coordinates, **options)
 
     def _get_axis_label(
         self,
@@ -226,561 +226,57 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
 
         return f"{base_label} [{unit:~P}]"
 
-    def _hide_marginal_axis_ticks(self, ax: plt.Axes) -> None:
-        """Hide ticks and tick labels for a marginal histogram axis."""
-        ax.tick_params(
-            axis="both",
-            which="both",
-            bottom=False,
-            top=False,
-            left=False,
-            right=False,
-            labelbottom=False,
-            labeltop=False,
-            labelleft=False,
-            labelright=False,
-            length=0,
-        )
+    def _projection(self, *, coordinates, clip_data=None, labels=None, **options):
+        """Align valid detector ranks by window before rendering the projection."""
+        if labels is not None and (
+            not isinstance(labels, pd.Series) or list(labels.index.names) != ["SegmentID", "PeakID"]
+        ):
+            raise ValueError("Pass a Series indexed by SegmentID and PeakID.")
+        columns = {}
+        for axis, key in zip("xyz", coordinates):
+            detector, feature = key
+            peaks = self.xs(detector, level="Detector")
+            if "Index" in peaks:
+                peaks = peaks.loc[peaks["Index"] >= 0]
+            if peaks.empty:
+                raise ValueError(f"No valid peaks for {detector}.")
+            values = self.clip_data(signal=peaks[feature], clip_value=clip_data)
+            unit = None
+            if hasattr(values, "pint") and len(values):
+                unit = values.max().to_compact().units
+                values = values.pint.to(unit).pint.magnitude
+            columns[axis] = values
+            options.setdefault(axis + "label", self._get_axis_label(key, unit))
+        data = pd.concat(columns, join="inner", axis=1).sort_index()
+        return distribution(data=data, axes=list(columns), labels=labels, **options)
 
-        for tick_label in (*ax.get_xticklabels(), *ax.get_yticklabels()):
-            tick_label.set_visible(False)
+    def plot_hist(self, x: tuple[str, str], **options) -> go.Figure:
+        """Return a Plotly histogram of one (detector, feature) pair."""
+        return self._projection(coordinates=[x], **options)
 
-        for tick_line in (*ax.get_xticklines(), *ax.get_yticklines()):
-            tick_line.set_visible(False)
-
-    def _get_marginal_bins(
-        self,
-        values: np.ndarray,
-        scale: str,
-        bin_count: int = 40,
-    ) -> np.ndarray | int:
-        """Return histogram bins appropriate for linear or log axes."""
-        if scale != "log":
-            return bin_count
-
-        positive_values = values[values > 0]
-
-        if positive_values.size == 0:
-            raise ValueError("No positive data points remain for a log-scaled axis.")
-
-        minimum_value = positive_values.min()
-        maximum_value = positive_values.max()
-
-        if np.isclose(minimum_value, maximum_value):
-            return np.geomspace(minimum_value / 1.1, maximum_value * 1.1, 3)
-
-        return np.geomspace(minimum_value, maximum_value, bin_count)
-
-    def _get_plot_series(
-        self,
-        axis_key: tuple[str, str],
-        clip_value: str | Quantity = None,
-    ) -> tuple[pd.Series, Any]:
-        """Return one plotted feature series and its compact display unit."""
-        series = self.loc[axis_key].sort_index()
-        series = self.clip_data(signal=series, clip_value=clip_value)
-
-        if not hasattr(series, "pint"):
-            return series, None
-
-        if len(series) == 0:
-            return series, None
-
-        unit = series.max().to_compact().units
-        series = series.pint.to(unit)
-
-        return series, unit
-
-    @figure_options
-    def plot_hist(
-        self,
-        x: tuple[str, str],
-        kde: bool = False,
-        bins: int | None = 50,
-        color: str | dict | None = None,
-        xscale: str = "linear",
-        yscale: str = "linear",
-        figure_size: tuple[float, float] = (6, 6),
-        save_as: str | None = None,
-        title: str | None = None,
-        xlabel: str | None = None,
-        ylabel: str | None = None,
-        xlim: tuple[float, float] | None = None,
-        ylim: tuple[float, float] | None = None,
-        binrange: tuple | None = None,
-        clip_data: str | Any | None = None,
-    ) -> plt.Figure:
-        """
-        Plot a histogram distribution for one detector-feature pair.
+    def plot_2d(self, x: tuple[str, str], y: tuple[str, str], **options) -> go.Figure:
+        """Plot paired detector features with optional marginal histograms.
 
         Parameters
         ----------
-        x : tuple[str, str]
-            The column name to plot (eg. ('forward', 'Height')).
-        kde : bool, optional
-            Whether to overlay a KDE curve (default: False).
-        bins : int | sequence, default=50
-            Histogram bin count or explicit bin edges.
-        color : Optional[Union[str, dict]], optional
-            Color specification for the plot (default: None).
-        xscale, yscale : {"linear", "log"}, default="linear"
-            Axis scales used for the histogram.
-        figure_size : tuple[float, float], default=(6, 6)
-            Figure size in inches.
-        save_as : str | None, optional
-            Optional output path used to save the figure.
-        title, xlabel, ylabel : str | None, optional
-            Optional explicit labels overriding the defaults.
-        xlim, ylim : tuple[float, float] | None, optional
-            Optional axis limits.
-        binrange : tuple | None, optional
-            Explicit histogram range passed to seaborn.
-        clip_data : Optional[Union[str, Any]], optional
-            If provided, removes data above a threshold. If a string ending with '%' (e.g., "20%") is given,
-            values above the corresponding quantile (e.g. the top 20% of values) are excluded.
-            If a pint.Quantity is given, values above that absolute value are removed.
+        x, y : tuple of str
+            Detector and peak metric. Peaks must share SegmentID and PeakID.
+        **options
+            Plotly distribution options, including labels indexed by both IDs,
+            marginal_nbins, xscale, yscale, clip_data and panel.
 
         Returns
         -------
-        plt.Figure
-            The histogram figure.
+        plotly.graph_objects.Figure
+            The plotted pairs and optional marginal histograms.
         """
-        figure, ax = plt.subplots(1, 1, figsize=figure_size)
-
-        if xscale not in {"linear", "log"}:
-            raise ValueError(
-                f"Unsupported xscale: {xscale!r}. Expected 'linear' or 'log'."
-            )
-
-        if yscale not in {"linear", "log"}:
-            raise ValueError(
-                f"Unsupported yscale: {yscale!r}. Expected 'linear' or 'log'."
-            )
-
-        series, unit = self._get_plot_series(x, clip_value=clip_data)
-        values = np.asarray(series, dtype=float)
-
-        valid_mask = np.isfinite(values)
-
-        if xscale == "log":
-            valid_mask &= values > 0
-
-        values = values[valid_mask]
-
-        if values.size == 0:
-            raise ValueError("No valid data points remain after scale filtering.")
-
-        hist_bins = bins
-
-        if isinstance(bins, int):
-            hist_bins = self._get_marginal_bins(values, xscale, bin_count=bins)
-
-        sns.histplot(
-            x=values,
-            ax=ax,
-            kde=kde,
-            bins=hist_bins,
-            color=color,
-            binrange=binrange,
-            edgecolor="black",
-            linewidth=1.0,
-        )
-
-        detector_name, feature_name = x
-        ax.set_xlabel(xlabel or self._get_axis_label(x, unit=unit))
-        ax.set_ylabel(ylabel or "Counts")
-        ax.set_title(title or f"Distribution of {detector_name} | {feature_name}")
-        ax.set_xscale(xscale)
-        ax.set_yscale(yscale)
-
-        if xlim is not None:
-            ax.set_xlim(xlim)
-
-        if ylim is not None:
-            ax.set_ylim(ylim)
-
-        if save_as is not None:
-            figure.savefig(save_as)
-
-        return figure
-
-    def plot_2d(
-        self,
-        x: tuple[str, str],
-        y: tuple[str, str],
-        alpha: float = 0.8,
-        xscale: str = "linear",
-        yscale: str = "linear",
-        marginal_nbins: int = 40,
-        figure_size: tuple[float, float] = (6, 6),
-        save_as: str | None = None,
-        title: str | None = None,
-        xlabel: str | None = None,
-        ylabel: str | None = None,
-        xlim: tuple[float, float] | None = None,
-        ylim: tuple[float, float] | None = None,
-        plot_type: str = "scatter",
-        bandwidth_adjust: float = 0.8,
-        color_scale: str = "linear",
-        figure: plt.Figure | None = None,
-        ax: plt.Axes | None = None,
-        figsize: tuple[float, float] | None = None,
-        show_marginals: bool = True,
-        show_colorbar: bool = True,
-        show_scatter: bool = False,
-        fill: bool = False,
-        scatter_alpha: float | None = None,
-        scatter_size: float = 20,
-        kde_alpha: float = 0.7,
-        hexbin_grid_size: int = 30,
-        hexbin_min_count: int = 1,
-        hexbin_reduce_function=None,
-        cmap: str = "Blues",
-        clip_data: str | Any | None = None,
-    ) -> tuple[plt.Figure, plt.Axes]:
-        """
-        Plot the joint distribution of one feature against another for two channels.
-
-        Parameters
-        ----------
-        x : tuple[str, str]
-            Tuple ``(channel_name, feature_name)`` used for the x axis.
-        y : tuple[str, str]
-            Tuple ``(channel_name, feature_name)`` used for the y axis.
-        plot_type : str, optional
-            Type of 2D rendering. Supported values are ``"scatter"``, ``"kde"``,
-            and ``"hexbin"``.
-        bandwidth_adjust : float, optional
-            Bandwidth scaling factor passed to the KDE estimator.
-        xscale : str, optional
-            Scale used for the x axis. Typical values are ``"linear"`` and ``"log"``.
-        yscale : str, optional
-            Scale used for the y axis. Typical values are ``"linear"`` and ``"log"``.
-        xlim : tuple[float, float] | None, optional
-            Limits for the x axis.
-        ylim : tuple[float, float] | None, optional
-            Limits for the y axis.
-        color_scale : str, optional
-            Color scaling used for hexbin counts. Supported values are ``"linear"``
-            and ``"log"``.
-        figure : matplotlib.figure.Figure | None, optional
-            Existing figure to use. If omitted, a new figure is created.
-        ax : matplotlib.axes.Axes | None, optional
-            Existing axes to use. If omitted, new axes are created.
-        figsize : tuple[float, float], optional
-            Figure size used when a new figure is created.
-        show_marginals : bool, optional
-            If ``True``, use a seaborn joint layout with marginal histograms.
-        show_colorbar : bool, optional
-            If ``True``, add a colorbar for hexbin density.
-        show_scatter : bool, optional
-            If ``True``, overlay raw points on top of the main rendering.
-        fill : bool, optional
-            If ``True``, fill the KDE contours.
-        scatter_alpha : float, optional
-            Transparency of the scatter overlay.
-        scatter_size : float, optional
-            Marker size of the scatter overlay.
-        kde_alpha : float, optional
-            Transparency of the KDE layer.
-        hexbin_grid_size : int, optional
-            Number of hexagons in the x direction used by ``hexbin``.
-        hexbin_min_count : int, optional
-            Minimum number of points required for a hexbin cell to be colored.
-        hexbin_reduce_function : callable | None, optional
-            Reduction function used by ``hexbin``. If ``None``, point counts are used.
-        cmap : str, optional
-            Colormap used for KDE or hexbin.
-        title : str, optional
-            Figure title.
-        xlabel : str | None, optional
-            Custom x label.
-        ylabel : str | None, optional
-            Custom y label.
-
-        Returns
-        -------
-        tuple[matplotlib.figure.Figure, matplotlib.axes.Axes]
-            The created or reused figure and main axes.
-        """
-        x_channel, x_feature = x
-        y_channel, y_feature = y
-
-        if figsize is not None:
-            figure_size = figsize
-
-        features = list(dict.fromkeys([x_feature, y_feature]))
-        df = self.loc[[x_channel, y_channel], features].sort_index()
-
-        x_series = self.clip_data(signal=df.loc[x], clip_value=clip_data)
-        y_series = self.clip_data(signal=df.loc[y], clip_value=clip_data)
-
-        x_unit = None
-        y_unit = None
-
-        if hasattr(x_series, "pint") and len(x_series) > 0:
-            x_unit = x_series.max().to_compact().units
-            x_series = x_series.pint.to(x_unit)
-
-        if hasattr(y_series, "pint") and len(y_series) > 0:
-            y_unit = y_series.max().to_compact().units
-            y_series = y_series.pint.to(y_unit)
-
-        plot_dataframe = pd.DataFrame(
-            {
-                "x": numpy.asarray(x_series, dtype=float),
-                "y": numpy.asarray(y_series, dtype=float),
-            }
-        )
-
-        current_xlabel = xlabel or self._get_axis_label(x, unit=x_unit)
-        current_ylabel = ylabel or self._get_axis_label(y, unit=y_unit)
-
-        if xscale not in {"linear", "log"}:
-            raise ValueError(
-                f"Unsupported xscale: {xscale!r}. Expected 'linear' or 'log'."
-            )
-
-        if yscale not in {"linear", "log"}:
-            raise ValueError(
-                f"Unsupported yscale: {yscale!r}. Expected 'linear' or 'log'."
-            )
-
-        if plot_type not in {"scatter", "kde", "hexbin"}:
-            raise ValueError(
-                f"Unsupported plot_type: {plot_type!r}. "
-                "Expected 'scatter', 'kde', or 'hexbin'."
-            )
-
-        if color_scale not in {"linear", "log"}:
-            raise ValueError(
-                f"Unsupported color_scale: {color_scale!r}. "
-                "Expected 'linear' or 'log'."
-            )
-
-        valid_mask = np.isfinite(plot_dataframe["x"]) & np.isfinite(plot_dataframe["y"])
-
-        if xscale == "log":
-            valid_mask &= plot_dataframe["x"] > 0
-
-        if yscale == "log":
-            valid_mask &= plot_dataframe["y"] > 0
-
-        plot_dataframe = plot_dataframe.loc[valid_mask].copy()
-
-        if plot_dataframe.empty:
-            raise ValueError("No valid data points remain after scale filtering.")
-
-        if marginal_nbins < 1:
-            raise ValueError("marginal_nbins must be a positive integer.")
-
-        x_values = plot_dataframe["x"].to_numpy(dtype=float)
-        y_values = plot_dataframe["y"].to_numpy(dtype=float)
-
-        effective_scatter_alpha = (
-            scatter_alpha if scatter_alpha is not None else alpha
-        )
-
-        x_bins = self._get_marginal_bins(
-            x_values,
-            xscale,
-            bin_count=marginal_nbins,
-        )
-        y_bins = self._get_marginal_bins(
-            y_values,
-            yscale,
-            bin_count=marginal_nbins,
-        )
-
-        def draw_main_artist(target_ax: plt.Axes):
-            artist = None
-
-            if plot_type == "scatter":
-                artist = target_ax.scatter(
-                    x_values,
-                    y_values,
-                    alpha=effective_scatter_alpha,
-                    s=scatter_size,
-                    color="C1",
-                )
-
-            elif plot_type == "kde":
-                sns.kdeplot(
-                    x=x_values,
-                    y=y_values,
-                    ax=target_ax,
-                    fill=fill,
-                    cmap=cmap,
-                    bw_adjust=bandwidth_adjust,
-                    alpha=kde_alpha,
-                )
-                artist = None
-
-                if show_scatter:
-                    target_ax.scatter(
-                        x_values,
-                        y_values,
-                        alpha=effective_scatter_alpha,
-                        s=scatter_size,
-                        color="C1",
-                    )
-
-            elif plot_type == "hexbin":
-                hexbin_kwargs = {
-                    "x": x_values,
-                    "y": y_values,
-                    "gridsize": hexbin_grid_size,
-                    "cmap": cmap,
-                    "mincnt": hexbin_min_count,
-                    "reduce_C_function": hexbin_reduce_function,
-                    "linewidths": 0.0,
-                    "xscale": xscale,
-                    "yscale": yscale,
-                }
-
-                if color_scale == "log":
-                    hexbin_kwargs["bins"] = "log"
-
-                artist = target_ax.hexbin(**hexbin_kwargs)
-
-                if show_scatter:
-                    target_ax.scatter(
-                        x_values,
-                        y_values,
-                        alpha=min(effective_scatter_alpha, 0.15),
-                        s=max(scatter_size * 0.5, 1),
-                        color="black",
-                    )
-
-            return artist
-
-        if show_marginals:
-            grid = sns.JointGrid(data=plot_dataframe, x="x", y="y")
-            grid.figure.set_size_inches(*figure_size)
-
-            main_artist = draw_main_artist(grid.ax_joint)
-
-            sns.histplot(
-                data=plot_dataframe,
-                x="x",
-                ax=grid.ax_marg_x,
-                bins=x_bins,
-                legend=False,
-                edgecolor="black",
-                linewidth=1.0,
-            )
-            sns.histplot(
-                data=plot_dataframe,
-                y="y",
-                ax=grid.ax_marg_y,
-                bins=y_bins,
-                legend=False,
-                edgecolor="black",
-                linewidth=1.0,
-            )
-
-            grid.ax_joint.set_xscale(xscale)
-            grid.ax_joint.set_yscale(yscale)
-            grid.ax_marg_x.set_xscale(xscale)
-            grid.ax_marg_y.set_yscale(yscale)
-
-            if xlim is not None:
-                grid.ax_joint.set_xlim(xlim)
-                grid.ax_marg_x.set_xlim(xlim)
-
-            if ylim is not None:
-                grid.ax_joint.set_ylim(ylim)
-                grid.ax_marg_y.set_ylim(ylim)
-
-            grid.ax_joint.set_xlabel(current_xlabel)
-            grid.ax_joint.set_ylabel(current_ylabel)
-            self._hide_marginal_axis_ticks(grid.ax_marg_x)
-            self._hide_marginal_axis_ticks(grid.ax_marg_y)
-
-            if title is not None:
-                grid.figure.suptitle(title)
-
-            if plot_type == "hexbin" and show_colorbar and main_artist is not None:
-                colorbar_label = "log10(count)" if color_scale == "log" else "count"
-                grid.figure.colorbar(
-                    main_artist, ax=grid.ax_joint, pad=0.02, label=colorbar_label
-                )
-
-            if save_as is not None:
-                grid.figure.savefig(save_as)
-
-            return grid.figure, grid.ax_joint
-
-        if ax is None:
-            figure, ax = plt.subplots(figsize=figure_size)
-        else:
-            figure = ax.figure if figure is None else figure
-
-        main_artist = draw_main_artist(ax)
-
-        ax.set_xscale(xscale)
-        ax.set_yscale(yscale)
-
-        if xlim is not None:
-            ax.set_xlim(xlim)
-
-        if ylim is not None:
-            ax.set_ylim(ylim)
-
-        ax.set_xlabel(current_xlabel)
-        ax.set_ylabel(current_ylabel)
-        ax.set_title(title or "")
-
-        if plot_type == "hexbin" and show_colorbar and main_artist is not None:
-            colorbar_label = "log10(count)" if color_scale == "log" else "count"
-            figure.colorbar(main_artist, ax=ax, pad=0.02, label=colorbar_label)
-
-        if save_as is not None:
-            figure.savefig(save_as)
-
-        figure.tight_layout()
-        return figure, ax
-
-    @figure_options
-    def plot_3d(self, x: str, y: str, z: str) -> plt.Figure:
-        """
-        Create a 3D scatter plot of a feature across three detectors.
-
-        Parameters
-        ----------
-        x : tuple[str, str]
-            Tuple ``(detector_name, feature_name)`` used for the x axis.
-        y : tuple[str, str]
-            Tuple ``(detector_name, feature_name)`` used for the y axis.
-        z : tuple[str, str]
-            Tuple ``(detector_name, feature_name)`` used for the z axis.
-
-        Returns
-        -------
-        plt.Figure
-            The 3D scatter plot figure.
-        """
-        figure = plt.figure()
-        ax = figure.add_subplot(111, projection="3d")
-
-        x_detector, x_feature = x
-        y_detector, y_feature = y
-        z_detector, z_feature = z
-
-        df = self.pint.dequantify().astype(float)
-        x_series = df.loc[x].values
-        y_series = df.loc[y].values
-        z_series = df.loc[z].values
-
-        ax.scatter(x_series, y_series, z_series)
-
-        ax.set_xlabel(f"{x_detector} : {x_feature}")
-        ax.set_ylabel(f"{y_detector} : {y_feature}")
-        ax.set_zlabel(f"{z_detector} : {z_feature}")
-
-        ax.set_title("Peaks Properties")
-
-        return figure
+        return self._projection(coordinates=[x, y], **options)
+
+    def plot_3d(
+        self, x: tuple[str, str], y: tuple[str, str], z: tuple[str, str], **options
+    ) -> go.Figure:
+        """Return a Plotly 3D scatter of aligned detector features."""
+        return self._projection(coordinates=[x,y,z],**options)
 
     def clip_data(
         self, signal: pint_pandas.PintArray, clip_value: str | Quantity = None

@@ -7,7 +7,7 @@ Compare prompt emission with the FITC and ATTO 647N preset lifetimes. This contr
 input isolates the detector chain from particle arrivals and beam geometry.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import atto_647n, fitc
@@ -49,7 +49,7 @@ for preset in (fitc, atto_647n):
     responses.append((preset.name, preset.emission_maximum, preset.lifetime))
 
 # %%
-figure, axes = plt.subplots(1, 2, figsize=(9, 3.5), sharey=True, layout="constrained")
+figure, axes = panels(rows=1, columns=2, sharey=True)
 for axis, bin_ns in zip(axes, (1, 4), strict=True):
     time_ns = np.arange(0, 128, bin_ns)
     edges_ns = np.append(time_ns, 128)
@@ -64,17 +64,16 @@ for axis, bin_ns in zip(axes, (1, 4), strict=True):
         )["fluorescence"].m_as("nV")
         full_area = voltage.sum() * bin_ns
         gate_fraction = voltage[in_gate].sum() * bin_ns / full_area
-        axis.stairs(voltage, edges_ns, label=f"{name} ({lifetime_ns:g} ns)")
+        axis.series(
+            edges_ns, np.r_[voltage, voltage[-1]], name=f"{name} ({lifetime_ns:g} ns)", shape="hv"
+        )
         expected = 1 + lifetime_ns / 4 * np.expm1(-4 / lifetime_ns) if lifetime_ns else 1.0
         np.testing.assert_allclose(gate_fraction, expected)
-        print(
-            f"{name}, {bin_ns} ns bins: {gate_fraction:.1%} in gate, {full_area:.2f} nV ns total"
-        )
-    axis.axvspan(16, 20, alpha=0.15, label="Open gate")
-    axis.set(xlim=(8, 44), xlabel="Time (ns)", title=f"{bin_ns} ns sampling interval")
-axes[0].set_ylabel("Mean voltage per bin (nV)")
-axes[1].legend()
-plt.show()
+        print(f"{name}, {bin_ns} ns bins: {gate_fraction:.1%} in gate, {full_area:.2f} nV ns total")
+    axis.reference(axis="x", start=16, stop=20, opacity=0.15, name="Open gate")
+    axis.axes(xlim=(8, 44), xlabel="Time (ns)", title=f"{bin_ns} ns sampling interval")
+axes[0].axes(ylabel="Mean voltage per bin (nV)")
+figure.show()
 
 # %%
 # Interpret the gate fraction

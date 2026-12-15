@@ -12,7 +12,8 @@ The diameters are nominal. Use an illustrative 4.5% diameter CV with a lower
 cutoff at 80% of the mean. Enable shot noise and relative intensity noise.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+import plotly.graph_objects as go
 import numpy as np
 import pandas as pd
 from FlowCyPy.units import ureg
@@ -22,8 +23,47 @@ from FlowCyPy.fluidics import distributions
 from scipy.cluster.vq import kmeans2, vq
 
 
-def bead_table(*, seed, sizes):
-    """Return one row per window for a list of bead diameters in nm and an integer seed."""
+def bead_population(*, diameter_nm):
+    """Build a bead population with a 4.5% diameter CV.
+
+    Parameters
+    ----------
+    diameter_nm : int
+        Nominal diameter in nanometres.
+
+    Returns
+    -------
+    SpherePopulation
+        Beads at ten million particles per millilitre.
+    """
+    diameter = distributions.Normal(
+        mean=diameter_nm * ureg.nm,
+        standard_deviation=0.045 * diameter_nm * ureg.nm,
+        low_cutoff=0.8 * diameter_nm * ureg.nm,
+    )
+    return microbeads(
+        name=str(diameter_nm),
+        diameter=diameter,
+        refractive_index=1.39,
+        concentration=1e7 * ureg.particle / ureg.mL,
+    )
+
+
+def bead_table(*, seed):
+    """Simulate a sample at fixed detector ranges.
+
+    Parameters
+    ----------
+    seed : int
+        Random seed for the acquisition.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Detected features and simulated identity per window.
+    RunRecord
+        Acquisition used to plot the paired heights.
+    """
     instrument = facs_canto(
         optical_power=200 * ureg.mW,
         background_power=0.1 * ureg.nW,
@@ -33,33 +73,22 @@ def bead_table(*, seed, sizes):
     )
     adc = instrument.opto_electronics.digitizer
     adc.use_auto_range = False
-    for name in ("forward", "side"):
-        adc.set_channel_voltage_range(name, -2 * ureg.nV, 18 * ureg.nV)
-    for size in sizes:
-        sample = microbeads(
-            name=str(size),
-            diameter=distributions.Normal(
-                mean=size * ureg.nm,
-                standard_deviation=0.045 * size * ureg.nm,
-                low_cutoff=0.8 * size * ureg.nm,
-            ),
-            refractive_index=1.39,
-            concentration=1e7 * ureg.particle / ureg.mL,
-        )
-        instrument.fluidics.scatterer_collection.add_population(sample)
+    adc.set_channel_voltage_range("forward", -2 * ureg.nV, 18 * ureg.nV)
+    adc.set_channel_voltage_range("side", -2 * ureg.nV, 18 * ureg.nV)
+    sample = instrument.fluidics.scatterer_collection
+    large_beads = bead_population(diameter_nm=110)
+    small_beads = bead_population(diameter_nm=90)
+    sample.add_population(small_beads, large_beads)
     result = instrument.run(run_time=35 * ureg.ms, random_state=seed)
     truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
     points = result.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
-    points["identity"] = truth.peaks.Population.fillna("Unassigned")
-    mixed = truth.events.TriggerID.value_counts()
-    points.loc[points.index.get_level_values("SegmentID").isin(mixed[mixed > 1].index), "identity"] = (
-        "Multiple"
-    )
-    return points, truth.events
+    points["identity"] = truth.population_labels().fillna("Unassigned")
+    points.loc[truth.peaks["WindowArrivals"] > 1, "identity"] = "Multiple"
+    return points, result
 
 
-training, _ = bead_table(seed=32, sizes=[90, 110])
-test, _ = bead_table(seed=99, sizes=[90, 110])
+training, _ = bead_table(seed=32)
+test, test_record = bead_table(seed=99)
 training = pd.DataFrame(training)
 test = pd.DataFrame(test)
 features = ["forward-H", "side-H"]
@@ -80,34 +109,21 @@ table = pd.crosstab(test.identity, test.cluster).reindex(
 # Cluster labels describe detected windows. The confusion matrix excludes arrivals without
 # a recorded peak.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
-
-for name, rows in test.groupby("cluster"):
-    left.scatter(*rows[features].to_numpy().T, label=f"{name} nm", s=12, alpha=0.55)
-left.set(
+figure, (left, right) = panels(rows=1, columns=2)
+test_record.plot_peaks(
+    x="forward",
+    y="side",
+    labels=test["cluster"] + " nm",
+    panel=left,
     title="Predictions on a new acquisition",
-    xlabel="Forward height (counts)",
-    ylabel="Side height (counts)",
 )
-left.legend(frameon=False)
-right.grid(False)
-right.imshow(table, cmap="Blues", aspect="auto")
+right.add(go.Heatmap(z=np.asarray(table), colorscale="Blues", showscale=False))
+right.axes(ylim=(len(table) - 0.5, -0.5))
 for (i, j), value in np.ndenumerate(table.values):
-    right.text(
-        j,
-        i,
-        str(value),
-        ha="center",
-        va="center",
-        color="white" if value > table.values.max() / 2 else "#17324d",
+    right.note(
+        x=j, y=i, text=str(value), font_color="white" if value > table.values.max() / 2 else "#17324d"
     )
-right.set(
+right.axes(
     xticks=[0, 1],
     xticklabels=table.columns,
     yticks=range(4),
@@ -117,4 +133,4 @@ right.set(
     ylabel="Simulation label",
 )
 
-plt.show()
+figure.show()

@@ -10,7 +10,7 @@ the standalone script. Compare the same gates in two FCS tables. The CSV
 conversion preserves numbers, not instrument metadata.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 import pandas as pd
 from FlowCyPy.units import ureg
@@ -59,13 +59,7 @@ with TemporaryDirectory() as directory:
 # Separate file interoperability from physical agreement. Keep ADC scales, acquisition
 # metadata and compensation status explicit.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 
 # Move the lower SSC threshold while holding the FSC gate fixed. Include
@@ -73,19 +67,18 @@ for panel in figure.axes:
 thresholds = np.geomspace(10, 5e6, 200)
 for table, label in [(loaded, "Simulated"), (observed, "Measured")]:
     x, y = table["FSC-H"], table["SSC-H"]
-    left.scatter(x, y, s=5, linewidths=0, alpha=0.26, rasterized=True, label=label)
+    left.series(x, y, mode="markers", name=label, size=3.0, opacity=0.26)
     selected = np.sort(y[x.between(1000, 10000)])
     retained = (len(selected) - np.searchsorted(selected, thresholds)) / len(table)
-    right.semilogx(thresholds, 100 * retained, lw=2, label=label)
+    right.axes(xscale="log")
+    right.series(thresholds, 100 * retained, name=label, width=2)
     print(label, "inside forward gate", len(selected), "of", len(table))
-left.set_xscale("symlog", linthresh=1000)
-left.set_xticks([-10000, 0, 10000, 100000, 1000000])
-left.axvspan(1000, 10000, color="#3458ae", alpha=0.12)
-left.set(title="Shared forward gate", xlabel="FSC-H (counts)", yscale="log", ylabel="SSC-H (counts)")
-right.set(
+left.signed_scale(axis="x", cofactor=1000, ticks=[-10000, 0, 10000, 100000, 1000000])
+left.reference(axis="x", start=np.arcsinh(1), stop=np.arcsinh(10), color="#3458ae", opacity=0.12)
+left.axes(title="Shared forward gate", xlabel="FSC-H (counts)", yscale="log", ylabel="SSC-H (counts)")
+right.axes(
     title="Inside gate and above threshold",
     xlabel="Lower SSC-H threshold (counts)",
     ylabel="All FCS rows retained (%)",
 )
-right.legend(frameon=False)
-plt.show()
+figure.show()

@@ -9,7 +9,7 @@ Test a radial shell thickness of 5 nm in the preset side channel. The relative
 tolerance allows solver roundoff with an absolute floor of 10⁻¹² pW near zero.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -69,19 +69,12 @@ np.testing.assert_allclose(coated, homogeneous, rtol=1e-8, atol=1e-12)
 # %%
 # Use the known limiting case to catch geometry or material mapping errors.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(sizes, homogeneous, label="Sphere")
-left.plot(sizes, coated, "--", label="Equal-index shell")
-left.set(yscale="log", title="Matched outer diameter", xlabel="Diameter (nm)", ylabel="Power (pW)")
-left.legend(frameon=False)
-right.plot(sizes, (coated - homogeneous) / homogeneous, lw=1)
-right.set(title="Numerical residual", xlabel="Diameter (nm)", ylabel="Relative power difference")
+left.series(sizes, homogeneous, name="Sphere")
+left.series(sizes, coated, name="Equal-index shell", dash="dash")
+left.axes(yscale="log", title="Matched outer diameter", xlabel="Diameter (nm)", ylabel="Power (pW)")
+right.series(sizes, (coated - homogeneous) / homogeneous, width=1)
+right.axes(title="Numerical residual", xlabel="Diameter (nm)", ylabel="Relative power difference")
 
-plt.show()
+figure.show()

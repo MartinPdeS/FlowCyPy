@@ -9,7 +9,7 @@ The highlighted window is the first matched arrival in the event table. The peak
 index counts samples within this window.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
@@ -48,32 +48,34 @@ print(truth.events.head(), window.head(), peaks.head(), sep="\n")
 # %%
 # Explain why these tables have different row counts.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.plot(time[selected], analog["forward"].m_as("nV")[selected])
-left.axvspan(offset.min(), offset.max(), color=colors[0], alpha=0.12, label=f"Segment {segment}")
-left.axvline(0, color=colors[1], ls="--", label="Particle center")
-left.set(title="Filtered waveform", xlabel="Time from arrival (µs)", ylabel="Forward signal (nV)")
-left.legend(frameon=False)
-right.step(offset, window["forward"], where="mid")
-right.scatter(
+left.series(
+    time[selected],
+    analog["forward"].m_as("nV")[selected],
+)
+left.reference(
+    axis="x",
+    start=offset.min(),
+    stop=offset.max(),
+    color=colors[0],
+    opacity=0.12,
+    name=f"Segment {segment}",
+)
+left.reference(axis="x", start=0, color=colors[1], dash="dash", name="Particle center")
+left.axes(title="Filtered waveform", xlabel="Time from arrival (µs)", ylabel="Forward signal (nV)")
+right.series(offset, window["forward"], shape="hvh")
+right.series(
     offset[int(peak.Index)],
     peak.Height,
+    mode="markers",
+    name=f"Peak · {peak.Height:.0f} counts",
     color=colors[1],
-    zorder=4,
-    label=f"Peak · {peak.Height:.0f} counts",
 )
-right.set(
+right.axes(
     title="Samples retained by the trigger",
     xlabel="Time from arrival (µs)",
     ylabel="Forward signal (ADC counts)",
 )
-right.legend(frameon=False)
 
-plt.show()
+figure.show()

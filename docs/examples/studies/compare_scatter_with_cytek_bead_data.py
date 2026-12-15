@@ -9,7 +9,7 @@ settings. The measured file has no simulated arrival labels.
 """
 
 from pathlib import Path
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 import pandas as pd
 from FlowCyPy.fluidics import SampleFlowRate, SheathFlowRate
@@ -68,30 +68,26 @@ measured = pd.read_csv(data_path)
 # from the remaining triggers. A time match can occur by chance. The
 # experimental file contains only recorded events, with no arrival truth.
 
-figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, figsize=(10, 4.5), layout="constrained")
+figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
 for selected, label, color, alpha in [
     (~matched, "Unmatched", "#78899d", 0.15),
     (matched, "Matched", "#007d79", 0.65),
 ]:
-    axes[0].scatter(
+    axes[0].series(
         *simulated[selected].T,
-        s=8,
-        alpha=alpha,
+        mode="markers",
+        name=f"{label} ({selected.sum():,})",
         color=color,
-        linewidths=0,
-        label=f"{label} ({selected.sum():,})",
-        rasterized=True,
+        size=3.8,
+        opacity=alpha,
     )
-axes[0].legend(loc="upper left", frameon=False, markerscale=2)
-axes[1].scatter(
-    measured["FSC-H"], measured["SSC-H"], s=5, alpha=0.24, color="#007d79", linewidths=0, rasterized=True
+axes[1].series(
+    measured["FSC-H"], measured["SSC-H"], mode="markers", color="#007d79", size=3.0, opacity=0.24
 )
-axes[0].set_title(f"Simulation · {len(simulated):,} peaks")
-axes[1].set_title(f"Cytek measurement · {len(measured):,} peaks")
+axes[0].axes(title=f"Simulation · {len(simulated):,} peaks")
+axes[1].axes(title=f"Cytek measurement · {len(measured):,} peaks")
 for axis in axes:
-    axis.set_xscale("symlog", linthresh=1000)
-    axis.set_xticks([-10000, 0, 10000, 100000, 1000000])
-    axis.set(yscale="log", xlabel="FSC-H (counts)")
-    axis.spines[["top", "right"]].set_visible(False)
-axes[0].set_ylabel("SSC-H (counts)")
-plt.show()
+    axis.signed_scale(axis="x", cofactor=1000, ticks=[-10000, 0, 10000, 100000, 1000000])
+    axis.axes(yscale="log", xlabel="FSC-H (counts)")
+axes[0].axes(ylabel="SSC-H (counts)")
+figure.show()

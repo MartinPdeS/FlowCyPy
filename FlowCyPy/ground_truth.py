@@ -1,11 +1,13 @@
 """One-to-one comparisons of simulated arrivals and measured detector peaks."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
+import plotly.express as px
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import min_weight_full_bipartite_matching
 from .analysis import DetectionAnalyzer
+from .plotting.layout import style
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -18,11 +20,25 @@ class GroundTruth:
         One row per arrival. Detected denotes capture, Matched denotes resolution.
     peaks : pandas.DataFrame
         One row per valid peak with optional EventID and signed TimingError in seconds.
-        Candidate counts describe timing ambiguity, not proof of physical merging.
+        WindowArrivals counts arrivals within each segment, including its
+        boundaries. Candidates counts only those within the timing tolerance.
     """
 
     events: pd.DataFrame
     peaks: pd.DataFrame
+    _peak_frame: pd.DataFrame | None = field(default=None,repr=False,compare=False)
+
+    def population_labels(self) -> pd.Series:
+        """Label matched peaks in single-arrival trigger windows.
+
+        Returns
+        -------
+        pandas.Series
+            One population name per valid peak, indexed by SegmentID and
+            PeakID. Unmatched peaks and windows containing multiple arrivals
+            have missing labels. Only the matched detector is evaluated.
+        """
+        return self.peaks["Population"].where(self.peaks["WindowArrivals"] == 1)
 
     def summary(self):
         """Return counts and fractions, with NaN for undefined ratios."""
@@ -91,31 +107,78 @@ class GroundTruth:
             raise ValueError("Supply finite reference heights for all matched arrivals.")
         return matched - reference
 
+    def plot_peaks(self, *, x, y, color="Population", **options):
+        """Plot detector heights with matched single-arrival properties.
+
+        Parameters
+        ----------
+        x, y : str or tuple
+            Detector names or detector and feature pairs.
+        color : str
+            Matched event column, such as Population or Diameter. Ambiguous
+            or unmatched windows remain unassigned.
+        **options
+            Additional options for RunRecord.plot_peaks.
+
+        Returns
+        -------
+        plotly.graph_objects.Figure
+            Peak scatter with matched categories or continuous event values.
+        """
+        if self._peak_frame is None:
+            raise ValueError("Match ground truth on a run record before plotting paired peaks.")
+        values = (
+            self.peaks["EventID"]
+            .map(pd.DataFrame(self.events)[color])
+            .where(self.peaks["WindowArrivals"] == 1)
+        )
+        if pd.api.types.is_numeric_dtype(values):
+            unit = self.events.attrs.get("units", {}).get(color)
+            title = f"{color} [{unit:~P}]" if unit is not None else color
+            return self._peak_frame.plot(x=x, y=y, color=values, color_title=title, **options)
+        return self._peak_frame.plot(x=x, y=y, labels=values, **options)
+
     def plot_detection_efficiency(self, *, by="Population", bins=None):
         """Plot capture and recall by event column using optional stored-unit bin edges."""
-        return self.efficiency(by=by, bins=bins)[["Capture", "Recall"]].plot.bar(ylim=(0, 1))
+        data = self.efficiency(by=by, bins=bins)
+        data.index = data.index.astype(str)
+        return style(
+            figure=px.bar(
+                data,
+                y=["Capture", "Recall"],
+                barmode="group",
+                range_y=[0, 1],
+                labels={"value": "Fraction", "variable": "Metric"},
+            )
+        )
 
     def plot_timing_error(self):
         """Plot signed peak timing errors in seconds."""
-        return self.peaks["TimingError"].dropna().plot.hist(xlabel="Timing error (s)")
+        return style(
+            figure=px.histogram(
+                x=self.peaks["TimingError"].dropna().to_numpy(), labels={"x": "Timing error (s)"}
+            )
+        )
 
     def plot_confusion_matrix(self, *, predictions):
         """Plot population counts using predictions indexed by segment and peak."""
-        import seaborn as sns
-
-        return sns.heatmap(self.confusion_matrix(predictions=predictions), annot=True, fmt="d")
+        return style(
+            figure=px.imshow(
+                self.confusion_matrix(predictions=predictions),
+                text_auto=True,
+                color_continuous_scale="Blues",
+            )
+        )
 
     def plot_coincidence_matrix(self):
         """Plot unordered arrival pairs sharing a trigger, mirrored across the diagonal."""
-        import seaborn as sns
-
         counts = pd.crosstab(self.events["TriggerID"], self.events["Population"])
         pairs = counts.T @ counts
         for population in counts:
             pairs.loc[population, population] = (
                 pairs.loc[population, population] - counts[population].sum()
             ) // 2
-        return sns.heatmap(pairs, annot=True, fmt="d")
+        return style(figure=px.imshow(pairs, text_auto=True, color_continuous_scale="Blues"))
 
 
 def match_ground_truth(*, record, detector, tolerance):
@@ -173,6 +236,7 @@ def match_ground_truth(*, record, detector, tolerance):
     )
     assignments = np.full(len(peaks), -1)
     peak_times = np.empty(len(peaks))
+    window_arrivals = np.empty(len(peaks), dtype=int)
     candidates = rows = np.array([], dtype=int)
     if len(peaks):
         times = analyzer._time_quantity(
@@ -191,6 +255,11 @@ def match_ground_truth(*, record, detector, tolerance):
         peak_times = times[positions]
         order = np.argsort(event_times, kind="stable")
         arrivals = event_times[order]
+        # An arrival can belong to multiple overlapping windows, while
+        # TriggerID records only its first window.
+        window_arrivals = np.searchsorted(arrivals, bounds["max"], side="right") - np.searchsorted(
+            arrivals, bounds["min"]
+        )
         left = np.searchsorted(arrivals, np.maximum(peak_times - limit, bounds["min"]))
         right = np.searchsorted(arrivals, np.minimum(peak_times + limit, bounds["max"]), side="right")
         counts = right - left
@@ -212,6 +281,7 @@ def match_ground_truth(*, record, detector, tolerance):
     valid = (assignments >= 0) & (assignments < len(events))
     matched = assignments[valid]
     peaks["TimeSeconds"] = peak_times
+    peaks["WindowArrivals"] = window_arrivals
     peaks["Candidates"] = np.bincount(rows, minlength=len(peaks))
     peaks["EventID"] = pd.array(np.where(valid, assignments, -1), dtype="Int64")
     peaks.loc[~valid, "EventID"] = pd.NA
@@ -224,4 +294,4 @@ def match_ground_truth(*, record, detector, tolerance):
     paired = peaks.reset_index().loc[valid].set_axis(matched)
     for name in ("Height", "TimingError", "SegmentID", "PeakID"):
         events[name] = paired[name].reindex(events.index)
-    return GroundTruth(events=events, peaks=peaks)
+    return GroundTruth(events=events, peaks=peaks,_peak_frame=record.peaks)

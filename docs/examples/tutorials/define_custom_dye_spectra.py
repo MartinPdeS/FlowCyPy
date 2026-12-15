@@ -7,7 +7,8 @@ A nominal 530/30 channel has a center wavelength of 530 nm and a full width of
 emission enters that channel, including spillover from an orange-emitting dye.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.fluorescence import Bandpass, Fluorophore, Label
@@ -52,24 +53,16 @@ transmitted = bandpass.transmits(wavelength=wavelengths)
 # fractions describe spectral transmission before geometric collection and
 # conversion to detector voltage.
 
-figure, axes = plt.subplots(
-    nrows=2,
-    ncols=1,
-    sharex=True,
-    sharey=True,
-    figsize=(7, 5),
-    layout="constrained",
-)
+figure, axes = panels(rows=2, columns=1, sharex=True, sharey=True)
 for axis, dye in zip(axes, dyes, strict=True):
     fraction = np.asarray(dye.photon_weights)
     passed = fraction[transmitted].sum()
-    axis.axvspan(515, 545, alpha=0.12, label="530/30 passband")
-    axis.stem(wavelengths.m_as("nm"), 100 * fraction)
-    axis.set_title(f"{dye.name} · {passed:.0%} of emitted photons transmitted")
-    axis.set_ylabel("Photons per bin (%)")
-axes[0].legend()
-axes[-1].set_xlabel("Emission wavelength (nm)")
-plt.show()
+    axis.reference(axis="x", start=515, stop=545, opacity=0.12, name="530/30 passband")
+    axis.add(go.Bar(x=wavelengths.m_as("nm"), y=100 * fraction))
+    axis.axes(title=f"{dye.name} · {passed:.0%} of emitted photons transmitted")
+    axis.axes(ylabel="Photons per bin (%)")
+axes[-1].axes(xlabel="Emission wavelength (nm)")
+figure.show()
 
 # %%
 # Predict the power ratio and check it with single-color controls
@@ -133,18 +126,12 @@ powers = np.array(
 )
 print("Single-stain medians (pW)", powers)
 matrix = powers / np.diag(powers)
-figure, axis = plt.subplots(figsize=(5, 3.8), layout="constrained")
-axis.imshow(matrix, cmap="Blues", vmin=0, vmax=1)
+figure, (axis,) = panels(rows=1, columns=1)
+axis.add(go.Heatmap(z=np.asarray(matrix), colorscale="Blues", zmin=0, zmax=1, showscale=False))
+axis.axes(ylim=(len(matrix) - 0.5, -0.5))
 for (row, column), value in np.ndenumerate(matrix):
-    axis.text(
-        column,
-        row,
-        f"{value:.1%}",
-        ha="center",
-        va="center",
-        color="white" if value > 0.5 else "#18334d",
-    )
-axis.set(
+    axis.note(x=column, y=row, text=f"{value:.1%}", font_color="white" if value > 0.5 else "#18334d")
+axis.axes(
     xticks=[0, 1],
     xticklabels=[d.name for d in dyes],
     yticks=[0, 1],
@@ -152,4 +139,4 @@ axis.set(
     ylabel="Channel",
     title="Optical spillover relative to primary channel",
 )
-plt.show()
+figure.show()

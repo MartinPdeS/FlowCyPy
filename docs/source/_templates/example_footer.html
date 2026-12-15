@@ -1,0 +1,10 @@
+{% if step %}
+<nav class="fc-next" aria-label="Course navigation">
+  <a href="{{ prev.link|e }}"><small>← Previous</small>{{ prev.title|e }}</a>
+  <a href="{{ next.link|e }}"><small>{{ 'Next →' if step < total else 'Finish →' }}</small>{{ next.title|e }}</a>
+</nav>
+{% endif %}
+<section class="fc-related">
+  <h2>Related examples</h2>
+  {% for doc, title in related %}<a href="{{ pathto(doc) }}">{{ title|e }} →</a>{% endfor %}
+</section>

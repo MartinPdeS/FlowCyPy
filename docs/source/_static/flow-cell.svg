@@ -1,10 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 430" width="640" height="430" role="img" aria-labelledby="title description">
 <title id="title">Inside the flow cell</title>
 <desc id="description">Particles in a focused stream pass through a blue laser. The illuminated particle scatters light into a collection lens. Schematic, not to scale.</desc>
+<style>
+  @media (prefers-color-scheme: light) {
+    :root {
+      --lens: #1961a0;
+      --lens-edge: #337ab2;
+      --wall: #2269ad;
+      --inner-wall: #2269ad;
+      --arrow: #164f87;
+      --stream: #008d90;
+      --bead-edge: #b74e11;
+      --particle-edge: #006c93;
+      --beam: #093aba;
+      --beam-axis: #123baf;
+      --rays: #006996;
+      --optical-axis: #065389;
+      --scatter: #b85400;
+      --leader: #466886;
+      --label: #183958;
+    }
+  }
+</style>
 <defs>
   <clipPath id="frame"><rect width="640" height="430" rx="26"/></clipPath>
-  <radialGradient id="night" cx=".47" cy=".51" r=".69"><stop stop-color="#11477e"/><stop offset=".54" stop-color="#0a234c"/><stop offset="1" stop-color="#07142d"/></radialGradient>
-  <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#9dc7ff" opacity=".27"/></pattern>
   <linearGradient id="glass">
     <stop stop-color="#c5f8ff" stop-opacity=".85"/><stop offset=".035" stop-color="#3b9fff" stop-opacity=".43"/>
     <stop offset=".14" stop-color="#2890ed" stop-opacity=".12"/><stop offset=".49" stop-color="#005caa" stop-opacity=".3"/>
@@ -18,38 +37,36 @@
   <radialGradient id="halo"><stop stop-color="#ffffde"/><stop offset=".17" stop-color="#ffbd4e" stop-opacity=".75"/><stop offset=".48" stop-color="#ffa541" stop-opacity=".18"/><stop offset="1" stop-color="#ff9035" stop-opacity="0"/></radialGradient>
   <filter id="glow" x="-80%" y="-120%" width="260%" height="340%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="7"/></filter>
   <g id="lens">
-    <ellipse rx="25" ry="105" fill="url(#glass)" stroke="#82dcff" stroke-width="1.5"/>
-    <ellipse cx="9" rx="24" ry="105" fill="url(#glass)" stroke="#c6f4ff" opacity=".75"/>
+    <ellipse rx="25" ry="105" fill="url(#glass)" stroke="var(--lens, #82dcff)" stroke-width="1.5"/>
+    <ellipse cx="9" rx="24" ry="105" fill="url(#glass)" stroke="var(--lens-edge, #c6f4ff)" opacity=".75"/>
     <path d="M-15 -78Q-28 -29 -21 44M11 96Q30 74 28 -19" fill="none" stroke="#eaffff" stroke-width="3" stroke-linecap="round" opacity=".7"/>
   </g>
   <g id="edge" fill="none" stroke-linecap="round">
-    <path d="M152 -12C152 103 236 99 236 188V445" stroke="#abecff" stroke-width="2"/>
+    <path d="M152 -12C152 103 236 99 236 188V445" stroke="var(--wall, #abecff)" stroke-width="2"/>
     <path d="M164 -12C164 95 243 97 243 190V445" stroke="#468dff" stroke-width="3"/>
-    <path d="M186 -12C186 86 256 97 256 190V445M214 -12C214 78 268 96 268 190V445" stroke="#7ee5ff" stroke-opacity=".48"/>
+    <path d="M186 -12C186 86 256 97 256 190V445M214 -12C214 78 268 96 268 190V445" stroke="var(--inner-wall, #7ee5ff)" stroke-opacity=".48"/>
     <path d="M171 19Q176 48 198 71M250 145Q257 161 257 185M245 277V356" stroke="#c0f7ff" stroke-width="2" opacity=".7"/>
-    <path d="M189 57l10 15 -16 -7M260 313l6 13 6 -13" stroke="#8bdcff" stroke-width="2"/>
+    <path d="M189 57l10 15 -16 -7M260 313l6 13 6 -13" stroke="var(--arrow, #8bdcff)" stroke-width="2"/>
   </g>
 </defs>
 <g clip-path="url(#frame)">
-  <rect width="640" height="430" fill="url(#night)"/>
-  <rect width="640" height="430" fill="url(#grid)"/>
   <path d="M152 -12C152 103 236 99 236 188V445H364V188C364 99 448 103 448 -12Z" fill="url(#glass)"/>
   <use xlink:href="#edge"/><use xlink:href="#edge" transform="translate(600) scale(-1 1)"/>
-  <path d="M240 -12C240 71 278 108 278 184V445H322V184C322 108 360 71 360 -12Z" fill="url(#core)" stroke="#32fddd" stroke-width="1.6"/>
-  <g fill="url(#bead)" stroke="#ffe0a2"><circle cx="278" cy="42" r="13"/><circle cx="303" cy="139" r="10"/><circle cx="300" cy="362" r="13"/></g>
-  <g fill="url(#blue)" stroke="#9dffff"><circle cx="310" cy="9" r="8"/><circle cx="326" cy="58" r="8"/><circle cx="296" cy="92" r="7"/><circle cx="300" cy="177" r="6"/><circle cx="300" cy="287" r="8"/><circle cx="300" cy="411" r="6"/></g>
+  <path d="M240 -12C240 71 278 108 278 184V445H322V184C322 108 360 71 360 -12Z" fill="url(#core)" stroke="var(--stream, #32fddd)" stroke-width="1.6"/>
+  <g fill="url(#bead)" stroke="var(--bead-edge, #ffe0a2)"><circle cx="278" cy="42" r="13"/><circle cx="303" cy="139" r="10"/><circle cx="300" cy="362" r="13"/></g>
+  <g fill="url(#blue)" stroke="var(--particle-edge, #9dffff)"><circle cx="310" cy="9" r="8"/><circle cx="326" cy="58" r="8"/><circle cx="296" cy="92" r="7"/><circle cx="300" cy="177" r="6"/><circle cx="300" cy="287" r="8"/><circle cx="300" cy="411" r="6"/></g>
   <path fill="#2575ff" filter="url(#glow)" d="M-10 181H112L300 230 112 279H-10Z"/>
   <path fill="url(#beam)" d="M-10 186H112L300 230 112 274H-10Z"/>
-  <g stroke="#78caff" fill="none"><path d="M0 186H112L300 230 112 274H0M0 201H112L300 230 112 259H0M0 216H112L300 230 112 244H0" opacity=".62"/><path d="M0 230H300" stroke-width="3" stroke="#acebff"/></g>
+  <g stroke="var(--beam, #78caff)" fill="none"><path d="M0 186H112L300 230 112 274H0M0 201H112L300 230 112 259H0M0 216H112L300 230 112 244H0" opacity=".62"/><path d="M0 230H300" stroke-width="3" stroke="var(--beam-axis, #acebff)"/></g>
   <use xlink:href="#lens" transform="translate(109 230) scale(.71)"/>
   <path d="M300 230L505 130 651 198V262L505 330Z" fill="url(#cone)"/>
   <path d="M300 230L505 130H650V330H505Z" fill="url(#cone)" opacity=".23"/>
-  <g stroke="#88efff" fill="none" stroke-width="1.6">
+  <g stroke="var(--rays, #88efff)" fill="none" stroke-width="1.6">
     <path d="M300 230L505 130 647 215M300 230L505 330 647 245"/>
     <path d="M300 230L505 165 647 220M300 230L505 295 647 240M300 230L505 199 647 226M300 230L505 261 647 234" opacity=".68"/>
-    <path d="M300 230H652" stroke="#e4ffff" stroke-width="2"/>
+    <path d="M300 230H652" stroke="var(--optical-axis, #e4ffff)" stroke-width="2"/>
   </g>
-  <g stroke="#ffdf90" stroke-linecap="round" fill="none" opacity=".9">
+  <g stroke="var(--scatter, #ffdf90)" stroke-linecap="round" fill="none" opacity=".9">
     <path d="M300 230L410 103M300 230L395 319M300 230L202 133M300 230L215 347M300 230L446 135M300 230L433 309M300 230L185 283M300 230L207 191" stroke-dasharray="54 6 8 4 20 9 2 6" />
     <path d="M329 190Q366 228 329 270M342 179Q388 230 342 281" stroke-width="2"/>
   </g>
@@ -57,8 +74,8 @@
   <circle cx="300" cy="230" r="80" fill="url(#halo)"/>
   <circle cx="300" cy="230" r="19" fill="url(#bead)" stroke="#fffbc5" stroke-width="2"/>
   <ellipse cx="293" cy="224" rx="6" ry="4" fill="white" opacity=".78" transform="rotate(-45 293 224)"/>
-  <g fill="none" stroke="#87b5dd" stroke-width="1.2"><path d="M32 113H94L111 148"/><path d="M427 370H491L504 345"/></g>
-  <g font-family="system-ui,sans-serif" font-weight="550" font-size="17" fill="#d0e7ff">
+  <g fill="none" stroke="var(--leader, #87b5dd)" stroke-width="1.2"><path d="M32 113H94L111 148"/><path d="M427 370H491L504 345"/></g>
+  <g font-family="system-ui,sans-serif" font-weight="550" font-size="17" fill="var(--label, #d0e7ff)">
     <text x="32" y="103">Laser</text><text x="427" y="395">Collection lens</text>
   </g>
 </g></svg>

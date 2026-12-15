@@ -8,7 +8,7 @@ two densities fixed.
 
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -28,13 +28,7 @@ sizes = distributions.Uniform(lower_bound=100 * ureg.nm, upper_bound=350 * ureg.
 # %%
 # Identify which loading assumption better represents the intended sample.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for axis, label, exponent, title in zip((left, right), labels, [2, 3], ["Surface", "Volume"]):
     instrument = facs_canto()
@@ -51,12 +45,11 @@ for axis, label, exponent, title in zip((left, right), labels, [2, 3], ["Surface
     )[0]
     diameter = block.get_quantity("Diameter").m_as("nm")
     count = block.get_quantity(label.column_name).m_as("")
-    axis.scatter(diameter, count, s=5, alpha=0.25)
+    axis.series(diameter, count, mode="markers", size=3.0, opacity=0.25)
     grid = np.arange(100, 351)
-    axis.plot(
-        grid, 1000 * (grid / 200) ** exponent, color=colors[1], label=f"Expected ∝ diameter^{exponent}"
+    axis.series(
+        grid, 1000 * (grid / 200) ** exponent, name=f"Expected ∝ diameter^{exponent}", color=colors[1]
     )
-    axis.set(title=title, xlabel="Diameter (nm)", ylabel="Labels per bead", ylim=(0, 5700))
-    axis.legend(frameon=False)
+    axis.axes(title=title, xlabel="Diameter (nm)", ylabel="Labels per bead", ylim=(0, 5700))
 
-plt.show()
+figure.show()

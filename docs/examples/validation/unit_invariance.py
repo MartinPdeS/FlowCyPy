@@ -9,7 +9,7 @@ A relative tolerance of 10⁻¹⁰ allows unit-conversion roundoff while remaini
 below changes due to incorrect scale factors.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -34,23 +34,17 @@ for diameter, flow in [
 # %%
 # Check matching counts and compare residuals against a scale-aware tolerance.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for axis, channel, unit in [(left, "Time", "µs"), (right, "forward", "pW")]:
     first, second = [block[channel].m_as(unit) for block in runs]
     np.testing.assert_allclose(first, second, rtol=1e-10, atol=0)
-    axis.scatter(first, second - first, s=14, alpha=0.5)
-    axis.axhline(0, color=colors[1], ls="--")
-    axis.set(
+    axis.series(first, second - first, mode="markers", size=5.1, opacity=0.5)
+    axis.reference(axis="y", start=0, color=colors[1], dash="dash")
+    axis.axes(
         title=f"{channel} · {len(first)} pairs",
         xlabel=f"First calculation ({unit})",
         ylabel=f"Converted difference ({unit})",
     )
 
-plt.show()
+figure.show()

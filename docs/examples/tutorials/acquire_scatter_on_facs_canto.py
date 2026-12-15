@@ -15,7 +15,6 @@ from FlowCyPy.fluidics import SampleFlowRate, SheathFlowRate
 from FlowCyPy.fluidics import populations, distributions
 
 
-
 # %%
 # Define the sample
 # -----------------
@@ -73,4 +72,4 @@ run_record = instrument.run(run_time=0.2 * ureg.millisecond)
 # -------------------------
 # Look for individual pulses and the noise baseline in each detector channel.
 
-run_record.plot_analog(include_scatterer=False)
+run_record.plot_analog(include_scatterer=False).show()

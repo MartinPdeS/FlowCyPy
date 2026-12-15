@@ -9,7 +9,8 @@ Compare on-axis power with a homogeneous sphere of index 1.39. Replace near-zero
 denominators below 10⁻⁹ pW with missing values and check equal-index agreement.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -72,24 +73,19 @@ relative = 100 * (powers - baseline) / np.where(baseline > 1e-9, baseline, np.na
 # %%
 # Decide whether a simpler optical model meets a stated error tolerance.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-grid = left.pcolormesh(sizes, thicknesses, relative, shading="nearest", cmap="viridis")
-figure.colorbar(grid, ax=left, label="Power change (%)")
-left.set(title="Shell index 1.46", xlabel="Outer diameter (nm)", ylabel="Shell thickness (nm)")
+grid = left.add(
+    go.Heatmap(x=sizes, y=thicknesses, z=np.asarray(relative), colorscale="viridis", showscale=True)
+)
+grid.update(colorbar_title="Power change (%)")
+left.axes(title="Shell index 1.46", xlabel="Outer diameter (nm)", ylabel="Shell thickness (nm)")
 for row in [0, 3, 7]:
-    right.plot(sizes, relative[row], label=f"{thicknesses[row]} nm")
-right.set(
+    right.series(sizes, relative[row], name=f"{thicknesses[row]} nm")
+right.axes(
     title="Change from homogeneous sphere",
     xlabel="Outer diameter (nm)",
     ylabel="Relative power change (%)",
 )
-right.legend(frameon=False)
 
-plt.show()
+figure.show()

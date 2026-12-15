@@ -7,7 +7,7 @@ light. Only the labeled population emits fluorescence. Compare the two PMT
 voltages against the simulated particle arrival times in the same acquisition.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_locator
@@ -28,15 +28,20 @@ from FlowCyPy.units import ureg
 instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
 dye = alexa_fluor_488()
 label = Label(fluorophore=dye, molecules_per_particle=20_000)
-for name, labels in [("Labeled", [label]), ("Unlabeled", [])]:
-    beads = microbeads(
-        name=name,
-        diameter=300 * ureg.nm,
-        refractive_index=1.59,
-        concentration=2e7 * ureg.particle / ureg.milliliter,
-        labels=labels,
-    )
-    instrument.fluidics.scatterer_collection.add_population(beads)
+labeled = microbeads(
+    name="Labeled",
+    diameter=300 * ureg.nm,
+    refractive_index=1.59,
+    concentration=2e7 * ureg.particle / ureg.mL,
+    labels=[label],
+)
+unlabeled = microbeads(
+    name="Unlabeled",
+    diameter=300 * ureg.nm,
+    refractive_index=1.59,
+    concentration=2e7 * ureg.particle / ureg.mL,
+)
+instrument.fluidics.scatterer_collection.add_population(labeled, unlabeled)
 
 # %%
 # Add a green PMT and acquire both signals
@@ -66,29 +71,29 @@ record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
 # side-scatter and green-channel responses. Closely spaced arrivals can
 # contribute to the same pulse. Each voltage panel has its own scale.
 
-figure, axes = plt.subplots(
-    nrows=3,
-    ncols=1,
-    sharex=True,
-    figsize=(8, 5),
-    height_ratios=(1, 2, 2),
-    layout="constrained",
-)
+figure, axes = panels(rows=3, columns=1, sharex=True, row_heights=(1, 2, 2))
 for row, events in enumerate(record.event_collection):
     arrivals = events.get_quantity("Time").m_as("microsecond")
-    axes[0].vlines(arrivals, row - 0.28, row + 0.28)
-axes[0].set_yticks([0, 1], ["Labeled", "Unlabeled"])
-axes[0].set_ylim(-0.5, 1.5)
-axes[0].set_title("Particle arrivals and detector responses")
+    for position in np.atleast_1d(arrivals):
+        axes[0].shape(type="line", x0=position, x1=position, y0=row - 0.28, y1=row + 0.28)
+axes[0].axes(yticks=[0, 1], yticklabels=["Labeled", "Unlabeled"])
+axes[0].axes(ylim=(-0.5, 1.5))
+axes[0].axes(title="Particle arrivals and detector responses")
 
 analog = record.signal.analog
 time = analog["Time"].m_as("microsecond")
-axes[1].plot(time, analog["side"].m_as("microvolt"))
-axes[1].set_ylabel("Side scatter (µV)")
-axes[2].plot(time, analog["green"].m_as("nanovolt"))
-axes[2].set_ylabel("Fluorescence (nV)")
-axes[2].set_xlabel("Time (µs)")
-plt.show()
+axes[1].series(
+    time,
+    analog["side"].m_as("microvolt"),
+)
+axes[1].axes(ylabel="Side scatter (µV)")
+axes[2].series(
+    time,
+    analog["green"].m_as("nanovolt"),
+)
+axes[2].axes(ylabel="Fluorescence (nV)")
+axes[2].axes(xlabel="Time (µs)")
+figure.show()
 
 # %%
 # Read simulated labels and trigger on fluorescence
@@ -116,9 +121,7 @@ processing = DigitalProcessing(
 )
 processed = record.process(digital_processing=processing)
 print(f"Green-triggered segments: {processed.number_of_triggers}")
-print(
-    "Channels with digitized peaks:", processed.peaks.index.unique("Detector").tolist()
-)
+print("Channels with digitized peaks:", processed.peaks.index.unique("Detector").tolist())
 
 # %%
 # Compare the same bead with photon shot noise enabled
@@ -138,17 +141,12 @@ center = arrival_times[np.argmin(np.abs(arrival_times - np.median(time)))]
 near_bead = np.abs(time - center) <= 4
 
 # %%
-figure, axis = plt.subplots(figsize=(7, 3.2), layout="constrained")
-axis.plot(
+figure, (axis,) = panels(rows=1, columns=1)
+axis.series(
     time[near_bead] - center,
     noisy.signal.analog["green"].m_as("nanovolt")[near_bead],
-    label="With photon shot noise",
+    name="With photon shot noise",
 )
-axis.plot(
-    time[near_bead] - center,
-    analog["green"].m_as("nanovolt")[near_bead],
-    label="Mean response",
-)
-axis.set(xlabel="Time from bead arrival (µs)", ylabel="Green voltage (nV)")
-axis.legend()
-plt.show()
+axis.series(time[near_bead] - center, analog["green"].m_as("nanovolt")[near_bead], name="Mean response")
+axis.axes(xlabel="Time from bead arrival (µs)", ylabel="Green voltage (nV)")
+figure.show()

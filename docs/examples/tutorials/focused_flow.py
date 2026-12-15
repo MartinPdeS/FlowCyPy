@@ -9,7 +9,9 @@ the sampled axial speeds. This geometric duration is distinct from measured puls
 width.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+from FlowCyPy.plotting.distributions import histogram
+import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
@@ -39,20 +41,19 @@ crossing = 20 / velocity
 # %%
 # Locate the fastest particles and relate speed to pulse duration.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-points = left.scatter(
-    particles["x"].m_as("um"), particles["y"].m_as("um"), c=velocity, s=8, cmap="viridis"
+points = left.series(
+    particles["x"].m_as("um"),
+    particles["y"].m_as("um"),
+    mode="markers",
+    color=velocity,
+    size=3.8,
+    colorscale="viridis",
 )
-figure.colorbar(points, ax=left, label="Speed (m/s)")
-left.set(title="Focused sample", xlabel="x (µm)", ylabel="y (µm)", aspect="equal")
-right.hist(crossing, bins=32, edgecolor="white")
-right.set(title=f"{len(crossing):,} trajectories", xlabel="Time across 20 µm (µs)", ylabel="Particles")
+points.update(marker_colorbar_title="Speed (m/s)")
+left.axes(title="Focused sample", xlabel="x (µm)", ylabel="y (µm)", aspect="equal")
+right.add(histogram(values=crossing, edges=np.histogram_bin_edges(crossing, bins=32), showlegend=False))
+right.axes(title=f"{len(crossing):,} trajectories", xlabel="Time across 20 µm (µs)", ylabel="Particles")
 
-plt.show()
+figure.show()

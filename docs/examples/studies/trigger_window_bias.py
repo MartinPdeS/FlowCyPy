@@ -11,7 +11,7 @@ bars mark actual saved samples. A valid match requires the center inside the win
 A longer window can increase coincidence.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -100,10 +100,15 @@ print(f"Threshold {threshold:.3f} nV")
 def trace(*, axis, x, values, label, marker="o"):
     """Draw the mean and full range of replicate rows at each x value."""
     values = np.asarray(values)
-    (line,) = axis.plot(x, values.mean(axis=0), marker=marker, label=label, lw=2)
-    axis.fill_between(
-        x, values.min(axis=0), values.max(axis=0), color=line.get_color(), lw=0, alpha=0.16
+    line = axis.series(
+        x,
+        values.mean(axis=0),
+        mode="lines+markers",
+        name=label,
+        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
+        width=2,
     )
+    axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 
 
 def recovery(*, result):
@@ -133,22 +138,25 @@ selected = abs(times - center) < 5
 # A bright bead crosses the same absolute threshold earlier. Compare each window end
 # against time zero before interpreting the match rate.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 signal = run.signal.analog["forward"].m_as("nV")[selected]
-left.plot(times[selected] - center, signal, color="#223853")
-left.axvline(0, color=colors[4], ls=":")
+left.series(times[selected] - center, signal, color="#223853")
+left.reference(axis="x", start=0, color=colors[4], dash="dot")
 for row, (post, values) in enumerate(fractions.items()):
     windows = process(acquisition=run, threshold=threshold, post=post).signal.digital
     offsets = (windows["Time"].to_numpy() * windows.attrs["units"]["Time"]).m_as("us") - center
     near = offsets[abs(offsets) < 7]
-    left.hlines(signal.max() * (1.17 + 0.16 * row), near.min(), near.max(), color=colors[row], lw=6)
+    for position in np.atleast_1d(signal.max() * (1.17 + 0.16 * row)):
+        left.shape(
+            type="line",
+            x0=near.min(),
+            x1=near.max(),
+            y0=position,
+            y1=position,
+            line_color=colors[row],
+            line_width=6,
+        )
     trace(
         axis=right,
         x=sizes,
@@ -156,18 +164,17 @@ for row, (post, values) in enumerate(fractions.items()):
         label=f"{post / 10:g} µs after crossing",
         marker=["o", "s"][row],
     )
-left.set(
+left.axes(
     title="Stored intervals · 160 nm bead",
     xlabel="Time from arrival (µs)",
     ylabel="Forward signal (nV)",
     ylim=(0, 1.45 * signal.max()),
 )
-right.set(
+right.axes(
     title="Timing matches across bead sizes",
     xlabel="Sphere diameter (nm)",
     ylabel="Matched arrivals (%)",
     ylim=(-3, 104),
 )
-right.legend(frameon=False)
 
-plt.show()
+figure.show()

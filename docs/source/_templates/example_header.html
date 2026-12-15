@@ -1,0 +1,5 @@
+<nav class="fc-trail" aria-label="Example location">
+  <a href="{{ pathto('examples') }}#explore">Examples</a> /
+  <a href="{{ pathto('examples') }}?topic={{ entry.topic|urlencode }}#explore">{{ entry.topic|e }}</a>
+  {% if step %}<a href="{{ pathto('getting_started') }}#course">Course · {{ step }} of {{ total }}</a>{% endif %}
+</nav>

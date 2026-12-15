@@ -1,10 +1,5 @@
-
-import matplotlib
-
-matplotlib.use("Agg")
-
 from unittest.mock import patch
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 import numpy as np
 import pytest
 from FlowCyPy.fluidics.population_events import PopulationEvents
@@ -37,18 +32,6 @@ from FlowCyPy.units import ureg
 from tests.api.event_collection import make_population_events
 
 # ----------------- FIXTURES -----------------
-
-
-@pytest.fixture(autouse=True)
-def close_all_matplotlib_figures():
-    """
-    Ensure that tests never leak matplotlib figures.
-
-    The Agg backend prevents GUI windows from opening, and this fixture ensures
-    that figures created during plotting tests are closed even if assertions fail.
-    """
-    yield
-    plt.close("all")
 
 
 @pytest.fixture
@@ -477,21 +460,18 @@ def test_analog_plot_displays_each_acquired_channel(flow_cytometer, opto_electro
     time = analog["Time"]
     voltages = {name: analog[name] for name in record.detector_names}
 
-    with plt.rc_context({"axes.labelsize": 13, "lines.linewidth": 0.75}), patch.object(plt, "show") as show:
+    with patch.object(go.Figure, "show") as show:
         figure = record.plot_analog(include_scatterer=False)
     show.assert_not_called()
-
-    for name, axis in zip(record.detector_names, figure.axes, strict=True):
-        assert name in axis.get_ylabel()
-        assert axis.yaxis.label.get_fontsize() == 13
-        (line,) = axis.lines
-        assert line.get_linewidth() == 0.75
-        np.testing.assert_allclose(
-            line.get_xdata(orig=False), time.m_as(analog.time_units)
-        )
-        np.testing.assert_allclose(
-            line.get_ydata(orig=False), voltages[name].m_as(analog.signal_units)
-        )
+    unit = max(abs(value).max() for value in voltages.values()).to_compact().units
+    for name, trace in zip(record.detector_names, figure.data, strict=True):
+        assert name == trace.name
+        np.testing.assert_allclose(trace.x, time.m_as(time.max().to_compact().units))
+        np.testing.assert_allclose(trace.y, voltages[name].m_as(unit))
+    assert (
+        record.plot_analog(detectors=record.detector_names[:1], show_arrivals=False).data[0].name
+        == record.detector_names[0]
+    )
 
 
 def test_run_reports_maximum_of_each_digitized_segment(
@@ -535,13 +515,13 @@ def test_run_record_plot_peak_hist_returns_figure():
         x=("default", "Height"),
     )
 
-    assert isinstance(figure, plt.Figure)
+    assert isinstance(figure, go.Figure)
 
 
 def test_run_record_plot_peak_hist_applies_event_style_options(tmp_path):
     run_record = make_run_record_with_peaks()
 
-    output_path = tmp_path / "peak_hist.png"
+    output_path = tmp_path / "peak_hist.html"
 
     figure = run_record.plot_peaks(
         x=("default", "Height"),
@@ -554,14 +534,14 @@ def test_run_record_plot_peak_hist_applies_event_style_options(tmp_path):
         save_as=str(output_path),
     )
 
-    axes = figure.axes[0]
+    axes = figure.layout
 
-    assert tuple(figure.get_size_inches()) == pytest.approx((7.0, 5.0))
-    assert axes.get_title() == "Custom Peak Hist"
-    assert axes.get_xlabel() == "Custom Peak X"
-    assert axes.get_ylabel() == "Custom Peak Y"
-    assert axes.get_xscale() == "log"
-    assert axes.get_yscale() == "linear"
+    assert (figure.layout.width / 100, figure.layout.height / 100) == pytest.approx((7.0, 5.0))
+    assert axes.title.text == "Custom Peak Hist"
+    assert axes.xaxis.title.text == "Custom Peak X"
+    assert axes.yaxis.title.text == "Custom Peak Y"
+    assert axes.xaxis.type == "log"
+    assert axes.yaxis.type == "linear"
     assert output_path.exists()
     assert output_path.stat().st_size > 0
 
@@ -569,9 +549,9 @@ def test_run_record_plot_peak_hist_applies_event_style_options(tmp_path):
 def test_run_record_plot_peak_hist_savefig_can_be_mocked(tmp_path):
     run_record = make_run_record_with_peaks()
 
-    output_path = tmp_path / "mocked_peak_hist.png"
+    output_path = tmp_path / "mocked_peak_hist.html"
 
-    with patch.object(plt.Figure, "savefig", autospec=True) as mocked_savefig:
+    with patch.object(go.Figure, "write_html", autospec=True) as mocked_savefig:
         figure = run_record.plot_peaks(
             x=("default", "Height"),
             save_as=str(output_path),
@@ -592,7 +572,7 @@ def test_run_record_plot_peak_2d_returns_figure():
         plot_type="scatter",
     )
 
-    assert isinstance(figure, plt.Figure)
+    assert isinstance(figure, go.Figure)
 
 
 def test_run_record_plot_peak_2d_has_marginals_by_default():
@@ -603,16 +583,11 @@ def test_run_record_plot_peak_2d_has_marginals_by_default():
         y=("default_bis", "Height"),
     )
 
-    joint_axes, marginal_x_axes, marginal_y_axes = figure.axes
-
-    figure.canvas.draw()
-
-    assert joint_axes.get_xlabel().startswith("default | Height")
-    assert joint_axes.get_ylabel().startswith("default_bis | Height")
-    assert all(not tick.get_visible() for tick in marginal_x_axes.get_xticklabels())
-    assert all(not tick.get_visible() for tick in marginal_y_axes.get_yticklabels())
-    assert len(marginal_x_axes.patches) > 0
-    assert len(marginal_y_axes.patches) > 0
+    assert figure.layout.xaxis2.title.text.startswith("default | Height")
+    assert figure.layout.yaxis2.title.text.startswith("default_bis | Height")
+    assert not figure.layout.xaxis.visible
+    assert not figure.layout.yaxis3.visible
+    assert len(list(figure.select_traces(selector={"type":"bar"})))==2
 
 
 if __name__ == "__main__":
@@ -651,3 +626,27 @@ def test_rosettax_scattering_geometry(factory, wavelength_nm, names, apertures):
     assert [d.name for d in optics.detectors] == names
     assert [d.numerical_aperture for d in optics.detectors] == pytest.approx(apertures)
     assert system.digital_processing.discriminator.trigger_channel == names[0]
+
+
+def test_plotly_projection_modes_and_html(tmp_path):
+    """Cover native projections, WebGL selection, log clipping and offline exports."""
+    record = make_run_record_with_peaks()
+    x = ("default", "Height")
+    y = ("default_bis", "Height")
+    z = ("default", "Area")
+    figure = record.plot_peaks(x=x, y=y, z=z)
+    assert figure.data[0].type == "scatter3d"
+    assert list(figure.data[0].z) == [10, 12]
+    assert record.plot_peaks(x=x, y=y, plot_type="density").data[-1].type == "histogram2d"
+    with pytest.raises(ValueError, match="tolerance"):
+        record.plot_peaks(x=x, y=y, color="Population")
+    path = tmp_path / "scatter.html"
+    record.plot_peaks(x="default", y="default_bis", save_as=path)
+    assert "Plotly.newPlot" in path.read_text(encoding="utf-8")
+    values = np.arange(3000)
+    record.peaks = PeakDataFrame._construct_from_dict(
+        {0: {"a": {"Height": values}, "b": {"Height": values[::-1]}}}
+    )
+    figure = record.plot_peaks(x="a", y="b", marginals=False)
+    assert figure.data[0].type == "scattergl"
+    np.testing.assert_array_equal(figure.data[0].y, values[::-1])

@@ -6,3 +6,14 @@ html .bd-article .mpd-hero h1 {
     object-fit: cover;
     padding: 0;
 }
+
+/* Pass the documentation theme to the embedded flow-cell SVG. */
+html[data-theme="light"] .mpd-art {
+    color-scheme: light;
+    background: transparent;
+}
+
+html[data-theme="dark"] .mpd-art {
+    color-scheme: dark;
+    background: transparent;
+}

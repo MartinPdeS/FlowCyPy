@@ -1,0 +1,13 @@
+<div class="fc-library">
+  <section id="course">
+    <div>
+      <small>Guided course · {{ course|length }} steps</small>
+      <h2>From beads to an FCS file</h2>
+      <p>Simulate a sample, read the detector signals and check which particles you captured.</p>
+      <a class="fc-start" href="{{ pathto(items.first_acquisition.doc) }}">Start the course →</a>
+    </div>
+    <ol>{% for name, title in course.items() %}
+      <li><a href="{{ pathto(items[name].doc) }}"><span>{{ "%02d"|format(loop.index) }}</span>{{ title }}</a></li>
+    {% endfor %}</ol>
+  </section>
+</div>

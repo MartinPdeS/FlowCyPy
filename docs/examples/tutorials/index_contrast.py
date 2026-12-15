@@ -9,7 +9,7 @@ Use the same 90° detector and a 20 mW laser for each point. The dots mark equal
 particle and medium indices.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
@@ -66,20 +66,13 @@ response = collected_power(diameter=120, index=indices, medium=media[:, None])
 # %%
 # Predict which sample is hardest to see and check the prediction against power.
 
-figure, axis = plt.subplots(figsize=(7, 3.8), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (axis,) = panels(rows=1, columns=1)
 
 for medium, values in zip(media, response, strict=True):
-    axis.plot(indices, values, label=f"Medium {medium:.2f}")
-    axis.scatter(medium, values[np.argmin(abs(indices - medium))], s=45, zorder=3)
-axis.set(
+    axis.series(indices, values, name=f"Medium {medium:.2f}")
+    axis.series(medium, values[np.argmin(abs(indices - medium))], mode="markers", size=9.1)
+axis.axes(
     xlabel="Particle refractive index", ylabel="Side scatter (pW)", title="120 nm spheres at 488 nm"
 )
-axis.legend(frameon=False)
 
-plt.show()
+figure.show()

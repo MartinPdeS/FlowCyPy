@@ -9,7 +9,7 @@ The explicit sampler rounds expected counts. An expected count below half a part
 produces an empty block.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 import pandas as pd
 from FlowCyPy.units import ureg
@@ -44,31 +44,24 @@ print(pd.DataFrame({"Stock / mL": densities, "Expected": densities * volume, "Ge
 # %%
 # Use this before interpreting an empty rare-population gate.
 
-figure, axis = plt.subplots(figsize=(7, 3.8), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (axis,) = panels(rows=1, columns=1)
 
-axis.scatter(
+axis.series(
     densities,
     densities * volume,
-    marker="o",
-    facecolors="none",
-    edgecolors=colors[0],
-    s=90,
-    label="Expected",
+    mode="markers",
+    name="Expected",
+    color=colors[0],
+    symbol="circle-open",
+    size=12.8,
 )
-axis.scatter(densities, generated, marker="x", c=colors[1], label="Generated")
-axis.set_yscale("symlog", linthresh=1)
-axis.set(
+axis.series(densities, generated, mode="markers", name="Generated", color=colors[1], symbol="x")
+axis.signed_scale(axis="y", cofactor=1, ticks=[0, 1, 10, 100, 1000, 10000])
+axis.axes(
     xscale="log",
     xlabel="Stock concentration (particles/mL)",
     ylabel="Particle count",
-    title=f"Sample volume · {volume * 1e6:g} nL",
+    title=f"Sample volume · {volume * 1000000.0:g} nL",
 )
-axis.legend(frameon=False)
 
-plt.show()
+figure.show()

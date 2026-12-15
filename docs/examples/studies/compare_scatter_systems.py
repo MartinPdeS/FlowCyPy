@@ -9,7 +9,7 @@ These models share reference fluidics and electronics. Both use 20 mW at 488 nm 
 optical noise disabled.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels, COLORS as colors
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto_ii
@@ -51,34 +51,27 @@ for factory in (facs_canto_ii, nanoanalyzer):
 # Attribute changes to the modeled components. Avoid ranking commercial instruments from
 # presets.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 
 for i, name in enumerate(["FACSCanto II", "NanoAnalyzer"]):
-    left.semilogy(sizes, powers[i], "o-", label=name)
-left.set(title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)")
-left.legend(frameon=False)
-right.plot(sizes, np.divide(*powers), "-o", label="Optical power")
-right.scatter(
+    left.axes(yscale="log")
+    left.series(sizes, powers[i], mode="lines+markers", name=name, symbol="circle")
+left.axes(title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)")
+right.series(sizes, np.divide(*powers), mode="lines+markers", name="Optical power", symbol="circle")
+right.series(
     sizes,
     np.divide(*voltages),
-    s=80,
-    facecolors="none",
-    edgecolors=colors[1],
-    lw=1.6,
-    label="Peak voltage",
-    zorder=3,
+    mode="markers",
+    name="Peak voltage",
+    color=colors[1],
+    symbol="circle-open",
+    size=12.1,
+    width=1.6,
 )
-right.set(
+right.axes(
     title="Does the ratio survive amplification?",
     ylabel="FACSCanto II / NanoAnalyzer",
     xlabel="Bead diameter (nm)",
 )
-right.legend(frameon=False)
-plt.show()
+figure.show()

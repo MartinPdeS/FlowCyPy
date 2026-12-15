@@ -10,7 +10,7 @@ proportional to squared incident field. The tolerance only allows floating-point
 discrepancies.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
@@ -69,19 +69,14 @@ np.testing.assert_allclose(normalized / normalized[0], 1, rtol=1e-10)
 # %%
 # A flat normalized response checks optical linearity upstream of the detector and ADC.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for diameter, signal, ratio in zip(sizes, signals.T, normalized.T, strict=True):
-    left.loglog(powers, signal, "o-", label=f"{diameter} nm")
-    right.semilogx(powers, ratio, "o-")
-left.legend(frameon=False)
-left.set(title="Incident power sweep", xlabel="Laser power (mW)", ylabel="Scatter (pW)")
-right.set(title="Response per milliwatt", xlabel="Laser power (mW)", ylabel="Scatter per mW (pW/mW)")
+    left.axes(xscale="log", yscale="log")
+    left.series(powers, signal, mode="lines+markers", name=f"{diameter} nm", symbol="circle")
+    right.axes(xscale="log")
+    right.series(powers, ratio, mode="lines+markers", symbol="circle")
+left.axes(title="Incident power sweep", xlabel="Laser power (mW)", ylabel="Scatter (pW)")
+right.axes(title="Response per milliwatt", xlabel="Laser power (mW)", ylabel="Scatter per mW (pW/mW)")
 
-plt.show()
+figure.show()

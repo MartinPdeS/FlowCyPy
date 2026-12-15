@@ -27,8 +27,10 @@ install that build into the interpreter running the acquisition.
 Plots on a server
 -----------------
 
-Use ``MPLBACKEND=Agg`` for Matplotlib on a headless machine. Save figures to files
-when no interactive display is available.
+Call ``figure.write_html("plot.html")`` to save a self-contained Plotly figure
+on a server. Open the file in a browser to zoom or inspect individual points.
+For PNG, PDF or SVG exports, install ``FlowCyPy[export]`` and Chrome or Chromium
+on the machine running ``figure.write_image(...)``.
 
 Units and signal interpretation
 -------------------------------

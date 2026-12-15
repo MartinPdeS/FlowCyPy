@@ -9,7 +9,7 @@ Choose the concentration of the brighter sample by matching a pilot count. Compa
 independent test data in nV so ADC auto-ranging cannot erase brightness differences.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 import pandas as pd
 from FlowCyPy.units import ureg
@@ -95,13 +95,7 @@ choice = candidates[np.argmin(abs(np.array(rates) - reference.number_of_triggers
 # Test whether a count change alone identifies the cause. Report which extra measurement
 # distinguishes the scenarios.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 distributions = {}
 for size, density in [(70, 4e7), (85, choice)]:
@@ -118,15 +112,19 @@ for size, density in [(70, 4e7), (85, choice)]:
 
     side = sample.signal.analog["side"].m_as("nV")
     side_maxima = pd.Series(side[indices], index=digital.index).groupby(level="SegmentID").max()
-    left.scatter(
-        maxima, side_maxima, s=15, alpha=0.55, linewidths=0, label=f"{size} nm · {len(maxima)} windows"
+    left.series(
+        maxima,
+        side_maxima,
+        mode="markers",
+        name=f"{size} nm · {len(maxima)} windows",
+        size=5.2,
+        opacity=0.55,
     )
     distributions[label] = maxima
 edges = np.histogram_bin_edges(np.concatenate(list(distributions.values())), bins=32)
 for label, values in distributions.items():
-    right.hist(values, bins=edges, histtype="step", lw=2, label=label)
-left.set(title="Similar counts in 5 ms", xlabel="Forward maximum (nV)", ylabel="Side maximum (nV)")
-right.set(title="Different peak distributions", xlabel="Forward maximum (nV)", ylabel="Windows")
-for axis in [left, right]:
-    axis.legend(frameon=False, fontsize=8)
-plt.show()
+    counts, edges = np.histogram(values, bins=edges)
+    right.series(edges, np.r_[counts, counts[-1]], shape="hv", name=label)
+left.axes(title="Similar counts in 5 ms", xlabel="Forward maximum (nV)", ylabel="Side maximum (nV)")
+right.axes(title="Different peak distributions", xlabel="Forward maximum (nV)", ylabel="Windows")
+figure.show()

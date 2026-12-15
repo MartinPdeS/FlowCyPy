@@ -1,9 +1,10 @@
 import logging
 from dataclasses import dataclass, field
 from typing import Any
-import matplotlib.pyplot as plt
+import plotly.graph_objects as go
 import numpy as np
-from TypedUnit import Frequency, Time, Voltage
+from TypedUnit import Frequency, Time
+from .plotting.signals import timeline
 from FlowCyPy.digital_processing import DigitalProcessing
 from FlowCyPy.event_collection import EventCollection
 from FlowCyPy.sub_frames.acquisition import AcquisitionDataFrame
@@ -388,276 +389,126 @@ class RunRecord:
 
         return self.number_of_triggers / self.run_time.to("second")
 
-    def get_axes_dict(
-        self,
-        signal_units: Voltage = None,
-        time_units: Time = None,
-        figure_size: tuple[float, float] | None = None,
-        include_scatterer: bool = True,
-    ) -> tuple[plt.Figure, dict[str, plt.Axes]]:
-        """
-        Create a figure and one axis per detector, with an optional scatterer axis.
-
-        Parameters
-        ----------
-        signal_units : Voltage, optional
-            Voltage unit used to label detector axes.
-        time_units : Time, optional
-            Time unit passed to the event collection plotting helper.
-        figure_size : tuple[float, float] | None, optional
-            Figure size in inches. If ``None``, matplotlib defaults are used.
-        include_scatterer : bool, optional
-            If ``True``, add the scatterer timeline axis. Defaults to ``True``.
-
-        Returns
-        -------
-        tuple[matplotlib.figure.Figure, dict[str, matplotlib.axes.Axes]]
-            Figure and axis dictionary keyed by detector names and, when
-            requested, ``"scatterer"``.
-        """
-        number_of_plots = len(self.detector_names) + int(include_scatterer)
-
-        figure, axes_array = plt.subplots(
-            nrows=number_of_plots,
-            sharex=True,
-            sharey=False,
-            figsize=figure_size,
-            gridspec_kw={
-                "height_ratios": [1] * len(self.detector_names)
-                + ([0.5] if include_scatterer else [])
-            },
-        )
-
-        axes_array = np.atleast_1d(axes_array)
-
-        axis_names = self.detector_names + (["scatterer"] if include_scatterer else [])
-
-        axes = {
-            name: axis
-            for name, axis in zip(axis_names, axes_array)
-        }
-
-        for detector_name in self.detector_names:
-            axis = axes[detector_name]
-            axis.set_ylabel(
-                (
-                    f"{detector_name} [{signal_units:~P}]"
-                    if signal_units is not None
-                    else detector_name
-                ),
-            )
-
-        if include_scatterer:
-            self.event_collection._add_to_ax(
-                ax=axes["scatterer"],
-                time_units=time_units,
-            )
-
-            axes["scatterer"].set_ylabel("Scatterer")
-            axes["scatterer"].set_yticks([])
-
-        return figure, axes
-
-    def _plot_analog_on_axes(self, axes: dict[str, plt.Axes]) -> None:
-        """Draw analog detector signals on the provided axes."""
-        time = self.signal.analog["Time"]
-
-        for detector_name in self.detector_names:
-            axes[detector_name].plot(
-                time,
-                self.signal.analog[detector_name],
-                label="Analog Signal",
-            )
-
-    def _plot_digital_on_axes(self, axes: dict[str, plt.Axes]) -> None:
-        """Draw triggered digital segments on the provided axes."""
-        for detector_name in self.detector_names:
-            axis = axes[detector_name]
-
-            for segment_id, group in self.signal.digital.groupby(level="SegmentID"):
-                time = group["Time"]
-                signal = group[detector_name]
-
-                axis.axvspan(
-                    time.min(),
-                    time.max(),
-                    facecolor=plt.cm.tab10(int(segment_id) % 10),
-                    alpha=0.3,
-                )
-                axis.step(time, signal, where="mid")
-
     def plot_analog(
         self,
-        figure_size: tuple[float, float] | None = None,
-        save_as: str | None = None,
-        title: str | None = None,
-        xlim: tuple[float, float] | None = None,
-        ylim: tuple[float, float] | None = None,
-        include_scatterer: bool = True,
-    ) -> plt.Figure:
-        """
-        Plot the analog detector signals together with the event timeline.
+        figure_size=None,
+        save_as=None,
+        title=None,
+        xlim=None,
+        ylim=None,
+        include_scatterer=True,
+        *,
+        detectors=None,
+        show_arrivals=None,
+        show_threshold=True,
+    ) -> go.Figure:
+        """Show analog signals on a shared time axis.
 
         Parameters
         ----------
-        figure_size : tuple[float, float] | None, optional
-            Figure size in inches. If ``None``, matplotlib defaults are used.
-        save_as : str | None, optional
-            Optional output path used to save the figure.
-        title : str | None, optional
-            Optional figure title.
-        xlim : tuple[float, float] | None, optional
-            Optional x-axis limits applied to the shared time axis.
-        ylim : tuple[float, float] | None, optional
-            Optional y-axis limits applied to detector axes.
-        include_scatterer : bool, optional
-            If ``True``, include the scatterer timeline subplot. Defaults to
-            ``True``.
+        detectors : sequence of str, optional
+            Detector names in display order. Defaults to all detectors.
+        show_arrivals : bool, optional
+            Include arrival times. Overrides include_scatterer when provided.
+        show_threshold : bool, optional
+            Show resolved trigger voltages on analog traces only.
+        xlim, ylim : tuple of float, optional
+            Limits in the compact units printed on the axes.
+        figure_size : tuple of float, optional
+            Width and height in hundreds of pixels.
+        title, save_as : str, optional
+            Figure title and optional output path.
 
         Returns
         -------
-        matplotlib.figure.Figure
-            Generated matplotlib figure.
-
-        Raises
-        ------
-        ValueError
-            If no analog signal is available in the run record.
+        plotly.graph_objects.Figure
+            Detector traces with synchronized horizontal zoom.
         """
-        if self.signal.analog is None:
-            raise ValueError("No analog signal is available in this run record.")
-
-        self.signal.analog.normalize_units(signal_units="max", time_units="max")
-
-        figure, axes = self.get_axes_dict(
-            signal_units=self.signal.analog.signal_units,
-            time_units=self.signal.analog.time_units,
+        return timeline(
+            record=self,
+            digital=False,
+            detectors=detectors,
+            show_arrivals=include_scatterer if show_arrivals is None else show_arrivals,
+            show_threshold=show_threshold,
+            title=title,
             figure_size=figure_size,
-            include_scatterer=include_scatterer,
+            save_as=save_as,
+            xlim=xlim,
+            ylim=ylim,
         )
-
-        self._plot_analog_on_axes(axes=axes)
-
-        if (
-            self.digital_processing is not None
-            and self.digital_processing.discriminator is not None
-        ):
-            self.digital_processing.discriminator._add_to_ax(
-                axes[self.digital_processing.discriminator.trigger_channel],
-                signal_units=self.signal.analog.signal_units,
-            )
-
-        if title is not None:
-            figure.suptitle(title)
-
-        if xlim is not None:
-            for axis in axes.values():
-                axis.set_xlim(xlim)
-
-        if ylim is not None:
-            for detector_name in self.detector_names:
-                axes[detector_name].set_ylim(ylim)
-
-        figure.tight_layout(rect=(0, 0, 1, 0.98) if title is not None else None)
-
-        if save_as is not None:
-            figure.savefig(save_as, bbox_inches="tight")
-
-        return figure
 
     def plot_digital(
         self,
-        figure_size: tuple[float, float] | None = None,
-        save_as: str | None = None,
-        title: str | None = None,
-        xlim: tuple[float, float] | None = None,
-        ylim: tuple[float, float] | None = None,
-        include_scatterer: bool = True,
-    ) -> plt.Figure:
-        """
-        Plot the triggered digital segments together with the event timeline.
+        figure_size=None,
+        save_as=None,
+        title=None,
+        xlim=None,
+        ylim=None,
+        include_scatterer=True,
+        *,
+        detectors=None,
+        show_arrivals=None,
+    ) -> go.Figure:
+        """Show digital signals on a shared time axis.
 
         Parameters
         ----------
-        figure_size : tuple[float, float] | None, optional
-            Figure size in inches. If ``None``, matplotlib defaults are used.
-        save_as : str | None, optional
-            Optional output path used to save the figure.
-        title : str | None, optional
-            Optional figure title.
-        xlim : tuple[float, float] | None, optional
-            Optional x-axis limits applied to the shared time axis.
-        ylim : tuple[float, float] | None, optional
-            Optional y-axis limits applied to detector axes.
-        include_scatterer : bool, optional
-            If ``True``, include the scatterer timeline subplot. Defaults to
-            ``True``.
+        detectors : sequence of str, optional
+            Detector names in display order. Defaults to all detectors.
+        show_arrivals : bool, optional
+            Include arrival times. Overrides include_scatterer when provided.
+        xlim, ylim : tuple of float, optional
+            Limits in the compact units printed on the axes.
+        figure_size : tuple of float, optional
+            Width and height in hundreds of pixels.
+        title, save_as : str, optional
+            Figure title and optional output path.
 
         Returns
         -------
-        matplotlib.figure.Figure
-            Generated matplotlib figure.
-
-        Raises
-        ------
-        ValueError
-            If no digital signal is available in the run record.
+        plotly.graph_objects.Figure
+            Detector traces with synchronized horizontal zoom.
         """
-        if self.signal.digital is None:
-            raise ValueError("No digital signal is available in this run record.")
-
-        self.signal.digital.to_compact()
-
-        time_units = self.signal.digital.attrs["units"]["Time"]
-
-        figure, axes = self.get_axes_dict(
-            time_units=time_units,
+        return timeline(
+            record=self,
+            digital=True,
+            detectors=detectors,
+            show_arrivals=include_scatterer if show_arrivals is None else show_arrivals,
+            title=title,
             figure_size=figure_size,
-            include_scatterer=include_scatterer,
+            save_as=save_as,
+            xlim=xlim,
+            ylim=ylim,
         )
-
-        self._plot_digital_on_axes(axes=axes)
-
-        if title is not None:
-            figure.suptitle(title)
-
-        if xlim is not None:
-            for axis in axes.values():
-                axis.set_xlim(xlim)
-
-        if ylim is not None:
-            for detector_name in self.detector_names:
-                axes[detector_name].set_ylim(ylim)
-
-        figure.tight_layout(rect=(0, 0, 1, 0.98) if title is not None else None)
-
-        if save_as is not None:
-            figure.savefig(save_as, bbox_inches="tight")
-
-        return figure
 
     def plot_peaks(
         self,
-        x: tuple[str, str] | None = None,
-        y: tuple[str, str] | None = None,
-        z: tuple[str, str] | None = None,
+        x: str | tuple[str, str] | None = None,
+        y: str | tuple[str, str] | None = None,
+        z: str | tuple[str, str] | None = None,
         **kwargs,
-    ) -> plt.Figure:
+    ) -> go.Figure:
         """Plot peak features using the run peak dataframe.
 
         Parameters
         ----------
-        x, y, z : tuple[str, str] | None
-            Peak coordinates expressed as ``(detector_name, feature_name)``.
+        x, y, z : str or tuple[str, str], optional
+            A detector name selects its detected height. To select another
+            feature, pass ``(detector_name, feature_name)``.
             The provided axis combination selects a 1D histogram, 2D plot, or
             3D plot.
         **kwargs
             Additional keyword arguments forwarded to the underlying peak plot
-            helper.
+            helper. For a scatter plot, pass ``labels`` indexed by segment
+            and peak rank to group points, or ``panel`` to draw in a subplot.
+            Use ``color="Population"`` with an explicit matching tolerance
+            to annotate simulated arrivals, or pass ``marginals=False`` to hide counts.
+            Ranks are detector-local and do not imply a time match in a
+            multi-peak window.
 
         Returns
         -------
-        matplotlib.figure.Figure
+        plotly.graph_objects.Figure
             Generated figure.
 
         Raises
@@ -669,19 +520,20 @@ class RunRecord:
         if self.peaks is None:
             raise ValueError("No peak dataframe is available in this run record.")
 
-        if x and not y and not z:
-            return self.peaks.plot_hist(x=x, **kwargs)
-
-        if x and y and not z:
-            figure, _ = self.peaks.plot_2d(x=x, y=y, **kwargs)
-            return figure
-
-        if x and y and z:
-            return self.peaks.plot_3d(x=x, y=y, z=z, **kwargs)
-
-        raise ValueError(
-            "At least one of 'x', 'y', or 'z' must be provided for plotting."
-        )
+        if x is None or (z is not None and y is None):
+            raise ValueError("Provide x for a histogram, x and y for scatter, or all three coordinates.")
+        color = kwargs.get("color")
+        if isinstance(color, str) and color == "Population":
+            if "labels" in kwargs:
+                raise ValueError("Supply either explicit labels or color='Population'.")
+            tolerance = kwargs.pop("tolerance", None)
+            if tolerance is None:
+                raise ValueError("Provide a timing tolerance to match simulated populations.")
+            detector = x if isinstance(x, str) else x[0]
+            truth = self.match_ground_truth(detector=detector, tolerance=tolerance)
+            kwargs.pop("color")
+            kwargs["labels"] = truth.population_labels()
+        return self.peaks.plot(x=x, y=y, z=z, **kwargs)
 
     def __repr__(self) -> str:
         """

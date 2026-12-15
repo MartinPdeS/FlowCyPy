@@ -9,7 +9,7 @@ Compare maxima within 2 µs of isolated arrivals against illustrative voltage li
 The robust CV uses half the central 68% interval divided by the raw median.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -60,13 +60,7 @@ limits = [0.4, 15]
 # %%
 # Identify a usable power range or show that the requirements conflict.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for size in [75, 150]:
     fractions = []
@@ -81,14 +75,19 @@ for size in [75, 150]:
         maxima = np.array([signal[i - 20 : i + 21].max() for i in np.searchsorted(time, isolated)])
         fractions.append(100 * np.mean(maxima > limits[int(size == 150)]))
         variation.append(50 * np.diff(np.percentile(maxima, [16, 84]))[0] / np.median(maxima))
-    left.semilogx(
-        powers, fractions, "o-", label="75 nm above threshold" if size == 75 else "150 nm above range"
+    left.axes(xscale="log")
+    left.series(
+        powers,
+        fractions,
+        mode="lines+markers",
+        name="75 nm above threshold" if size == 75 else "150 nm above range",
+        symbol="circle",
     )
-    right.semilogx(powers, variation, "o-", label=f"{size} nm")
-left.set(title="Threshold 0.4 nV · ceiling 15 nV", ylabel="Isolated arrivals (%)", ylim=(-3, 110))
-right.set(title="Before clipping", ylabel="Robust CV (%)")
+    right.axes(xscale="log")
+    right.series(powers, variation, mode="lines+markers", name=f"{size} nm", symbol="circle")
+left.axes(title="Threshold 0.4 nV · ceiling 15 nV", ylabel="Isolated arrivals (%)", ylim=(-3, 110))
+right.axes(title="Before clipping", ylabel="Robust CV (%)")
 for axis in [left, right]:
-    axis.set_xlabel("Laser power (mW)")
-    axis.legend(frameon=False, fontsize=8)
+    axis.axes(xlabel="Laser power (mW)")
 
-plt.show()
+figure.show()

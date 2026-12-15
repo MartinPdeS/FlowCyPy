@@ -24,7 +24,7 @@ Key areas of focus include:
 - **Popular Libraries**:
 
   - ``numpy`` for numerical operations.
-  - ``matplotlib`` for creating visualizations.
+  - ``plotly`` for interactive figures and HTML exports.
   - ``pandas`` for efficient data manipulation and analysis.
 
 - **Debugging and Troubleshooting**:

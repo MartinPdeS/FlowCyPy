@@ -10,7 +10,8 @@ ignoring window membership and uniqueness. It is a proximity diagnostic, not a f
 discovery estimate.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+from FlowCyPy.plotting.distributions import histogram
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -103,25 +104,20 @@ nearest = np.min(abs(arrival_times[:, None] - shifted), axis=1)
 # %%
 # Choose a tolerance that accounts for electronics delay and limits accidental matches.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.hist(errors, bins=20, edgecolor="white")
-left.set(title="Isolated calibration matches", xlabel="Peak minus arrival (µs)", ylabel="Matches")
+left.add(histogram(values=errors, edges=np.histogram_bin_edges(errors, bins=20), showlegend=False))
+left.axes(title="Isolated calibration matches", xlabel="Peak minus arrival (µs)", ylabel="Matches")
 observed = [
     independent.match_ground_truth(detector="forward", tolerance=t * ureg.us).summary()["Recall"]
     for t in tolerances
 ]
-right.plot(tolerances, observed, label="One-to-one matches")
-right.plot(tolerances, [np.mean(nearest <= t) for t in tolerances], label="Shifted proximity", ls="--")
-right.set(
+right.series(tolerances, observed, name="One-to-one matches")
+right.series(
+    tolerances, [np.mean(nearest <= t) for t in tolerances], name="Shifted proximity", dash="dash"
+)
+right.axes(
     title="Independent test acquisition", xlabel="Allowed error (µs)", ylabel="Fraction of arrivals"
 )
-right.legend(frameon=False)
 
-plt.show()
+figure.show()

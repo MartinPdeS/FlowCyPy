@@ -9,7 +9,7 @@ Match the same input particles at each threshold. The diameter labels come from 
 simulated arrivals. The right panel omits sparse bins.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -63,32 +63,31 @@ total, _ = np.histogram(diameters, bins)
 # Quantify selection bias with the shift in median true diameter. Diameter comes from
 # simulation truth.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
-left.stairs(total, bins, fill=True, color="#d8e2eb", label="Input")
+left.series(bins, np.r_[total, total[-1]], name="Input", color="#d8e2eb", shape="hv")
 for level in [0.32, 0.4, 0.6]:
     result = process(acquisition=run, threshold=level)
     matches = result.match_ground_truth(
         detector="forward", tolerance=0.5 * ureg.us
     ).events.Matched.to_numpy()
     observed, _ = np.histogram(diameters[matches], bins)
-    left.stairs(observed, bins, lw=2, label=f"{level} nV")
+    left.series(bins, np.r_[observed, observed[-1]], name=f"{level} nV", width=2, shape="hv")
     good = total >= 15
-    right.plot((bins[:-1] + 2.5)[good], 100 * observed[good] / total[good], "o-", label=f"{level} nV")
+    right.series(
+        (bins[:-1] + 2.5)[good],
+        100 * observed[good] / total[good],
+        mode="lines+markers",
+        name=f"{level} nV",
+        symbol="circle",
+    )
     print(level, "nV · median shift (nm)", np.median(diameters[matches]) - np.median(diameters))
-left.set(title="Same 900 arrivals", xlabel="True diameter (nm)", ylabel="Particles per 5 nm")
-left.legend(frameon=False)
-right.set(
+left.axes(title="Same 900 arrivals", xlabel="True diameter (nm)", ylabel="Particles per 5 nm")
+right.axes(
     title="Bins with at least 15 arrivals",
     xlabel="True diameter (nm)",
     ylabel="Matched (%)",
     ylim=(-3, 104),
 )
 
-plt.show()
+figure.show()

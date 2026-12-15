@@ -9,7 +9,7 @@ third collects 488 nm scatter at 90 degrees. Each narrow bandpass
 isolates one excitation line.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.fluorescence import Bandpass
@@ -56,8 +56,7 @@ instrument.fluidics.scatterer_collection.add_population(beads)
 noisy_record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
 
 # %%
-noisy_record.plot_analog(include_scatterer=False)
-plt.show()
+noisy_record.plot_analog(include_scatterer=False).show()
 
 # %%
 optics.source.include_rin_noise = False
@@ -77,14 +76,13 @@ center = arrivals[np.argmax(np.minimum(gaps[:-1], gaps[1:]))]
 window = np.abs(time - center) <= 3
 
 # %%
-figure, axes = plt.subplots(2, 1, sharex=True, layout="constrained")
+figure, axes = panels(rows=2, columns=1, sharex=True)
 for axis, channel in zip(axes, ("Violet side", "Blue side"), strict=True):
-    axis.plot(time[window] - center, noisy[channel].m_as("microvolt")[window], label="RIN on")
-    axis.plot(time[window] - center, reference[channel].m_as("microvolt")[window], label="RIN off")
-    axis.set(title=channel, ylabel="Voltage (µV)")
-axes[0].legend()
-axes[-1].set_xlabel("Time from bead arrival (µs)")
-plt.show()
+    axis.series(time[window] - center, noisy[channel].m_as("microvolt")[window], name="RIN on")
+    axis.series(time[window] - center, reference[channel].m_as("microvolt")[window], name="RIN off")
+    axis.axes(title=channel, ylabel="Voltage (µV)")
+axes[-1].axes(xlabel="Time from bead arrival (µs)")
+figure.show()
 
 # %%
 # For all pulses, calculate the fractional change at each sample. Keep
@@ -99,12 +97,12 @@ inside = (quiet > 0.1 * quiet.max(axis=0)).all(axis=1)
 violet_side, violet_forward, blue_side = (100 * (measured[inside] / quiet[inside] - 1)).T
 
 # %%
-figure, axes = plt.subplots(1, 2, sharex=True, sharey=True, layout="constrained")
+figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
 for axis, other, label in zip(
     axes, (violet_forward, blue_side), ("405 nm forward scatter", "488 nm side scatter"), strict=True
 ):
-    axis.scatter(violet_side, other, s=5)
+    axis.series(violet_side, other, mode="markers", size=3.0)
     correlation = np.corrcoef(violet_side, other)[0, 1]
-    axis.set(title=f"{label}\nr = {correlation:.2f}", xlabel="405 nm side scatter change (%)")
-axes[0].set_ylabel("Other channel change (%)")
-plt.show()
+    axis.axes(title=f"{label}\nr = {correlation:.2f}", xlabel="405 nm side scatter change (%)")
+axes[0].axes(ylabel="Other channel change (%)")
+figure.show()

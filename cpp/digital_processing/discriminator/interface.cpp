@@ -458,37 +458,10 @@ PYBIND11_MODULE(discriminator, module) {
                 Threshold object storing the symbolic expression and resolved numeric value.
             )pbdoc"
         )
-        .def(
-            "_add_to_ax",
-            [](FixedWindow &self, py::object ax, py::object signal_units) {
-                if (std::isnan(self.resolved_threshold)) {
-                    throw std::runtime_error(
-                        "Threshold has not been resolved. Run the trigger first."
-                    );
-                }
-
-                py::module_ pint = py::module_::import("pint");
-                py::object quantity =
-                    pint.attr("Quantity")(self.resolved_threshold, "volt");
-                py::object converted_quantity = quantity.attr("to")(signal_units);
-
-                ax.attr("axhline")(
-                    converted_quantity.attr("magnitude"),
-                    py::arg("color") = "red",
-                    py::arg("linestyle") = "--",
-                    py::arg("linewidth") = 1,
-                    py::arg("label") = py::str("Threshold: {:.2f}").format(
-                        quantity.attr("to_compact")()
-                    )
-                );
-
-                ax.attr("legend")();
-            },
-            py::arg("ax"),
-            py::arg("signal_units"),
-            R"pbdoc(
-                Add the resolved threshold to a matplotlib Axes.
-            )pbdoc"
+        .def_readonly(
+            "resolved_threshold",
+            &FixedWindow::resolved_threshold,
+            "Resolved trigger level in volts, or NaN before resolution."
         )
         .def(
             "__repr__",
@@ -571,34 +544,10 @@ PYBIND11_MODULE(discriminator, module) {
                 Threshold object storing the symbolic expression and resolved numeric value.
             )pbdoc"
         )
-        .def(
-            "_add_to_ax",
-            [ureg](DynamicWindow &self, py::object ax, py::object signal_units) {
-                if (std::isnan(self.resolved_threshold)) {
-                    throw std::runtime_error(
-                        "Threshold has not been resolved. Run the trigger first."
-                    );
-                }
-
-                py::object quantity = py::cast(self.resolved_threshold) * ureg.attr("volt");
-
-                py::object converted_quantity = quantity.attr("to")(signal_units);
-
-                ax.attr("axhline")(
-                    converted_quantity.attr("magnitude"),
-                    py::arg("color") = "red",
-                    py::arg("linestyle") = "--",
-                    py::arg("linewidth") = 1,
-                    py::arg("label") = py::str("Threshold: {:.2f}").format(quantity.attr("to_compact")())
-                );
-
-                ax.attr("legend")();
-            },
-            py::arg("ax"),
-            py::arg("signal_units"),
-            R"pbdoc(
-                Add the resolved threshold to a matplotlib Axes.
-            )pbdoc"
+        .def_readonly(
+            "resolved_threshold",
+            &DynamicWindow::resolved_threshold,
+            "Resolved trigger level in volts, or NaN before resolution."
         )
         .def(
             "__repr__",
@@ -743,52 +692,15 @@ PYBIND11_MODULE(discriminator, module) {
                 Update minimum window duration after construction.
             )pbdoc"
         )
-        .def(
-            "_add_to_ax",
-            [](DoubleThreshold &self, py::object ax, py::object signal_units) {
-                if (std::isnan(self.resolved_upper_threshold)) {
-                    throw std::runtime_error(
-                        "Thresholds have not been resolved. Run the trigger first."
-                    );
-                }
-
-                py::module_ pint = py::module_::import("pint");
-
-                py::object upper_quantity =
-                    pint.attr("Quantity")(self.resolved_upper_threshold, "volt");
-                py::object upper_converted_quantity =
-                    upper_quantity.attr("to")(signal_units);
-
-                ax.attr("axhline")(
-                    upper_converted_quantity.attr("magnitude"),
-                    py::arg("color") = "blue",
-                    py::arg("linestyle") = "--",
-                    py::arg("linewidth") = 1,
-                    py::arg("label") = py::str("Upper Threshold: {:.2f}").format(upper_quantity.attr("to_compact")())
-                );
-
-                if (!std::isnan(self.resolved_lower_threshold)) {
-                    py::object lower_quantity =
-                        pint.attr("Quantity")(self.resolved_lower_threshold, "volt");
-                    py::object lower_converted_quantity =
-                        lower_quantity.attr("to")(signal_units);
-
-                    ax.attr("axhline")(
-                        lower_converted_quantity.attr("magnitude"),
-                        py::arg("color") = "red",
-                        py::arg("linestyle") = "--",
-                        py::arg("linewidth") = 1,
-                        py::arg("label") = py::str("Lower Threshold: {:.2f}").format(lower_quantity.attr("to_compact")())
-                    );
-                }
-
-                ax.attr("legend")();
-            },
-            py::arg("ax"),
-            py::arg("signal_units"),
-            R"pbdoc(
-                Add the resolved thresholds to a matplotlib Axes.
-            )pbdoc"
+        .def_readonly(
+            "resolved_upper_threshold",
+            &DoubleThreshold::resolved_upper_threshold,
+            "Resolved trigger level in volts, or NaN before resolution."
+        )
+        .def_readonly(
+            "resolved_lower_threshold",
+            &DoubleThreshold::resolved_lower_threshold,
+            "Resolved trigger level in volts, or NaN before resolution."
         )
         .def(
             "__repr__",

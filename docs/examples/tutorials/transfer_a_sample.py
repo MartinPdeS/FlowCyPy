@@ -11,7 +11,7 @@ response before interpreting ADC counts. This comparison does not rank real
 instruments.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto_ii
@@ -24,13 +24,7 @@ sizes = [80, 120, 180, 240]
 # %%
 # List the settings that must be matched before interpreting a difference.
 
-figure, (left, right) = plt.subplots(1, 2, figsize=(10, 3.9), layout="constrained")
-colors = ("#007d79", "#c55520", "#3458ae", "#9c4680", "#64748b")
-for panel in figure.axes:
-    panel.set_prop_cycle(color=colors)
-    panel.set_axisbelow(True)
-    panel.grid(axis="y", color="#e2e9ef", linewidth=0.8)
-    panel.spines[["top", "right"]].set_visible(False)
+figure, (left, right) = panels(rows=1, columns=2)
 
 for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnalyzer")]:
     instrument = factory(optical_power=20 * ureg.mW)
@@ -56,7 +50,9 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
     record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
     blocks = record.event_collection
     values = [block["SSC"].m_as("pW") for block in blocks]
-    left.plot(sizes, [np.median(value) for value in values], "o-", label=label)
+    left.series(
+        sizes, [np.median(value) for value in values], mode="lines+markers", name=label, symbol="circle"
+    )
 
     # Exclude nearby arrivals from every population before measuring a
     # local maximum in the two microseconds around each 120 nm bead.
@@ -69,18 +65,21 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
     voltage = analog["SSC"].m_as("nV")
     indices = np.searchsorted(analog["Time"].m_as("us"), arrivals[keep])
     heights = np.array([voltage[i - 10 : i + 11].max() for i in indices])
-    right.scatter(
-        blocks[1]["Diameter"].m_as("nm")[keep], heights, s=18, alpha=0.7, linewidths=0, label=label
+    right.series(
+        blocks[1]["Diameter"].m_as("nm")[keep],
+        heights,
+        mode="markers",
+        name=label,
+        size=5.7,
+        opacity=0.7,
     )
-left.set(
+left.axes(
     title="Median response by size",
     xlabel="Nominal diameter (nm)",
     ylabel="Side scatter (pW)",
     yscale="log",
 )
-left.legend(frameon=False)
-right.set(
+right.axes(
     title="Inside the 120 nm population", xlabel="Sampled diameter (nm)", ylabel="Peak voltage (nV)"
 )
-right.legend(frameon=False)
-plt.show()
+figure.show()

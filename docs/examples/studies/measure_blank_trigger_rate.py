@@ -8,7 +8,8 @@ blanks. Reuse each acquired waveform across thresholds so every setting
 sees the same noise realization.
 """
 
-import matplotlib.pyplot as plt
+from FlowCyPy.plotting import panels
+import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.digital_processing import DigitalProcessing, discriminator
 from FlowCyPy.samples.beads import microbeads
@@ -64,24 +65,29 @@ for run_index, seed in enumerate(seeds):
         counts[run_index, threshold_index] = processed.number_of_triggers or 0
 
 total_seconds = len(seeds) * duration.m_as("second")
-for multiplier, threshold, total in zip(
-    multipliers, thresholds, counts.sum(axis=0), strict=True
-):
+for multiplier, threshold, total in zip(multipliers, thresholds, counts.sum(axis=0), strict=True):
     print(
         f"{multiplier:g} noise scales: threshold {threshold.m_as('nV'):.3f} nV, "
         f"{total} triggers in {total_seconds * 1000:g} ms, {total / total_seconds:.0f} triggers/s"
     )
 
 # %%
-figure, axis = plt.subplots(figsize=(6, 3.5), layout="constrained")
-axis.bar(multipliers, counts.sum(axis=0) / total_seconds, width=0.5)
-axis.set(
+figure, (axis,) = panels(rows=1, columns=1)
+axis.add(
+    go.Bar(
+        x=np.atleast_1d(multipliers),
+        y=np.atleast_1d(counts.sum(axis=0) / total_seconds),
+        showlegend=False,
+        width=0.5,
+    )
+)
+axis.axes(
     xticks=multipliers,
     xlabel="Threshold above baseline (noise scales)",
     ylabel="Blank triggers per second",
     title="False triggers over four blank acquisitions",
 )
-plt.show()
+figure.show()
 
 # %%
 # A zero count means that no crossing was observed during these four
