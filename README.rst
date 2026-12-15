@@ -41,65 +41,55 @@ Requires Python ``>=3.11``.
 
    conda install -c martinpdes flowcypy
 
-Simulate an EV and lipoprotein mixture
---------------------------------------
+Can you distinguish two bead sizes by scatter alone?
+----------------------------------------------------
 
-Load the built-in exosome (extracellular vesicle, EV) and very-low-density
-lipoprotein (VLDL) populations and simulate a 400 µs acquisition on the
-488 nm FACSCanto preset. This simulation uses a 100 pV trigger and disables
-shot noise and laser intensity noise to make the weak pulses visible.
+Mix equal concentrations of 90 nm and 110 nm beads. Give each population
+a spread of diameters and run the FACSCanto preset for 100 ms with shot
+noise and laser intensity noise enabled. Match the detected peaks to
+simulated arrivals to see where the populations overlap.
 
 .. code-block:: python
 
-   # %%
-   from FlowCyPy.samples import lipoproteins, vesicles
+   from FlowCyPy.fluidics.distributions import Normal
+   from FlowCyPy.samples.beads import microbeads
    from FlowCyPy.systems.bd import facs_canto
    from FlowCyPy.units import ureg
 
    instrument = facs_canto(
-       optical_power=200 * ureg.milliwatt,
-       threshold=100 * ureg.picovolt,
-       include_shot_noise=False,
-       include_rin_noise=False,
+       optical_power=200 * ureg.mW,
+       background_power=0.1 * ureg.nW,
+       threshold=0.4 * ureg.nV,
+       include_shot_noise=True,
+       include_rin_noise=True,
    )
-   concentration = 5e7 * ureg.particle / ureg.milliliter
-   exosomes = vesicles.exosome(concentration=concentration)
-   vldl = lipoproteins.vldl(concentration=concentration)
-   instrument.fluidics.scatterer_collection.add_population(exosomes, vldl)
+   density = 1e7 * ureg.particle / ureg.mL
+   small = Normal(mean=90 * ureg.nm, standard_deviation=4 * ureg.nm)
+   large = Normal(mean=110 * ureg.nm, standard_deviation=5 * ureg.nm)
+   beads_90 = microbeads(name="90 nm", diameter=small, refractive_index=1.39, concentration=density)
+   beads_110 = microbeads(name="110 nm", diameter=large, refractive_index=1.39, concentration=density)
+   instrument.fluidics.scatterer_collection.add_population(beads_90, beads_110)
 
-   record = instrument.run(run_time=400 * ureg.microsecond, random_state=42)
-
-   # %%
-   # Show both detector signals and the simulated particle arrivals on a shared time axis.
-   analog_figure = record.plot_analog(
-       title="Detector signals and particle arrivals", figure_size=(6.3, 4.3)
+   record = instrument.run(run_time=100 * ureg.ms, random_state=42)
+   truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+   figure = truth.plot_peaks(
+       x="forward",
+       y="side",
+       title="Can we distinguish 90 nm and 110 nm beads?",
+       scatter_size=6,
+       scatter_alpha=0.6,
+       figure_size=(9, 5.5),
    )
-   time_unit = record.signal.analog["Time"].max().to_compact().units
-   window_end = (100 * ureg.microsecond).m_as(time_unit)
-   analog_figure.update_xaxes(range=[0, window_end])
-   analog_figure.show()
+   figure.show()
 
-   # %%
-   # Plot paired peak heights and the distribution of each channel's peak heights.
-   peak_figure = record.plot_peaks(
-       x=("forward", "Height"),
-       y=("side", "Height"),
-       title="Paired scatter peaks",
-       xlabel="Forward-scatter peak (ADC counts)",
-       ylabel="Side-scatter peak (ADC counts)",
-       marginal_nbins=12,
-       figure_size=(5.0, 4.3),
-   )
-   peak_figure.show()
+.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_bead_heights.png
 
-.. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_ev_lipoprotein_mixture.png
+   Each dot pairs the forward and side peak heights from one trigger window.
+   The two populations overlap near 4,000 forward ADC counts. The histograms
+   show why forward scatter separates these beads more clearly than side
+   scatter. Gray points lack a unique single-arrival match within 0.5 µs.
 
-   Left, the first 100 µs of the forward- and side-scatter signals above the
-   simulated particle arrival timeline. Right, the paired peak heights from
-   the full acquisition, with a histogram for each detector. Each point
-   represents one trigger window from the mixed sample.
-
-`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/simulate_ev_lipoprotein_mixture.py>`__.
+`View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/readme_figures/workflow.py>`__.
 
 Documentation
 -------------

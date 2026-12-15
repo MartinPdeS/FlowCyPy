@@ -1,188 +1,32 @@
-import os
+"""Identify two bead populations from paired scatter heights."""
 
-dir_path = os.path.dirname(os.path.realpath(__file__))
+from FlowCyPy.fluidics.distributions import Normal
+from FlowCyPy.samples.beads import microbeads
+from FlowCyPy.systems.bd import facs_canto
+from FlowCyPy.units import ureg
 
-
-# %%
-# Step 0: Global Settings and Imports
-# -----------------------------------
-import numpy as np
-from TypedUnit import ureg
-
-from FlowCyPy import SimulationSettings
-
-SimulationSettings.include_noises = True
-SimulationSettings.include_shot_noise = True
-SimulationSettings.include_dark_current_noise = True
-SimulationSettings.include_source_noise = True
-SimulationSettings.include_amplifier_noise = True
-SimulationSettings.assume_perfect_hydrodynamic_focusing = True
-
-np.random.seed(3)
-
-
-# %%
-# Step 1: Define Flow Cell and Fluidics
-# -------------------------------------
-from FlowCyPy.flow_cell import FlowCell
-from FlowCyPy.fluidics import Fluidics, ScattererCollection, distribution, population
-
-flow_cell = FlowCell(
-    sample_volume_flow=80 * ureg.microliter / ureg.minute,
-    sheath_volume_flow=1 * ureg.milliliter / ureg.minute,
-    width=200 * ureg.micrometer,
-    height=100 * ureg.micrometer,
+instrument = facs_canto(
+    optical_power=200 * ureg.mW,
+    background_power=0.1 * ureg.nW,
+    threshold=0.4 * ureg.nV,
+    include_shot_noise=True,
+    include_rin_noise=True,
 )
+density = 1e7 * ureg.particle / ureg.mL
+small = Normal(mean=90 * ureg.nm, standard_deviation=4 * ureg.nm)
+large = Normal(mean=110 * ureg.nm, standard_deviation=5 * ureg.nm)
+beads_90 = microbeads(name="90 nm", diameter=small, refractive_index=1.39, concentration=density)
+beads_110 = microbeads(name="110 nm", diameter=large, refractive_index=1.39, concentration=density)
+instrument.fluidics.scatterer_collection.add_population(beads_90, beads_110)
 
-scatterer_collection = ScattererCollection(medium_refractive_index=1.33 * ureg.RIU)
-
-population_0 = population.Sphere(
-    name="Pop 0",
-    particle_count=5e9 * ureg.particle / ureg.milliliter,
-    diameter=distribution.RosinRammler(150 * ureg.nanometer, spread=30),
-    refractive_index=distribution.Normal(1.44 * ureg.RIU, std_dev=0.002 * ureg.RIU),
+record = instrument.run(run_time=100 * ureg.ms, random_state=42)
+truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+figure = truth.plot_peaks(
+    x="forward",
+    y="side",
+    title="Can we distinguish 90 nm and 110 nm beads?",
+    scatter_size=6,
+    scatter_alpha=0.6,
+    figure_size=(9, 5.5),
 )
-
-population_1 = population.Sphere(
-    name="Pop 1",
-    particle_count=5e9 * ureg.particle / ureg.milliliter,
-    diameter=distribution.RosinRammler(200 * ureg.nanometer, spread=30),
-    refractive_index=distribution.Normal(1.44 * ureg.RIU, std_dev=0.002 * ureg.RIU),
-)
-
-scatterer_collection.add_population(population_0, population_1)
-
-scatterer_collection.dilute(factor=30)
-
-fluidics = Fluidics(scatterer_collection=scatterer_collection, flow_cell=flow_cell)
-
-# %%
-# Step 2: Define Optical Subsystem
-# --------------------------------
-from FlowCyPy.opto_electronics import (
-    Detector,
-    OptoElectronics,
-    TransimpedanceAmplifier,
-    source,
-)
-
-source = source.GaussianBeam(
-    numerical_aperture=0.1 * ureg.AU,
-    wavelength=450 * ureg.nanometer,
-    optical_power=200 * ureg.milliwatt,
-    RIN=-140,
-)
-
-detectors = [
-    Detector(
-        name="forward",
-        phi_angle=0 * ureg.degree,
-        numerical_aperture=0.3 * ureg.AU,
-        responsivity=1 * ureg.ampere / ureg.watt,
-    ),
-    Detector(
-        name="side",
-        phi_angle=90 * ureg.degree,
-        numerical_aperture=0.3 * ureg.AU,
-        responsivity=1 * ureg.ampere / ureg.watt,
-    ),
-    Detector(
-        name="det 2",
-        phi_angle=30 * ureg.degree,
-        numerical_aperture=0.3 * ureg.AU,
-        responsivity=1 * ureg.ampere / ureg.watt,
-    ),
-]
-
-amplifier = TransimpedanceAmplifier(
-    gain=10 * ureg.volt / ureg.ampere,
-    bandwidth=10 * ureg.megahertz,
-    voltage_noise_density=0.1 * ureg.nanovolt / ureg.sqrt_hertz,
-    current_noise_density=0.2 * ureg.femtoampere / ureg.sqrt_hertz,
-)
-
-opto_electronics = OptoElectronics(
-    detectors=detectors, source=source, amplifier=amplifier
-)
-
-
-# %%
-# Step 3: Signal Processing Configuration
-# ---------------------------------------
-from FlowCyPy.signal_processing import (
-    Digitizer,
-    SignalProcessing,
-    circuits,
-    peak_locator,
-    triggering_system,
-)
-
-digitizer = Digitizer(
-    bit_depth="14bit", saturation_levels="auto", sampling_rate=60 * ureg.megahertz
-)
-
-analog_processing = [
-    circuits.BaselineRestorator(window_size=10 * ureg.microsecond),
-    circuits.BesselLowPass(cutoff=2 * ureg.megahertz, order=4, gain=2),
-]
-
-triggering = triggering_system.DynamicWindow(
-    trigger_detector_name="forward",
-    threshold=10 * ureg.microvolt,
-    pre_buffer=20,
-    post_buffer=20,
-    max_triggers=-1,
-)
-
-peak_algo = peak_locator.GlobalPeakLocator(compute_width=False)
-
-signal_processing = SignalProcessing(
-    digitizer=digitizer,
-    analog_processing=analog_processing,
-    triggering_system=triggering,
-    peak_locator=peak_algo,
-)
-
-# %%
-# Step 4: Run Simulation
-# ----------------------
-from FlowCyPy import FlowCytometer
-
-cytometer = FlowCytometer(
-    opto_electronics=opto_electronics,
-    fluidics=fluidics,
-    signal_processing=signal_processing,
-    background_power=0.001 * ureg.milliwatt,
-)
-
-run_record = cytometer.run(run_time=1.5 * ureg.millisecond)
-
-# %%
-# Step 5: Plot Events and Raw Analog Signals
-# ------------------------------------------
-_ = run_record.events.plot(
-    x="Diameter",
-    y="RefractiveIndex",
-    show=False,
-    save_as=f"{dir_path}/../images/readme_events.png",
-)
-
-
-# %%
-# Plot raw analog signals
-# -----------------------
-_ = run_record.plot_analog(
-    figure_size=(12, 8),
-    show=False,
-    save_as=f"{dir_path}/../images/readme_analog.png",
-)
-
-
-# %%
-# Step 6: Plot Triggered Analog Segments
-# --------------------------------------
-_ = run_record.plot_digital(
-    figure_size=(12, 8),
-    show=False,
-    save_as=f"{dir_path}/../images/readme_digital.png",
-)
+figure.show()

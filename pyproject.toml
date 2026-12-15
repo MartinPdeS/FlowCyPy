@@ -15,7 +15,7 @@ sdist.exclude = [
 
 [project]
 name = "FlowCyPy"
-version = "1.9.0"
+version = "1.9.1"
 description = "A package for light scattering computation."
 license = {file = "LICENSE"}
 readme = "README.rst"
@@ -72,7 +72,7 @@ testing = ["martinpdes-maintenance[testing]==0.2.5"]
 export = ["kaleido>=1.5,<2"]
 documentation = [
     "kaleido>=1.5,<2",
-    "MartinPdeS-docs>=0.11.2",
+    "MartinPdeS-docs>=0.11.3",
 ]
 dev = ["martinpdes-maintenance[dev]==0.2.5"]
 

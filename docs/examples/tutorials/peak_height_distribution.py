@@ -11,7 +11,6 @@ describes triggered windows and can include coincidences.
 """
 
 from FlowCyPy.plotting import panels, COLORS as colors
-from FlowCyPy.plotting.distributions import histogram
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
@@ -48,18 +47,11 @@ figure, (axis, right) = panels(rows=1, columns=2)
 
 
 axis.reference(axis="x", start=low, stop=high, color=colors[0], opacity=0.12, name="Central 80%")
-axis.add(
-    histogram(
-        values=height,
-        edges=np.histogram_bin_edges(height, bins="fd"),
-        marker_color=colors[0],
-        showlegend=False,
-    )
-)
+record.plot_peaks(x="forward", panel=axis, bins=np.histogram_bin_edges(height, bins="fd"))
 axis.reference(axis="x", start=median, color=colors[1], width=2, name=f"Median {median:,.0f}")
-axis.axes(title=f"{len(height)} peaks · CV {cv:.1%}", xlabel="Forward height (counts)", ylabel="Windows")
-truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-record.plot_peaks(
-    x="forward", y="side", panel=right, labels=truth.population_labels(), title="Single-arrival matches"
+axis.axes(
+    title=f"{len(height)} peaks · CV {cv:.1%}", xlabel="Forward height (counts)", ylabel="Windows"
 )
+truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+truth.plot_peaks(x="forward", y="side", panel=right, title="Single-arrival matches")
 figure.show()

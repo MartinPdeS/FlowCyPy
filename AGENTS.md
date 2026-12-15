@@ -22,3 +22,7 @@ Apply these conventions to new and edited Python code. Leave unrelated existing 
 - Avoid extracting a helper used only once unless it improves clarity or separates behavior that belongs in another layer.
 - Keep callbacks focused on reading inputs, calling a service or workflow, and returning outputs. Move domain decisions and complicated data conversion into the appropriate service or workflow module.
 - Write comments to explain non-obvious reasoning, scientific assumptions, or compatibility constraints; do not use them to narrate code that is already clear.
+
+## Single-use helpers
+
+- Do not define a helper function for a single call site. Write the steps directly where they are used, including inside a loop. In examples, show setup, inputs with units, execution and results in reading order. Keep genuine reusable APIs and required callbacks.

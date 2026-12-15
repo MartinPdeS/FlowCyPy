@@ -5,27 +5,28 @@ import pandas as pd
 from scipy.io import loadmat
 
 
-def clean_csv_folder(csv_folder_path):
-    """Remove files not matching the *_A.csv format in the CSV folder."""
-    for file_name in os.listdir(csv_folder_path):
-        if not file_name.endswith("_A.csv"):
-            file_path = os.path.join(csv_folder_path, file_name)
-            os.remove(file_path)
-            print(f"Removed: {file_path}")
+def conversion_workflow(directory):
+    relative_directory = directory + "/mat_files"
+    csv_directory = directory + "/CSV"
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    mat_files_dir = os.path.join(base_dir, relative_directory)
+    csv_folder_path = os.path.join(
+        base_dir, csv_directory
+    )  # Output folder for CSV files
 
-
-def convert_mat_to_csv(mat_folder_path, csv_folder_path):
-    # Ensure the folders exist
-    if not os.path.exists(mat_folder_path):
-        print(f"Folder '{mat_folder_path}' does not exist.")
+    # Ensure the 'mat_files' folder exists or notify the user
+    if not os.path.exists(mat_files_dir):
+        print(
+            f"Directory '{mat_files_dir}' does not exist. Please create it and add .mat files."
+        )
         return
 
     os.makedirs(csv_folder_path, exist_ok=True)
 
     # Iterate through all .mat files in the folder
-    for file_name in os.listdir(mat_folder_path):
+    for file_name in os.listdir(mat_files_dir):
         if file_name.endswith(".mat"):
-            mat_file_path = os.path.join(mat_folder_path, file_name)
+            mat_file_path = os.path.join(mat_files_dir, file_name)
             mat_data = loadmat(mat_file_path)
 
             # Exclude MATLAB metadata keys
@@ -49,24 +50,8 @@ def convert_mat_to_csv(mat_folder_path, csv_folder_path):
 
     print("MAT to CSV conversion complete.")
 
-
-def conversion_workflow(directory):
-    relative_directory = directory + "/mat_files"
-    csv_directory = directory + "/CSV"
-    base_dir = os.path.dirname(os.path.abspath(__file__))
-    mat_files_dir = os.path.join(base_dir, relative_directory)
-    csv_folder_path = os.path.join(
-        base_dir, csv_directory
-    )  # Output folder for CSV files
-
-    # Ensure the 'mat_files' folder exists or notify the user
-    if not os.path.exists(mat_files_dir):
-        print(
-            f"Directory '{mat_files_dir}' does not exist. Please create it and add .mat files."
-        )
-    else:
-        # Convert MAT to CSV
-        convert_mat_to_csv(mat_files_dir, csv_folder_path)
-
-        # Clean up CSV folder
-        clean_csv_folder(csv_folder_path)
+    for file_name in os.listdir(csv_folder_path):
+        if not file_name.endswith("_A.csv"):
+            file_path = os.path.join(csv_folder_path, file_name)
+            os.remove(file_path)
+            print(f"Removed: {file_path}")

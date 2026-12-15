@@ -1,4 +1,3 @@
-from typing import Any
 import plotly.graph_objects as go
 import numpy as np
 import pandas as pd
@@ -212,20 +211,6 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
             coordinates.append(key)
         return self._projection(coordinates=coordinates, **options)
 
-    def _get_axis_label(
-        self,
-        axis_key: tuple[str, str],
-        unit: Any = None,
-    ) -> str:
-        """Build a display label for a detector-feature axis."""
-        detector_name, feature_name = axis_key
-        base_label = f"{detector_name} | {feature_name}"
-
-        if unit is None:
-            return base_label
-
-        return f"{base_label} [{unit:~P}]"
-
     def _projection(self, *, coordinates, clip_data=None, labels=None, **options):
         """Align valid detector ranks by window before rendering the projection."""
         if labels is not None and (
@@ -246,7 +231,8 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
                 unit = values.max().to_compact().units
                 values = values.pint.to(unit).pint.magnitude
             columns[axis] = values
-            options.setdefault(axis + "label", self._get_axis_label(key, unit))
+            label = f"{detector} | {feature}"
+            options.setdefault(axis + "label", label if unit is None else f"{label} [{unit:~P}]")
         data = pd.concat(columns, join="inner", axis=1).sort_index()
         return distribution(data=data, axes=list(columns), labels=labels, **options)
 

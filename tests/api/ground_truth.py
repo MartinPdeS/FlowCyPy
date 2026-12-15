@@ -65,6 +65,9 @@ def test_global_assignment_and_population_errors():
     matrix = truth.confusion_matrix(predictions=labels)
     assert matrix.loc["A", "B"] == matrix.loc["A", "<missed>"] == matrix.loc["<false peak>", "A"] == 1
     assert truth.efficiency().loc["A", "Recall"] == 0.5
+    assert truth.efficiency().loc["A", "Matched"] == 1
+    grouped = truth.efficiency(by="Time", bins=[0, 6e-6, 15e-6])
+    assert grouped["Matched"].tolist() == [2, 0]
     truth.plot_confusion_matrix(predictions=labels)
     truth.plot_detection_efficiency()
     truth.plot_coincidence_matrix()

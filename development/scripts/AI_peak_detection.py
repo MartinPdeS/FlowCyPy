@@ -1,8 +1,8 @@
-from typing import Optional, List, Tuple, Dict, Union
+import math
+from typing import Optional
 from dataclasses import dataclass
 
 import numpy as np
-import pandas as pd
 
 
 from TypedUnit import ureg, AnyUnit
@@ -14,7 +14,7 @@ from matplotlib.colors import LogNorm, Normalize
 from matplotlib.transforms import blended_transform_factory
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
-from FlowCyPy import fluidics, Fluidics
+from FlowCyPy import fluidics
 from FlowCyPy import opto_electronics
 from FlowCyPy import digital_processing
 from FlowCyPy import FlowCytometer
@@ -440,15 +440,6 @@ class Peaks2DGridPlotter:
     # helpers
     # ------------------------------------------------
 
-    def _sample(self, x, y, max_points):
-
-        if max_points is None or x.size <= max_points:
-            return x, y
-
-        idx = self.rng.choice(x.size, max_points, replace=False)
-
-        return x[idx], y[idx]
-
     def _log_tick(self, val, pos):
 
         if val < -30 or val > 30:
@@ -470,69 +461,6 @@ class Peaks2DGridPlotter:
     # joint renderers
     # ------------------------------------------------
 
-    def _draw_hexbin(
-        self,
-        ax,
-        logx,
-        logy,
-        gridsize,
-        cmap,
-        density_scale,
-        cmap_scale,
-    ):
-
-        hb = ax.hexbin(
-            logx,
-            logy,
-            gridsize=gridsize,
-            cmap=cmap,
-            mincnt=1,
-        )
-
-        counts = np.asarray(hb.get_array())
-
-        if counts.size > 0:
-
-            vmin = np.percentile(counts, cmap_scale[0])
-            vmax = np.percentile(counts, cmap_scale[1])
-
-            if vmax <= vmin:
-                vmin = counts.min()
-                vmax = counts.max()
-
-            if density_scale == "log":
-
-                vmin = max(vmin, 1)
-                norm = LogNorm(vmin=vmin, vmax=vmax)
-
-            else:
-
-                norm = Normalize(vmin=vmin, vmax=vmax)
-
-            hb.set_norm(norm)
-
-        return hb
-
-    def _draw_scatter(
-        self,
-        ax,
-        logx,
-        logy,
-        marker_size,
-        alpha,
-        color,
-        rasterized,
-    ):
-
-        return ax.scatter(
-            logx,
-            logy,
-            s=marker_size,
-            alpha=alpha,
-            c=color,
-            rasterized=rasterized,
-        )
-
     def _draw_joint(
         self,
         ax,
@@ -550,113 +478,49 @@ class Peaks2DGridPlotter:
     ):
 
         if joint_kind == "hexbin":
-            return self._draw_hexbin(
-                ax=ax,
-                logx=logx,
-                logy=logy,
+            hb = ax.hexbin(
+                logx,
+                logy,
                 gridsize=gridsize,
                 cmap=cmap,
-                density_scale=density_scale,
-                cmap_scale=cmap_scale,
+                mincnt=1,
             )
 
+            counts = np.asarray(hb.get_array())
+
+            if counts.size > 0:
+
+                vmin = np.percentile(counts, cmap_scale[0])
+                vmax = np.percentile(counts, cmap_scale[1])
+
+                if vmax <= vmin:
+                    vmin = counts.min()
+                    vmax = counts.max()
+
+                if density_scale == "log":
+
+                    vmin = max(vmin, 1)
+                    norm = LogNorm(vmin=vmin, vmax=vmax)
+
+                else:
+
+                    norm = Normalize(vmin=vmin, vmax=vmax)
+
+                hb.set_norm(norm)
+
+            return hb
+
         if joint_kind == "scatter":
-            return self._draw_scatter(
-                ax=ax,
-                logx=logx,
-                logy=logy,
-                marker_size=marker_size,
+            return ax.scatter(
+                logx,
+                logy,
+                s=marker_size,
                 alpha=alpha,
-                color=color,
+                c=color,
                 rasterized=rasterized,
             )
 
         raise ValueError("joint_kind must be either 'hexbin' or 'scatter'.")
-
-    # ------------------------------------------------
-    # marginals
-    # ------------------------------------------------
-
-    def _draw_marginals(self, ax_x, ax_y, logx, logy, kind, fill):
-
-        if kind == "none":
-
-            ax_x.set_visible(False)
-            ax_y.set_visible(False)
-            return
-
-        if kind == "kde":
-
-            if logx.size > 20:
-                sns.kdeplot(
-                    x=logx,
-                    ax=ax_x,
-                    fill=fill,
-                    color="black",
-                    linewidth=1.2,
-                    legend=False,
-                )
-
-            if logy.size > 20:
-                sns.kdeplot(
-                    y=logy,
-                    ax=ax_y,
-                    fill=fill,
-                    color="black",
-                    linewidth=1.2,
-                    legend=False,
-                )
-
-        elif kind == "hist":
-
-            sns.histplot(
-                x=logx,
-                ax=ax_x,
-                bins=60,
-                element="step",
-                color="black",
-                legend=False,
-            )
-            sns.histplot(
-                y=logy,
-                ax=ax_y,
-                bins=60,
-                element="step",
-                color="black",
-                legend=False,
-            )
-
-        else:
-            raise ValueError("marginal_kind must be 'none', 'kde', or 'hist'.")
-
-        ax_x.set_ylabel("")
-        ax_x.set_xlabel("")
-        ax_y.set_ylabel("")
-        ax_y.set_xlabel("")
-
-        ax_x.grid(True, alpha=0.15)
-        ax_y.grid(True, alpha=0.15)
-
-        ax_x.tick_params(
-            axis="both",
-            which="both",
-            bottom=False,
-            top=False,
-            left=False,
-            right=False,
-            labelbottom=False,
-            labelleft=False,
-        )
-        ax_y.tick_params(
-            axis="both",
-            which="both",
-            bottom=False,
-            top=False,
-            left=False,
-            right=False,
-            labelbottom=False,
-            labelleft=False,
-        )
 
     # ------------------------------------------------
     # configure log display + secondary grid
@@ -722,84 +586,6 @@ class Peaks2DGridPlotter:
 
         ax.tick_params(axis="x", which="major", labelsize=tick_label_font_size)
         ax.tick_params(axis="y", which="major", labelsize=tick_label_font_size)
-
-    # ------------------------------------------------
-    # inset
-    # ------------------------------------------------
-
-    def _add_inset(
-        self,
-        ax,
-        logx,
-        logy,
-        joint_kind,
-        gridsize,
-        cmap,
-        density_scale,
-        cmap_scale,
-        marker_size,
-        alpha,
-        color,
-        rasterized,
-        inset_xlim,
-        inset_ylim,
-        loc,
-    ):
-
-        inset = inset_axes(
-            ax,
-            width="35%",
-            height="35%",
-            loc=loc,
-            borderpad=1,
-        )
-
-        self._draw_joint(
-            ax=inset,
-            logx=logx,
-            logy=logy,
-            joint_kind=joint_kind,
-            gridsize=gridsize,
-            cmap=cmap,
-            density_scale=density_scale,
-            cmap_scale=cmap_scale,
-            marker_size=marker_size,
-            alpha=alpha,
-            color=color,
-            rasterized=rasterized,
-        )
-
-        inset.set_xlim(
-            np.log10(inset_xlim[0]) if inset_xlim[0] is not None else None,
-            np.log10(inset_xlim[1]) if inset_xlim[1] is not None else None,
-        )
-
-        inset.set_ylim(
-            np.log10(inset_ylim[0]) if inset_ylim[0] is not None else None,
-            np.log10(inset_ylim[1]) if inset_ylim[1] is not None else None,
-        )
-
-        inset.tick_params(
-            axis="both",
-            which="both",
-            bottom=False,
-            top=False,
-            left=False,
-            right=False,
-            labelbottom=False,
-            labelleft=False,
-        )
-
-        rect = plt.Rectangle(
-            (np.log10(inset_xlim[0]), np.log10(inset_ylim[0])),
-            np.log10(inset_xlim[1]) - np.log10(inset_xlim[0]),
-            np.log10(inset_ylim[1]) - np.log10(inset_ylim[0]),
-            fill=False,
-            linewidth=1.2,
-            color="black",
-        )
-
-        ax.add_patch(rect)
 
     # ------------------------------------------------
     # main plotting
@@ -932,7 +718,9 @@ class Peaks2DGridPlotter:
             x = x[mask]
             y = y[mask]
 
-            x, y = self._sample(x, y, max_points)
+            if max_points is not None and x.size > max_points:
+                indices = self.rng.choice(x.size, max_points, replace=False)
+                x, y = x[indices], y[indices]
 
             logx = np.log10(x)
             logy = np.log10(y)
@@ -1006,14 +794,83 @@ class Peaks2DGridPlotter:
                 tick_label_font_size=tick_label_font_size,
             )
 
-            self._draw_marginals(
-                ax_mx,
-                ax_my,
-                logx,
-                logy,
-                marginal_kind,
-                marginal_fill,
-            )
+            if marginal_kind == "none":
+
+                ax_mx.set_visible(False)
+                ax_my.set_visible(False)
+            else:
+                if marginal_kind == "kde":
+
+                    if logx.size > 20:
+                        sns.kdeplot(
+                            x=logx,
+                            ax=ax_mx,
+                            fill=marginal_fill,
+                            color="black",
+                            linewidth=1.2,
+                            legend=False,
+                        )
+
+                    if logy.size > 20:
+                        sns.kdeplot(
+                            y=logy,
+                            ax=ax_my,
+                            fill=marginal_fill,
+                            color="black",
+                            linewidth=1.2,
+                            legend=False,
+                        )
+
+                elif marginal_kind == "hist":
+
+                    sns.histplot(
+                        x=logx,
+                        ax=ax_mx,
+                        bins=60,
+                        element="step",
+                        color="black",
+                        legend=False,
+                    )
+                    sns.histplot(
+                        y=logy,
+                        ax=ax_my,
+                        bins=60,
+                        element="step",
+                        color="black",
+                        legend=False,
+                    )
+
+                else:
+                    raise ValueError("marginal_kind must be 'none', 'kde', or 'hist'.")
+
+                ax_mx.set_ylabel("")
+                ax_mx.set_xlabel("")
+                ax_my.set_ylabel("")
+                ax_my.set_xlabel("")
+
+                ax_mx.grid(True, alpha=0.15)
+                ax_my.grid(True, alpha=0.15)
+
+                ax_mx.tick_params(
+                    axis="both",
+                    which="both",
+                    bottom=False,
+                    top=False,
+                    left=False,
+                    right=False,
+                    labelbottom=False,
+                    labelleft=False,
+                )
+                ax_my.tick_params(
+                    axis="both",
+                    which="both",
+                    bottom=False,
+                    top=False,
+                    left=False,
+                    right=False,
+                    labelbottom=False,
+                    labelleft=False,
+                )
 
             should_draw_inset = False
 
@@ -1025,8 +882,16 @@ class Peaks2DGridPlotter:
 
             if should_draw_inset:
 
-                self._add_inset(
-                    ax=ax_joint,
+                inset = inset_axes(
+                    ax_joint,
+                    width="35%",
+                    height="35%",
+                    loc=inset_loc,
+                    borderpad=1,
+                )
+
+                self._draw_joint(
+                    ax=inset,
                     logx=logx,
                     logy=logy,
                     joint_kind=joint_kind,
@@ -1038,10 +903,39 @@ class Peaks2DGridPlotter:
                     alpha=alpha,
                     color=color,
                     rasterized=rasterized,
-                    inset_xlim=inset_xlim,
-                    inset_ylim=inset_ylim,
-                    loc=inset_loc,
                 )
+
+                inset.set_xlim(
+                    np.log10(inset_xlim[0]) if inset_xlim[0] is not None else None,
+                    np.log10(inset_xlim[1]) if inset_xlim[1] is not None else None,
+                )
+
+                inset.set_ylim(
+                    np.log10(inset_ylim[0]) if inset_ylim[0] is not None else None,
+                    np.log10(inset_ylim[1]) if inset_ylim[1] is not None else None,
+                )
+
+                inset.tick_params(
+                    axis="both",
+                    which="both",
+                    bottom=False,
+                    top=False,
+                    left=False,
+                    right=False,
+                    labelbottom=False,
+                    labelleft=False,
+                )
+
+                rect = plt.Rectangle(
+                    (np.log10(inset_xlim[0]), np.log10(inset_ylim[0])),
+                    np.log10(inset_xlim[1]) - np.log10(inset_xlim[0]),
+                    np.log10(inset_ylim[1]) - np.log10(inset_ylim[0]),
+                    fill=False,
+                    linewidth=1.2,
+                    color="black",
+                )
+
+                ax_joint.add_patch(rect)
 
             ax_joint.set_xlabel(
                 self._format_axis_label(x_detector, x_units),
@@ -1101,18 +995,6 @@ class Peaks2DGridPlotter:
 
         return fig
 
-from dataclasses import dataclass
-from typing import Any, Optional
-
-from TypedUnit import AnyUnit, ureg
-
-from FlowCyPy import (
-    FlowCytometer,
-    digital_processing,
-    fluidics,
-    opto_electronics,
-)
-
 
 @dataclass(frozen=True)
 class PopulationSpecification:
@@ -1169,34 +1051,19 @@ def _build_population_with_cutoffs(
     )
 
 
-def run_sec_swarm_demo(
-    *,
-    minimum_diameter_after_sec: Optional[AnyUnit],
-    ev_spread: float,
-    lp_spread: float,
-    wavelength: AnyUnit,
-    threshold: str,
-    trigger_channel: str,
-    saturation_levels=None,
-    ev_characteristic_diameter: AnyUnit = 120 * ureg.nanometer,
-    lp_characteristic_diameter: AnyUnit = 40 * ureg.nanometer,
-    lp_concentration: AnyUnit = 5e15 * ureg.particle / ureg.milliliter,
-    ev_concentration: AnyUnit = 5e9 * ureg.particle / ureg.milliliter,
-    lp_refractive_index_mean: AnyUnit = 1.47 * ureg.RIU,
-    lp_refractive_index_standard_deviation: AnyUnit = 0.01 * ureg.RIU,
-    ev_refractive_index_mean: AnyUnit = 1.39 * ureg.RIU,
-    ev_refractive_index_standard_deviation: AnyUnit = 0.01 * ureg.RIU,
-    lp_minimum_refractive_index: Optional[AnyUnit] = None,
-    lp_maximum_refractive_index: Optional[AnyUnit] = None,
-    ev_minimum_refractive_index: Optional[AnyUnit] = None,
-    ev_maximum_refractive_index: Optional[AnyUnit] = None,
-    reduce_concentration_consistently: bool = True,
-    dilution_factor: float = 80.0,
-    run_time: AnyUnit = 1 * ureg.millisecond,
-    gamma_monte_carlo_samples: int = 10_000,
-):
-    """Run an SEC-style flow-cytometry simulation."""
+plt.close('all')
 
+# EV + LP
+sec_values = [0, 0, 35, 70] * ureg.nanometer
+ev_concentrations = [5e10, 5e10, 5e10, 5e10, 5e10] * ureg.particle / ureg.milliliter
+lp_concentrations = [0, 5e12, 5e12, 5e12, 5e12] * ureg.particle / ureg.milliliter
+
+run_records = []
+for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values, lp_concentrations, ev_concentrations)):
+
+    print(f"{index} / {len(sec_values)}")
+
+    stock_concentration = lp_concentration * 10
     flow_cell = fluidics.FlowCell(
         sample_volume_flow=fluidics.SampleFlowRate.MEDIUM.value,
         sheath_volume_flow=fluidics.SheathFlowRate.MEDIUM.value,
@@ -1213,30 +1080,30 @@ def run_sec_swarm_demo(
 
     lp_specification = PopulationSpecification(
         name="LPs",
-        characteristic_diameter=lp_characteristic_diameter,
-        spread=float(lp_spread),
-        refractive_index_mean=lp_refractive_index_mean,
+        characteristic_diameter=40 * ureg.nanometer,
+        spread=0.9,
+        refractive_index_mean=1.47 * ureg.RIU,
         refractive_index_standard_deviation=(
-            lp_refractive_index_standard_deviation
+            0.01 * ureg.RIU
         ),
-        minimum_refractive_index=lp_minimum_refractive_index,
-        maximum_refractive_index=lp_maximum_refractive_index,
-        concentration=lp_concentration,
+        minimum_refractive_index=None,
+        maximum_refractive_index=None,
+        concentration=stock_concentration,
         sampling_method=fluidics.populations.GammaModel(
-            number_of_samples=gamma_monte_carlo_samples,
+            number_of_samples=10_000,
         ),
     )
 
     ev_specification = PopulationSpecification(
         name="EVs",
-        characteristic_diameter=ev_characteristic_diameter,
-        spread=float(ev_spread),
-        refractive_index_mean=ev_refractive_index_mean,
+        characteristic_diameter=120 * ureg.nanometer,
+        spread=1.1,
+        refractive_index_mean=1.39 * ureg.RIU,
         refractive_index_standard_deviation=(
-            ev_refractive_index_standard_deviation
+            0.01 * ureg.RIU
         ),
-        minimum_refractive_index=ev_minimum_refractive_index,
-        maximum_refractive_index=ev_maximum_refractive_index,
+        minimum_refractive_index=None,
+        maximum_refractive_index=None,
         concentration=ev_concentration,
         sampling_method=fluidics.populations.ExplicitModel(),
     )
@@ -1244,29 +1111,28 @@ def run_sec_swarm_demo(
     lp_population = _build_population_with_cutoffs(
         medium_refractive_index=medium_refractive_index,
         specification=lp_specification,
-        minimum_diameter_after_sec=minimum_diameter_after_sec,
+        minimum_diameter_after_sec=sec,
         reduce_concentration_consistently=(
-            reduce_concentration_consistently
+            True
         ),
     )
 
     ev_population = _build_population_with_cutoffs(
         medium_refractive_index=medium_refractive_index,
         specification=ev_specification,
-        minimum_diameter_after_sec=minimum_diameter_after_sec,
+        minimum_diameter_after_sec=sec,
         reduce_concentration_consistently=(
-            reduce_concentration_consistently
+            True
         ),
     )
 
     if ev_concentration != 0:
         scatterer_collection.add_population(ev_population)
 
-    if lp_concentration != 0:
+    if stock_concentration != 0:
         scatterer_collection.add_population(lp_population)
 
-    if dilution_factor != 1.0:
-        scatterer_collection.dilute(float(dilution_factor))
+    scatterer_collection.dilute(1000.0 / 3)
 
     fluidics_system = fluidics.Fluidics(
         scatterer_collection=scatterer_collection,
@@ -1276,7 +1142,7 @@ def run_sec_swarm_demo(
     beam = opto_electronics.source.Gaussian(
         waist_z=10 * ureg.micrometer,
         waist_y=60 * ureg.micrometer,
-        wavelength=wavelength,
+        wavelength=488 * ureg.nanometer,
         optical_power=200 * ureg.milliwatt,
         include_shot_noise=False,
         debug_mode=False,
@@ -1331,8 +1197,8 @@ def run_sec_swarm_demo(
     )
 
     discriminator = digital_processing.discriminator.DynamicWindow(
-        trigger_channel=trigger_channel,
-        threshold=threshold,
+        trigger_channel='side',
+        threshold='5sigma',
         pre_buffer=20,
         post_buffer=20,
         max_triggers=-1,
@@ -1353,45 +1219,10 @@ def run_sec_swarm_demo(
         background_power=0.00001 * ureg.milliwatt,
     )
 
-    return cytometer.run(
+    run_record = cytometer.run(
         opto_electronics=optical_system,
-        run_time=run_time,
-        digital_processing=processing,
-    )
-
-plt.close('all')
-
-# EV + LP
-sec_values = [0, 0, 35, 70] * ureg.nanometer
-ev_concentrations = [5e10, 5e10, 5e10, 5e10, 5e10] * ureg.particle / ureg.milliliter
-lp_concentrations = [0, 5e12, 5e12, 5e12, 5e12] * ureg.particle / ureg.milliliter
-
-run_records = []
-for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values, lp_concentrations, ev_concentrations)):
-
-    print(f"{index} / {len(sec_values)}")
-
-    run_record = run_sec_swarm_demo(
-        wavelength=488 * ureg.nanometer,
-        trigger_channel='side',
-        reduce_concentration_consistently=True,
-        minimum_diameter_after_sec=sec,
-        saturation_levels=[-2 * ureg.millivolt, 2 * ureg.millivolt],
-        ev_spread=1.1,
-        lp_spread=0.9,
-        ev_characteristic_diameter=120 * ureg.nanometer,
-        lp_characteristic_diameter=40 * ureg.nanometer,
-        lp_concentration=lp_concentration * 10,
-        ev_concentration=ev_concentration,
-        dilution_factor=1000.0 / 3,
-        threshold='5sigma',
-        # threshold=10 * ureg.millivolt,
-        gamma_monte_carlo_samples=10_000,
-        lp_refractive_index_mean=1.47 * ureg.RIU,
-        lp_refractive_index_standard_deviation=0.01 * ureg.RIU,
-        ev_refractive_index_mean=1.39 * ureg.RIU,
-        ev_refractive_index_standard_deviation=0.01 * ureg.RIU,
         run_time=10 * ureg.millisecond,
+        digital_processing=processing,
     )
 
     run_records.append(run_record)

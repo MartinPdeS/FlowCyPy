@@ -43,15 +43,6 @@ class DetectionAnalyzer:
             raise TypeError("Time must be a quantity array or a numeric column with time units.")
         return ureg.Quantity(values.to_numpy(dtype=float), unit).to("second")
 
-    @staticmethod
-    def _event_dataframe(run_record) -> pd.DataFrame:
-        """Return the simulated event table with population labels exposed."""
-        return (
-            run_record.event_collection
-            .get_concatenated_dataframe()
-            .reset_index()
-        )
-
     def annotate(self, run_record) -> pd.DataFrame:
         """Annotate events with ``Detected`` and ``TriggerID`` columns.
 
@@ -63,7 +54,7 @@ class DetectionAnalyzer:
         segment. If an event falls into more than one segment, the first
         matching segment in the digital table is assigned.
         """
-        events = self._event_dataframe(run_record).copy()
+        events = run_record.event_collection.get_concatenated_dataframe().reset_index().copy()
         events["Detected"] = False
         events["TriggerID"] = pd.Series(
             pd.NA, index=events.index, dtype="Int64"

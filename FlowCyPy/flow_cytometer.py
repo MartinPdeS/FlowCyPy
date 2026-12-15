@@ -148,76 +148,6 @@ class FlowCytometer:
                             spectral_traces[key] = pulse * weight
         return spectral_traces
 
-    def _add_gamma_model_signals(
-        self,
-        event_collection: EventCollection,
-        signal_dict: dict,
-        opto_electronics: OptoElectronics,
-        *,
-        spectral_traces: dict,
-        random_generator: np.random.Generator | None = None,
-    ) -> None:
-        """
-        Add gamma model detector signals to the optical power dictionary.
-
-        Parameters
-        ----------
-        event_collection : EventCollection
-            Population event blocks.
-        signal_dict : dict
-            Optical power signal dictionary updated in place.
-        opto_electronics : OptoElectronics
-            Opto electronic configuration.
-        random_generator : numpy.random.Generator, optional
-            Random stream for analog signal generation.
-        """
-        for events in event_collection:
-            if not isinstance(events.sampling_method, populations.GammaModel):
-                continue
-
-            if events.empty:
-                continue
-
-            expected_number_of_particles = events.metadata["ExpectedNumberOfParticles"]
-
-            if expected_number_of_particles == 0:
-                continue
-
-            if len(opto_electronics.detectors) == 0:
-                raise ValueError("opto_electronics must contain at least one detector.")
-
-            for detector in opto_electronics.detectors:
-                reference_mean_amplitude = events.get_quantity(detector.name).mean()
-                if reference_mean_amplitude > 0 * ureg.watt:
-                    break
-            else:
-                # A population invisible to every channel still has an occupancy trace.
-                reference_mean_amplitude = 1 * ureg.watt
-
-            reference_power_trace = opto_electronics.source.get_gamma_trace(
-                time_array=signal_dict["Time"],
-                shape=expected_number_of_particles,
-                scale=reference_mean_amplitude,
-                mean_velocity=events.metadata["VelocityMean"],
-                seed=_next_noise_seed(generator=random_generator),
-            )
-
-            particle_trace = reference_power_trace / reference_mean_amplitude
-
-            events.metadata["ParticleTrace"] = particle_trace
-            events.metadata["TimeTrace"] = signal_dict["Time"]
-
-            for detector in opto_electronics.detectors:
-                mean_amplitude = events.get_quantity(detector.name).mean()
-                if opto_electronics.source._has_multiple_lasers:
-                    for index, laser in enumerate(opto_electronics.source.lasers):
-                        nm = laser.wavelength.m_as("nm")
-                        line_mean = events.get_quantity(f"{detector.name}[{nm:g} nm]").mean()
-                        key = (detector.name, nm, 0.0, index)
-                        spectral_traces[key] = spectral_traces.get(key, 0 * ureg.watt) + particle_trace * line_mean
-                else:
-                    signal_dict[detector.name] += particle_trace * mean_amplitude
-
     def compute_analog(
         self,
         run_time: Time,
@@ -260,13 +190,53 @@ class FlowCytometer:
         gamma_rng, noise_rng = (
             random_generator.spawn(2) if random_generator is not None else (None, None)
         )
-        self._add_gamma_model_signals(
-            event_collection=event_collection,
-            signal_dict=power_signal_dict,
-            opto_electronics=opto_electronics,
-            random_generator=gamma_rng,
-            spectral_traces=spectral_traces,
-        )
+
+        for events in event_collection:
+            if not isinstance(events.sampling_method, populations.GammaModel):
+                continue
+
+            if events.empty:
+                continue
+
+            expected_number_of_particles = events.metadata["ExpectedNumberOfParticles"]
+
+            if expected_number_of_particles == 0:
+                continue
+
+            if len(opto_electronics.detectors) == 0:
+                raise ValueError("opto_electronics must contain at least one detector.")
+
+            for detector in opto_electronics.detectors:
+                reference_mean_amplitude = events.get_quantity(detector.name).mean()
+                if reference_mean_amplitude > 0 * ureg.watt:
+                    break
+            else:
+                # A population invisible to every channel still has an occupancy trace.
+                reference_mean_amplitude = 1 * ureg.watt
+
+            reference_power_trace = opto_electronics.source.get_gamma_trace(
+                time_array=power_signal_dict["Time"],
+                shape=expected_number_of_particles,
+                scale=reference_mean_amplitude,
+                mean_velocity=events.metadata["VelocityMean"],
+                seed=_next_noise_seed(generator=gamma_rng),
+            )
+
+            particle_trace = reference_power_trace / reference_mean_amplitude
+
+            events.metadata["ParticleTrace"] = particle_trace
+            events.metadata["TimeTrace"] = power_signal_dict["Time"]
+
+            for detector in opto_electronics.detectors:
+                mean_amplitude = events.get_quantity(detector.name).mean()
+                if opto_electronics.source._has_multiple_lasers:
+                    for index, laser in enumerate(opto_electronics.source.lasers):
+                        nm = laser.wavelength.m_as("nm")
+                        line_mean = events.get_quantity(f"{detector.name}[{nm:g} nm]").mean()
+                        key = (detector.name, nm, 0.0, index)
+                        spectral_traces[key] = spectral_traces.get(key, 0 * ureg.watt) + particle_trace * line_mean
+                else:
+                    power_signal_dict[detector.name] += particle_trace * mean_amplitude
 
         return opto_electronics.convert_optical_power_to_voltage(
             power_signal_dict, random_generator=noise_rng, emission=spectral_traces
@@ -362,7 +332,16 @@ class FlowCytometer:
             raise ValueError(
                 "Set opto_electronics on the instrument or pass it to acquire or run."
             )
-        self._validate_opto_electronics(opto_electronics)
+        detectors = getattr(opto_electronics, "detectors", None)
+        if not detectors:
+            raise ValueError("opto_electronics must contain at least one detector.")
+
+        names = [getattr(detector, "name", None) for detector in detectors]
+        if any(not isinstance(name, str) or not name.strip() for name in names):
+            raise ValueError("Each detector must have a non-empty name.")
+        if len(names) != len(set(names)):
+            raise ValueError("Detector names must be unique.")
+
         if isinstance(random_state, np.random.Generator):
             random_state = int(random_state.integers(0, np.iinfo(np.uint32).max))
         event_collection = self.fluidics.generate_event_collection(
@@ -410,19 +389,6 @@ class FlowCytometer:
 
         if not math.isfinite(seconds) or seconds <= 0:
             raise ValueError("run_time must be finite and strictly positive.")
-
-    @staticmethod
-    def _validate_opto_electronics(opto_electronics: OptoElectronics) -> None:
-        """Validate detector channels before starting an acquisition."""
-        detectors = getattr(opto_electronics, "detectors", None)
-        if not detectors:
-            raise ValueError("opto_electronics must contain at least one detector.")
-
-        names = [getattr(detector, "name", None) for detector in detectors]
-        if any(not isinstance(name, str) or not name.strip() for name in names):
-            raise ValueError("Each detector must have a non-empty name.")
-        if len(names) != len(set(names)):
-            raise ValueError("Detector names must be unique.")
 
     def run(
         self,

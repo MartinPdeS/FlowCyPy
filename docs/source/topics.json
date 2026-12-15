@@ -68,6 +68,10 @@
       "Intermediate",
       "Find where an increase in laser power starts clipping bright peaks."
     ],
+    "small_particle_sensitivity": [
+      "Intermediate",
+      "Compare SSC recall and blank trigger counts across aperture and background settings."
+    ],
     "collection_geometry": [
       "Advanced",
       "Compare angular acceptance using target and control populations."

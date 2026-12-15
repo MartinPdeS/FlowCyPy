@@ -5,6 +5,8 @@ import plotly.graph_objects as go
 import numpy as np
 from TypedUnit import Frequency, Time
 from .plotting.signals import timeline
+from .sub_frames.events import EventDataFrame
+from .units import ureg
 from FlowCyPy.digital_processing import DigitalProcessing
 from FlowCyPy.event_collection import EventCollection
 from FlowCyPy.sub_frames.acquisition import AcquisitionDataFrame
@@ -100,9 +102,7 @@ class RunRecord:
                 filtered = self.opto_electronics.apply_analog_processing(
                     analog_dict=self.signal.analog.raw_data
                 )
-                self._filtered_analog = AcquisitionDataFrame._construct_from_signal_dict(
-                    filtered
-                )
+                self._filtered_analog = AcquisitionDataFrame._construct_from_signal_dict(filtered)
             else:
                 self._filtered_analog = self.signal.analog
         return self._process_filtered(
@@ -221,8 +221,72 @@ class RunRecord:
         padding = getattr(locator, "padding_value", -1)
         padded = (self.peaks == padding).all(axis=1)
         if padding >= 0 and padded.any():
-            raise ValueError("Nonnegative padding is ambiguous. Use a negative peak locator padding_value.")
+            raise ValueError(
+                "Nonnegative padding is ambiguous. Use a negative peak locator padding_value."
+            )
         return self.peaks.loc[~padded & (self.peaks["Index"] >= 0)]
+
+    def analog_peaks(
+        self, *, detector: str, half_window: Time, minimum_separation: Time, waveform=None
+    ) -> EventDataFrame:
+        """Measure local analog maxima around isolated simulated arrivals.
+
+        Parameters
+        ----------
+        detector : str
+            Analog detector channel.
+        half_window : Quantity
+            Positive time on either side of the known arrival to search.
+        minimum_separation : Quantity
+            Required gap to both neighbors across all populations and to the
+            acquisition boundaries. Must be at least the half-window.
+        waveform : Quantity, optional
+            Filtered voltage samples on the same time grid, shape (n_samples,).
+            By default use the record's analog channel.
+
+        Returns
+        -------
+        EventDataFrame
+            Selected arrivals in time order, with Height in the waveform units
+            and Delay in seconds from arrival to the first maximum. Windows
+            without a sample are omitted. No trigger or baseline subtraction
+            is applied, so these measurements cannot estimate trigger recall.
+        """
+        radius = half_window.m_as("s")
+        gap = minimum_separation.m_as("s")
+        if not np.isfinite(radius) or not np.isfinite(gap) or not 0 < radius <= gap:
+            raise ValueError("Require 0 < half_window <= minimum_separation, both finite.")
+        analog = self.signal.analog
+        if analog is None:
+            raise ValueError("An analog acquisition is required.")
+        time = analog["Time"].m_as("s")
+        channel = analog[detector]
+        if waveform is not None:
+            channel = waveform.to(channel.units)
+        if channel.shape != time.shape:
+            raise ValueError("The waveform must match the acquisition time grid.")
+
+        events = self.event_collection.get_concatenated_dataframe()
+        arrivals = events["Time"].m_as("s") if len(events) else np.empty(0)
+        order = np.argsort(arrivals)
+        arrivals = arrivals[order]
+        gaps = np.diff(arrivals, prepend=0, append=self.run_time.m_as("s"))
+        selected = np.flatnonzero(np.minimum(gaps[:-1], gaps[1:]) > gap)
+        centers = arrivals[selected]
+        starts = np.searchsorted(time, centers - radius)
+        stops = np.searchsorted(time, centers + radius, side="right")
+        valid = stops > starts
+        indices = np.array(
+            [
+                start + np.argmax(channel.magnitude[start:stop])
+                for start, stop in zip(starts[valid], stops[valid], strict=True)
+            ],
+            dtype=int,
+        )
+        peaks = events.iloc[order[selected[valid]]].copy()
+        peaks.set_column("Height", channel[indices])
+        peaks.set_column("Delay", time[indices] - centers[valid], unit=ureg.second)
+        return peaks
 
     def locate_peaks(self, *, peak_locator):
         """Apply a new peak locator without repeating triggering or digitization.
@@ -274,6 +338,7 @@ class RunRecord:
             Arrival and peak tables, including unmatched rows.
         """
         from .ground_truth import match_ground_truth
+
         return match_ground_truth(record=self, detector=detector, tolerance=tolerance)
 
     def export_fcs(self, *, path, cytometer=None, version="3.1", preserve_dtype=False):
@@ -291,17 +356,26 @@ class RunRecord:
             Request lossless storage of the numeric table from FCSBridge.
         """
         from .io import write_fcs
+
         if self.peaks is None or self.peaks.empty:
             raise ValueError("No peaks to export.")
         valid = self._valid_peaks()
         if valid.empty:
             raise ValueError("No peaks to export.")
-        if set(valid.index.get_level_values("Detector")) != set(self.peaks.index.get_level_values("Detector")):
+        if set(valid.index.get_level_values("Detector")) != set(
+            self.peaks.index.get_level_values("Detector")
+        ):
             raise ValueError("FCS requires complete peak ranks across detectors.")
         data = valid.get_flattened_dataframe()
         if data.isna().any().any():
             raise ValueError("FCS requires complete peak ranks across detectors.")
-        write_fcs(path=path, data=data, cytometer=cytometer, version=version, preserve_dtype=preserve_dtype)
+        write_fcs(
+            path=path,
+            data=data,
+            cytometer=cytometer,
+            version=version,
+            preserve_dtype=preserve_dtype,
+        )
 
     def annotate_detected_events(self):
         """Return simulated events annotated with trigger detection status.
@@ -521,7 +595,9 @@ class RunRecord:
             raise ValueError("No peak dataframe is available in this run record.")
 
         if x is None or (z is not None and y is None):
-            raise ValueError("Provide x for a histogram, x and y for scatter, or all three coordinates.")
+            raise ValueError(
+                "Provide x for a histogram, x and y for scatter, or all three coordinates."
+            )
         color = kwargs.get("color")
         if isinstance(color, str) and color == "Population":
             if "labels" in kwargs:

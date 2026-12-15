@@ -192,49 +192,6 @@ class EventCollection:
 
         return selected_events
 
-    def _get_target_units(
-        self,
-        selected_events: list[PopulationEvents],
-    ) -> dict[str, Any]:
-        """Infer a unit map that can be shared across selected populations.
-
-        The first encountered unit for each column is used as the target unit.
-
-        Parameters
-        ----------
-        selected_events : list[PopulationEvents]
-            Population event blocks that will be aligned together.
-
-        Returns
-        -------
-        dict[str, Any]
-            Mapping from column name to target unit.
-        """
-        target_units: dict[str, Any] = {}
-
-        for events in selected_events:
-            for column_name, unit in events.dataframe.units.items():
-                if column_name not in target_units:
-                    target_units[column_name] = unit
-
-        return target_units
-
-    def _get_empty_population_dataframe(self) -> pd.DataFrame:
-        """Return an empty population-indexed dataframe placeholder.
-
-        Returns
-        -------
-        pandas.DataFrame
-            Empty dataframe with the expected ``Population`` multi-index.
-        """
-        return pd.DataFrame(
-            index=pd.MultiIndex(
-                levels=[[]],
-                codes=[[]],
-                names=["Population"],
-            )
-        )
-
     def _build_dataframe_and_units(
         self,
         filter_population: list[str] | None = None,
@@ -254,9 +211,14 @@ class EventCollection:
         selected_events = self._get_selected_events(filter_population=filter_population)
 
         if not selected_events:
-            return self._get_empty_population_dataframe(), {}
+            index = pd.MultiIndex(levels=[[]], codes=[[]], names=["Population"])
+            return pd.DataFrame(index=index), {}
 
-        target_units = self._get_target_units(selected_events=selected_events)
+        # The first unit encountered for a column determines its display unit.
+        target_units: dict[str, Any] = {}
+        for events in selected_events:
+            for column_name, unit in events.dataframe.units.items():
+                target_units.setdefault(column_name, unit)
 
         dataframe_blocks = []
         population_names = []
@@ -273,54 +235,6 @@ class EventCollection:
         )
 
         return population_dataframe, target_units
-
-    def _get_axis_label(
-        self,
-        column_name: str,
-        target_units: dict[str, Any],
-    ) -> str:
-        """Build a human-readable axis label for a column.
-
-        Parameters
-        ----------
-        column_name : str
-            Column displayed on the axis.
-        target_units : dict[str, Any]
-            Unit mapping used for the plotted dataframe.
-
-        Returns
-        -------
-        str
-            Label with compact unit formatting when unit metadata exists.
-        """
-        unit = target_units.get(column_name, None)
-
-        if unit is None:
-            return column_name
-
-        return f"{column_name} [{unit:~P}]"
-
-    def _get_population_weight_map(
-        self,
-        filter_population: list[str] | None = None,
-    ) -> dict[str, float]:
-        """Return concentration-based plotting weights by population.
-
-        Parameters
-        ----------
-        filter_population : list[str] | None, optional
-            Optional subset of populations to include.
-
-        Returns
-        -------
-        dict[str, float]
-            Population name to particle concentration in
-            ``particle / milliliter``.
-        """
-        return {
-            events.name: events.metadata["Concentration"].m_as("particle / milliliter")
-            for events in self._get_selected_events(filter_population=filter_population)
-        }
 
     def get_concatenated_dataframe(
         self,
@@ -396,9 +310,13 @@ class EventCollection:
             return go.Figure()
         data = data.reset_index("Population").reset_index(drop=True)
         for axis, name in zip("xyz", axes):
-            options.setdefault(axis + "label", self._get_axis_label(name, units))
+            unit = units.get(name)
+            options.setdefault(axis + "label", name if unit is None else f"{name} [{unit:~P}]")
         if scale_by_concentration:
-            weights = self._get_population_weight_map(filter_population=filter_population)
+            weights = {
+                events.name: events.metadata["Concentration"].m_as("particle / milliliter")
+                for events in self._get_selected_events(filter_population=filter_population)
+            }
             options["weights"] = data["Population"].map(weights)
             options.setdefault("ylabel", "Weighted count (particles/mL)")
         return distribution(data=data, axes=axes, labels=data[hue] if hue else None, **options)

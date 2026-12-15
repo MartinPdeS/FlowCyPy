@@ -38,12 +38,10 @@ for factory in (facs_canto_ii, nanoanalyzer):
         record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
         block = record.event_collection[0]
         optical.append(np.median(block.get_quantity("SSC").m_as("pW")))
-        trace = record.signal.analog
-        time = trace["Time"].m_as("us")
-        signal = trace["SSC"].m_as("uV")
-        electrical.append(
-            np.median([signal[abs(time - t) < 2].max() for t in block.get_quantity("Time").m_as("us")])
+        peaks = record.analog_peaks(
+            detector="SSC", half_window=2 * ureg.us, minimum_separation=2 * ureg.us
         )
+        electrical.append(np.median(peaks["Height"].m_as("uV")))
     powers.append(optical)
     voltages.append(electrical)
 
@@ -57,7 +55,9 @@ figure, (left, right) = panels(rows=1, columns=2)
 for i, name in enumerate(["FACSCanto II", "NanoAnalyzer"]):
     left.axes(yscale="log")
     left.series(sizes, powers[i], mode="lines+markers", name=name, symbol="circle")
-left.axes(title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)")
+left.axes(
+    title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)"
+)
 right.series(sizes, np.divide(*powers), mode="lines+markers", name="Optical power", symbol="circle")
 right.series(
     sizes,

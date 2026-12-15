@@ -6,17 +6,17 @@ introduction: |-
   See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
   Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
 quickstart:
-  title: Simulate an EV and lipoprotein mixture
+  title: Can you distinguish two bead sizes by scatter alone?
   description: |-
-    Load the built-in exosome (extracellular vesicle, EV) and very-low-density
-    lipoprotein (VLDL) populations and simulate a 400 µs acquisition on the
-    488 nm FACSCanto preset. This simulation uses a 100 pV trigger and disables
-    shot noise and laser intensity noise to make the weak pulses visible.
-  source: docs/examples/tutorials/simulate_ev_lipoprotein_mixture.py
+    Mix equal concentrations of 90 nm and 110 nm beads. Give each population
+    a spread of diameters and run the FACSCanto preset for 100 ms with shot
+    noise and laser intensity noise enabled. Match the detected peaks to
+    simulated arrivals to see where the populations overlap.
+  source: docs/readme_figures/workflow.py
   figure:
-    path: docs/images/readme_ev_lipoprotein_mixture.png
+    path: docs/images/readme_bead_heights.png
     caption: |-
-      Left, the first 100 µs of the forward- and side-scatter signals above the
-      simulated particle arrival timeline. Right, the paired peak heights from
-      the full acquisition, with a histogram for each detector. Each point
-      represents one trigger window from the mixed sample.
+      Each dot pairs the forward and side peak heights from one trigger window.
+      The two populations overlap near 4,000 forward ADC counts. The histograms
+      show why forward scatter separates these beads more clearly than side
+      scatter. Gray points lack a unique single-arrival match within 0.5 µs.
