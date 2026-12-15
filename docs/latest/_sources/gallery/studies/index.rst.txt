@@ -289,7 +289,7 @@ Examples: Studies
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Sweep dye loading on identical beads. Define the positive gate from unlabeled controls and apply it to paired simulations. Add independent Gaussian read noise with an illustrative 0.01 nV standard deviation per sample before finding maxima.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Sweep dye loading on identical beads. Define the positive gate from unlabeled controls and apply it to paired simulations. Set the detector current noise density to 0.707 fA/√Hz, about 0.01 nV RMS at 2 MHz bandwidth and 10 V/A gain.">
 
 .. only:: html
 
@@ -459,6 +459,23 @@ Examples: Studies
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Keep the 488 nm laser at 100 mW. Open the side-scatter aperture, then compare two backgrounds at the same aperture. Can a 5 µm sphere still give a convincing signal when most 130 nm particles go missing?">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_small_particle_sensitivity_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/small_particle_sensitivity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Why can a cytometer see cells but miss 130 nm particles?</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Calibrate on one blank. Replay held-out blank and dim sample waveforms over the same absolute thresholds.">
 
 .. only:: html
@@ -510,7 +527,7 @@ Examples: Studies
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Compare 405 and 488 nm with identical angle, aperture, beam geometry and sample. Specify equal power or equal photon flux.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare 405 and 488 nm with identical angle, aperture, beam geometry and sample. Hold the incident power at 20 mW.">
 
 .. only:: html
 
@@ -561,6 +578,7 @@ Examples: Studies
    /gallery/studies/rare_events
    /gallery/studies/reproduce_rosetta_mix_markers
    /gallery/studies/size_selection
+   /gallery/studies/small_particle_sensitivity
    /gallery/studies/threshold_sensitivity
    /gallery/studies/trigger_window_bias
    /gallery/studies/vesicle_gate

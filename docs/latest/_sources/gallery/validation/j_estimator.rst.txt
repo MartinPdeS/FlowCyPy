@@ -28,7 +28,7 @@ Each point summarizes one 5 ms run. Robust SD is half the 16th-to-84th percentil
 interval. The fitted slope includes position variation and noise. A curved residual
 pattern challenges the square-root approximation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-58
+.. GENERATED FROM PYTHON SOURCE LINES 12-19
 
 .. code-block:: Python
 
@@ -40,70 +40,43 @@ pattern challenges the square-root approximation.
     from FlowCyPy.samples.beads import microbeads
 
 
-    def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
-    ):
-        """Simulate a raw waveform for identical spheres.
-
-        Parameters
-        ----------
-        diameter, index, density : float
-            Diameter in nm, particle index and concentration in particles/mL.
-        duration, seed : int
-            Duration in ms and random seed.
-        power, background : float
-            Laser power in mW and background in nW.
-        noise : bool
-            Include shot noise.
-
-        Returns
-        -------
-        RunRecord
-            Unfiltered acquisition with the laser intensity noise disabled.
-        """
-        instrument = facs_canto(
-            optical_power=power * ureg.mW,
-            background_power=background * ureg.nW,
-            include_rin_noise=False,
-            include_shot_noise=noise,
-        )
-        instrument.opto_electronics.analog_processing = []
-        sample = microbeads(
-            name="Beads",
-            diameter=diameter * ureg.nm,
-            refractive_index=index,
-            concentration=density * ureg.particle / ureg.mL,
-        )
-        instrument.fluidics.scatterer_collection.add_population(sample)
-        return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
 
 
 
 
-
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 59-60
+.. GENERATED FROM PYTHON SOURCE LINES 20-21
 
 Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-79
+.. GENERATED FROM PYTHON SOURCE LINES 21-52
 
 .. code-block:: Python
 
     rows = []
     for setting in [40, 60, 80, 100, 140, 180, 220]:
         for seed in range(3):
-            run = acquire(density=2e7, seed=seed, power=setting)
-            time = run.signal.analog["Time"].m_as("us")
-            signal = run.signal.analog["forward"].m_as("nV")
-            centers = np.sort(run.event_collection[0]["Time"].m_as("us"))
-            isolated = centers[(np.diff(centers, prepend=0) > 6) & (np.diff(centers, append=5000) > 6)]
-            peaks = np.array([signal[abs(time - center) < 1].max() for center in isolated]) - np.median(
-                signal
+            instrument = facs_canto(
+                optical_power=setting * ureg.mW,
+                background_power=0.1 * ureg.nW,
+                include_rin_noise=False,
+                include_shot_noise=True,
             )
+            instrument.opto_electronics.analog_processing = []
+            beads = microbeads(
+                name="Beads",
+                diameter=100 * ureg.nm,
+                refractive_index=1.39,
+                concentration=2e7 * ureg.particle / ureg.mL,
+            )
+            instrument.fluidics.scatterer_collection.add_population(beads)
+            run = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+            measured = run.analog_peaks(
+                detector="forward", half_window=1 * ureg.us, minimum_separation=6 * ureg.us
+            )
+            baseline = np.median(run.signal.analog["forward"].m_as("nV"))
+            peaks = measured["Height"].m_as("nV") - baseline
             low, median, high = np.percentile(peaks, [16, 50, 84])
             rows.append([median, (high - low) / 2, len(peaks)])
     signal, spread, counts = np.array(rows).T
@@ -125,11 +98,11 @@ Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-81
+.. GENERATED FROM PYTHON SOURCE LINES 53-54
 
 Look for systematic deviations from zero rather than relying on a fitted slope alone.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-98
+.. GENERATED FROM PYTHON SOURCE LINES 54-73
 
 .. code-block:: Python
 
@@ -146,7 +119,9 @@ Look for systematic deviations from zero rather than relying on a fitted slope a
     right.series(signal, y - prediction, mode="markers", opacity=0.7)
     right.reference(axis="y", start=0, color=colors[1], dash="dash")
     right.axes(
-        title="Check for systematic structure", xlabel="Median height (nV)", ylabel="Residual · Robust CV"
+        title="Check for systematic structure",
+        xlabel="Median height (nV)",
+        ylabel="Residual · Robust CV",
     )
 
     figure.show()
@@ -171,7 +146,7 @@ Look for systematic deviations from zero rather than relying on a fitted slope a
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 24.522 seconds)
+   **Total running time of the script:** (0 minutes 27.504 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_j_estimator.py:

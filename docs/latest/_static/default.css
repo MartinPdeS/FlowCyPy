@@ -22,7 +22,6 @@ html {
 }
 
 .bd-main .bd-content .bd-article-container .bd-article {
-    max-width: 78rem;
     margin-inline: auto;
     padding: 0;
     font-size: 1.025rem;

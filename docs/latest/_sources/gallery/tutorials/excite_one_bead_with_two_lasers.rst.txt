@@ -180,7 +180,7 @@ Verify that the combined power accounts for both excitation lines.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.236 seconds)
+   **Total running time of the script:** (0 minutes 1.470 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_excite_one_bead_with_two_lasers.py:

@@ -16,58 +16,31 @@ from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
 
-
-def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
-):
-    """Simulate a raw waveform for identical spheres.
-
-    Parameters
-    ----------
-    diameter, index, density : float
-        Diameter in nm, particle index and concentration in particles/mL.
-    duration, seed : int
-        Duration in ms and random seed.
-    power, background : float
-        Laser power in mW and background in nW.
-    noise : bool
-        Include shot noise.
-
-    Returns
-    -------
-    RunRecord
-        Unfiltered acquisition with the laser intensity noise disabled.
-    """
-    instrument = facs_canto(
-        optical_power=power * ureg.mW,
-        background_power=background * ureg.nW,
-        include_rin_noise=False,
-        include_shot_noise=noise,
-    )
-    instrument.opto_electronics.analog_processing = []
-    sample = microbeads(
-        name="Beads",
-        diameter=diameter * ureg.nm,
-        refractive_index=index,
-        concentration=density * ureg.particle / ureg.mL,
-    )
-    instrument.fluidics.scatterer_collection.add_population(sample)
-    return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
-
-
 # %%
 # Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
 rows = []
 for setting in [85, 90, 95, 100, 105, 110, 115]:
     for seed in range(3):
-        run = acquire(density=2e7, seed=seed, diameter=setting)
-        time = run.signal.analog["Time"].m_as("us")
-        signal = run.signal.analog["forward"].m_as("nV")
-        centers = np.sort(run.event_collection[0]["Time"].m_as("us"))
-        isolated = centers[(np.diff(centers, prepend=0) > 6) & (np.diff(centers, append=5000) > 6)]
-        peaks = np.array([signal[abs(time - center) < 1].max() for center in isolated]) - np.median(
-            signal
+        instrument = facs_canto(
+            optical_power=200 * ureg.mW,
+            background_power=0.1 * ureg.nW,
+            include_rin_noise=False,
+            include_shot_noise=True,
         )
+        instrument.opto_electronics.analog_processing = []
+        beads = microbeads(
+            name="Beads",
+            diameter=setting * ureg.nm,
+            refractive_index=1.39,
+            concentration=2e7 * ureg.particle / ureg.mL,
+        )
+        instrument.fluidics.scatterer_collection.add_population(beads)
+        run = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+        measured = run.analog_peaks(
+            detector="forward", half_window=1 * ureg.us, minimum_separation=6 * ureg.us
+        )
+        baseline = np.median(run.signal.analog["forward"].m_as("nV"))
+        peaks = measured["Height"].m_as("nV") - baseline
         low, median, high = np.percentile(peaks, [16, 50, 84])
         rows.append([median, (high - low) / 2, len(peaks)])
 signal, spread, counts = np.array(rows).T

@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Flow cytometer &#8212; FlowCyPy 1.9.0 documentation</title>
+    <title>Flow cytometer &#8212; FlowCyPy 1.9.1 documentation</title>
   
   
   
@@ -35,8 +35,8 @@
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=41407907" />
+    <link rel="stylesheet" type="text/css" href="../_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=10b023ef" />
     <link rel="stylesheet" type="text/css" href="../_static/explorer.css?v=dc23d1a2" />
@@ -47,7 +47,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=baecdfc0"></script>
+    <script src="../_static/documentation_options.js?v=13acaba6"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -56,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -70,7 +70,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.9.0" />
+  <meta name="docsearch:version" content="1.9.1" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -504,11 +504,9 @@
   
   <ul class="nav flex-column compact-api-links">
     
-    <li class="nav-item"><a class="nav-link" href="#plot-detected-peak-heights">Plot detected peak heights</a></li>
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.flow_cytometer.FlowCytometer">FlowCytometer</a></li>
     
-    <li class="nav-item"><a class="nav-link" href="#plotly-figures-and-exports">Plotly figures and exports</a></li>
-    
-    <li class="nav-item"><a class="nav-link" href="#migrating-existing-scripts">Migrating existing scripts</a></li>
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.response.sphere_power">sphere_power</a></li>
     
   </ul>
   
@@ -719,7 +717,7 @@ them.</p>
 <dd class="field-odd"><p>RunRecord</p>
 </dd>
 </dl>
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a> · <a class="reference internal" href="../gallery/studies/background_approximation.html">When is an unresolved background a good approximation?</a> · <a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/tutorials/size_spread.html">Create a distribution of particle diameters</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a> · <a class="reference internal" href="../gallery/validation/unit_invariance.html">Verify unit invariance</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/baseline_drift.html">Recover a drifting baseline</a> · <a class="reference internal" href="../gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a> · <a class="reference internal" href="../gallery/recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a> · <a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a> · <a class="reference internal" href="../gallery/recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a> · <a class="reference internal" href="../gallery/recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a> · <a class="reference internal" href="../gallery/recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a> · <a class="reference internal" href="../gallery/studies/background_approximation.html">When is an unresolved background a good approximation?</a> · <a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/illumination_range.html">How much laser power is enough?</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/rare_events.html">How long must I acquire to see a rare population?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/peak_features.html">Measure peak height, area and width</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/tutorials/size_spread.html">Create a distribution of particle diameters</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a> · <a class="reference internal" href="../gallery/validation/background_variance.html">Check shot-noise scaling</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">Test the J estimate across illumination powers</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">Test the K estimate across bead sizes</a> · <a class="reference internal" href="../gallery/validation/unit_invariance.html">Verify unit invariance</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -844,7 +842,7 @@ same build and OpenMP worker count. A generator advances each run.</p></td>
 <dd class="field-odd"><p>RunRecord</p>
 </dd>
 </dl>
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a> · <a class="reference internal" href="../gallery/studies/fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a> · <a class="reference internal" href="../gallery/studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a> · <a class="reference internal" href="../gallery/tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a> · <a class="reference internal" href="../gallery/tutorials/mixture_proportions.html">Build a mixture with known proportions</a> · <a class="reference internal" href="../gallery/tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a> · <a class="reference internal" href="../gallery/tutorials/read_a_run.html">Read the three tables in a run</a> · <a class="reference internal" href="../gallery/tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a> · <a class="reference internal" href="../gallery/tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a> · <a class="reference internal" href="../gallery/studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a> · <a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a> · <a class="reference internal" href="../gallery/studies/fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a> · <a class="reference internal" href="../gallery/studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a> · <a class="reference internal" href="../gallery/studies/small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a> · <a class="reference internal" href="../gallery/tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a> · <a class="reference internal" href="../gallery/tutorials/mixture_proportions.html">Build a mixture with known proportions</a> · <a class="reference internal" href="../gallery/tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a> · <a class="reference internal" href="../gallery/tutorials/read_a_run.html">Read the three tables in a run</a> · <a class="reference internal" href="../gallery/tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a> · <a class="reference internal" href="../gallery/tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a></p>
 </dd></dl>
 
 <dl class="py method">
@@ -884,7 +882,108 @@ and digitizer ranges reset at boundaries. Use run for continuous traces.</p>
 <p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/independent_batches.html">Pool independent acquisition batches</a></p>
 </dd></dl>
 
-<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/independent_batches.html">Pool independent acquisition batches</a> · <a class="reference internal" href="../gallery/recipes/label_density.html">Compare surface and volume labeling</a> · <a class="reference internal" href="../gallery/recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a> · <a class="reference internal" href="../gallery/recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a> · <a class="reference internal" href="../gallery/recipes/reuse_response_table.html">Reuse a sphere response table</a> · <a class="reference internal" href="../gallery/recipes/stock_counts.html">Check a stock concentration before acquisition</a> · <a class="reference internal" href="../gallery/studies/background_approximation.html">When is an unresolved background a good approximation?</a> · <a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a> · <a class="reference internal" href="../gallery/studies/false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a> · <a class="reference internal" href="../gallery/studies/fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a> · <a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a> · <a class="reference internal" href="../gallery/tutorials/focused_flow.html">Follow particles through the flow cell</a> · <a class="reference internal" href="../gallery/tutorials/mixture_proportions.html">Build a mixture with known proportions</a> · <a class="reference internal" href="../gallery/tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a> · <a class="reference internal" href="../gallery/tutorials/read_a_run.html">Read the three tables in a run</a> · <a class="reference internal" href="../gallery/tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a> · <a class="reference internal" href="../gallery/tutorials/sample_volume.html">Choose physical units and a sample volume</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/tutorials/serial_dilution.html">Prepare a serial dilution</a> · <a class="reference internal" href="../gallery/tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a> · <a class="reference internal" href="../gallery/tutorials/size_spread.html">Create a distribution of particle diameters</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a> · <a class="reference internal" href="../gallery/validation/interpolation_error.html">Check interpolation between response-table nodes</a> · <a class="reference internal" href="../gallery/validation/unit_invariance.html">Verify unit invariance</a></p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/baseline_drift.html">Recover a drifting baseline</a> · <a class="reference internal" href="../gallery/recipes/compare_peak_locators.html">Compare peak locators on identical samples</a> · <a class="reference internal" href="../gallery/recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a> · <a class="reference internal" href="../gallery/recipes/independent_batches.html">Pool independent acquisition batches</a> · <a class="reference internal" href="../gallery/recipes/label_density.html">Compare surface and volume labeling</a> · <a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/recipes/paired_detectors.html">Reuse one set of arrivals for several detectors</a> · <a class="reference internal" href="../gallery/recipes/peak_rank_pairing.html">Do not pair unrelated peaks across channels</a> · <a class="reference internal" href="../gallery/recipes/platelets_and_debris.html">Mix a platelet preset with cellular debris</a> · <a class="reference internal" href="../gallery/recipes/replay_thresholds.html">Change the trigger without repeating the simulation</a> · <a class="reference internal" href="../gallery/recipes/reuse_response_table.html">Reuse a sphere response table</a> · <a class="reference internal" href="../gallery/recipes/save_parameter_sweep.html">Export a reproducible parameter sweep</a> · <a class="reference internal" href="../gallery/recipes/stock_counts.html">Check a stock concentration before acquisition</a> · <a class="reference internal" href="../gallery/recipes/truncate_a_population.html">Compare a truncated sample with its parent</a> · <a class="reference internal" href="../gallery/studies/background_approximation.html">When is an unresolved background a good approximation?</a> · <a class="reference internal" href="../gallery/studies/bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a> · <a class="reference internal" href="../gallery/studies/brightness_or_concentration.html">Can I distinguish more vesicles from brighter vesicles?</a> · <a class="reference internal" href="../gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a> · <a class="reference internal" href="../gallery/studies/compare_analog_filters.html">Compare baseline restoration and low-pass filtering</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_with_cytek_bead_data.html">Compare simulated scatter with Cytek bead measurements</a> · <a class="reference internal" href="../gallery/studies/compare_size_exclusion_cutoffs.html">Does a stricter size cutoff improve the recovered sample?</a> · <a class="reference internal" href="../gallery/studies/false_dual_positives.html">Can dual positivity arise from coincident single-positive particles?</a> · <a class="reference internal" href="../gallery/studies/fcs_comparison.html">Does the same analysis work on simulated and measured FCS data?</a> · <a class="reference internal" href="../gallery/studies/flow_throughput.html">How does sample flow affect throughput and precision?</a> · <a class="reference internal" href="../gallery/studies/illumination_range.html">How much laser power is enough?</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/match_arrivals_and_export_peaks.html">Match individual particles and exchange peak tables</a> · <a class="reference internal" href="../gallery/studies/measure_blank_trigger_rate.html">Measure false triggers with particle-free blanks</a> · <a class="reference internal" href="../gallery/studies/membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a> · <a class="reference internal" href="../gallery/studies/rare_events.html">How long must I acquire to see a rare population?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/size_selection.html">Does the trigger change the apparent size distribution?</a> · <a class="reference internal" href="../gallery/studies/small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a> · <a class="reference internal" href="../gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a> · <a class="reference internal" href="../gallery/tutorials/acquire_scatter_on_facs_canto.html">Acquire bead scatter on the FACSCanto</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/build_a_reusable_scatter_system.html">Define two scatter detectors</a> · <a class="reference internal" href="../gallery/tutorials/coated_particles.html">Describe a particle with a core and shell</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/first_acquisition.html">From a bead mixture to a scatter plot</a> · <a class="reference internal" href="../gallery/tutorials/focused_flow.html">Follow particles through the flow cell</a> · <a class="reference internal" href="../gallery/tutorials/index_contrast.html">Specify particle and medium indices</a> · <a class="reference internal" href="../gallery/tutorials/mixture_proportions.html">Build a mixture with known proportions</a> · <a class="reference internal" href="../gallery/tutorials/peak_features.html">Measure peak height, area and width</a> · <a class="reference internal" href="../gallery/tutorials/peak_height_distribution.html">Interpret a peak-height histogram</a> · <a class="reference internal" href="../gallery/tutorials/read_a_run.html">Read the three tables in a run</a> · <a class="reference internal" href="../gallery/tutorials/repeat_acquisitions.html">Repeat an experiment with a random seed</a> · <a class="reference internal" href="../gallery/tutorials/sample_volume.html">Choose physical units and a sample volume</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/tutorials/serial_dilution.html">Prepare a serial dilution</a> · <a class="reference internal" href="../gallery/tutorials/simulate_ev_lipoprotein_mixture.html">Simulate an EV and lipoprotein mixture</a> · <a class="reference internal" href="../gallery/tutorials/size_spread.html">Create a distribution of particle diameters</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a> · <a class="reference internal" href="../gallery/validation/background_variance.html">Check shot-noise scaling</a> · <a class="reference internal" href="../gallery/validation/conditional_distribution.html">Check the sampled diameter distribution</a> · <a class="reference internal" href="../gallery/validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a> · <a class="reference internal" href="../gallery/validation/interpolation_error.html">Check interpolation between response-table nodes</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">Test the J estimate across illumination powers</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">Test the K estimate across bead sizes</a> · <a class="reference internal" href="../gallery/validation/linear_power.html">Test power scaling in a linear model</a> · <a class="reference internal" href="../gallery/validation/unit_invariance.html">Verify unit invariance</a></p>
+</dd></dl>
+
+</section>
+<section id="optical-power-and-isolated-analog-peaks">
+<h2>Optical power and isolated analog peaks<a class="headerlink" href="#optical-power-and-isolated-analog-peaks" title="Link to this heading">#</a></h2>
+<p>Use <a class="reference internal" href="#FlowCyPy.response.sphere_power" title="FlowCyPy.response.sphere_power"><code class="xref py py-func docutils literal notranslate"><span class="pre">sphere_power()</span></code></a> for particle and medium sweeps
+before detector noise. After an acquisition, use
+<a class="reference internal" href="#FlowCyPy.run_record.RunRecord.analog_peaks" title="FlowCyPy.run_record.RunRecord.analog_peaks"><code class="xref py py-meth docutils literal notranslate"><span class="pre">analog_peaks()</span></code></a> to measure the waveform
+near known arrivals. To measure detection efficiency, run the trigger and
+peak locator and use <code class="docutils literal notranslate"><span class="pre">record.match_ground_truth(...).efficiency()</span></code> instead.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="FlowCyPy.response.sphere_power">
+<span class="sig-name descname"><span class="pre">sphere_power</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">instrument</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diameter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refractive_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">medium</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.33</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_thickness</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shell_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/response.html#sphere_power"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.response.sphere_power" title="Link to this definition">#</a></dt>
+<dd><p>Compute on-axis scatter before detector noise for a single laser.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>instrument</strong> (<a class="reference internal" href="#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.flow_cytometer.FlowCytometer"><em>FlowCytometer</em></a>)</p></td>
+<td><p>Configured instrument with a single illuminating wavelength.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>detector</strong> (<em>str</em>)</p></td>
+<td><p>Name of an unfiltered scatter channel.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>diameter</strong> (<em>Quantity</em>)</p></td>
+<td><p>Outer diameter with length units, scalar or array.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>refractive_index</strong> (<em>array_like</em>)</p></td>
+<td><p>Positive real refractive indices of the particle core and medium.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>medium</strong> (<em>array_like</em>)</p></td>
+<td><p>Positive real refractive indices of the particle core and medium.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>shell_thickness</strong> (<em>Quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Positive radial thickness with length units, less than half the diameter.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>shell_index</strong> (<em>array_like</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Positive real shell index. Supply both shell inputs for coated spheres.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Collected power in watts with the broadcast shape of the particle and
+medium parameters. Every particle is placed at the beam center.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Quantity</p>
+</dd>
+</dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/bead_equivalent_size.html">What size would a bead calibration assign to a vesicle?</a> · <a class="reference internal" href="../gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a> · <a class="reference internal" href="../gallery/studies/membrane_response.html">Can a homogeneous sphere represent a membrane-bound particle?</a> · <a class="reference internal" href="../gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a> · <a class="reference internal" href="../gallery/tutorials/coated_particles.html">Describe a particle with a core and shell</a> · <a class="reference internal" href="../gallery/tutorials/index_contrast.html">Specify particle and medium indices</a> · <a class="reference internal" href="../gallery/validation/homogeneous_limit.html">Verify a homogeneous core-shell limit</a> · <a class="reference internal" href="../gallery/validation/linear_power.html">Test power scaling in a linear model</a></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.run_record.RunRecord.analog_peaks">
+<span class="sig-prename descclassname"><span class="pre">RunRecord.</span></span><span class="sig-name descname"><span class="pre">analog_peaks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">half_window</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">minimum_separation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waveform</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/run_record.html#RunRecord.analog_peaks"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.run_record.RunRecord.analog_peaks" title="Link to this definition">#</a></dt>
+<dd><p>Measure local analog maxima around isolated simulated arrivals.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>detector</strong> (<em>str</em>)</p></td>
+<td><p>Analog detector channel.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>half_window</strong> (<em>Quantity</em>)</p></td>
+<td><p>Positive time on either side of the known arrival to search.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>minimum_separation</strong> (<em>Quantity</em>)</p></td>
+<td><p>Required gap to both neighbors across all populations and to the
+acquisition boundaries. Must be at least the half-window.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>waveform</strong> (<em>Quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Filtered voltage samples on the same time grid, shape (n_samples,).
+By default use the record’s analog channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Selected arrivals in time order, with Height in the waveform units
+and Delay in seconds from arrival to the first maximum. Windows
+without a sample are omitted. No trigger or baseline subtraction
+is applied, so these measurements cannot estimate trigger recall.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>EventDataFrame</p>
+</dd>
+</dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/filter_bandwidth.html">Choose a low-pass bandwidth</a> · <a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/studies/illumination_range.html">How much laser power is enough?</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a> · <a class="reference internal" href="../gallery/validation/j_estimator.html">Test the J estimate across illumination powers</a> · <a class="reference internal" href="../gallery/validation/k_estimator.html">Test the K estimate across bead sizes</a></p>
 </dd></dl>
 
 </section>
@@ -926,6 +1025,11 @@ and digitizer ranges reset at boundaries. Use run for continuous traces.</p>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.flow_cytometer.FlowCytometer.stream"><code class="docutils literal notranslate"><span class="pre">FlowCytometer.stream()</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optical-power-and-isolated-analog-peaks">Optical power and isolated analog peaks</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.response.sphere_power"><code class="docutils literal notranslate"><span class="pre">sphere_power()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.run_record.RunRecord.analog_peaks"><code class="docutils literal notranslate"><span class="pre">RunRecord.analog_peaks()</span></code></a></li>
 </ul>
 </li>
 </ul>

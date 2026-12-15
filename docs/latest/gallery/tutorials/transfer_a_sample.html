@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Transfer a sample between instrument presets &#8212; FlowCyPy 1.9.0 documentation</title>
+    <title>Transfer a sample between instrument presets &#8212; FlowCyPy 1.9.1 documentation</title>
   
   
   
@@ -35,8 +35,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=41407907" />
+    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/homepage.css?v=10b023ef" />
     <link rel="stylesheet" type="text/css" href="../../_static/explorer.css?v=dc23d1a2" />
@@ -48,7 +48,7 @@
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/flowcypy-plotly.min.js"></script>
-    <script src="../../_static/documentation_options.js?v=baecdfc0"></script>
+    <script src="../../_static/documentation_options.js?v=13acaba6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -58,7 +58,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -72,7 +72,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.9.0" />
+  <meta name="docsearch:version" content="1.9.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -569,6 +569,7 @@
 <li class="toctree-l2"><a class="reference internal" href="../studies/rare_events.html">How long must I acquire to see a rare population?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../studies/size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../studies/small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../studies/threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../studies/trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="../studies/vesicle_gate.html">What is actually inside my EV gate?</a></li>
@@ -709,23 +710,22 @@ instruments.</p>
 </span>    <span class="n">blocks</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">event_collection</span><span class="w">
 </span>    <span class="n">values</span> <span class="o">=</span> <span class="p">[</span><span class="n">block</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">pW</span><span class="s2">&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">]</span><span class="w">
 </span>    <span class="n">left</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="w">
-</span>        <span class="n">sizes</span><span class="p">,</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">lines+markers</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">label</span><span class="p">,</span> <span class="n">symbol</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">circle</span><span class="s2">&quot;</span><span class="w">
+</span>        <span class="n">sizes</span><span class="p">,</span><span class="w">
+</span>        <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">values</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">lines+markers</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">name</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
+</span>        <span class="n">symbol</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">circle</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <span class="c1"># Exclude nearby arrivals from every population before measuring a</span><span class="w">
 </span>    <span class="c1"># local maximum in the two microseconds around each 120 nm bead.</span><span class="w">
-</span>    <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">concatenate</span><span class="p">(</span><span class="p">[</span><span class="n">block</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">us</span><span class="s2">&quot;</span><span class="p">)</span> <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">blocks</span><span class="p">]</span><span class="p">)</span><span class="p">)</span><span class="w">
-</span>    <span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">append</span><span class="o">=</span><span class="mi">10000</span><span class="p">)</span><span class="w">
-</span>    <span class="n">isolated</span> <span class="o">=</span> <span class="n">times</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">gaps</span><span class="p">[</span><span class="p">:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span> <span class="n">gaps</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="p">]</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">]</span><span class="w">
-</span>    <span class="n">arrivals</span> <span class="o">=</span> <span class="n">blocks</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">us</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>    <span class="n">keep</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">arrivals</span><span class="p">,</span> <span class="n">isolated</span><span class="p">)</span><span class="w">
-</span>    <span class="n">analog</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="w">
-</span>    <span class="n">voltage</span> <span class="o">=</span> <span class="n">analog</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nV</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span>    <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">analog</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Time</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">us</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="n">arrivals</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span><span class="p">)</span><span class="w">
-</span>    <span class="n">heights</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="p">[</span><span class="n">voltage</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">10</span> <span class="p">:</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">11</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">indices</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span>    <span class="n">peaks</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-run_record sphx-glr-backref-type-py-method reference internal" href="../../code/flow_cytometer.html#FlowCyPy.run_record.RunRecord.analog_peaks" title="FlowCyPy.run_record.RunRecord.analog_peaks"><span class="n">record</span><span class="o">.</span><span class="n">analog_peaks</span></a><span class="p">(</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.Detector"><span class="n">detector</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">half_window</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="p">,</span> <span class="n">minimum_separation</span><span class="o">=</span><span class="mi">4</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">selected</span> <span class="o">=</span> <span class="n">peaks</span><span class="o">.</span><span class="n">xs</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">120</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Population</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span>    <span class="n">right</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="w">
-</span>        <span class="n">blocks</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Diameter</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nm</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">[</span><span class="n">keep</span><span class="p">]</span><span class="p">,</span><span class="w">
-</span>        <span class="n">heights</span><span class="p">,</span><span class="w">
+</span>        <span class="n">selected</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Diameter</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nm</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>        <span class="n">selected</span><span class="p">[</span><span class="s2">&quot;</span><span class="s2">Height</span><span class="s2">&quot;</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">nV</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span>        <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">markers</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>        <span class="n">name</span><span class="o">=</span><span class="n">label</span><span class="p">,</span><span class="w">
 </span>        <span class="n">size</span><span class="o">=</span><span class="mf">5.7</span><span class="p">,</span><span class="w">
@@ -746,7 +746,7 @@ instruments.</p>
 NanoAnalyzer 1.5707963267948966 radian 0.85 14
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.817 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.625 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-tutorials-transfer-a-sample-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/5f69e753d827c2adc4e86228e671cd43/transfer_a_sample.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">transfer_a_sample.ipynb</span></code></a></p>

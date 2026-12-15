@@ -27,7 +27,7 @@ threshold to a bead acquisition.
 Set a voltage threshold four standard deviations above the blank median. Both test
 acquisitions last 5 ms. An arrival in a window does not guarantee a resolved peak.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-92
+.. GENERATED FROM PYTHON SOURCE LINES 11-73
 
 .. code-block:: Python
 
@@ -42,7 +42,15 @@ acquisitions last 5 ms. An arrival in a window does not guarantee a resolved pea
 
 
     def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+        *,
+        diameter=100,
+        index=1.39,
+        density=1e7,
+        duration=5,
+        seed=42,
+        power=200,
+        background=0.1,
+        noise=True,
     ):
         """Simulate a raw waveform for identical spheres.
 
@@ -79,33 +87,6 @@ acquisitions last 5 ms. An arrival in a window does not guarantee a resolved pea
         return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
-    def process(*, acquisition, threshold=0.351, post=60):
-        """Trigger on forward voltage and report one maximum per channel.
-
-        Parameters
-        ----------
-        acquisition : RunRecord
-            Raw signal sampled at 10 MHz.
-        threshold, post : float, int
-            Absolute threshold in nV and samples after crossing.
-
-        Returns
-        -------
-        RunRecord
-            Processed acquisition including digital segments.
-        """
-        trigger = discriminator.FixedWindow(
-            trigger_channel="forward",
-            threshold=threshold * ureg.nV,
-            pre_buffer=5,
-            post_buffer=post,
-            max_triggers=-1,
-        )
-        locator = peak_locator.GlobalPeakLocator(compute_width=False)
-        processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-        return acquisition.process(digital_processing=processing)
-
-
     blank = acquire(density=0, seed=12)
     control = blank.signal.analog["forward"].m_as("nV")
     threshold = np.median(control) + 4 * np.std(control)
@@ -119,11 +100,11 @@ acquisitions last 5 ms. An arrival in a window does not guarantee a resolved pea
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-94
+.. GENERATED FROM PYTHON SOURCE LINES 74-75
 
 Identify an empty window and explain why it is different from a missed bead.
 
-.. GENERATED FROM PYTHON SOURCE LINES 94-135
+.. GENERATED FROM PYTHON SOURCE LINES 75-125
 
 .. code-block:: Python
 
@@ -135,7 +116,16 @@ Identify an empty window and explain why it is different from a missed bead.
         signal = acquisition.signal.analog["forward"].m_as("nV")
         counts, edges = np.histogram(signal, bins=np.linspace(0, 1, 100))
         left.series(edges, np.r_[counts, counts[-1]], shape="hv", name=label)
-        result = process(acquisition=acquisition, threshold=threshold)
+        trigger = discriminator.FixedWindow(
+            trigger_channel="forward",
+            threshold=threshold * ureg.nV,
+            pre_buffer=5,
+            post_buffer=60,
+            max_triggers=-1,
+        )
+        global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+        processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+        result = acquisition.process(digital_processing=processing)
         occupancy = result.coincidence_statistics()
         empty = occupancy["EmptySegments"]
         right.add(
@@ -189,7 +179,7 @@ Identify an empty window and explain why it is different from a missed bead.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.570 seconds)
+   **Total running time of the script:** (0 minutes 4.042 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_trigger_from_blank.py:

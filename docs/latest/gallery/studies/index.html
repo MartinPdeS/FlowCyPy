@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Examples: Studies &#8212; FlowCyPy 1.9.0 documentation</title>
+    <title>Examples: Studies &#8212; FlowCyPy 1.9.1 documentation</title>
   
   
   
@@ -35,8 +35,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=41407907" />
+    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/homepage.css?v=10b023ef" />
     <link rel="stylesheet" type="text/css" href="../../_static/explorer.css?v=dc23d1a2" />
@@ -48,7 +48,7 @@
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/flowcypy-plotly.min.js"></script>
-    <script src="../../_static/documentation_options.js?v=baecdfc0"></script>
+    <script src="../../_static/documentation_options.js?v=13acaba6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -58,7 +58,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -72,7 +72,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.9.0" />
+  <meta name="docsearch:version" content="1.9.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -569,6 +569,7 @@
 <li class="toctree-l2"><a class="reference internal" href="rare_events.html">How long must I acquire to see a rare population?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a></li>
 <li class="toctree-l2"><a class="reference internal" href="size_selection.html">Does the trigger change the apparent size distribution?</a></li>
+<li class="toctree-l2"><a class="reference internal" href="small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="threshold_sensitivity.html">How much recovery does a quieter blank cost?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="trigger_window_bias.html">Can bright particles trigger too early to be measured?</a></li>
 <li class="toctree-l2"><a class="reference internal" href="vesicle_gate.html">What is actually inside my EV gate?</a></li>
@@ -701,7 +702,7 @@
 </div><div class="sphx-glr-thumbcontainer" tooltip="Sweep laser power with shot noise and laser intensity noise enabled. Reuse the same arrival seed for both bead sizes."><img alt="" src="../../_images/sphx_glr_illumination_range_thumb.png" />
 <p><a class="reference internal" href="illumination_range.html"><span class="doc">How much laser power is enough?</span></a></p>
   <div class="sphx-glr-thumbnail-title">How much laser power is enough?</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep dye loading on identical beads. Define the positive gate from unlabeled controls and apply it to paired simulations. Add independent Gaussian read noise with an illustrative 0.01 nV standard deviation per sample before finding maxima."><img alt="" src="../../_images/sphx_glr_label_detection_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Sweep dye loading on identical beads. Define the positive gate from unlabeled controls and apply it to paired simulations. Set the detector current noise density to 0.707 fA/√Hz, about 0.01 nV RMS at 2 MHz bandwidth and 10 V/A gain."><img alt="" src="../../_images/sphx_glr_label_detection_thumb.png" />
 <p><a class="reference internal" href="label_detection.html"><span class="doc">How dim can a labeled population be and still separate from controls?</span></a></p>
   <div class="sphx-glr-thumbnail-title">How dim can a labeled population be and still separate from controls?</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Sweep the diameter of two homogeneous sphere materials in the same medium. Use one voltage threshold fixed from a blank."><img alt="" src="../../_images/sphx_glr_limit_of_detection_thumb.png" />
@@ -731,6 +732,9 @@
 </div><div class="sphx-glr-thumbcontainer" tooltip="Generate one broad size distribution. Reprocess the same waveform at three thresholds."><img alt="" src="../../_images/sphx_glr_size_selection_thumb.png" />
 <p><a class="reference internal" href="size_selection.html"><span class="doc">Does the trigger change the apparent size distribution?</span></a></p>
   <div class="sphx-glr-thumbnail-title">Does the trigger change the apparent size distribution?</div>
+</div><div class="sphx-glr-thumbcontainer" tooltip="Keep the 488 nm laser at 100 mW. Open the side-scatter aperture, then compare two backgrounds at the same aperture. Can a 5 µm sphere still give a convincing signal when most 130 nm particles go missing?"><img alt="" src="../../_images/sphx_glr_small_particle_sensitivity_thumb.png" />
+<p><a class="reference internal" href="small_particle_sensitivity.html"><span class="doc">Why can a cytometer see cells but miss 130 nm particles?</span></a></p>
+  <div class="sphx-glr-thumbnail-title">Why can a cytometer see cells but miss 130 nm particles?</div>
 </div><div class="sphx-glr-thumbcontainer" tooltip="Calibrate on one blank. Replay held-out blank and dim sample waveforms over the same absolute thresholds."><img alt="" src="../../_images/sphx_glr_threshold_sensitivity_thumb.png" />
 <p><a class="reference internal" href="threshold_sensitivity.html"><span class="doc">How much recovery does a quieter blank cost?</span></a></p>
   <div class="sphx-glr-thumbnail-title">How much recovery does a quieter blank cost?</div>
@@ -740,7 +744,7 @@
 </div><div class="sphx-glr-thumbcontainer" tooltip="Define a gate on single-population controls and freeze it. Apply it to a held-out vesicle and VLDL mixture at several mixing ratios."><img alt="" src="../../_images/sphx_glr_vesicle_gate_thumb.png" />
 <p><a class="reference internal" href="vesicle_gate.html"><span class="doc">What is actually inside my EV gate?</span></a></p>
   <div class="sphx-glr-thumbnail-title">What is actually inside my EV gate?</div>
-</div><div class="sphx-glr-thumbcontainer" tooltip="Compare 405 and 488 nm with identical angle, aperture, beam geometry and sample. Specify equal power or equal photon flux."><img alt="" src="../../_images/sphx_glr_wavelength_comparison_thumb.png" />
+</div><div class="sphx-glr-thumbcontainer" tooltip="Compare 405 and 488 nm with identical angle, aperture, beam geometry and sample. Hold the incident power at 20 mW."><img alt="" src="../../_images/sphx_glr_wavelength_comparison_thumb.png" />
 <p><a class="reference internal" href="wavelength_comparison.html"><span class="doc">Would a shorter wavelength help this assay?</span></a></p>
   <div class="sphx-glr-thumbnail-title">Would a shorter wavelength help this assay?</div>
 </div></div><div class="toctree-wrapper compound">

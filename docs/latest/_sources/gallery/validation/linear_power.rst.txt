@@ -28,7 +28,7 @@ Hold the scattering geometry and material fixed. In this calculation optical pow
 proportional to squared incident field. The tolerance only allows floating-point
 discrepancies.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-69
+.. GENERATED FROM PYTHON SOURCE LINES 12-36
 
 .. code-block:: Python
 
@@ -37,55 +37,22 @@ discrepancies.
     import numpy as np
     from FlowCyPy.units import ureg
     from FlowCyPy.systems import ScatterChannel, ScatterSystem
-    from FlowCyPy.fluidics.population_events import PopulationEvents
-    from FlowCyPy.sub_frames.events import EventDataFrame
-    from FlowCyPy.opto_electronics import ScatteringModel
-
-
-    def collected_power(*, diameter, index, medium=1.33, angle=90, aperture=0.65, wavelength=488, power=20):
-        """Evaluate paired on-axis sphere configurations with the sequential scattering model.
-
-        Parameters
-        ----------
-        diameter, index, medium : array-like
-            Broadcastable sphere diameters in nm and particle and medium indices.
-        angle, aperture, wavelength, power : float
-            Collection angle in degrees, numerical aperture, laser wavelength in nm and power in mW.
-
-        Returns
-        -------
-        numpy.ndarray
-            Optical power in pW with the broadcast input shape, before electronics.
-        """
-        sizes, indices, media = np.broadcast_arrays(diameter, index, medium)
-        frame = EventDataFrame(index=range(sizes.size))
-        for coordinate in ("x", "y"):
-            frame.set_column(coordinate, np.zeros(sizes.size), unit=ureg.m)
-        frame.set_column("Diameter", sizes.ravel(), unit=ureg.nm)
-        frame.set_column("RefractiveIndex", indices.ravel(), unit=ureg.RIU)
-        frame.set_column("MediumRefractiveIndex", media.ravel(), unit=ureg.RIU)
-        block = PopulationEvents(
-            dataframe=frame,
-            population=None,
-            sampling_method=None,
-            name="Sweep",
-            scatterer_type="SpherePopulation",
-            metadata={},
-        )
-        channel = ScatterChannel(
-            name="Scatter", phi_angle=angle * ureg.degree, numerical_aperture=aperture, sampling=400
-        )
-        system = ScatterSystem(wavelength=wavelength * ureg.nm, channels=(channel,))
-        instrument = system(optical_power=power * ureg.mW)
-        optics = instrument.opto_electronics
-        model = ScatteringModel(source=optics.source, detector=optics.detectors[0])
-        model.run([block])
-        return frame["Scatter"].m_as("pW").reshape(sizes.shape)
-
+    from FlowCyPy.response import sphere_power
 
     powers = np.geomspace(1, 200, 9)
     sizes = np.array([80, 120, 160])
-    signals = np.array([collected_power(diameter=sizes, index=1.39, power=power) for power in powers])
+    channel = ScatterChannel(
+        name="Scatter", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=400
+    )
+    system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+    signals = []
+    for power in powers:
+        instrument = system(optical_power=power * ureg.mW)
+        response = sphere_power(
+            instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
+        )
+        signals.append(response.m_as("pW"))
+    signals = np.array(signals)
     normalized = signals / powers[:, None]
     np.testing.assert_allclose(normalized / normalized[0], 1, rtol=1e-10)
 
@@ -96,11 +63,11 @@ discrepancies.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 70-71
+.. GENERATED FROM PYTHON SOURCE LINES 37-38
 
 A flat normalized response checks optical linearity upstream of the detector and ADC.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-83
+.. GENERATED FROM PYTHON SOURCE LINES 38-52
 
 .. code-block:: Python
 
@@ -113,7 +80,9 @@ A flat normalized response checks optical linearity upstream of the detector and
         right.axes(xscale="log")
         right.series(powers, ratio, mode="lines+markers", symbol="circle")
     left.axes(title="Incident power sweep", xlabel="Laser power (mW)", ylabel="Scatter (pW)")
-    right.axes(title="Response per milliwatt", xlabel="Laser power (mW)", ylabel="Scatter per mW (pW/mW)")
+    right.axes(
+        title="Response per milliwatt", xlabel="Laser power (mW)", ylabel="Scatter per mW (pW/mW)"
+    )
 
     figure.show()
 
@@ -137,7 +106,7 @@ A flat normalized response checks optical linearity upstream of the detector and
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 9.681 seconds)
+   **Total running time of the script:** (0 minutes 11.563 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_linear_power.py:

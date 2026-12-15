@@ -20,7 +20,15 @@ from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_l
 
 
 def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+    *,
+    diameter=100,
+    index=1.39,
+    density=1e7,
+    duration=5,
+    seed=42,
+    power=200,
+    background=0.1,
+    noise=True,
 ):
     """Simulate a raw waveform for identical spheres.
 
@@ -96,35 +104,17 @@ noise_scale = np.std(voltage)
 threshold = baseline + 5 * noise_scale
 print(f"Threshold {threshold:.3f} nV")
 
-
-def trace(*, axis, x, values, label, marker="o"):
-    """Draw the mean and full range of replicate rows at each x value."""
-    values = np.asarray(values)
-    line = axis.series(
-        x,
-        values.mean(axis=0),
-        mode="lines+markers",
-        name=label,
-        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
-        width=2,
-    )
-    axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
-
-
-def recovery(*, result):
-    """Return percent of arrivals matched one-to-one within 0.5 µs in their window."""
-    truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-    return 100 * truth.summary()["Recall"]
-
-
 sizes = np.arange(80, 201, 20)
 fractions = {16: [], 60: []}
 for seed in range(41, 44):
     runs = [acquire(diameter=size, seed=seed) for size in sizes]
     for post in fractions:
-        fractions[post].append(
-            [recovery(result=process(acquisition=run, threshold=threshold, post=post)) for run in runs]
-        )
+        recalls = []
+        for run in runs:
+            result = process(acquisition=run, threshold=threshold, post=post)
+            truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+            recalls.append(100 * truth.summary()["Recall"])
+        fractions[post].append(recalls)
 
 # %%
 # Inspect the first isolated bead in one of the bright acquisitions.
@@ -157,13 +147,16 @@ for row, (post, values) in enumerate(fractions.items()):
             line_color=colors[row],
             line_width=6,
         )
-    trace(
-        axis=right,
-        x=sizes,
-        values=values,
-        label=f"{post / 10:g} µs after crossing",
-        marker=["o", "s"][row],
+    values = np.asarray(values)
+    line = right.series(
+        sizes,
+        values.mean(axis=0),
+        mode="lines+markers",
+        name=f"{post / 10:g} µs after crossing",
+        symbol=["circle", "square"][row],
+        width=2,
     )
+    right.band(sizes, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 left.axes(
     title="Stored intervals · 160 nm bead",
     xlabel="Time from arrival (µs)",

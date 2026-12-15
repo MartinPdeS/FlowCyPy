@@ -29,7 +29,7 @@ intervals. The laser is set to 200 mW and analog filters are bypassed. The left 
 is linear to 100/s, then logarithmic. At low thresholds, chance timing matches can
 inflate recovery.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-87
+.. GENERATED FROM PYTHON SOURCE LINES 13-95
 
 .. code-block:: Python
 
@@ -43,7 +43,15 @@ inflate recovery.
 
 
     def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+        *,
+        diameter=100,
+        index=1.39,
+        density=1e7,
+        duration=5,
+        seed=42,
+        power=200,
+        background=0.1,
+        noise=True,
     ):
         """Simulate a raw waveform for identical spheres.
 
@@ -114,14 +122,14 @@ inflate recovery.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-92
+.. GENERATED FROM PYTHON SOURCE LINES 96-100
 
 Freeze one voltage threshold before comparing samples
 ------------------------------------------------------
 A separate 10 ms blank sets the baseline and noise scale. Keep that
 calibration fixed across all settings and independent test seeds.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-135
+.. GENERATED FROM PYTHON SOURCE LINES 100-138
 
 .. code-block:: Python
 
@@ -147,12 +155,6 @@ calibration fixed across all settings and independent test seeds.
         axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
 
 
-    def recovery(*, result):
-        """Return percent of arrivals matched one-to-one within 0.5 µs in their window."""
-        truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-        return 100 * truth.summary()["Recall"]
-
-
     multipliers = np.arange(2.5, 8.1, 0.5)
     false_rates = []
     recalls = []
@@ -166,7 +168,8 @@ calibration fixed across all settings and independent test seeds.
             empty = process(acquisition=control, threshold=level)
             measured = process(acquisition=sample, threshold=level)
             false_rates[-1].append((empty.number_of_triggers or 0) / 0.005)
-            recalls[-1].append(recovery(result=measured))
+            truth = measured.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+            recalls[-1].append(100 * truth.summary()["Recall"])
 
 
 
@@ -181,12 +184,12 @@ calibration fixed across all settings and independent test seeds.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-138
+.. GENERATED FROM PYTHON SOURCE LINES 139-141
 
 Pick a threshold from a stated blank-rate budget and report the resulting recovery. A
 quiet short blank gives limited evidence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-154
+.. GENERATED FROM PYTHON SOURCE LINES 141-157
 
 .. code-block:: Python
 
@@ -227,7 +230,7 @@ quiet short blank gives limited evidence.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 8.731 seconds)
+   **Total running time of the script:** (0 minutes 10.321 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_threshold_sensitivity.py:

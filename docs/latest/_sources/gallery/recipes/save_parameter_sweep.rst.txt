@@ -26,7 +26,7 @@ a tidy CSV.
 
 Use a persistent directory to retain the CSV after the script exits.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-107
+.. GENERATED FROM PYTHON SOURCE LINES 10-65
 
 .. code-block:: Python
 
@@ -40,76 +40,34 @@ Use a persistent directory to retain the CSV after the script exits.
     from pathlib import Path
     from tempfile import TemporaryDirectory
 
-
-    def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
-    ):
-        """Simulate a raw waveform for identical spheres.
-
-        Parameters
-        ----------
-        diameter, index, density : float
-            Diameter in nm, particle index and concentration in particles/mL.
-        duration, seed : int
-            Duration in ms and random seed.
-        power, background : float
-            Laser power in mW and background in nW.
-        noise : bool
-            Include shot noise.
-
-        Returns
-        -------
-        RunRecord
-            Unfiltered acquisition with the laser intensity noise disabled.
-        """
-        instrument = facs_canto(
-            optical_power=power * ureg.mW,
-            background_power=background * ureg.nW,
-            include_rin_noise=False,
-            include_shot_noise=noise,
-        )
-        instrument.opto_electronics.analog_processing = []
-        sample = microbeads(
-            name="Beads",
-            diameter=diameter * ureg.nm,
-            refractive_index=index,
-            concentration=density * ureg.particle / ureg.mL,
-        )
-        instrument.fluidics.scatterer_collection.add_population(sample)
-        return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
-
-
-    def process(*, acquisition, threshold=0.351, post=60):
-        """Trigger on forward voltage and report one maximum per channel.
-
-        Parameters
-        ----------
-        acquisition : RunRecord
-            Raw signal sampled at 10 MHz.
-        threshold, post : float, int
-            Absolute threshold in nV and samples after crossing.
-
-        Returns
-        -------
-        RunRecord
-            Processed acquisition including digital segments.
-        """
-        trigger = discriminator.FixedWindow(
-            trigger_channel="forward",
-            threshold=threshold * ureg.nV,
-            pre_buffer=5,
-            post_buffer=post,
-            max_triggers=-1,
-        )
-        locator = peak_locator.GlobalPeakLocator(compute_width=False)
-        processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-        return acquisition.process(digital_processing=processing)
-
-
     rows = []
     for power in [20, 50, 80, 110, 150, 200, 300]:
         for seed in range(3):
-            result = process(acquisition=acquire(diameter=70, power=power, seed=seed))
+            instrument = facs_canto(
+                optical_power=power * ureg.mW,
+                background_power=0.1 * ureg.nW,
+                include_rin_noise=False,
+                include_shot_noise=True,
+            )
+            instrument.opto_electronics.analog_processing = []
+            beads = microbeads(
+                name="Beads",
+                diameter=70 * ureg.nm,
+                refractive_index=1.39,
+                concentration=1e7 * ureg.particle / ureg.mL,
+            )
+            instrument.fluidics.scatterer_collection.add_population(beads)
+            acquisition = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+            trigger = discriminator.FixedWindow(
+                trigger_channel="forward",
+                threshold=0.351 * ureg.nV,
+                pre_buffer=5,
+                post_buffer=60,
+                max_triggers=-1,
+            )
+            global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+            processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+            result = acquisition.process(digital_processing=processing)
             rows.append(
                 dict(
                     power_mW=power,
@@ -134,17 +92,16 @@ Use a persistent directory to retain the CSV after the script exits.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 108-109
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Verify that a colleague can recover the plotted data without rerunning the optics.
 
-.. GENERATED FROM PYTHON SOURCE LINES 109-131
+.. GENERATED FROM PYTHON SOURCE LINES 67-88
 
 .. code-block:: Python
 
 
     figure, (axis,) = panels(rows=1, columns=1)
-
 
     summary = saved.groupby("power_mW").rate
     axis.series(summary.mean().index, summary.mean().values, name="Mean", color=colors[0], width=2.5)
@@ -185,7 +142,7 @@ Verify that a colleague can recover the plotted data without rerunning the optic
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 23.725 seconds)
+   **Total running time of the script:** (0 minutes 27.260 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_save_parameter_sweep.py:

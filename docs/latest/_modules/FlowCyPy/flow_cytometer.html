@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlowCyPy.flow_cytometer &#8212; FlowCyPy 1.9.0 documentation</title>
+    <title>FlowCyPy.flow_cytometer &#8212; FlowCyPy 1.9.1 documentation</title>
   
   
   
@@ -34,8 +34,8 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=1ada29a2" />
-    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=41407907" />
+    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=0a4cfd6e" />
     <link rel="stylesheet" type="text/css" href="../../_static/homepage.css?v=10b023ef" />
     <link rel="stylesheet" type="text/css" href="../../_static/explorer.css?v=dc23d1a2" />
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=baecdfc0"></script>
+    <script src="../../_static/documentation_options.js?v=13acaba6"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,7 +55,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -67,7 +67,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.9.0" />
+  <meta name="docsearch:version" content="1.9.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -680,76 +680,6 @@
                             <span class="n">spectral_traces</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">pulse</span> <span class="o">*</span> <span class="n">weight</span>
         <span class="k">return</span> <span class="n">spectral_traces</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_add_gamma_model_signals</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">event_collection</span><span class="p">:</span> <span class="n">EventCollection</span><span class="p">,</span>
-        <span class="n">signal_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span><span class="p">,</span>
-        <span class="o">*</span><span class="p">,</span>
-        <span class="n">spectral_traces</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
-        <span class="n">random_generator</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""</span>
-<span class="sd">        Add gamma model detector signals to the optical power dictionary.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        event_collection : EventCollection</span>
-<span class="sd">            Population event blocks.</span>
-<span class="sd">        signal_dict : dict</span>
-<span class="sd">            Optical power signal dictionary updated in place.</span>
-<span class="sd">        opto_electronics : OptoElectronics</span>
-<span class="sd">            Opto electronic configuration.</span>
-<span class="sd">        random_generator : numpy.random.Generator, optional</span>
-<span class="sd">            Random stream for analog signal generation.</span>
-<span class="sd">        """</span>
-        <span class="k">for</span> <span class="n">events</span> <span class="ow">in</span> <span class="n">event_collection</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">sampling_method</span><span class="p">,</span> <span class="n">populations</span><span class="o">.</span><span class="n">GammaModel</span><span class="p">):</span>
-                <span class="k">continue</span>
-
-            <span class="k">if</span> <span class="n">events</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
-                <span class="k">continue</span>
-
-            <span class="n">expected_number_of_particles</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"ExpectedNumberOfParticles"</span><span class="p">]</span>
-
-            <span class="k">if</span> <span class="n">expected_number_of_particles</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">continue</span>
-
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"opto_electronics must contain at least one detector."</span><span class="p">)</span>
-
-            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
-                <span class="n">reference_mean_amplitude</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">reference_mean_amplitude</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">:</span>
-                    <span class="k">break</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># A population invisible to every channel still has an occupancy trace.</span>
-                <span class="n">reference_mean_amplitude</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
-
-            <span class="n">reference_power_trace</span> <span class="o">=</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">get_gamma_trace</span><span class="p">(</span>
-                <span class="n">time_array</span><span class="o">=</span><span class="n">signal_dict</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">],</span>
-                <span class="n">shape</span><span class="o">=</span><span class="n">expected_number_of_particles</span><span class="p">,</span>
-                <span class="n">scale</span><span class="o">=</span><span class="n">reference_mean_amplitude</span><span class="p">,</span>
-                <span class="n">mean_velocity</span><span class="o">=</span><span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"VelocityMean"</span><span class="p">],</span>
-                <span class="n">seed</span><span class="o">=</span><span class="n">_next_noise_seed</span><span class="p">(</span><span class="n">generator</span><span class="o">=</span><span class="n">random_generator</span><span class="p">),</span>
-            <span class="p">)</span>
-
-            <span class="n">particle_trace</span> <span class="o">=</span> <span class="n">reference_power_trace</span> <span class="o">/</span> <span class="n">reference_mean_amplitude</span>
-
-            <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"ParticleTrace"</span><span class="p">]</span> <span class="o">=</span> <span class="n">particle_trace</span>
-            <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"TimeTrace"</span><span class="p">]</span> <span class="o">=</span> <span class="n">signal_dict</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span>
-
-            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
-                <span class="n">mean_amplitude</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span><span class="p">:</span>
-                    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">laser</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">lasers</span><span class="p">):</span>
-                        <span class="n">nm</span> <span class="o">=</span> <span class="n">laser</span><span class="o">.</span><span class="n">wavelength</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"nm"</span><span class="p">)</span>
-                        <span class="n">line_mean</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">nm</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> nm]"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-                        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">nm</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
-                        <span class="n">spectral_traces</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">spectral_traces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">)</span> <span class="o">+</span> <span class="n">particle_trace</span> <span class="o">*</span> <span class="n">line_mean</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">signal_dict</span><span class="p">[</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">+=</span> <span class="n">particle_trace</span> <span class="o">*</span> <span class="n">mean_amplitude</span>
-
 <div class="viewcode-block" id="FlowCytometer.compute_analog">
 <a class="viewcode-back" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer.compute_analog">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">compute_analog</span><span class="p">(</span>
@@ -794,13 +724,53 @@
         <span class="n">gamma_rng</span><span class="p">,</span> <span class="n">noise_rng</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">random_generator</span><span class="o">.</span><span class="n">spawn</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span> <span class="k">if</span> <span class="n">random_generator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_add_gamma_model_signals</span><span class="p">(</span>
-            <span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span>
-            <span class="n">signal_dict</span><span class="o">=</span><span class="n">power_signal_dict</span><span class="p">,</span>
-            <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span>
-            <span class="n">random_generator</span><span class="o">=</span><span class="n">gamma_rng</span><span class="p">,</span>
-            <span class="n">spectral_traces</span><span class="o">=</span><span class="n">spectral_traces</span><span class="p">,</span>
-        <span class="p">)</span>
+
+        <span class="k">for</span> <span class="n">events</span> <span class="ow">in</span> <span class="n">event_collection</span><span class="p">:</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">events</span><span class="o">.</span><span class="n">sampling_method</span><span class="p">,</span> <span class="n">populations</span><span class="o">.</span><span class="n">GammaModel</span><span class="p">):</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="n">events</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="n">expected_number_of_particles</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"ExpectedNumberOfParticles"</span><span class="p">]</span>
+
+            <span class="k">if</span> <span class="n">expected_number_of_particles</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">continue</span>
+
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"opto_electronics must contain at least one detector."</span><span class="p">)</span>
+
+            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+                <span class="n">reference_mean_amplitude</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">reference_mean_amplitude</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">:</span>
+                    <span class="k">break</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="c1"># A population invisible to every channel still has an occupancy trace.</span>
+                <span class="n">reference_mean_amplitude</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
+
+            <span class="n">reference_power_trace</span> <span class="o">=</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">get_gamma_trace</span><span class="p">(</span>
+                <span class="n">time_array</span><span class="o">=</span><span class="n">power_signal_dict</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">],</span>
+                <span class="n">shape</span><span class="o">=</span><span class="n">expected_number_of_particles</span><span class="p">,</span>
+                <span class="n">scale</span><span class="o">=</span><span class="n">reference_mean_amplitude</span><span class="p">,</span>
+                <span class="n">mean_velocity</span><span class="o">=</span><span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"VelocityMean"</span><span class="p">],</span>
+                <span class="n">seed</span><span class="o">=</span><span class="n">_next_noise_seed</span><span class="p">(</span><span class="n">generator</span><span class="o">=</span><span class="n">gamma_rng</span><span class="p">),</span>
+            <span class="p">)</span>
+
+            <span class="n">particle_trace</span> <span class="o">=</span> <span class="n">reference_power_trace</span> <span class="o">/</span> <span class="n">reference_mean_amplitude</span>
+
+            <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"ParticleTrace"</span><span class="p">]</span> <span class="o">=</span> <span class="n">particle_trace</span>
+            <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"TimeTrace"</span><span class="p">]</span> <span class="o">=</span> <span class="n">power_signal_dict</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span>
+
+            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+                <span class="n">mean_amplitude</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+                <span class="k">if</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">laser</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">lasers</span><span class="p">):</span>
+                        <span class="n">nm</span> <span class="o">=</span> <span class="n">laser</span><span class="o">.</span><span class="n">wavelength</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"nm"</span><span class="p">)</span>
+                        <span class="n">line_mean</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">nm</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> nm]"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
+                        <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">nm</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
+                        <span class="n">spectral_traces</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">spectral_traces</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">)</span> <span class="o">+</span> <span class="n">particle_trace</span> <span class="o">*</span> <span class="n">line_mean</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="n">power_signal_dict</span><span class="p">[</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">+=</span> <span class="n">particle_trace</span> <span class="o">*</span> <span class="n">mean_amplitude</span>
 
         <span class="k">return</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">convert_optical_power_to_voltage</span><span class="p">(</span>
             <span class="n">power_signal_dict</span><span class="p">,</span> <span class="n">random_generator</span><span class="o">=</span><span class="n">noise_rng</span><span class="p">,</span> <span class="n">emission</span><span class="o">=</span><span class="n">spectral_traces</span>
@@ -902,7 +872,16 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"Set opto_electronics on the instrument or pass it to acquire or run."</span>
             <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_validate_opto_electronics</span><span class="p">(</span><span class="n">opto_electronics</span><span class="p">)</span>
+        <span class="n">detectors</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">opto_electronics</span><span class="p">,</span> <span class="s2">"detectors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">detectors</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"opto_electronics must contain at least one detector."</span><span class="p">)</span>
+
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">detector</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">]</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each detector must have a non-empty name."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Detector names must be unique."</span><span class="p">)</span>
+
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">random_state</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span><span class="p">):</span>
             <span class="n">random_state</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">random_state</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">))</span>
         <span class="n">event_collection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">generate_event_collection</span><span class="p">(</span>
@@ -951,19 +930,6 @@
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">seconds</span><span class="p">)</span> <span class="ow">or</span> <span class="n">seconds</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"run_time must be finite and strictly positive."</span><span class="p">)</span>
-
-    <span class="nd">@staticmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">_validate_opto_electronics</span><span class="p">(</span><span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Validate detector channels before starting an acquisition."""</span>
-        <span class="n">detectors</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">opto_electronics</span><span class="p">,</span> <span class="s2">"detectors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">detectors</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"opto_electronics must contain at least one detector."</span><span class="p">)</span>
-
-        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">detector</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">]</span>
-        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each detector must have a non-empty name."</span><span class="p">)</span>
-        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">)):</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Detector names must be unique."</span><span class="p">)</span>
 
 <div class="viewcode-block" id="FlowCytometer.run">
 <a class="viewcode-back" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer.run">[docs]</a>

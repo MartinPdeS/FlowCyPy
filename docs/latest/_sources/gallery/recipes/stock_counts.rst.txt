@@ -133,7 +133,7 @@ Use this before interpreting an empty rare-population gate.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.182 seconds)
+   **Total running time of the script:** (0 minutes 1.396 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_stock_counts.py:

@@ -148,7 +148,7 @@ Pool 24 independent 5 ms runs. The bundled :download:`measured peaks </../data/r
 and :download:`simulated peaks </../data/rosetta_cal003_simulated_peaks.npz>`
 provide event-level reference data for the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-123
+.. GENERATED FROM PYTHON SOURCE LINES 93-113
 
 .. code-block:: Python
 
@@ -157,24 +157,14 @@ provide event-level reference data for the comparison.
     population_names = []
     for seed in range(42, 66):
         record = instrument.acquire(run_time=5 * ureg.millisecond, random_state=seed)
-        signal = record.signal.analog
-        time = signal["Time"].m_as("microsecond")
-        voltage = np.column_stack([signal[channel].m_as("volt") for channel in ("SSC", "Green")])
-        arrivals = [events.get_quantity("Time").m_as("microsecond") for events in record.event_collection]
-        names = np.repeat(
-            [events.name for events in record.event_collection], [len(times) for times in arrivals]
+        scatter = record.analog_peaks(
+            detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
         )
-        times = np.concatenate(arrivals)
-        order = np.argsort(times)
-        times = times[order]
-        gaps = np.diff(times, prepend=time[0], append=time[-1])
-        isolated = (gaps[:-1] >= 4) & (gaps[1:] >= 4)
-        starts = np.searchsorted(time, times[isolated] - 1)
-        stops = np.searchsorted(time, times[isolated] + 1, side="right")
-        peak_blocks.extend(
-            voltage[start:stop].max(axis=0) for start, stop in zip(starts, stops, strict=True)
+        green = record.analog_peaks(
+            detector="Green", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
         )
-        population_names.extend(names[order][isolated])
+        peak_blocks.extend(np.column_stack([scatter["Height"].m_as("V"), green["Height"].m_as("V")]))
+        population_names.extend(scatter.index.get_level_values("Population"))
 
     peaks = np.asarray(peak_blocks)
     population_names = np.asarray(population_names)
@@ -189,13 +179,13 @@ provide event-level reference data for the comparison.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 124-127
+.. GENERATED FROM PYTHON SOURCE LINES 114-117
 
 Put the dim marker at (1, 1) independently in each panel. The offset
 of the bright marker tests relative spacing. Each dot is one event.
 For a standalone run, place the measured peaks file beside this script.
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-135
+.. GENERATED FROM PYTHON SOURCE LINES 117-125
 
 .. code-block:: Python
 
@@ -214,12 +204,12 @@ For a standalone run, place the measured peaks file beside this script.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 136-138
+.. GENERATED FROM PYTHON SOURCE LINES 126-128
 
 Apply the same log axes to both panels. Report nonpositive pairs separately
 because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-167
+.. GENERATED FROM PYTHON SOURCE LINES 128-157
 
 .. code-block:: Python
 
@@ -277,7 +267,7 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 168-173
+.. GENERATED FROM PYTHON SOURCE LINES 158-163
 
 .. code-block:: Python
 
@@ -303,7 +293,7 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 27.824 seconds)
+   **Total running time of the script:** (0 minutes 19.515 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_reproduce_rosetta_mix_markers.py:

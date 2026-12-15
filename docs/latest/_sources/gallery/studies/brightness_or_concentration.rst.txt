@@ -25,14 +25,14 @@ Can a smaller number of larger spheres produce a similar count to many dim spher
 Compare two monodisperse samples under the same threshold.
 
 Choose the concentration of the brighter sample by matching a pilot count. Compare
-independent test data in nV so ADC auto-ranging cannot erase brightness differences.
+independent test data with fixed ADC ranges so both samples share the same height scale.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-94
+.. GENERATED FROM PYTHON SOURCE LINES 11-74
 
 .. code-block:: Python
 
 
-    from FlowCyPy.plotting import panels
+    from FlowCyPy.plotting import COLORS, panels
     import numpy as np
     import pandas as pd
     from FlowCyPy.units import ureg
@@ -41,77 +41,57 @@ independent test data in nV so ADC auto-ranging cannot erase brightness differen
     from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_locator
 
 
-    def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
-    ):
-        """Simulate a raw waveform for identical spheres.
+    instrument = facs_canto(
+        optical_power=200 * ureg.mW,
+        background_power=0.1 * ureg.nW,
+        include_rin_noise=False,
+        include_shot_noise=True,
+    )
+    optics = instrument.opto_electronics
+    optics.analog_processing = []
+    optics.digitizer.use_auto_range = False
+    optics.digitizer.set_channel_voltage_range("forward", 0 * ureg.nV, 2 * ureg.nV)
+    optics.digitizer.set_channel_voltage_range("side", 0 * ureg.nV, 1 * ureg.nV)
+    instrument.digital_processing = DigitalProcessing(
+        discriminator=discriminator.FixedWindow(
+            trigger_channel="forward",
+            threshold=0.351 * ureg.nV,
+            pre_buffer=5,
+            post_buffer=60,
+            max_triggers=-1,
+        ),
+        peak_locator=peak_locator.GlobalPeakLocator(compute_width=False),
+    )
+
+
+    def measure(*, diameter, density, seed):
+        """Run a pilot or test sample on the same instrument.
 
         Parameters
         ----------
-        diameter, index, density : float
-            Diameter in nm, particle index and concentration in particles/mL.
-        duration, seed : int
-            Duration in ms and random seed.
-        power, background : float
-            Laser power in mW and background in nW.
-        noise : bool
-            Include shot noise.
+        diameter, density : float
+            Sphere diameter in nm and concentration in particles/mL.
+        seed : int
+            Random seed for the acquisition.
 
         Returns
         -------
         RunRecord
-            Unfiltered acquisition with the laser intensity noise disabled.
+            Five milliseconds of acquisition with detected peaks.
         """
-        instrument = facs_canto(
-            optical_power=power * ureg.mW,
-            background_power=background * ureg.nW,
-            include_rin_noise=False,
-            include_shot_noise=noise,
-        )
-        instrument.opto_electronics.analog_processing = []
         sample = microbeads(
-            name="Beads",
+            name=f"{diameter} nm",
             diameter=diameter * ureg.nm,
-            refractive_index=index,
+            refractive_index=1.39,
             concentration=density * ureg.particle / ureg.mL,
         )
-        instrument.fluidics.scatterer_collection.add_population(sample)
-        return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
+        instrument.fluidics.scatterer_collection.populations = [sample]
+        return instrument.run(run_time=5 * ureg.ms, random_state=seed)
 
 
-    def process(*, acquisition, threshold=0.351, post=60):
-        """Trigger on forward voltage and report one maximum per channel.
-
-        Parameters
-        ----------
-        acquisition : RunRecord
-            Raw signal sampled at 10 MHz.
-        threshold, post : float, int
-            Absolute threshold in nV and samples after crossing.
-
-        Returns
-        -------
-        RunRecord
-            Processed acquisition including digital segments.
-        """
-        trigger = discriminator.FixedWindow(
-            trigger_channel="forward",
-            threshold=threshold * ureg.nV,
-            pre_buffer=5,
-            post_buffer=post,
-            max_triggers=-1,
-        )
-        locator = peak_locator.GlobalPeakLocator(compute_width=False)
-        processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-        return acquisition.process(digital_processing=processing)
-
-
-    # Calibrate the brighter sample concentration on a separate seed.
-    reference = process(acquisition=acquire(diameter=70, density=4e7, seed=12))
+    reference = measure(diameter=70, density=4e7, seed=12)
     candidates = np.arange(1, 4.1, 0.5) * 1e7
-    rates = [
-        process(acquisition=acquire(diameter=85, density=d, seed=12)).number_of_triggers for d in candidates
-    ]
+    rates = [measure(diameter=85, density=d, seed=12).number_of_triggers for d in candidates]
     choice = candidates[np.argmin(abs(np.array(rates) - reference.number_of_triggers))]
 
 
@@ -121,48 +101,39 @@ independent test data in nV so ADC auto-ranging cannot erase brightness differen
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 95-97
+.. GENERATED FROM PYTHON SOURCE LINES 75-77
 
-Test whether a count change alone identifies the cause. Report which extra measurement
-distinguishes the scenarios.
+Use independent test acquisitions to compare the detected height pairs.
+The shared histogram bins make the two forward distributions comparable.
 
-.. GENERATED FROM PYTHON SOURCE LINES 97-131
+.. GENERATED FROM PYTHON SOURCE LINES 77-102
 
 .. code-block:: Python
 
 
-    figure, (left, right) = panels(rows=1, columns=2)
-
-    distributions = {}
-    for size, density in [(70, 4e7), (85, choice)]:
-        sample = acquire(diameter=size, density=density, seed=65)
-        measured = process(acquisition=sample)
-        digital = measured.signal.digital
-        label = f"{size} nm · {density / 1e6:g} million/mL"
-        print(label, measured.number_of_triggers, "windows in 5 ms")
-        raw = sample.signal.analog["forward"].m_as("nV")
-        indices = np.rint((digital.Time.to_numpy() * digital.attrs["units"]["Time"]).m_as("us") * 10).astype(
-            int
+    dim = measure(diameter=70, density=4e7, seed=65)
+    bright = measure(diameter=85, density=choice, seed=66)
+    heights = pd.concat([dim.peaks, bright.peaks]).xs("forward", level="Detector")["Height"]
+    edges = np.histogram_bin_edges(heights, bins=32)
+    figure, (left, right) = panels()
+    for record, label, color in [
+        (dim, "70 nm · 40 million/mL", COLORS[0]),
+        (bright, f"85 nm · {choice / 1e6:g} million/mL", COLORS[1]),
+    ]:
+        labels = pd.Series(label, index=record.peaks.xs("forward", level="Detector").index)
+        record.plot_peaks(
+            x="forward",
+            y="side",
+            panel=left,
+            labels=labels,
+            color=color,
+            title="Detected heights in 5 ms",
         )
-        maxima = pd.Series(raw[indices], index=digital.index).groupby(level="SegmentID").max()
-
-        side = sample.signal.analog["side"].m_as("nV")
-        side_maxima = pd.Series(side[indices], index=digital.index).groupby(level="SegmentID").max()
-        left.series(
-            maxima,
-            side_maxima,
-            mode="markers",
-            name=f"{size} nm · {len(maxima)} windows",
-            size=5.2,
-            opacity=0.55,
+        record.plot_peaks(
+            x="forward", panel=right, bins=edges, color=color, title="Forward height distribution"
         )
-        distributions[label] = maxima
-    edges = np.histogram_bin_edges(np.concatenate(list(distributions.values())), bins=32)
-    for label, values in distributions.items():
-        counts, edges = np.histogram(values, bins=edges)
-        right.series(edges, np.r_[counts, counts[-1]], shape="hv", name=label)
-    left.axes(title="Similar counts in 5 ms", xlabel="Forward maximum (nV)", ylabel="Side maximum (nV)")
-    right.axes(title="Different peak distributions", xlabel="Forward maximum (nV)", ylabel="Windows")
+    figure.update_layout(barmode="overlay")
+    figure.update_traces(opacity=0.6, selector=dict(type="bar"))
     figure.show()
 
 
@@ -171,7 +142,7 @@ distinguishes the scenarios.
 
    .. raw:: html
 
-      <div style="height:460px; width:100%;">                            <div id="sphx_glr_brightness_or_concentration_001" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("sphx_glr_brightness_or_concentration_001")) {                    Plotly.newPlot(                        "sphx_glr_brightness_or_concentration_001",                        [{"legendgroup":"70 nm \u00b7 118 windows","line":{"color":"#007d79","dash":"solid","shape":"linear","width":2},"marker":{"color":"#007d79","size":5.2,"symbol":"circle"},"mode":"markers","name":"70 nm \u00b7 118 windows","opacity":0.55,"showlegend":true,"x":{"dtype":"f8","bdata":"chQ3EKSw1j9QBaq7Zq7aPxNBcIsJOdc\u002fyPJeSIvd3D+X5xsoZAXhP65sLXpPB9o\u002f\u002fhwIdoKW1j\u002f3o4+mrV7aP6bvF0qqldc\u002fT\u002fjVHdO03T\u002fiGxS5zD7aP78ghst389Y\u002fNZeT\u002fkji2j\u002f+g9oAuZDWP2+ODWA5gNc\u002fj0x2sFQz2T8pq\u002fTppQfZP95Y4Qkn79Y\u002fOo3H\u002fjgr2T9J50dT1XbXP1y+49gWhtc\u002fBWv5Fudp1z\u002fMdPB2o2nXP4eKo2zNmdo\u002fQLcItTsz2T\u002f\u002fTG2+Ko7XP7bX4FrHoNs\u002f4T7Ry7yG1j9Z9CGMj\u002fzZPxbP8K2nWdc\u002fIkt1qkZA1z\u002fPIJSnMsDXPwf43djylNo\u002f55xlHg4h1z\u002fZDHqLwcbWP2Pnle81h9g\u002f3mVNdwjL2D94I845pIDaP2U2RK4PHdw\u002ftwfdMT5h1z+ACVtJb8nXP0emxO8RBds\u002f4zlaZb8n2D\u002fAqgWNz2\u002fXPzZ+zbJ11dY\u002fX0p3ZHmO1z8jwPURffDWP\u002fqt66ATPNg\u002f8oUAmzkW2z9kkxo3P3fWP387pKcF2NY\u002fg59iTqRP2z\u002fI0YaJHwHdP8QCfi+L+9k\u002fDv6YIonq1j8gskDlid7WP3xHrB0dPdk\u002fss5Oktxg1z8Iu4tVbCvXP6do1Fw1VNc\u002fo6HiFsZW2j842uIp8OnYP2CXkuoM1Ng\u002fJzkdVUOD1z+WEs5\u002fXWPaP4ffvBPBedY\u002f4kf50lx32D8qd5aTCaLXP9J3hu4CaNg\u002fyYXdbW9X1z8FVSkBJDLXP8ZaBC2qmNg\u002ffvNvRQTH2D\u002foxuNv4D3bP9dCtgh6g9c\u002fIw5ckxrH2T\u002fC5Ow5oovYPytnsU+kttc\u002ffZL\u002fjPRy1z8Ug2hGXp\u002fYP14DkSs8vtg\u002fUpntapOR1z\u002fr+uPRRQTZP36RPMrvCN4\u002foIcZGOGF2D9oqqksQ3bZP\u002fisEx1Sodg\u002fDxY3js\u002fh1j+o7fBgkCPXP3fQ\u002f01In9c\u002fFtTuQMhO2D\u002fcsXQlw4jYP1hcbahKfdY\u002fe2QFZyC32T\u002fzZPoSm0LYPyRCv7gJfdc\u002fu5uapksB1z9xxoDf9BvXP1kLLgS9Ctg\u002fsa9AU66z2T\u002f6iBHtS4zXP2N7QafYnNg\u002frBQT2l0B3j\u002f8xYQjBo3aP0o0xPkJbNc\u002f6493jpmf1j9gk3MnOk\u002fZPyIJxNGUsNo\u002fANwXdGmf1z+flyDMllzXP2wgiifzQNo\u002fM\u002fAbLuWX1z8+gbgJhY\u002faP4FOsRiwT9s\u002fMTy\u002fGV9i2D9YoOrug6XWP+34ytpxj9g\u002f5SNOUmiF2D8="},"xaxis":"x","y":{"dtype":"f8","bdata":"gXvS3yka0z9qKiAaLN7RP5T+KjpTeNI\u002fLQs85P8P0z+bSXXl2L3TP26sTg73fdM\u002f+KUp1exm0D8XN\u002fBimRrRPwhTTIiOItE\u002fd2CC0lh90j9i9EYuyk3TP0Q2L8ImrdI\u002fOS\u002fTISwo0j\u002fX3UT7x7vSPyVIDkOaY9M\u002f34kaBx7g0T\u002fp66og8InRPwt3nYvRrNE\u002ffzjP7VcF0j+sYolWrhbTP6k8N0CDQdA\u002fkMdqCEXy0z\u002fxds2VN87PP87qeBIuOtI\u002fqx0iHVVn0z+oybSeFUzRPx\u002fGfnf7AdE\u002f\u002fEwed5u40T+zuafccBnTP5viFvZ8C9I\u002fnffkIDJm0z+mnGQYj+DQP3L5xusNFNE\u002fzTvnsVwr0z\u002fEf8jfKFvSP3x4ydaRedE\u002f6tvl7z0f0T+tINPvinfSP3POZ6NVtdA\u002fSSq7NeqC0T\u002fySPPxmEbQP4yqKkxr9tA\u002fGBUFIRv20D+11G\u002fSNV7RP8cI5sOmmNA\u002fBbtSCqSJ0j8pFM8LcwPUP58q2aITp9M\u002fEPj5E2QA0T9+djeTdGLRP7XXrpSgR9E\u002fo7gPP2wE0D8NtDNxH6PRPzHKp+vN6NI\u002fQyFUmLFb0T9OJ9do\u002fbHSPw7tXlWHm9A\u002fE5uPyMsN1D\u002fE4ekyDfXQPyjb5iS55NA\u002fVAZ3Mqnt0D\u002fvQGw00rjTP81r7kG2YdE\u002f6yOfZCqy0T\u002fMIXoiGLrRP5LBEk5dFNI\u002ftP3QPDlE0j\u002f3U6OrNVzTPz90VH6d0NA\u002fb62o9kdf0T+F5I6CjP7QP9Vse7UwENE\u002f\u002fdZJKKX+0T+aYrQNgcPQPyD9Hwq6btI\u002fXVHzhNrJ0T+3Zv8KrVbQP2V5yrcDq9A\u002feaKClibV0z+syhe9qNvRPwrZu614ftI\u002fTVZ1yloa0T9u8vmYWrvSPxCyoAKAzdA\u002feJYwUIYK0z9diqlcsAHQPzynsyX80NM\u002fhLjIQtQ40j9Rdbm30TnQPzCcT9loNNI\u002f+woeyZgA0j+34R6XnZbRP9\u002fAV3v3udI\u002f4QzMu1ls0z+i4rmRjdLQP7sAcdE2tdE\u002fE+e2MR3d0j8jAa8fbh7SPzs2SJKc5NI\u002fsEpJelhL0T+dOY5h6KbTP6tX+Pd7LNA\u002f+hz1mWKQ0D9p201h1CjSP6KgcpvP2dE\u002f5i8pR4zv0D+5kABeGsbRPwC8Ba8qB9I\u002fd0luanIW0j+aXLTQt2nRP14KQnQD+NI\u002fyN6HwD000T+qZqEhDQjTPziXwIfQs9M\u002fOUL6xgX50D85NMhUy6jPPxioI84kpdI\u002fH\u002fqoLvnx0T8="},"yaxis":"y","type":"scatter"},{"legendgroup":"85 nm \u00b7 111 windows","line":{"color":"#c55520","dash":"solid","shape":"linear","width":2},"marker":{"color":"#c55520","size":5.2,"symbol":"circle"},"mode":"markers","name":"85 nm \u00b7 111 windows","opacity":0.55,"showlegend":true,"x":{"dtype":"f8","bdata":"0a\u002fRWa865D+2IFy8SSjjP\u002fNnb\u002f3DzuM\u002fazLxSHT14z\u002f0R+ko+oHjP3Yff3O86OI\u002fIuB\u002fU8CV4j+iNu\u002ffvL3iPxh3ALrlYOU\u002fpy+oycB+4z8nL673kLDkP\u002feD4xyqzeM\u002fmDr8B\u002fU85T\u002fx+T5bGN3jP3y8Dox9huM\u002fEv\u002fAmyMd5T\u002fa3ONAiHPmP9TEFJYrq+M\u002fvBmJ1lt+4T\u002fidDyURRzlP0Xq+roK1+U\u002f6LSAqL3\u002f4z\u002fgj5+gKU\u002fmP684aIbK3+E\u002fa\u002fWr6OXe4T\u002fdusg5GfXkP7NAxT1oEOQ\u002fGU8W5\u002fky4z8FebpSrozkP9GBsEJmFuY\u002fHMPRHlGU4j9Vcke920DjP58MlGoXa+M\u002fOnbgPRzK4z8iRszlZ\u002fviPzpPAuOh1uU\u002fdj2x1HyQ4z8OdpHmDw7kP2gvBqxNb+U\u002fkC4jMLAu5T\u002fc3\u002fhviMjjP3y22lpAV+Q\u002fVprAuZ6A5D8BZtcEFELlP7lktz8cteI\u002f3UKAHQD84j8L9m5qB7zhP\u002fjNWfp21OM\u002fUQRoq5wk4z\u002f\u002fqYxNF4TjP1syxffgyuM\u002fpt7t6x\u002fy5D83v59RnQHlP+RhxlfELeI\u002fnutb97WV4z+BfKEeAQvjP8x\u002f\u002fRdDMuQ\u002fCCSjZl624z9G8YN\u002ffB3kP\u002fXX5uRKiuQ\u002f+f2W3Rwx5T+E2lxi6VPjPxpugZqWj+U\u002f4kpkjB2\u002f4z8hu16lG9\u002fiP5PtnP3fJOM\u002fiLBa1KSw4j+ZPMSC9snkP7w2SLqjZuI\u002ftqsaQn6W5T+la+WIPgrkP74W1iEwG+Q\u002f1crnBAxO4z8cmhYfr7HkP+bXVJjBG+M\u002fg6efGv2Z4z+6SRW4IQfiPxwS\u002fBRfXuM\u002fnTno4fOV5D9GSooAZu3kP89cU9myreM\u002fTilh2+v+4z+CFRwiE2TkP2p3IAHU6eM\u002fSLocwtAR5D9YXPldU6jkP9JUVaMTqOI\u002fVjLioE5f5D9gJKUMcQ7kP58wcj3tkuM\u002fA05bD0Ic4z9T0TLpGoDiP477d6ZbJeU\u002fyYf7AZ9B5D8AqFJ8V9\u002fmPzEy5q+w\u002feQ\u002fJ6XNxzq85j9po9ZoVBbiP\u002f1eshgmAuQ\u002fGfN0KQvm4z8keVXCs5LmP7Vi4FAGAuU\u002fTzPMYOAZ5D+5624q1VbkP9hd1Q2WW+M\u002fqlzROrjn4j8an7tcg4rkP2YfF9UBd+M\u002fNAUm808b5D\u002fBplUEAjPjPxjvpkPns+I\u002f"},"xaxis":"x","y":{"dtype":"f8","bdata":"3OEm1zyT1T\u002fpE4g3U5fSP5TY029AL9I\u002ffKFLTyxS1j9mGa3I27TQP\u002fhPLj2c79A\u002fUAhnONhj1D8pOymNXqHTPxhMQZ6weNQ\u002fzWM61iC40D8+c1y44d\u002fTP9\u002fw9H1aJtE\u002fZ5JTCDkX0z8NzYgPQfbTP40X8oQsC9I\u002fAwUWxKv80T\u002f147\u002fbOh\u002fSP\u002fF\u002f7WYk+9E\u002fxN3fHe7N0z+RXRBupOLRP1iHrkmCVNI\u002fHAdHdNO40T8kw2nN+avTP4F7nP8sntE\u002fZnTb7UWD0T\u002fmll5aEHvUP9eckngWD9M\u002f03FQxwlB0j8gHkcMTA7TP8I21ZHz1NE\u002f10yYj76C0z\u002fRlwyUXa3SP5US6YohmtE\u002fCBBh+2RZ0j\u002fbYU1\u002f0DPTPzqoOuOo\u002f9E\u002fv0TlffDg0z96jI8ncCnRP0WykUMEU9M\u002fidbl\u002fTu\u002f0z956OMbwAzSP\u002fy2U5uuhc8\u002f\u002fYlb5yCA0T9G2ASTwmrTPxpKf45G2tQ\u002fc5mwfa0i0j80d8\u002fyE7nRP+ArjCt\u002f7tE\u002fAQZFtOCh0D+8xWlUEdfRP\u002fUT14D\u002fbdA\u002f17iL1Hod1D8QYwcuTP3RP3XQ+X\u002fAfNI\u002fXmW9Xrcw0z+jtoxla6PTPzUraWe3AtI\u002fmnHzdc3J0D9Om681ARjWP0m02M98WNI\u002fESBb9p9+0T++gWvqZCvTP23cIT02kdM\u002fQjfbm5Gy0j+unJTP1mPRP1\u002fEE9M9MtI\u002fjTOiw1r70j9aLlJ2BKnVP320BI8PF9I\u002fkktDgSQP0j8R8dOtWXXTP5fpMtix7tE\u002fotp2+XSF0T\u002f7OEcrusjRPyJtHGpVT9Q\u002fv2Zs1f1H0z9uJrgYoL\u002fTP2LjylGA\u002fdM\u002fSC247Agg0z9nftmiwfrQPxg5j8DWTdM\u002f5MgbkV8z0T+wb3WDWUPSP7SebCr9utM\u002fkIpeJvO20z\u002f0NWsNliTTPz58pp9XC9E\u002f5wmA+S\u002fR0T8CmuHyYpTSPxt9jnCKi9I\u002fMHXqtZO30z+7Mi3JJUzUPxiR4cHVKtM\u002f3dpLAdNQ0T+ebD4Vk4PTP5kQMw6XINE\u002fKIVnHkyV0z+I3Eqejx7TP+SaDPxQNdI\u002fyZB+QU\u002fE0j8+EsufhbTUP6QB4pMKn9A\u002fASjcMqqZ0T\u002fXW5CHcMjRP7wg+1R\u002fk9I\u002fjjx7MVkf0T9k5t44IMvTP2YSXJtEo9Q\u002fU5tzT4+T0j9KwNpKAOvTP5UCEC8qj9I\u002f"},"yaxis":"y","type":"scatter"},{"legendgroup":"70 nm \u00b7 40 million\u002fmL","line":{"color":"#007d79","dash":"solid","shape":"hv","width":2},"marker":{"color":"#007d79","size":6,"symbol":"circle"},"mode":"lines","name":"70 nm \u00b7 40 million\u002fmL","opacity":1,"showlegend":true,"x":{"dtype":"f8","bdata":"ZJMaNz931j9J6Sa1ejHXPy4\u002fMzO269c\u002fE5U\u002fsfGl2D\u002f46ksvLWDZP9xAWK1oGto\u002fwZZkK6TU2j+m7HCp347bP4tCfScbSdw\u002fcJiJpVYD3T9V7pUjkr3dPzpEoqHNd94\u002fHpquHwky3z8E8LqdROzfP\u002fSi4w1AU+A\u002f5s3pzF2w4D\u002fZ+O+Lew3hP8wj9kqZauE\u002fvk78CbfH4T+weQLJ1CTiP6OkCIjygeI\u002flc8ORxDf4j+I+hQGLjzjP3olG8VLmeM\u002fbFAhhGn24z9feydDh1PkP1KmLQKlsOQ\u002fRNEzwcIN5T82\u002fDmA4GrlPygnQD\u002f+x+U\u002fG1JG\u002fhsl5j8OfUy9OYLmPwCoUnxX3+Y\u002f"},"xaxis":"x2","y":{"dtype":"i1","bdata":"FyASDAcMBgICAQIAAAAAAQAAAAAAAAAAAAAAAAAAAAAA"},"yaxis":"y2","type":"scatter"},{"legendgroup":"85 nm \u00b7 25 million\u002fmL","line":{"color":"#c55520","dash":"solid","shape":"hv","width":2},"marker":{"color":"#c55520","size":6,"symbol":"circle"},"mode":"lines","name":"85 nm \u00b7 25 million\u002fmL","opacity":1,"showlegend":true,"x":{"dtype":"f8","bdata":"ZJMaNz931j9J6Sa1ejHXPy4\u002fMzO269c\u002fE5U\u002fsfGl2D\u002f46ksvLWDZP9xAWK1oGto\u002fwZZkK6TU2j+m7HCp347bP4tCfScbSdw\u002fcJiJpVYD3T9V7pUjkr3dPzpEoqHNd94\u002fHpquHwky3z8E8LqdROzfP\u002fSi4w1AU+A\u002f5s3pzF2w4D\u002fZ+O+Lew3hP8wj9kqZauE\u002fvk78CbfH4T+weQLJ1CTiP6OkCIjygeI\u002flc8ORxDf4j+I+hQGLjzjP3olG8VLmeM\u002fbFAhhGn24z9feydDh1PkP1KmLQKlsOQ\u002fRNEzwcIN5T82\u002fDmA4GrlPygnQD\u002f+x+U\u002fG1JG\u002fhsl5j8OfUy9OYLmPwCoUnxX3+Y\u002f"},"xaxis":"x2","y":{"dtype":"i1","bdata":"AAAAAAAAAAAAAAAAAAAAAAACBAMHDQ4PDwsICAMDAgMD"},"yaxis":"y2","type":"scatter"}],                        {"annotations":[{"showarrow":false,"text":"\u003cb\u003eSimilar counts in 5 ms\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"\u003cb\u003eDifferent peak distributions\u003c\u002fb\u003e","x":0.5,"xref":"x2 domain","y":1.02,"yanchor":"bottom","yref":"y2 domain"}],"colorway":["#007d79","#c55520","#3458ae","#9c4680","#64748b","#805718","#6a43b0"],"font":{"color":"#183957","family":"Arial, sans-serif","size":13},"height":460,"hoverlabel":{"namelength":-1},"hovermode":"closest","legend":{"font":{"size":11},"orientation":"h","y":-0.2,"yanchor":"top"},"margin":{"b":55,"l":50,"r":30,"t":45},"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","automargin":true,"domain":[0.0,0.43],"gridcolor":"#e2e9ef","title":{"text":"Forward maximum (nV)"},"zerolinecolor":"#c8d6df"},"yaxis":{"anchor":"x","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"Side maximum (nV)"},"zerolinecolor":"#c8d6df"},"xaxis2":{"anchor":"y2","automargin":true,"domain":[0.5700000000000001,1.0],"gridcolor":"#e2e9ef","title":{"text":"Forward maximum (nV)"},"zerolinecolor":"#c8d6df"},"yaxis2":{"anchor":"x2","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"Windows"},"zerolinecolor":"#c8d6df"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
+      <div style="height:460px; width:100%;">                            <div id="sphx_glr_brightness_or_concentration_001" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("sphx_glr_brightness_or_concentration_001")) {                    Plotly.newPlot(                        "sphx_glr_brightness_or_concentration_001",                        [{"customdata":{"dtype":"i1","bdata":"AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgBnAGgAaQBqAGsAbABtAG4AbwBwAHEAcgBzAHQAdQA=","shape":"118, 2"},"hovertemplate":"forward height (ADC counts) %{x:.5g}\u003cbr\u003eside height (ADC counts) %{y:.5g}\u003cbr\u003eWindow %{customdata[0]} \u00b7 Peak %{customdata[1]}","legendgroup":"70 nm \u00b7 40 million\u002fmL","marker":{"color":"#007d79","opacity":0.72,"size":6},"mode":"markers","name":"70 nm \u00b7 40 million\u002fmL (118)","showlegend":true,"x":{"dtype":"f8","bdata":"AAAAAACwpkAAAAAAAK6qQAAAAAAAOKdAAAAAAADerEAAAAAAAAWxQAAAAAAABqpAAAAAAACWpkAAAAAAAF6qQAAAAAAAlqdAAAAAAAC0rUAAAAAAAD6qQAAAAAAA9KZAAAAAAADiqkAAAAAAAJCmQAAAAAAAgKdAAAAAAAAyqUAAAAAAAAipQAAAAAAA7qZAAAAAAAAqqUAAAAAAAHanQAAAAAAAhqdAAAAAAABqp0AAAAAAAGqnQAAAAAAAmqpAAAAAAAAyqUAAAAAAAI6nQAAAAAAAoKtAAAAAAACGpkAAAAAAAPypQAAAAAAAWqdAAAAAAABAp0AAAAAAAMCnQAAAAAAAlKpAAAAAAAAgp0AAAAAAAMamQAAAAAAAhqhAAAAAAADKqEAAAAAAAICqQAAAAAAAHKxAAAAAAABgp0AAAAAAAMqnQAAAAAAABKtAAAAAAAAoqEAAAAAAAHCnQAAAAAAA1qZAAAAAAACOp0AAAAAAAPCmQAAAAAAAPKhAAAAAAAAWq0AAAAAAAHamQAAAAAAA2KZAAAAAAABQq0AAAAAAAACtQAAAAAAA\u002fKlAAAAAAADqpkAAAAAAAN6mQAAAAAAAPKlAAAAAAABgp0AAAAAAACynQAAAAAAAVKdAAAAAAABWqkAAAAAAAOqoQAAAAAAA1KhAAAAAAACCp0AAAAAAAGKqQAAAAAAAeqZAAAAAAAB2qEAAAAAAAKKnQAAAAAAAaKhAAAAAAABYp0AAAAAAADKnQAAAAAAAmKhAAAAAAADGqEAAAAAAAD6rQAAAAAAAhKdAAAAAAADGqUAAAAAAAIyoQAAAAAAAtqdAAAAAAAByp0AAAAAAAJ6oQAAAAAAAvqhAAAAAAACSp0AAAAAAAASpQAAAAAAACK5AAAAAAACGqEAAAAAAAHapQAAAAAAAoKhAAAAAAADipkAAAAAAACSnQAAAAAAAnqdAAAAAAABOqEAAAAAAAIioQAAAAAAAfKZAAAAAAAC2qUAAAAAAAEKoQAAAAAAAfKdAAAAAAAAAp0AAAAAAABynQAAAAAAACqhAAAAAAAC0qUAAAAAAAIynQAAAAAAAnKhAAAAAAAAArkAAAAAAAIyqQAAAAAAAbKdAAAAAAACgpkAAAAAAAE6pQAAAAAAAsKpAAAAAAACgp0AAAAAAAFynQAAAAAAAQKpAAAAAAACYp0AAAAAAAJCqQAAAAAAAUKtAAAAAAABiqEAAAAAAAKamQAAAAAAAkKhAAAAAAACGqEA="},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAAAas0AAAAAAAN6xQAAAAAAAeLJAAAAAAAAQs0AAAAAAAL6zQAAAAAAAfrNAAAAAAABnsEAAAAAAABqxQAAAAAAAIrFAAAAAAAB9skAAAAAAAE2zQAAAAAAArbJAAAAAAAAoskAAAAAAALuyQAAAAAAAY7NAAAAAAADgsUAAAAAAAIqxQAAAAAAArbFAAAAAAAAFskAAAAAAABazQAAAAAAAQbBAAAAAAADys0AAAAAAAM6vQAAAAAAAOrJAAAAAAABns0AAAAAAAEyxQAAAAAAAArFAAAAAAAC4sUAAAAAAABmzQAAAAAAAC7JAAAAAAABms0AAAAAAAOCwQAAAAAAAFLFAAAAAAAArs0AAAAAAAFuyQAAAAAAAebFAAAAAAAAfsUAAAAAAAHeyQAAAAAAAtbBAAAAAAACDsUAAAAAAAEawQAAAAAAA9rBAAAAAAAD2sEAAAAAAAF6xQAAAAAAAmLBAAAAAAACJskAAAAAAAAO0QAAAAAAAp7NAAAAAAAAAsUAAAAAAAGKxQAAAAAAAR7FAAAAAAAAEsEAAAAAAAKOxQAAAAAAA6bJAAAAAAABbsUAAAAAAALKyQAAAAAAAm7BAAAAAAAANtEAAAAAAAPWwQAAAAAAA5LBAAAAAAADtsEAAAAAAALmzQAAAAAAAYbFAAAAAAACysUAAAAAAALqxQAAAAAAAFLJAAAAAAABEskAAAAAAAFyzQAAAAAAA0LBAAAAAAABfsUAAAAAAAP6wQAAAAAAAELFAAAAAAAD+sUAAAAAAAMOwQAAAAAAAbrJAAAAAAADKsUAAAAAAAFawQAAAAAAAq7BAAAAAAADVs0AAAAAAANuxQAAAAAAAfrJAAAAAAAAasUAAAAAAALuyQAAAAAAAzbBAAAAAAAAKs0AAAAAAAAGwQAAAAAAA0bNAAAAAAAA5skAAAAAAADqwQAAAAAAANLJAAAAAAAAAskAAAAAAAJaxQAAAAAAAurJAAAAAAABss0AAAAAAANKwQAAAAAAAtbFAAAAAAADdskAAAAAAAB6yQAAAAAAA5LJAAAAAAABLsUAAAAAAAKezQAAAAAAALLBAAAAAAACQsEAAAAAAACmyQAAAAAAA2rFAAAAAAADvsEAAAAAAAMaxQAAAAAAAB7JAAAAAAAAWskAAAAAAAGmxQAAAAAAA+LJAAAAAAAA0sUAAAAAAAAizQAAAAAAAtLNAAAAAAAD5sEAAAAAAAKivQAAAAAAApbJAAAAAAADysUA="},"yaxis":"y","type":"scatter"},{"customdata":{"dtype":"f8","bdata":"AAAAAAB2pkAAAAAAkJenQAAAAACQl6dAAAAAACC5qEAAAAAAILmoQAAAAACw2qlAAAAAALDaqUAAAAAAQPyqQAAAAABA\u002fKpAAAAAANAdrEAAAAAA0B2sQAAAAABgP61AAAAAAGA\u002frUAAAAAA8GCuQAAAAADwYK5AAAAAAICCr0AAAAAAgIKvQAAAAAAIUrBAAAAAAAhSsEAAAAAA0OKwQAAAAADQ4rBAAAAAAJhzsUAAAAAAmHOxQAAAAABgBLJAAAAAAGAEskAAAAAAKJWyQAAAAAAolbJAAAAAAPAls0AAAAAA8CWzQAAAAAC4trNAAAAAALi2s0AAAAAAgEe0QAAAAACAR7RAAAAAAEjYtEAAAAAASNi0QAAAAAAQabVAAAAAABBptUAAAAAA2Pm1QAAAAADY+bVAAAAAAKCKtkAAAAAAoIq2QAAAAABoG7dAAAAAAGgbt0AAAAAAMKy3QAAAAAAwrLdAAAAAAPg8uEAAAAAA+Dy4QAAAAADAzbhAAAAAAMDNuEAAAAAAiF65QAAAAACIXrlAAAAAAFDvuUAAAAAAUO+5QAAAAAAYgLpAAAAAABiAukAAAAAA4BC7QAAAAADgELtAAAAAAKihu0AAAAAAqKG7QAAAAABwMrxAAAAAAHAyvEAAAAAAOMO8QAAAAAA4w7xAAAAAAABUvUA=","shape":"32, 2"},"hovertemplate":"%{customdata[0]:.4g} \u2013 %{customdata[1]:.4g}\u003cbr\u003e%{y}","legendgroup":"Measurements","marker":{"color":"#007d79","line":{"color":"white","width":0.5}},"name":"Measurements (118)","opacity":0.6,"orientation":"v","showlegend":false,"width":{"dtype":"f8","bdata":"AAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQA=="},"x":{"dtype":"f8","bdata":"AAAAAMgGp0AAAAAAWCioQAAAAADoSalAAAAAAHhrqkAAAAAACI2rQAAAAACYrqxAAAAAACjQrUAAAAAAuPGuQAAAAACkCbBAAAAAAGyasEAAAAAANCuxQAAAAAD8u7FAAAAAAMRMskAAAAAAjN2yQAAAAABUbrNAAAAAABz\u002fs0AAAAAA5I+0QAAAAACsILVAAAAAAHSxtUAAAAAAPEK2QAAAAAAE07ZAAAAAAMxjt0AAAAAAlPS3QAAAAABchbhAAAAAACQWuUAAAAAA7Ka5QAAAAAC0N7pAAAAAAHzIukAAAAAARFm7QAAAAAAM6rtAAAAAANR6vEAAAAAAnAu9QA=="},"xaxis":"x2","y":{"dtype":"i1","bdata":"MBkQEAcCAwAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAA="},"yaxis":"y2","type":"bar"},{"customdata":{"dtype":"i1","bdata":"AAABAAIAAwAEAAUABgAHAAgACQAKAAsADAANAA4ADwAQABEAEgATABQAFQAWABcAGAAZABoAGwAcAB0AHgAfACAAIQAiACMAJAAlACYAJwAoACkAKgArACwALQAuAC8AMAAxADIAMwA0ADUANgA3ADgAOQA6ADsAPAA9AD4APwBAAEEAQgBDAEQARQBGAEcASABJAEoASwBMAE0ATgBPAFAAUQBSAFMAVABVAFYAVwBYAFkAWgBbAFwAXQBeAF8AYABhAGIAYwBkAGUAZgA=","shape":"103, 2"},"hovertemplate":"forward height (ADC counts) %{x:.5g}\u003cbr\u003eside height (ADC counts) %{y:.5g}\u003cbr\u003eWindow %{customdata[0]} \u00b7 Peak %{customdata[1]}","legendgroup":"85 nm \u00b7 25 million\u002fmL","marker":{"color":"#c55520","opacity":0.72,"size":6},"mode":"markers","name":"85 nm \u00b7 25 million\u002fmL (103)","showlegend":true,"x":{"dtype":"f8","bdata":"AAAAAAD+skAAAAAAAGezQAAAAAAAOrJAAAAAAAAGs0AAAAAAACOzQAAAAAAAArRAAAAAAADps0AAAAAAAHK0QAAAAAAAV7NAAAAAAAAjs0AAAAAAABq3QAAAAAAAT7RAAAAAAAD0s0AAAAAAAEqzQAAAAAAAp7FAAAAAAAC3tEAAAAAAAHCzQAAAAAAA+LBAAAAAAAA7skAAAAAAAIOzQAAAAAAAZbRAAAAAAAAtskAAAAAAABCzQAAAAAAAfbpAAAAAAACNt0AAAAAAAHOzQAAAAAAAVL1AAAAAAABptEAAAAAAAJy0QAAAAAAAZbNAAAAAAAAes0AAAAAAAJyyQAAAAAAAQ7RAAAAAAABts0AAAAAAACKzQAAAAAAAKLRAAAAAAAD+tUAAAAAAAH6zQAAAAAAAXbRAAAAAAAD4s0AAAAAAAKWzQAAAAAAAMLNAAAAAAABNtUAAAAAAAMy8QAAAAAAA8bJAAAAAAABNvEAAAAAAADO3QAAAAAAACLNAAAAAAABRs0AAAAAAAMCyQAAAAAAASLJAAAAAAADKskAAAAAAAF61QAAAAAAARbJAAAAAAAATtkAAAAAAAGC1QAAAAAAAdLNAAAAAAABstEAAAAAAADy0QAAAAAAAjLRAAAAAAADBtUAAAAAAAHuzQAAAAAAAB7RAAAAAAACvtEAAAAAAAC+zQAAAAAAAjLNAAAAAAADHtUAAAAAAAHm0QAAAAAAANLNAAAAAAAAqs0AAAAAAAJ+1QAAAAAAArbVAAAAAAAAjtEAAAAAAAGyzQAAAAAAAQ7ZAAAAAAADftEAAAAAAAGm2QAAAAAAAbbRAAAAAAACtskAAAAAAAG61QAAAAAAAhrNAAAAAAAA4skAAAAAAANW0QAAAAAAAP7NAAAAAAAC7s0AAAAAAACmyQAAAAAAA97FAAAAAAAB7skAAAAAAAC2zQAAAAAAAw7NAAAAAAAAPs0AAAAAAADmyQAAAAAAAVrRAAAAAAADhtEAAAAAAAGq0QAAAAAAAFLNAAAAAAADIs0AAAAAAAAu0QAAAAAAA5LFAAAAAAAAvtUAAAAAAAMezQAAAAAAANbJAAAAAAACWtkA="},"xaxis":"x","y":{"dtype":"f8","bdata":"AAAAAABtsEAAAAAAABCxQAAAAAAA0bFAAAAAAAChsUAAAAAAAF2wQAAAAAAAfrFAAAAAAADhsUAAAAAAAICwQAAAAAAAi7NAAAAAAAA5skAAAAAAAIC0QAAAAAAAi7BAAAAAAADksUAAAAAAAD+yQAAAAAAAqbNAAAAAAAD\u002ftEAAAAAAALGzQAAAAAAA6bBAAAAAAAAKtEAAAAAAAHWyQAAAAAAA3bJAAAAAAABXsUAAAAAAAJ+xQAAAAAAA47RAAAAAAABFskAAAAAAAK+zQAAAAAAAzLRAAAAAAAB4skAAAAAAAHuzQAAAAAAAY7JAAAAAAADts0AAAAAAAP2xQAAAAAAAkLJAAAAAAADxsUAAAAAAAJKxQAAAAAAAXbFAAAAAAABcsUAAAAAAAJiyQAAAAAAAZrRAAAAAAACBskAAAAAAAL6zQAAAAAAAS7RAAAAAAAB\u002fsUAAAAAAABqzQAAAAAAAUrJAAAAAAAD4tkAAAAAAAFKxQAAAAAAAFbNAAAAAAABzsUAAAAAAADy2QAAAAAAA8rFAAAAAAABGs0AAAAAAAFC0QAAAAAAAJbJAAAAAAAAWtEAAAAAAAJ6zQAAAAAAA6bJAAAAAAAArs0AAAAAAAKiyQAAAAAAA07VAAAAAAABHtEAAAAAAAMyzQAAAAAAAPrVAAAAAAAB7skAAAAAAAEKxQAAAAAAA\u002fbBAAAAAAADztEAAAAAAADqzQAAAAAAAirFAAAAAAACcskAAAAAAAKSxQAAAAAAAlrJAAAAAAAAlskAAAAAAAHCxQAAAAAAAKbNAAAAAAABjskAAAAAAAAK0QAAAAAAApbRAAAAAAADJsUAAAAAAAJyyQAAAAAAAJ7JAAAAAAABFsUAAAAAAAHizQAAAAAAAdbNAAAAAAABcs0AAAAAAAASxQAAAAAAAIrFAAAAAAABptEAAAAAAACmyQAAAAAAAqbFAAAAAAAAmsUAAAAAAADizQAAAAAAAXLFAAAAAAACKs0AAAAAAAJ20QAAAAAAA5bFAAAAAAACws0AAAAAAAEy0QAAAAAAAzLBAAAAAAACatEAAAAAAANSzQAAAAAAA2rFAAAAAAABHskA="},"yaxis":"y","type":"scatter"},{"customdata":{"dtype":"f8","bdata":"AAAAAAB2pkAAAAAAkJenQAAAAACQl6dAAAAAACC5qEAAAAAAILmoQAAAAACw2qlAAAAAALDaqUAAAAAAQPyqQAAAAABA\u002fKpAAAAAANAdrEAAAAAA0B2sQAAAAABgP61AAAAAAGA\u002frUAAAAAA8GCuQAAAAADwYK5AAAAAAICCr0AAAAAAgIKvQAAAAAAIUrBAAAAAAAhSsEAAAAAA0OKwQAAAAADQ4rBAAAAAAJhzsUAAAAAAmHOxQAAAAABgBLJAAAAAAGAEskAAAAAAKJWyQAAAAAAolbJAAAAAAPAls0AAAAAA8CWzQAAAAAC4trNAAAAAALi2s0AAAAAAgEe0QAAAAACAR7RAAAAAAEjYtEAAAAAASNi0QAAAAAAQabVAAAAAABBptUAAAAAA2Pm1QAAAAADY+bVAAAAAAKCKtkAAAAAAoIq2QAAAAABoG7dAAAAAAGgbt0AAAAAAMKy3QAAAAAAwrLdAAAAAAPg8uEAAAAAA+Dy4QAAAAADAzbhAAAAAAMDNuEAAAAAAiF65QAAAAACIXrlAAAAAAFDvuUAAAAAAUO+5QAAAAAAYgLpAAAAAABiAukAAAAAA4BC7QAAAAADgELtAAAAAAKihu0AAAAAAqKG7QAAAAABwMrxAAAAAAHAyvEAAAAAAOMO8QAAAAAA4w7xAAAAAAABUvUA=","shape":"32, 2"},"hovertemplate":"%{customdata[0]:.4g} \u2013 %{customdata[1]:.4g}\u003cbr\u003e%{y}","legendgroup":"Measurements","marker":{"color":"#c55520","line":{"color":"white","width":0.5}},"name":"Measurements (103)","opacity":0.6,"orientation":"v","showlegend":false,"width":{"dtype":"f8","bdata":"AAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQAAAAAAAGWJAAAAAAAAZYkAAAAAAABliQA=="},"x":{"dtype":"f8","bdata":"AAAAAMgGp0AAAAAAWCioQAAAAADoSalAAAAAAHhrqkAAAAAACI2rQAAAAACYrqxAAAAAACjQrUAAAAAAuPGuQAAAAACkCbBAAAAAAGyasEAAAAAANCuxQAAAAAD8u7FAAAAAAMRMskAAAAAAjN2yQAAAAABUbrNAAAAAABz\u002fs0AAAAAA5I+0QAAAAACsILVAAAAAAHSxtUAAAAAAPEK2QAAAAAAE07ZAAAAAAMxjt0AAAAAAlPS3QAAAAABchbhAAAAAACQWuUAAAAAA7Ka5QAAAAAC0N7pAAAAAAHzIukAAAAAARFm7QAAAAAAM6rtAAAAAANR6vEAAAAAAnAu9QA=="},"xaxis":"x2","y":{"dtype":"i1","bdata":"AAAAAAAAAAAAAAEDCg8WDg8GBQQCAgAAAAABAAAAAQI="},"yaxis":"y2","type":"bar"}],                        {"annotations":[{"showarrow":false,"text":"\u003cb\u003eDetected heights in 5 ms\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"\u003cb\u003eForward height distribution\u003c\u002fb\u003e","x":0.5,"xref":"x2 domain","y":1.02,"yanchor":"bottom","yref":"y2 domain"},{"showarrow":false,"text":"\u003cb\u003eDetected heights in 5 ms\u003c\u002fb\u003e","x":0.5,"xref":"x domain","y":1.02,"yanchor":"bottom","yref":"y domain"},{"showarrow":false,"text":"\u003cb\u003eForward height distribution\u003c\u002fb\u003e","x":0.5,"xref":"x2 domain","y":1.02,"yanchor":"bottom","yref":"y2 domain"}],"barmode":"overlay","colorway":["#007d79","#c55520","#3458ae","#9c4680","#64748b","#805718","#6a43b0"],"font":{"color":"#183957","family":"Arial, sans-serif","size":13},"height":460,"hoverlabel":{"namelength":-1},"hovermode":"closest","legend":{"font":{"size":11},"orientation":"h","y":-0.2,"yanchor":"top"},"margin":{"b":55,"l":50,"r":30,"t":45},"template":{"data":{"barpolar":[{"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#2a3f5f"},"error_y":{"color":"#2a3f5f"},"marker":{"line":{"color":"white","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"baxis":{"endlinecolor":"#2a3f5f","gridcolor":"#C8D4E3","linecolor":"#C8D4E3","minorgridcolor":"#C8D4E3","startlinecolor":"#2a3f5f"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergl"}],"scattermapbox":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermapbox"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"fillpattern":{"fillmode":"overlay","size":10,"solidity":0.2},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#EBF0F8"},"line":{"color":"white"}},"header":{"fill":{"color":"#C8D4E3"},"line":{"color":"white"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#2a3f5f","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#2a3f5f"},"geo":{"bgcolor":"white","lakecolor":"white","landcolor":"white","showlakes":true,"showland":true,"subunitcolor":"#C8D4E3"},"hoverlabel":{"align":"left"},"hovermode":"closest","mapbox":{"style":"light"},"paper_bgcolor":"white","plot_bgcolor":"white","polar":{"angularaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""},"bgcolor":"white","radialaxis":{"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"yaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"},"zaxis":{"backgroundcolor":"white","gridcolor":"#DFE8F3","gridwidth":2,"linecolor":"#EBF0F8","showbackground":true,"ticks":"","zerolinecolor":"#EBF0F8"}},"shapedefaults":{"line":{"color":"#2a3f5f"}},"ternary":{"aaxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"baxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""},"bgcolor":"white","caxis":{"gridcolor":"#DFE8F3","linecolor":"#A2B1C6","ticks":""}},"title":{"x":0.05},"xaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#EBF0F8","linecolor":"#EBF0F8","ticks":"","title":{"standoff":15},"zerolinecolor":"#EBF0F8","zerolinewidth":2}}},"xaxis":{"anchor":"y","automargin":true,"domain":[0.0,0.43],"gridcolor":"#e2e9ef","title":{"text":"forward height (ADC counts)"},"type":"linear","zerolinecolor":"#c8d6df"},"yaxis":{"anchor":"x","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"side height (ADC counts)"},"type":"linear","zerolinecolor":"#c8d6df"},"xaxis2":{"anchor":"y2","automargin":true,"domain":[0.5700000000000001,1.0],"gridcolor":"#e2e9ef","title":{"text":"forward height (ADC counts)"},"type":"linear","zerolinecolor":"#c8d6df"},"yaxis2":{"anchor":"x2","automargin":true,"domain":[0.0,1.0],"gridcolor":"#e2e9ef","title":{"text":"Counts"},"type":"linear","zerolinecolor":"#c8d6df"}},                        {"responsive": true, "displaylogo": false}                    )                };            </script>        </div>
 
 .. only:: not html
 
@@ -179,20 +150,13 @@ distinguishes the scenarios.
 
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    70 nm · 40 million/mL 118 windows in 5 ms
-    85 nm · 25 million/mL 111 windows in 5 ms
-
 
 
 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.256 seconds)
+   **Total running time of the script:** (0 minutes 2.419 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_brightness_or_concentration.py:

@@ -29,7 +29,7 @@ intervals. The laser is set to 200 mW and analog filters are bypassed. Count eac
 occupied window once. A window may contain multiple particles even if only one peak
 is recorded.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-88
+.. GENERATED FROM PYTHON SOURCE LINES 13-69
 
 .. code-block:: Python
 
@@ -44,7 +44,15 @@ is recorded.
 
 
     def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+        *,
+        diameter=100,
+        index=1.39,
+        density=1e7,
+        duration=5,
+        seed=42,
+        power=200,
+        background=0.1,
+        noise=True,
     ):
         """Simulate a raw waveform for identical spheres.
 
@@ -81,31 +89,6 @@ is recorded.
         return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
-    def process(*, acquisition, threshold=0.351, post=60):
-        """Trigger on forward voltage and report one maximum per channel.
-
-        Parameters
-        ----------
-        acquisition : RunRecord
-            Raw signal sampled at 10 MHz.
-        threshold, post : float, int
-            Absolute threshold in nV and samples after crossing.
-
-        Returns
-        -------
-        RunRecord
-            Processed acquisition including digital segments.
-        """
-        trigger = discriminator.FixedWindow(
-            trigger_channel="forward",
-            threshold=threshold * ureg.nV,
-            pre_buffer=5,
-            post_buffer=post,
-            max_triggers=-1,
-        )
-        locator = peak_locator.GlobalPeakLocator(compute_width=False)
-        processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-        return acquisition.process(digital_processing=processing)
 
 
 
@@ -113,16 +96,14 @@ is recorded.
 
 
 
-
-
-.. GENERATED FROM PYTHON SOURCE LINES 89-93
+.. GENERATED FROM PYTHON SOURCE LINES 70-74
 
 Freeze one voltage threshold before comparing samples
 ------------------------------------------------------
 A separate 10 ms blank sets the baseline and noise scale. Keep that
 calibration fixed across all settings and independent test seeds.
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-115
+.. GENERATED FROM PYTHON SOURCE LINES 74-96
 
 .. code-block:: Python
 
@@ -161,11 +142,11 @@ calibration fixed across all settings and independent test seeds.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 116-117
+.. GENERATED FROM PYTHON SOURCE LINES 97-98
 
 Keep the trigger, size and flow rate fixed throughout the dilution series.
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-137
+.. GENERATED FROM PYTHON SOURCE LINES 98-127
 
 .. code-block:: Python
 
@@ -174,7 +155,16 @@ Keep the trigger, size and flow rate fixed throughout the dilution series.
     for seed in range(41, 44):
         for density in densities:
             acquisition = acquire(density=density * 1e6, seed=seed)
-            result = process(acquisition=acquisition, threshold=threshold)
+            trigger = discriminator.FixedWindow(
+                trigger_channel="forward",
+                threshold=threshold * ureg.nV,
+                pre_buffer=5,
+                post_buffer=60,
+                max_triggers=-1,
+            )
+            global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+            processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+            result = acquisition.process(digital_processing=processing)
             occupancy = result.coincidence_statistics()
             occupied = occupancy["TriggerSegments"]
             rows.append(
@@ -210,12 +200,12 @@ Keep the trigger, size and flow rate fixed throughout the dilution series.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 138-140
+.. GENERATED FROM PYTHON SOURCE LINES 128-130
 
 Choose the range where a count can be scaled back to the original sample. State the
 allowed bias.
 
-.. GENERATED FROM PYTHON SOURCE LINES 140-174
+.. GENERATED FROM PYTHON SOURCE LINES 130-166
 
 .. code-block:: Python
 
@@ -245,7 +235,9 @@ allowed bias.
         label="Multiple arrivals",
     )
     right.axes(
-        title="Coincidence among occupied windows", ylabel="Windows with ≥2 arrivals (%)", ylim=(-3, 104)
+        title="Coincidence among occupied windows",
+        ylabel="Windows with ≥2 arrivals (%)",
+        ylim=(-3, 104),
     )
     for panel in (left, right):
         panel.axes(xscale="log")
@@ -274,7 +266,7 @@ allowed bias.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 47.041 seconds)
+   **Total running time of the script:** (0 minutes 38.738 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_concentration_sweep.py:

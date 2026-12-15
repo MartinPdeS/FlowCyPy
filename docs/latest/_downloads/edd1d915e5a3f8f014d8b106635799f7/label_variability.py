@@ -18,62 +18,39 @@ from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.fluorescence import Bandpass, Label
 from FlowCyPy.dyes import fitc
 
-
-def green_peaks(*, loading, sampled, shot):
-    """Measure isolated green maxima in nV.
-
-    Parameters
-    ----------
-    loading : int
-        Expected number of FITC molecules on a 300 nm sphere.
-    sampled, shot : bool
-        Sample surface counts and enable shot noise, respectively.
-
-    Returns
-    -------
-    numpy.ndarray
-        Maximum voltage within two microseconds of each isolated arrival.
-    """
-    instrument = facs_canto(include_shot_noise=shot, include_rin_noise=False)
-    detector = pmt(
-        name="green",
-        phi_angle=90 * ureg.degree,
-        numerical_aperture=0.8,
-        signals=("fluorescence",),
-        optical_filter=Bandpass(center=530 * ureg.nm, width=30 * ureg.nm),
-        dark_current=0 * ureg.ampere,
-    )
-    optics = instrument.opto_electronics
-    optics.detectors = [*optics.detectors, detector]
-    settings = (
-        {"molecules_per_area": loading / (np.pi * (300 * ureg.nm) ** 2)}
-        if sampled
-        else {"molecules_per_particle": loading}
-    )
-    labels = [Label(fluorophore=fitc(), **settings)] if loading else []
-    beads = microbeads(
-        name="Beads",
-        diameter=300 * ureg.nm,
-        refractive_index=1.59,
-        concentration=2e7 * ureg.particle / ureg.mL,
-        labels=labels,
-    )
-    instrument.fluidics.scatterer_collection.add_population(beads)
-    record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
-    arrivals = np.sort(record.event_collection[0].get_quantity("Time").m_as("us"))
-    gaps = np.diff(np.r_[0, arrivals, 10000])
-    isolated = arrivals[np.minimum(gaps[1:], gaps[:-1]) > 8]
-    signal = record.signal.analog
-    voltage = signal["green"].m_as("nV")
-    indices = np.searchsorted(signal["Time"].m_as("us"), isolated)
-    return np.array([voltage[i - 20 : i + 21].max() for i in indices])
-
-
-samples = [
-    green_peaks(loading=500, sampled=sampled, shot=shot)
-    for shot in (False, True)
-    for sampled in (False, True)
-]
+samples = []
+for shot in (False, True):
+    for sampled in (False, True):
+        instrument = facs_canto(include_shot_noise=shot, include_rin_noise=False)
+        detector = pmt(
+            name="green",
+            phi_angle=90 * ureg.degree,
+            numerical_aperture=0.8,
+            signals=("fluorescence",),
+            optical_filter=Bandpass(center=530 * ureg.nm, width=30 * ureg.nm),
+            dark_current=0 * ureg.ampere,
+        )
+        optics = instrument.opto_electronics
+        optics.detectors = [*optics.detectors, detector]
+        settings = (
+            {"molecules_per_area": 500 / (np.pi * (300 * ureg.nm) ** 2)}
+            if sampled
+            else {"molecules_per_particle": 500}
+        )
+        labels = [Label(fluorophore=fitc(), **settings)]
+        beads = microbeads(
+            name="Beads",
+            diameter=300 * ureg.nm,
+            refractive_index=1.59,
+            concentration=2e7 * ureg.particle / ureg.mL,
+            labels=labels,
+        )
+        instrument.fluidics.scatterer_collection.add_population(beads)
+        record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+        peaks = record.analog_peaks(
+            detector="green", half_window=2 * ureg.us, minimum_separation=8 * ureg.us
+        )
+        samples.append(peaks["Height"].m_as("nV"))
 
 # %%
 # Attribute changes to the factors varied and report the interaction.

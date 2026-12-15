@@ -127,10 +127,10 @@ includes any filter delay. Choose it from timing calibration for your system.
  .. code-block:: none
 
     {'Arrivals': 1500, 'Captured': 1024, 'Matched': 723, 'Missed': 777, 'FalsePeaks': 44, 'MergeCandidates': 68, 'SplitCandidates': 0, 'Recall': 0.482, 'Precision': 0.9426336375488917}
-                Arrivals   Capture  Recall
-    Population                            
-    Exosome          750  0.733333   0.560
-    VLDL             750  0.632000   0.404
+                Arrivals   Capture  Recall  Matched
+    Population                                     
+    Exosome          750  0.733333   0.560      420
+    VLDL             750  0.632000   0.404      303
 
 
 
@@ -248,7 +248,7 @@ and may refer to different particles. Indices are local sample positions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 5.184 seconds)
+   **Total running time of the script:** (0 minutes 3.262 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_match_arrivals_and_export_peaks.py:

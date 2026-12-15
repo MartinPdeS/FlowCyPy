@@ -6,9 +6,9 @@ Vary aperture and collection angle independently for two populations with overla
 sizes. Hold wavelength, gain and flow fixed.
 
 Use 250 control beads to set a 95th percentile gate, then evaluate 250 fresh pairs.
-Interpolate on-axis powers and sample Poisson counts with 20% efficiency, 25
-background electrons and a 1 µs exposure. The same evaluation set selects the
-displayed extremes.
+FlowCyPy applies shot noise and the detector response to 1 µs samples with
+10 pW of optical background. The same evaluation set selects the displayed
+extremes. Each sample represents an on-axis measurement without triggering.
 """
 
 from FlowCyPy.plotting import panels, COLORS as colors
@@ -16,57 +16,11 @@ import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
-from FlowCyPy.fluidics.population_events import PopulationEvents
-from FlowCyPy.sub_frames.events import EventDataFrame
-from FlowCyPy.opto_electronics import ScatteringModel
-
-
-def collected_power(*, diameter, index, medium=1.33, angle=90, aperture=0.65, wavelength=488, power=20):
-    """Evaluate paired on-axis sphere configurations with the sequential scattering model.
-
-    Parameters
-    ----------
-    diameter, index, medium : array-like
-        Broadcastable sphere diameters in nm and particle and medium indices.
-    angle, aperture, wavelength, power : float
-        Collection angle in degrees, numerical aperture, laser wavelength in nm and power in mW.
-
-    Returns
-    -------
-    numpy.ndarray
-        Optical power in pW with the broadcast input shape, before electronics.
-    """
-    sizes, indices, media = np.broadcast_arrays(diameter, index, medium)
-    frame = EventDataFrame(index=range(sizes.size))
-    for coordinate in ("x", "y"):
-        frame.set_column(coordinate, np.zeros(sizes.size), unit=ureg.m)
-    frame.set_column("Diameter", sizes.ravel(), unit=ureg.nm)
-    frame.set_column("RefractiveIndex", indices.ravel(), unit=ureg.RIU)
-    frame.set_column("MediumRefractiveIndex", media.ravel(), unit=ureg.RIU)
-    block = PopulationEvents(
-        dataframe=frame,
-        population=None,
-        sampling_method=None,
-        name="Sweep",
-        scatterer_type="SpherePopulation",
-        metadata={},
-    )
-    channel = ScatterChannel(
-        name="Scatter", phi_angle=angle * ureg.degree, numerical_aperture=aperture, sampling=400
-    )
-    system = ScatterSystem(wavelength=wavelength * ureg.nm, channels=(channel,))
-    instrument = system(optical_power=power * ureg.mW)
-    optics = instrument.opto_electronics
-    model = ScatteringModel(source=optics.source, detector=optics.detectors[0])
-    model.run([block])
-    return frame["Scatter"].m_as("pW").reshape(sizes.shape)
-
+from FlowCyPy.response import sphere_power
+from FlowCyPy.opto_electronics import Amplifier
 
 rng = np.random.default_rng(42)
-# Convert pW into expected photoelectrons over an illustrative 1 µs exposure.
-efficiency = 0.2
-background = 25
-
+background = 10 * ureg.pW
 angles = np.arange(20, 161, 35)
 apertures = [0.2, 0.4, 0.6, 0.8]
 diameters = rng.normal([180, 205], 15, size=(500, 2))
@@ -75,14 +29,29 @@ responses = {}
 grid = np.linspace(110, 275, 45)
 for i, aperture in enumerate(apertures):
     for j, angle in enumerate(angles):
-        power = collected_power(diameter=grid, index=1.39, angle=angle, aperture=aperture)
-        counts = rng.poisson(
-            background
-            + efficiency * np.interp(diameters, grid, power) * 1e-18 / (6.626e-34 * 3e8 / 488e-9)
+        channel = ScatterChannel(
+            name="Scatter", phi_angle=angle * ureg.degree, numerical_aperture=aperture, sampling=400
         )
-        cutoff = np.percentile(counts[:250, 0], 95)
-        scores[i, j] = 100 * np.mean(counts[250:, 1] > cutoff)
-        responses[i, j] = (counts[250:], cutoff)
+        system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+        instrument = system(optical_power=20 * ureg.mW)
+        optics = instrument.opto_electronics
+        optics.source.include_rin_noise = False
+        optics.source.include_shot_noise = True
+        optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
+        optics.digitizer.sampling_rate = 1 * ureg.MHz
+        power = sphere_power(
+            instrument=instrument,
+            detector="Scatter",
+            diameter=grid * ureg.nm,
+            refractive_index=1.39,
+        )
+        sampled = np.interp(diameters.ravel(), grid, power.m_as("pW")) * ureg.pW
+        trace = {"Time": np.arange(sampled.size) * ureg.us, "Scatter": background + sampled}
+        voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)
+        readings = voltage["Scatter"].m_as("nV").reshape(diameters.shape)
+        cutoff = np.percentile(readings[:250, 0], 95)
+        scores[i, j] = 100 * np.mean(readings[250:, 1] > cutoff)
+        responses[i, j] = (readings[250:], cutoff)
 
 # %%
 # The extremes include sampling variation. Validate a chosen angle on another run.
@@ -101,18 +70,19 @@ left.axes(
 )
 for color, index in enumerate([scores.argmax(), scores.argmin()]):
     i, j = np.unravel_index(index, scores.shape)
-    counts, cutoff = responses[i, j]
-    for k, style in enumerate(["--", "-"]):
+    readings, cutoff = responses[i, j]
+    for k in range(2):
         right.series(
-            np.sort(counts[:, k] / cutoff),
-            np.arange(1, len(counts[:, k] / cutoff) + 1) / len(counts[:, k] / cutoff),
+            np.sort(readings[:, k] / cutoff),
+            np.arange(1, len(readings[:, k] / cutoff) + 1) / len(readings[:, k] / cutoff),
             name=f"{angles[j]}° · NA {apertures[i]}" if k else None,
             color=colors[color],
             shape="hv",
+            dash="solid" if k else "dash",
         )
 right.reference(axis="x", start=1, color="#596273", width=1)
 right.axes(
-    xlabel="Photoelectrons / cutoff",
+    xlabel="Voltage / cutoff",
     ylabel="Cumulative fraction",
     title="Target (solid) and control (dashed)",
 )

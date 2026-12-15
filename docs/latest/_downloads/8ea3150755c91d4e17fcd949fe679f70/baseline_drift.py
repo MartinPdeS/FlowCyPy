@@ -16,46 +16,21 @@ from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.opto_electronics import circuits
 
-
-def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
-):
-    """Simulate a raw waveform for identical spheres.
-
-    Parameters
-    ----------
-    diameter, index, density : float
-        Diameter in nm, particle index and concentration in particles/mL.
-    duration, seed : int
-        Duration in ms and random seed.
-    power, background : float
-        Laser power in mW and background in nW.
-    noise : bool
-        Include shot noise.
-
-    Returns
-    -------
-    RunRecord
-        Unfiltered acquisition with the laser intensity noise disabled.
-    """
-    instrument = facs_canto(
-        optical_power=power * ureg.mW,
-        background_power=background * ureg.nW,
-        include_rin_noise=False,
-        include_shot_noise=noise,
-    )
-    instrument.opto_electronics.analog_processing = []
-    sample = microbeads(
-        name="Beads",
-        diameter=diameter * ureg.nm,
-        refractive_index=index,
-        concentration=density * ureg.particle / ureg.mL,
-    )
-    instrument.fluidics.scatterer_collection.add_population(sample)
-    return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
-
-
-record = acquire(duration=1)
+instrument = facs_canto(
+    optical_power=200 * ureg.mW,
+    background_power=0.1 * ureg.nW,
+    include_rin_noise=False,
+    include_shot_noise=True,
+)
+instrument.opto_electronics.analog_processing = []
+beads = microbeads(
+    name="Beads",
+    diameter=100 * ureg.nm,
+    refractive_index=1.39,
+    concentration=1e7 * ureg.particle / ureg.mL,
+)
+instrument.fluidics.scatterer_collection.add_population(beads)
+record = instrument.acquire(run_time=1 * ureg.ms, random_state=42)
 signal = record.signal.analog
 time = signal["Time"].m_as("us")
 reference = signal["forward"].m_as("nV")
@@ -76,6 +51,8 @@ left.axes(title="Added sinusoidal drift", xlabel="Time (µs)", ylabel="Voltage (
 for values, label in [(observed, "Before"), (corrected, "After")]:
     residual = values - reference
     right.series(time[steady], (residual - np.median(residual[steady]))[steady], name=label)
-right.axes(title="Residual after five time constants", xlabel="Time (µs)", ylabel="Centered error (nV)")
+right.axes(
+    title="Residual after five time constants", xlabel="Time (µs)", ylabel="Centered error (nV)"
+)
 
 figure.show()

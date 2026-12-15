@@ -29,7 +29,7 @@ intervals. The laser is set to 200 mW and analog filters are bypassed. Recovery
 requires a one-to-one timing match within 0.5 µs. A short blank cannot establish a
 very low false-trigger rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-88
+.. GENERATED FROM PYTHON SOURCE LINES 13-96
 
 .. code-block:: Python
 
@@ -44,7 +44,15 @@ very low false-trigger rate.
 
 
     def acquire(
-        *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+        *,
+        diameter=100,
+        index=1.39,
+        density=1e7,
+        duration=5,
+        seed=42,
+        power=200,
+        background=0.1,
+        noise=True,
     ):
         """Simulate a raw waveform for identical spheres.
 
@@ -115,14 +123,14 @@ very low false-trigger rate.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 89-93
+.. GENERATED FROM PYTHON SOURCE LINES 97-101
 
 Freeze one voltage threshold before comparing samples
 ------------------------------------------------------
 A separate 10 ms blank sets the baseline and noise scale. Keep that
 calibration fixed across all settings and independent test seeds.
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-138
+.. GENERATED FROM PYTHON SOURCE LINES 101-127
 
 .. code-block:: Python
 
@@ -133,27 +141,6 @@ calibration fixed across all settings and independent test seeds.
     threshold = baseline + 5 * noise_scale
     print(f"Threshold {threshold:.3f} nV")
 
-
-    def trace(*, axis, x, values, label, marker="o"):
-        """Draw the mean and full range of replicate rows at each x value."""
-        values = np.asarray(values)
-        line = axis.series(
-            x,
-            values.mean(axis=0),
-            mode="lines+markers",
-            name=label,
-            symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
-            width=2,
-        )
-        axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
-
-
-    def recovery(*, result):
-        """Return percent of arrivals matched one-to-one within 0.5 µs in their window."""
-        truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-        return 100 * truth.summary()["Recall"]
-
-
     sizes = np.arange(35, 101, 5)
     fractions = {}
     for index in [1.59, 1.39]:
@@ -163,11 +150,13 @@ calibration fixed across all settings and independent test seeds.
             for size in sizes:
                 sample = acquire(diameter=size, index=index, seed=seed)
                 result = process(acquisition=sample, threshold=threshold)
-                row.append(recovery(result=result))
+                truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+                row.append(100 * truth.summary()["Recall"])
             values.append(row)
         fractions[index] = np.array(values)
     controls = [
-        process(acquisition=acquire(density=0, seed=seed), threshold=threshold) for seed in range(241, 244)
+        process(acquisition=acquire(density=0, seed=seed), threshold=threshold)
+        for seed in range(241, 244)
     ]
     print("Blank triggers in 15 ms", sum(run.number_of_triggers or 0 for run in controls))
 
@@ -185,12 +174,12 @@ calibration fixed across all settings and independent test seeds.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 139-141
+.. GENERATED FROM PYTHON SOURCE LINES 128-130
 
 Report the first tested size meeting a prespecified recovery target for each material.
 Avoid a universal size cutoff.
 
-.. GENERATED FROM PYTHON SOURCE LINES 141-186
+.. GENERATED FROM PYTHON SOURCE LINES 130-187
 
 .. code-block:: Python
 
@@ -198,7 +187,16 @@ Avoid a universal size cutoff.
     figure, (left, right) = panels(rows=1, columns=2)
 
     for row, (index, values) in enumerate(fractions.items()):
-        trace(axis=left, x=sizes, values=values, label=f"Index {index}", marker=["o", "s"][row])
+        values = np.asarray(values)
+        line = left.series(
+            sizes,
+            values.mean(axis=0),
+            mode="lines+markers",
+            name=f"Index {index}",
+            symbol=["circle", "square"][row],
+            width=2,
+        )
+        left.band(sizes, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
         present = values[:, sizes == 50].mean()
         right.shape(
             type="rect",
@@ -222,7 +220,10 @@ Avoid a universal size cutoff.
             )
         )
         right.note(
-            x=50, y=row, text=f"{present:.1f}% matched", font_color="white" if present > 72 else "#192c43"
+            x=50,
+            y=row,
+            text=f"{present:.1f}% matched",
+            font_color="white" if present > 72 else "#192c43",
         )
     left.axes(
         xlabel="Sphere diameter (nm)",
@@ -260,7 +261,7 @@ Avoid a universal size cutoff.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (1 minutes 38.491 seconds)
+   **Total running time of the script:** (1 minutes 51.937 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_limit_of_detection.py:

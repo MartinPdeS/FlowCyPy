@@ -27,7 +27,7 @@ arrival times to measure peak voltage before triggering.
 These models share reference fluidics and electronics. Both use 20 mW at 488 nm with
 optical noise disabled.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-50
+.. GENERATED FROM PYTHON SOURCE LINES 11-48
 
 .. code-block:: Python
 
@@ -61,12 +61,10 @@ optical noise disabled.
             record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
             block = record.event_collection[0]
             optical.append(np.median(block.get_quantity("SSC").m_as("pW")))
-            trace = record.signal.analog
-            time = trace["Time"].m_as("us")
-            signal = trace["SSC"].m_as("uV")
-            electrical.append(
-                np.median([signal[abs(time - t) < 2].max() for t in block.get_quantity("Time").m_as("us")])
+            peaks = record.analog_peaks(
+                detector="SSC", half_window=2 * ureg.us, minimum_separation=2 * ureg.us
             )
+            electrical.append(np.median(peaks["Height"].m_as("uV")))
         powers.append(optical)
         voltages.append(electrical)
 
@@ -77,12 +75,12 @@ optical noise disabled.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-53
+.. GENERATED FROM PYTHON SOURCE LINES 49-51
 
 Attribute changes to the modeled components. Avoid ranking commercial instruments from
 presets.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-78
+.. GENERATED FROM PYTHON SOURCE LINES 51-78
 
 .. code-block:: Python
 
@@ -93,7 +91,9 @@ presets.
     for i, name in enumerate(["FACSCanto II", "NanoAnalyzer"]):
         left.axes(yscale="log")
         left.series(sizes, powers[i], mode="lines+markers", name=name, symbol="circle")
-    left.axes(title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)")
+    left.axes(
+        title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)"
+    )
     right.series(sizes, np.divide(*powers), mode="lines+markers", name="Optical power", symbol="circle")
     right.series(
         sizes,
@@ -132,7 +132,7 @@ presets.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.723 seconds)
+   **Total running time of the script:** (0 minutes 15.439 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_scatter_systems.py:

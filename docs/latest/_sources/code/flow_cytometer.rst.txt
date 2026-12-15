@@ -97,3 +97,16 @@ Edit components directly before the next acquisition. Pass a seed as
 .. autoclass:: FlowCyPy.flow_cytometer.FlowCytometer
    :members:
    :show-inheritance:
+
+Optical power and isolated analog peaks
+---------------------------------------
+
+Use :func:`~FlowCyPy.response.sphere_power` for particle and medium sweeps
+before detector noise. After an acquisition, use
+:meth:`~FlowCyPy.run_record.RunRecord.analog_peaks` to measure the waveform
+near known arrivals. To measure detection efficiency, run the trigger and
+peak locator and use ``record.match_ground_truth(...).efficiency()`` instead.
+
+.. autofunction:: FlowCyPy.response.sphere_power
+
+.. automethod:: FlowCyPy.run_record.RunRecord.analog_peaks

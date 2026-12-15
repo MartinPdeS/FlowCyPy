@@ -21,7 +21,15 @@ from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_l
 
 
 def acquire(
-    *, diameter=100, index=1.39, density=1e7, duration=5, seed=42, power=200, background=0.1, noise=True
+    *,
+    diameter=100,
+    index=1.39,
+    density=1e7,
+    duration=5,
+    seed=42,
+    power=200,
+    background=0.1,
+    noise=True,
 ):
     """Simulate a raw waveform for identical spheres.
 
@@ -97,27 +105,6 @@ noise_scale = np.std(voltage)
 threshold = baseline + 5 * noise_scale
 print(f"Threshold {threshold:.3f} nV")
 
-
-def trace(*, axis, x, values, label, marker="o"):
-    """Draw the mean and full range of replicate rows at each x value."""
-    values = np.asarray(values)
-    line = axis.series(
-        x,
-        values.mean(axis=0),
-        mode="lines+markers",
-        name=label,
-        symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
-        width=2,
-    )
-    axis.band(x, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
-
-
-def recovery(*, result):
-    """Return percent of arrivals matched one-to-one within 0.5 µs in their window."""
-    truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-    return 100 * truth.summary()["Recall"]
-
-
 sizes = np.arange(35, 101, 5)
 fractions = {}
 for index in [1.59, 1.39]:
@@ -127,11 +114,13 @@ for index in [1.59, 1.39]:
         for size in sizes:
             sample = acquire(diameter=size, index=index, seed=seed)
             result = process(acquisition=sample, threshold=threshold)
-            row.append(recovery(result=result))
+            truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+            row.append(100 * truth.summary()["Recall"])
         values.append(row)
     fractions[index] = np.array(values)
 controls = [
-    process(acquisition=acquire(density=0, seed=seed), threshold=threshold) for seed in range(241, 244)
+    process(acquisition=acquire(density=0, seed=seed), threshold=threshold)
+    for seed in range(241, 244)
 ]
 print("Blank triggers in 15 ms", sum(run.number_of_triggers or 0 for run in controls))
 
@@ -142,7 +131,16 @@ print("Blank triggers in 15 ms", sum(run.number_of_triggers or 0 for run in cont
 figure, (left, right) = panels(rows=1, columns=2)
 
 for row, (index, values) in enumerate(fractions.items()):
-    trace(axis=left, x=sizes, values=values, label=f"Index {index}", marker=["o", "s"][row])
+    values = np.asarray(values)
+    line = left.series(
+        sizes,
+        values.mean(axis=0),
+        mode="lines+markers",
+        name=f"Index {index}",
+        symbol=["circle", "square"][row],
+        width=2,
+    )
+    left.band(sizes, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
     present = values[:, sizes == 50].mean()
     right.shape(
         type="rect",
@@ -166,7 +164,10 @@ for row, (index, values) in enumerate(fractions.items()):
         )
     )
     right.note(
-        x=50, y=row, text=f"{present:.1f}% matched", font_color="white" if present > 72 else "#192c43"
+        x=50,
+        y=row,
+        text=f"{present:.1f}% matched",
+        font_color="white" if present > 72 else "#192c43",
     )
 left.axes(
     xlabel="Sphere diameter (nm)",

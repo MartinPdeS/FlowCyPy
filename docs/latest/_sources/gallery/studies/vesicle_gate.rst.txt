@@ -167,7 +167,7 @@ populations.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 19.763 seconds)
+   **Total running time of the script:** (0 minutes 11.687 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_vesicle_gate.py:

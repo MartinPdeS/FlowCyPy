@@ -14,60 +14,31 @@ import plotly.graph_objects as go
 import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
-from FlowCyPy.fluidics import populations
+from FlowCyPy.response import sphere_power
 
-
-def sphere_power(*, diameter, thickness, core_index=1.39, shell_index=1.46):
-    """Return on-axis side-channel power in pW for outer diameters in nm.
-
-    Parameters
-    ----------
-    diameter : array-like
-        Outer diameter vector in nm.
-    thickness : float or None
-        Radial shell thickness in nm. None selects homogeneous spheres.
-    core_index, shell_index : float
-        Real material indices in a medium of index 1.33.
-    """
-    instrument = facs_canto()
-    properties = dict(
-        name="Sample", concentration=1e8 * ureg.particle / ureg.mL, medium_refractive_index=1.33
-    )
-    if thickness is None:
-        particle = populations.SpherePopulation(
-            **properties, diameter=100 * ureg.nm, refractive_index=core_index
-        )
-    else:
-        particle = populations.CoreShellPopulation(
-            **properties,
-            core_diameter=90 * ureg.nm,
-            shell_thickness=thickness * ureg.nm,
-            core_refractive_index=core_index,
-            shell_refractive_index=shell_index,
-        )
-    instrument.fluidics.scatterer_collection.add_population(particle)
-    rate = instrument.fluidics.flow_cell.sample.volume_flow
-    duration = len(diameter) * ureg.particle / (rate * particle.concentration)
-    blocks = instrument.fluidics.generate_event_collection(
-        run_time=duration, sampling_rate=10 * ureg.MHz, random_state=42
-    )
-    frame = blocks[0].dataframe
-    for coordinate in ("x", "y"):
-        frame.set_column(coordinate, np.zeros(len(diameter)), unit=ureg.m)
-    if thickness is None:
-        frame.set_column("Diameter", diameter * ureg.nm)
-    else:
-        frame.set_column("CoreDiameter", (diameter - 2 * thickness) * ureg.nm)
-    instrument.opto_electronics.add_coupling_to_dataframe(event_collection=blocks)
-    return frame["side"].m_as("pW")
-
-
+instrument = facs_canto()
 sizes = np.linspace(50, 250, 51)
 thicknesses = [1, 2, 3, 4, 5, 6, 7, 8]
-baseline = sphere_power(diameter=sizes, thickness=None)
-control = sphere_power(diameter=sizes, thickness=5, shell_index=1.39)
+baseline = sphere_power(
+    instrument=instrument, detector="side", diameter=sizes * ureg.nm, refractive_index=1.39
+).m_as("pW")
+control = sphere_power(
+    instrument=instrument,
+    detector="side",
+    diameter=sizes * ureg.nm,
+    refractive_index=1.39,
+    shell_thickness=5 * ureg.nm,
+    shell_index=1.39,
+).m_as("pW")
 np.testing.assert_allclose(baseline, control, rtol=1e-8)
-powers = np.array([sphere_power(diameter=sizes, thickness=value) for value in thicknesses])
+powers = sphere_power(
+    instrument=instrument,
+    detector="side",
+    diameter=sizes * ureg.nm,
+    refractive_index=1.39,
+    shell_thickness=np.array(thicknesses)[:, None] * ureg.nm,
+    shell_index=1.46,
+).m_as("pW")
 relative = 100 * (powers - baseline) / np.where(baseline > 1e-9, baseline, np.nan)
 
 # %%
