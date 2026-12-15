@@ -8,9 +8,8 @@
   </div>
 </a>
 {% endmacro %}
-{% set columns = mpd_gallery.max_columns %}
 {% set width = mpd_gallery.card_width %}
-<div class="fc-library mpd-explorer" style="--mpd-card:{{ width }}px;--mpd-row:calc({{ columns * width }}px + {{ columns - 1 }} * var(--mpd-gap))">
+<div class="fc-library mpd-explorer" style="--mpd-card:{{ width }}px">
   <section id="explore">
     <form class="fc-filters" role="search" hidden>
       <label>Search<input type="search" name="q" placeholder="Try Cytek or peak height"></label>

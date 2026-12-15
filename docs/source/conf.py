@@ -53,7 +53,7 @@ globals().update(
             "image_alt": "A focused stream carries particles through a blue laser beam. A particle at the intersection scatters light toward the collection optics.",
             "featured": list(featured),
         },
-        gallery={"index": "examples", "card_width": 238, "examples": featured},
+        gallery={"index": "examples", "card_width": 238, "max_columns": len(featured), "examples": featured},
         gallery_sections=gallery_sections,
         gallery_default_thumb="_static/gallery-default.png",
         prefer_installed_package=True,
@@ -82,7 +82,6 @@ def configure_examples(app, pagename, templatename, context, doctree):
         context["mpd_gallery"] = {
             **context["mpd_gallery"],
             "examples": {},
-            "max_columns": 3,
             "card_width": 278,
         }
 
