@@ -27,7 +27,7 @@ arrival times to measure peak voltage before triggering.
 These models share reference fluidics and electronics. Both use 20 mW at 488 nm with
 optical noise disabled.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-48
+.. GENERATED FROM PYTHON SOURCE LINES 11-55
 
 .. code-block:: Python
 
@@ -43,14 +43,18 @@ optical noise disabled.
     sizes = [80, 100, 150, 200, 250, 300]
     powers = []
     voltages = []
+
     for factory in (facs_canto_ii, nanoanalyzer):
         optical = []
         electrical = []
+
         for size in sizes:
             instrument = factory(optical_power=20 * ureg.mW)
+
             source = instrument.opto_electronics.source
             source.include_shot_noise = False
             source.include_rin_noise = False
+
             sample = microbeads(
                 name="Beads",
                 diameter=size * ureg.nm,
@@ -58,13 +62,16 @@ optical noise disabled.
                 concentration=1e7 * ureg.particle / ureg.mL,
             )
             instrument.fluidics.scatterer_collection.add_population(sample)
+
             record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
             block = record.event_collection[0]
             optical.append(np.median(block.get_quantity("SSC").m_as("pW")))
+
             peaks = record.analog_peaks(
                 detector="SSC", half_window=2 * ureg.us, minimum_separation=2 * ureg.us
             )
             electrical.append(np.median(peaks["Height"].m_as("uV")))
+
         powers.append(optical)
         voltages.append(electrical)
 
@@ -75,12 +82,12 @@ optical noise disabled.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-51
+.. GENERATED FROM PYTHON SOURCE LINES 56-58
 
 Attribute changes to the modeled components. Avoid ranking commercial instruments from
 presets.
 
-.. GENERATED FROM PYTHON SOURCE LINES 51-78
+.. GENERATED FROM PYTHON SOURCE LINES 58-87
 
 .. code-block:: Python
 
@@ -91,6 +98,7 @@ presets.
     for i, name in enumerate(["FACSCanto II", "NanoAnalyzer"]):
         left.axes(yscale="log")
         left.series(sizes, powers[i], mode="lines+markers", name=name, symbol="circle")
+
     left.axes(
         title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)"
     )
@@ -110,6 +118,7 @@ presets.
         ylabel="FACSCanto II / NanoAnalyzer",
         xlabel="Bead diameter (nm)",
     )
+
     figure.show()
 
 
@@ -132,7 +141,7 @@ presets.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.615 seconds)
+   **Total running time of the script:** (0 minutes 0.517 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_scatter_systems.py:

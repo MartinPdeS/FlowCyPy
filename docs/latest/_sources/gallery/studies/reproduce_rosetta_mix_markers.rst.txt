@@ -86,7 +86,7 @@ surrogate dye. Set the 140 nm marker to 1,000 molecules at its nominal size.
 Scale the 380 nm marker's loading by the measured green ratio. Each marker
 has its own surface density, with Poisson labeling on individual beads.
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-83
+.. GENERATED FROM PYTHON SOURCE LINES 44-87
 
 .. code-block:: Python
 
@@ -96,8 +96,10 @@ has its own surface density, with Poisson labeling on individual beads.
     dye = fitc()
 
     instrument = facs_canto_ii(background_power=4 * ureg.picowatt)
+
     optics = instrument.opto_electronics
     optical_filter = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
+
     green_detector = pmt(
         name="Green",
         phi_angle=90 * ureg.degree,
@@ -105,6 +107,7 @@ has its own surface density, with Poisson labeling on individual beads.
         signals=("fluorescence",),
         optical_filter=optical_filter,
     )
+
     optics.detectors = [*optics.detectors, green_detector]
 
     for diameter_nm in diameters_nm:
@@ -119,6 +122,7 @@ has its own surface density, with Poisson labeling on individual beads.
             mean=diameter,
             standard_deviation=0.08 * diameter,
         )
+
         population = populations.SpherePopulation(
             name=f"{diameter_nm} nm",
             diameter=diameter_distribution,
@@ -136,7 +140,7 @@ has its own surface density, with Poisson labeling on individual beads.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 84-93
+.. GENERATED FROM PYTHON SOURCE LINES 88-97
 
 Compare the measured and simulated populations
 ----------------------------------------------
@@ -148,18 +152,21 @@ Pool 24 independent 5 ms runs. The bundled :download:`measured peaks </../data/r
 and :download:`simulated peaks </../data/rosetta_cal003_simulated_peaks.npz>`
 provide event-level reference data for the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 93-113
+.. GENERATED FROM PYTHON SOURCE LINES 97-121
 
 .. code-block:: Python
 
 
     peak_blocks = []
     population_names = []
+
     for seed in range(42, 66):
         record = instrument.acquire(run_time=5 * ureg.millisecond, random_state=seed)
+
         scatter = record.analog_peaks(
             detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
         )
+
         green = record.analog_peaks(
             detector="Green", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
         )
@@ -168,6 +175,7 @@ provide event-level reference data for the comparison.
 
     peaks = np.asarray(peak_blocks)
     population_names = np.asarray(population_names)
+
     marker_peaks = np.array(
         [np.median(peaks[population_names == f"{size} nm"], axis=0) for size in marker_counts]
     )
@@ -179,13 +187,13 @@ provide event-level reference data for the comparison.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 114-117
+.. GENERATED FROM PYTHON SOURCE LINES 122-125
 
 Put the dim marker at (1, 1) independently in each panel. The offset
 of the bright marker tests relative spacing. Each dot is one event.
 For a standalone run, place the measured peaks file beside this script.
 
-.. GENERATED FROM PYTHON SOURCE LINES 117-125
+.. GENERATED FROM PYTHON SOURCE LINES 125-134
 
 .. code-block:: Python
 
@@ -194,6 +202,7 @@ For a standalone run, place the measured peaks file beside this script.
     data_path = directory / "rosetta_cal003_measured_peaks.npz"
     if not data_path.is_file():
         data_path = directory.parents[1] / "data" / data_path.name
+
     with np.load(data_path) as data:
         measured = np.column_stack((data["lals_peak"], data["green_peak"]))
 
@@ -204,17 +213,18 @@ For a standalone run, place the measured peaks file beside this script.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 126-128
+.. GENERATED FROM PYTHON SOURCE LINES 135-137
 
 Apply the same log axes to both panels. Report nonpositive pairs separately
 because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-157
+.. GENERATED FROM PYTHON SOURCE LINES 137-170
 
 .. code-block:: Python
 
 
     figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
+
     for axis, values, title, opacity in zip(
         axes,
         (measured / reference_peaks[0], peaks / marker_peaks[0]),
@@ -223,6 +233,7 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
         strict=True,
     ):
         positive = (values > 0).all(axis=1)
+
         print(title, "nonpositive pairs", (~positive).sum())
         axis.series(*values[positive].T, mode="markers", color="#006f73", size=2.7, opacity=opacity)
         axis.series(
@@ -239,7 +250,9 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
             xlabel="Scatter peak / dim marker",
             title=f"{title} · {positive.sum():,} events",
         )
+
     axes[0].axes(ylabel="Green peak / dim marker")
+
     figure.show()
 
 
@@ -267,11 +280,12 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 158-163
+.. GENERATED FROM PYTHON SOURCE LINES 171-177
 
 .. code-block:: Python
 
     simulated_ratios = marker_peaks[1] / marker_peaks[0]
+
     for channel, reference, prediction in zip(
         ("Scatter", "Green"), reference_ratios, simulated_ratios, strict=True
     ):
@@ -293,7 +307,7 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 22.294 seconds)
+   **Total running time of the script:** (0 minutes 27.845 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_reproduce_rosetta_mix_markers.py:

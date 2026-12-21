@@ -19,6 +19,7 @@ instrument = facs_canto()
 platelets = cells.platelet(concentration=1e8 * ureg.particle / ureg.mL)
 debris = cells.cellular_debris(concentration=1e8 * ureg.particle / ureg.mL)
 instrument.fluidics.scatterer_collection.add_population(platelets, debris)
+
 blocks = instrument.acquire(run_time=3 * ureg.ms, random_state=17).event_collection
 
 # %%
@@ -41,4 +42,5 @@ blocks.plot(
 figure.update_traces(showlegend=False, row=1, col=2)
 figure.update_layout(barmode="overlay")
 figure.update_traces(opacity=0.65, selector=dict(type="bar"))
+
 figure.show()

@@ -28,7 +28,7 @@ The preset uses a Rosin–Rammler scale of 70 nm and shape 20. The
 Dvoretzky–Kiefer–Wolfowitz band assumes independent draws from a specified
 distribution.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-38
+.. GENERATED FROM PYTHON SOURCE LINES 12-41
 
 .. code-block:: Python
 
@@ -40,14 +40,17 @@ distribution.
     from FlowCyPy.samples import vesicles
 
     unit = ureg.particle / ureg.mL
+
     sample = vesicles.exosome(
         concentration=1e9 * unit, minimum_diameter=65 * ureg.nm, maximum_diameter=72 * ureg.nm
     )
+
     instrument = facs_canto()
     instrument.fluidics.scatterer_collection.add_population(sample)
     events = instrument.fluidics.generate_event_collection(
         run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=42
     )
+
     sizes = np.sort(events[0]["Diameter"].m_as("nm"))
     lower, upper = 1 - np.exp(-((np.array([65.0, 72.0]) / 70) ** 20))
     expected = (1 - np.exp(-((sizes / 70) ** 20)) - lower) / (upper - lower)
@@ -65,11 +68,11 @@ distribution.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-40
+.. GENERATED FROM PYTHON SOURCE LINES 42-43
 
 Check both support limits and the retained fraction using independent draws.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-53
+.. GENERATED FROM PYTHON SOURCE LINES 43-56
 
 .. code-block:: Python
 
@@ -107,7 +110,7 @@ Check both support limits and the retained fraction using independent draws.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.248 seconds)
+   **Total running time of the script:** (0 minutes 0.197 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_conditional_distribution.py:

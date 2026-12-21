@@ -28,7 +28,7 @@ Hold the scattering geometry and material fixed. In this calculation optical pow
 proportional to squared incident field. The tolerance only allows floating-point
 discrepancies.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-36
+.. GENERATED FROM PYTHON SOURCE LINES 12-42
 
 .. code-block:: Python
 
@@ -41,17 +41,23 @@ discrepancies.
 
     powers = np.geomspace(1, 200, 9)
     sizes = np.array([80, 120, 160])
+
     channel = ScatterChannel(
         name="Scatter", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=400
     )
+
     system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+
     signals = []
+
     for power in powers:
         instrument = system(optical_power=power * ureg.mW)
+
         response = sphere_power(
             instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
         )
         signals.append(response.m_as("pW"))
+
     signals = np.array(signals)
     normalized = signals / powers[:, None]
     np.testing.assert_allclose(normalized / normalized[0], 1, rtol=1e-10)
@@ -63,11 +69,11 @@ discrepancies.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-38
+.. GENERATED FROM PYTHON SOURCE LINES 43-44
 
 A flat normalized response checks optical linearity upstream of the detector and ADC.
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-52
+.. GENERATED FROM PYTHON SOURCE LINES 44-59
 
 .. code-block:: Python
 
@@ -79,6 +85,7 @@ A flat normalized response checks optical linearity upstream of the detector and
         left.series(powers, signal, mode="lines+markers", name=f"{diameter} nm", symbol="circle")
         right.axes(xscale="log")
         right.series(powers, ratio, mode="lines+markers", symbol="circle")
+
     left.axes(title="Incident power sweep", xlabel="Laser power (mW)", ylabel="Scatter (pW)")
     right.axes(
         title="Response per milliwatt", xlabel="Laser power (mW)", ylabel="Scatter per mW (pW/mW)"
@@ -106,7 +113,7 @@ A flat normalized response checks optical linearity upstream of the detector and
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.260 seconds)
+   **Total running time of the script:** (0 minutes 0.202 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_linear_power.py:

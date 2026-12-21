@@ -18,6 +18,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 rows = []
+
 for power in [20, 50, 80, 110, 150, 200, 300]:
     for seed in range(3):
         instrument = facs_canto(
@@ -26,7 +27,9 @@ for power in [20, 50, 80, 110, 150, 200, 300]:
             include_rin_noise=False,
             include_shot_noise=True,
         )
-        instrument.opto_electronics.analog_processing = []
+
+        instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
         beads = microbeads(
             name="Beads",
             diameter=70 * ureg.nm,
@@ -34,16 +37,21 @@ for power in [20, 50, 80, 110, 150, 200, 300]:
             concentration=1e7 * ureg.particle / ureg.mL,
         )
         instrument.fluidics.scatterer_collection.add_population(beads)
+
         acquisition = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+
         trigger = discriminator.FixedWindow(
             trigger_channel="forward",
             threshold=0.351 * ureg.nV,
             pre_buffer=5,
             post_buffer=60,
-            max_triggers=-1,
+            max_triggers=-1,  # Record every trigger.
         )
+
         global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
         processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
         result = acquisition.process(digital_processing=processing)
         rows.append(
             dict(
@@ -56,10 +64,12 @@ for power in [20, 50, 80, 110, 150, 200, 300]:
                 windows=result.number_of_triggers or 0,
             )
         )
+
 with TemporaryDirectory() as directory:
     path = Path(directory) / "sweep.csv"
     pd.DataFrame(rows).to_csv(path, index=False)
     saved = pd.read_csv(path)
+
 saved["rate"] = saved.windows / saved.duration_ms
 
 # %%
@@ -84,4 +94,5 @@ axis.axes(
     ylabel="Recorded windows per ms",
     ylim=(0, None),
 )
+
 figure.show()

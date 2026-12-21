@@ -54,7 +54,7 @@ Each entry counts photons across a whole bin. The filter acts on the bin's
 representative wavelength, exactly as it does during a FlowCyPy acquisition.
 Both endpoints, 515 and 545 nm, pass the filter.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-48
+.. GENERATED FROM PYTHON SOURCE LINES 25-50
 
 .. code-block:: Python
 
@@ -70,6 +70,7 @@ Both endpoints, 515 and 545 nm, pass the filter.
         emission_wavelengths=wavelengths,
         photon_weights=(8, 15, 35, 25, 10, 5, 2, 0, 0),
     )
+
     orange_dye = Fluorophore(
         name="Orange dye",
         absorption_cross_section=1e-20 * ureg.meter**2,
@@ -77,6 +78,7 @@ Both endpoints, 515 and 545 nm, pass the filter.
         emission_wavelengths=wavelengths,
         photon_weights=(0, 0, 2, 4, 7, 15, 28, 30, 14),
     )
+
     dyes = [green_dye, orange_dye]
     bandpass = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
     transmitted = bandpass.transmits(wavelength=wavelengths)
@@ -88,7 +90,7 @@ Both endpoints, 515 and 545 nm, pass the filter.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-55
+.. GENERATED FROM PYTHON SOURCE LINES 51-57
 
 Calculate spillover into the green channel
 ------------------------------------------
@@ -97,12 +99,13 @@ Normalize each dye to its own emitted photon count. The hard filter passes
 fractions describe spectral transmission before geometric collection and
 conversion to detector voltage.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-67
+.. GENERATED FROM PYTHON SOURCE LINES 57-72
 
 .. code-block:: Python
 
 
     figure, axes = panels(rows=2, columns=1, sharex=True, sharey=True)
+
     for axis, dye in zip(axes, dyes, strict=True):
         fraction = np.asarray(dye.photon_weights)
         passed = fraction[transmitted].sum()
@@ -110,7 +113,9 @@ conversion to detector voltage.
         axis.add(go.Bar(x=wavelengths.m_as("nm"), y=100 * fraction))
         axis.axes(title=f"{dye.name} · {passed:.0%} of emitted photons transmitted")
         axis.axes(ylabel="Photons per bin (%)")
+
     axes[-1].axes(xlabel="Emission wavelength (nm)")
+
     figure.show()
 
 
@@ -131,7 +136,7 @@ conversion to detector voltage.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-75
+.. GENERATED FROM PYTHON SOURCE LINES 73-80
 
 Predict the power ratio and check it with single-color controls
 ---------------------------------------------------------------
@@ -141,17 +146,19 @@ collection fraction cancel in the green/orange power ratio. Each photon
 contributes energy proportional to inverse wavelength. Use that weighting
 when predicting the ratio from the spectra.
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-114
+.. GENERATED FROM PYTHON SOURCE LINES 80-125
 
 .. code-block:: Python
 
 
     instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
     orange_filter = Bandpass(center=570 * ureg.nm, width=30 * ureg.nm)
+
     filters = {
         "green": bandpass,
         "orange": orange_filter,
     }
+
     instrument.opto_electronics.detectors = [
         pmt(
             name=channel,
@@ -163,8 +170,10 @@ when predicting the ratio from the spectra.
         )
         for channel, optical_filter in filters.items()
     ]
+
     for dye in dyes:
         label = Label(fluorophore=dye, molecules_per_particle=20_000)
+
         beads = microbeads(
             name=dye.name,
             diameter=300 * ureg.nm,
@@ -175,6 +184,7 @@ when predicting the ratio from the spectra.
         instrument.fluidics.scatterer_collection.add_population(beads)
 
     record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
+
     for dye, events in zip(dyes, record.event_collection, strict=True):
         assert events.name == dye.name
         energy_weights = np.asarray(dye.photon_weights) / wavelengths.m_as("nm")
@@ -182,6 +192,7 @@ when predicting the ratio from the spectra.
         predicted = energy_weights[transmitted].sum() / energy_weights[orange_mask].sum()
         measured = (events.get_quantity("green") / events.get_quantity("orange")).m_as("")
         np.testing.assert_allclose(measured, predicted)
+
         print(f"{events.name}: green/orange power ratio {measured.mean():.3f} (predicted {predicted:.3f})")
 
 
@@ -198,16 +209,16 @@ when predicting the ratio from the spectra.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 115-117
+.. GENERATED FROM PYTHON SOURCE LINES 126-128
 
 Each ratio uses event-frame optical powers in watts. A voltage ratio from
 hardware also depends on the two channels' responsivities and amplifier gains.
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-121
+.. GENERATED FROM PYTHON SOURCE LINES 131-132
 
 With zero optical background, normalize each dye by its primary channel.
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-143
+.. GENERATED FROM PYTHON SOURCE LINES 132-159
 
 .. code-block:: Python
 
@@ -217,13 +228,17 @@ With zero optical background, normalize each dye by its primary channel.
             for channel in filters
         ]
     )
+
     print("Single-stain medians (pW)", powers)
     matrix = powers / np.diag(powers)
+
     figure, (axis,) = panels(rows=1, columns=1)
     axis.add(go.Heatmap(z=np.asarray(matrix), colorscale="Blues", zmin=0, zmax=1, showscale=False))
     axis.axes(ylim=(len(matrix) - 0.5, -0.5))
+
     for (row, column), value in np.ndenumerate(matrix):
         axis.note(x=column, y=row, text=f"{value:.1%}", font_color="white" if value > 0.5 else "#18334d")
+
     axis.axes(
         xticks=[0, 1],
         xticklabels=[d.name for d in dyes],
@@ -232,6 +247,7 @@ With zero optical background, normalize each dye by its primary channel.
         ylabel="Channel",
         title="Optical spillover relative to primary channel",
     )
+
     figure.show()
 
 
@@ -261,7 +277,7 @@ With zero optical background, normalize each dye by its primary channel.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.467 seconds)
+   **Total running time of the script:** (0 minutes 0.329 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_define_custom_dye_spectra.py:

@@ -22,7 +22,9 @@ instrument = facs_canto(
     include_rin_noise=False,
     include_shot_noise=True,
 )
-instrument.opto_electronics.analog_processing = []
+
+instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
 beads = microbeads(
     name="Beads",
     diameter=95 * ureg.nm,
@@ -30,26 +32,34 @@ beads = microbeads(
     concentration=1e8 * ureg.particle / ureg.mL,
 )
 instrument.fluidics.scatterer_collection.add_population(beads)
+
 acquisition = instrument.acquire(run_time=5 * ureg.ms, random_state=42)
+
 trigger = discriminator.FixedWindow(
     trigger_channel="forward",
     threshold=0.351 * ureg.nV,
     pre_buffer=5,
     post_buffer=60,
-    max_triggers=-1,
+    max_triggers=-1,  # Record every trigger.
 )
+
 global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
 processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
 record = acquisition.process(digital_processing=processing)
+
 locator = peak_locator.SlidingWindowPeakLocator(
     window_size=24, window_step=20, max_number_of_peaks=3
 )
+
 segmented = record.locate_peaks(peak_locator=locator)
 
 indices = segmented.peaks["Index"].unstack("Detector")
 valid = indices.loc[(indices >= 0).all(axis=1)]
 offset = (valid.forward - valid.side).abs()
 segment = offset.idxmax()[0]
+
 digital = segmented.signal.digital.loc[segment]
 
 # %%
@@ -61,8 +71,10 @@ figure, (left, right) = panels(rows=1, columns=2)
 for name in ["forward", "side"]:
     values = digital[name].to_numpy()
     left.series(np.arange(len(values / values.max())), values / values.max(), name=name)
+
     for rank, position in valid.loc[segment, name].items():
         left.note(x=position, y=values[int(position)] / values.max(), text=str(rank + 1))
+
 left.axes(title=f"Height ranks · window {segment}", xlabel="Sample index", ylabel="Relative height")
 right.add(
     histogram(

@@ -49,7 +49,7 @@ Define the sample and beam
 The two populations use illustrative sphere distributions. Their equal
 concentrations give both populations similar weight in the plot.
 
-.. GENERATED FROM PYTHON SOURCE LINES 20-39
+.. GENERATED FROM PYTHON SOURCE LINES 20-42
 
 .. code-block:: Python
 
@@ -57,14 +57,17 @@ concentrations give both populations similar weight in the plot.
     concentration = 1e8 * ureg.particle / ureg.mL
     vesicles = fcp.samples.EV(concentration=concentration)
     lipoproteins = fcp.samples.VLDL(concentration=concentration)
+
     sample = fcp.Sample(populations=[vesicles, lipoproteins], medium_refractive_index=1.33)
 
     cell = fcp.fluidics.CellGeometry(width=250 * ureg.um, height=250 * ureg.um)
+
     flow = fcp.fluidics.FlowSettings(
         flow_cell=cell,
         sample_flow=60 * ureg.uL / ureg.minute,
         sheath_flow=30 * ureg.mL / ureg.minute,
     )
+
     beam = fcp.optics.GaussianBeam(
         wavelength=488 * ureg.nm,
         power=20 * ureg.mW,
@@ -79,7 +82,7 @@ concentrations give both populations similar weight in the plot.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-45
+.. GENERATED FROM PYTHON SOURCE LINES 43-48
 
 Choose the four channels
 ------------------------
@@ -87,7 +90,7 @@ Both numerical apertures are dimensionless. The forward stop blocks
 the central cone. At 90 degrees an ideal lantern sends each spatial
 mode to its own photodiode.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-58
+.. GENERATED FROM PYTHON SOURCE LINES 48-65
 
 .. code-block:: Python
 
@@ -95,13 +98,17 @@ mode to its own photodiode.
     diode = fcp.electronics.Photodiode(responsivity=0.4 * ureg.A / ureg.W)
     aperture = fcp.optics.Aperture(angle=0 * ureg.degree, numerical_aperture=0.2, obscuration=0.03)
     forward = fcp.Channel(name="FSC", collection=aperture, detector=diode)
+
     lantern = fcp.optics.PhotonicLantern(
         angle=90 * ureg.degree,
         numerical_aperture=0.3,
         modes=("LP01", "LP11a", "LP11b"),
     )
+
     side = lantern.channels(prefix="SSC", detector=diode)
+
     instrument = fcp.FlowCytometer(fluidics=flow, illumination=beam, channels=[forward, *side])
+
     experiment = fcp.Experiment(sample=sample, cytometer=instrument)
 
 
@@ -111,7 +118,7 @@ mode to its own photodiode.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-64
+.. GENERATED FROM PYTHON SOURCE LINES 66-71
 
 Compare the same arrivals
 -------------------------
@@ -119,16 +126,18 @@ Each row represents one particle. The optical model returns watts.
 The statistical model estimates a voltage for each isolated pulse,
 before triggering or digitization.
 
-.. GENERATED FROM PYTHON SOURCE LINES 64-73
+.. GENERATED FROM PYTHON SOURCE LINES 71-82
 
 .. code-block:: Python
 
 
     run = experiment.configured(duration=2 * ureg.ms, seed=42)
     noise = fcp.NoiseModel(bandwidth=2 * ureg.MHz)
+
     optical = run.run(model="optical")
     measured = run.run(model="statistical", noise=noise)
     np.testing.assert_array_equal(optical.events.position.m_as("m"), measured.events.position.m_as("m"))
+
     print(optical.dataset().feature_names)
     print(measured.statistics.shape)
 
@@ -146,7 +155,7 @@ before triggering or digitization.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 74-81
+.. GENERATED FROM PYTHON SOURCE LINES 83-90
 
 Read the forward detector
 -------------------------
@@ -156,7 +165,7 @@ incident power. The horizontal bands correspond to integer photon counts
 in the noise model's 0.25 µs integration interval. Use the temporal model
 to study missed or overlapping pulses.
 
-.. GENERATED FROM PYTHON SOURCE LINES 81-106
+.. GENERATED FROM PYTHON SOURCE LINES 90-119
 
 .. code-block:: Python
 
@@ -164,7 +173,9 @@ to study missed or overlapping pulses.
     power = optical.optical["FSC"].power
     gain = instrument.opto_electronics.amplifier.gain
     ideal = (power * diode.responsivity * gain).to("pV")
+
     figure = go.Figure()
+
     for population, color in zip(sample.populations, ("#007F7B", "#C84D15"), strict=True):
         selected = optical.events.population == population.name
         figure.add_scatter(
@@ -175,6 +186,7 @@ to study missed or overlapping pulses.
             marker_color=color,
             marker_opacity=0.55,
         )
+
     figure.add_scatter(x=[0, power.m_as("pW").max()], y=[0, ideal.magnitude.max()], mode="lines", line_color="#243B5A", name="Ideal")
     figure.update_layout(
         template="plotly_white",
@@ -184,6 +196,7 @@ to study missed or overlapping pulses.
         legend_orientation="h",
         legend_y=1.1,
     )
+
     figure.show()
 
 
@@ -206,7 +219,7 @@ to study missed or overlapping pulses.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.386 seconds)
+   **Total running time of the script:** (0 minutes 0.318 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_compare_detector_noise.py:

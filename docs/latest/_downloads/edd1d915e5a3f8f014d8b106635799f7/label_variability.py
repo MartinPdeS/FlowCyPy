@@ -19,9 +19,11 @@ from FlowCyPy.fluorescence import Bandpass, Label
 from FlowCyPy.dyes import fitc
 
 samples = []
+
 for shot in (False, True):
     for sampled in (False, True):
         instrument = facs_canto(include_shot_noise=shot, include_rin_noise=False)
+
         detector = pmt(
             name="green",
             phi_angle=90 * ureg.degree,
@@ -30,14 +32,18 @@ for shot in (False, True):
             optical_filter=Bandpass(center=530 * ureg.nm, width=30 * ureg.nm),
             dark_current=0 * ureg.ampere,
         )
+
         optics = instrument.opto_electronics
         optics.detectors = [*optics.detectors, detector]
+
         settings = (
             {"molecules_per_area": 500 / (np.pi * (300 * ureg.nm) ** 2)}
             if sampled
             else {"molecules_per_particle": 500}
         )
+
         labels = [Label(fluorophore=fitc(), **settings)]
+
         beads = microbeads(
             name="Beads",
             diameter=300 * ureg.nm,
@@ -46,7 +52,9 @@ for shot in (False, True):
             labels=labels,
         )
         instrument.fluidics.scatterer_collection.add_population(beads)
+
         record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+
         peaks = record.analog_peaks(
             detector="green", half_window=2 * ureg.us, minimum_separation=8 * ureg.us
         )
@@ -67,6 +75,7 @@ for axis, offset in zip((left, right), (0, 2)):
             name=f"{name} · spread {spread:.2g} nV",
             shape="hv",
         )
+
     axis.axes(
         title="Shot noise on" if offset else "Shot noise off",
         xlabel="Green maximum (nV)",

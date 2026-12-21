@@ -27,7 +27,7 @@ concentration.
 Use equal acquisition volumes and raw counts so removed particles remain visible in
 the comparison.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-28
+.. GENERATED FROM PYTHON SOURCE LINES 11-29
 
 .. code-block:: Python
 
@@ -42,6 +42,7 @@ the comparison.
     density = 1e9 * unit
     bounds = (65, 72)
     parent = vesicles.exosome(concentration=density)
+
     selected = vesicles.exosome(
         concentration=density,
         minimum_diameter=bounds[0] * ureg.nm,
@@ -55,11 +56,11 @@ the comparison.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
+.. GENERATED FROM PYTHON SOURCE LINES 30-31
 
 Check that a renormalized histogram does not hide particle loss.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-50
+.. GENERATED FROM PYTHON SOURCE LINES 31-54
 
 .. code-block:: Python
 
@@ -67,15 +68,18 @@ Check that a renormalized histogram does not hide particle loss.
     figure, (axis,) = panels(rows=1, columns=1)
 
     axis.reference(axis="x", start=bounds[0], stop=bounds[1], color=colors[0], opacity=0.1)
+
     for sample, name in [(parent, "Stock"), (selected, "Retained")]:
         instrument = facs_canto()
         instrument.fluidics.scatterer_collection.add_population(sample)
         events = instrument.fluidics.generate_event_collection(
             run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=42
         )
+
         block = events[0]
         counts, edges = np.histogram(block["Diameter"].m_as("nm"), bins=np.arange(40, 81, 0.5))
         axis.series(edges, np.r_[counts, counts[-1]], shape="hv", name=f"{name} · {len(block):,}")
+
     axis.axes(
         xlabel="Diameter (nm)",
         ylabel="Particles per 0.5 nm",
@@ -104,7 +108,7 @@ Check that a renormalized histogram does not hide particle loss.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.197 seconds)
+   **Total running time of the script:** (0 minutes 0.147 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_truncate_a_population.py:

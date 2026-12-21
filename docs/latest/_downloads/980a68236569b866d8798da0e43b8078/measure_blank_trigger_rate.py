@@ -24,7 +24,9 @@ from FlowCyPy.units import ureg
 # calibration and triggering both use the amplifier output directly.
 
 instrument = facs_canto(background_power=1 * ureg.nanowatt, include_rin_noise=False)
-instrument.opto_electronics.analog_processing = []
+
+instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
 blank = microbeads(
     name="blank",
     diameter=300 * ureg.nm,
@@ -33,6 +35,7 @@ blank = microbeads(
 )
 instrument.fluidics.scatterer_collection.add_population(blank)
 duration = 1 * ureg.millisecond
+
 calibration = instrument.acquire(run_time=duration, random_state=11)
 voltage = calibration.signal.analog["side"].m_as("nV")
 baseline = np.median(voltage)
@@ -49,22 +52,27 @@ thresholds = (baseline + multipliers * noise_scale) * ureg.nanovolt
 
 seeds = [21, 22, 23, 24]
 counts = np.zeros((len(seeds), len(thresholds)), dtype=int)
+
 for run_index, seed in enumerate(seeds):
     record = instrument.acquire(run_time=duration, random_state=seed)
     assert len(record.event_collection[0]) == 0
+
     for threshold_index, threshold in enumerate(thresholds):
         trigger_window = discriminator.FixedWindow(
             trigger_channel="side",
             threshold=threshold,
             pre_buffer=4,
             post_buffer=8,
-            max_triggers=-1,
+            max_triggers=-1,  # Record every trigger.
         )
+
         settings = DigitalProcessing(discriminator=trigger_window)
+
         processed = record.process(digital_processing=settings)
         counts[run_index, threshold_index] = processed.number_of_triggers or 0
 
 total_seconds = len(seeds) * duration.m_as("second")
+
 for multiplier, threshold, total in zip(multipliers, thresholds, counts.sum(axis=0), strict=True):
     print(
         f"{multiplier:g} noise scales: threshold {threshold.m_as('nV'):.3f} nV, "
@@ -87,6 +95,7 @@ axis.axes(
     ylabel="Blank triggers per second",
     title="False triggers over four blank acquisitions",
 )
+
 figure.show()
 
 # %%

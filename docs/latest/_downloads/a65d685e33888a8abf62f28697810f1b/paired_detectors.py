@@ -26,10 +26,12 @@ instrument = facs_canto(
 )
 
 sizes = distributions.Normal(mean=100 * ureg.nm, standard_deviation=6 * ureg.nm, low_cutoff=60 * ureg.nm)
+
 sample = microbeads(
     name="Beads", diameter=sizes, refractive_index=1.39, concentration=2e7 * ureg.particle / ureg.mL
 )
 instrument.fluidics.scatterer_collection.add_population(sample)
+
 record = instrument.run(run_time=35 * ureg.ms, random_state=20)
 events = record.event_collection[0]
 forward = events["forward"].m_as("pW")
@@ -49,4 +51,5 @@ left.axes(
 record.plot_peaks(
     x="forward", y="side", panel=right, title=f"Acquisition · {record.number_of_triggers} windows"
 )
+
 figure.show()

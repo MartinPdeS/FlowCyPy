@@ -74,12 +74,13 @@ Acquire a bead sample on each system
 Use the same bead properties and random seed in both acquisitions. Each
 panel shows a separate simulated acquisition with its own voltage scale.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-59
+.. GENERATED FROM PYTHON SOURCE LINES 32-62
 
 .. code-block:: Python
 
 
     figure, axes = panels(rows=2, columns=1, sharex=True)
+
     for system, axis in zip((violet, blue), axes):
         beads = SpherePopulation(
             name="200 nm beads",
@@ -89,6 +90,7 @@ panel shows a separate simulated acquisition with its own voltage scale.
             concentration=1e8 * ureg.particle / ureg.milliliter,
         )
         system.fluidics.scatterer_collection.add_population(beads)
+
         acquisition = system.acquire(run_time=100 * ureg.microsecond, random_state=42)
 
         optics = system.opto_electronics
@@ -104,6 +106,7 @@ panel shows a separate simulated acquisition with its own voltage scale.
         axis.axes(ylabel="Voltage (µV)")
 
     axes[-1].axes(xlabel="Time (µs)")
+
     figure.show()
 
 
@@ -126,7 +129,7 @@ panel shows a separate simulated acquisition with its own voltage scale.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.262 seconds)
+   **Total running time of the script:** (0 minutes 0.201 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_select_a_laser_on_sony_id7000.py:

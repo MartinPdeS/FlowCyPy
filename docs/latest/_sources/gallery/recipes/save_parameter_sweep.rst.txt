@@ -26,7 +26,7 @@ a tidy CSV.
 
 Use a persistent directory to retain the CSV after the script exits.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-65
+.. GENERATED FROM PYTHON SOURCE LINES 10-75
 
 .. code-block:: Python
 
@@ -41,6 +41,7 @@ Use a persistent directory to retain the CSV after the script exits.
     from tempfile import TemporaryDirectory
 
     rows = []
+
     for power in [20, 50, 80, 110, 150, 200, 300]:
         for seed in range(3):
             instrument = facs_canto(
@@ -49,7 +50,9 @@ Use a persistent directory to retain the CSV after the script exits.
                 include_rin_noise=False,
                 include_shot_noise=True,
             )
-            instrument.opto_electronics.analog_processing = []
+
+            instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
             beads = microbeads(
                 name="Beads",
                 diameter=70 * ureg.nm,
@@ -57,16 +60,21 @@ Use a persistent directory to retain the CSV after the script exits.
                 concentration=1e7 * ureg.particle / ureg.mL,
             )
             instrument.fluidics.scatterer_collection.add_population(beads)
+
             acquisition = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+
             trigger = discriminator.FixedWindow(
                 trigger_channel="forward",
                 threshold=0.351 * ureg.nV,
                 pre_buffer=5,
                 post_buffer=60,
-                max_triggers=-1,
+                max_triggers=-1,  # Record every trigger.
             )
+
             global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
             processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
             result = acquisition.process(digital_processing=processing)
             rows.append(
                 dict(
@@ -79,10 +87,12 @@ Use a persistent directory to retain the CSV after the script exits.
                     windows=result.number_of_triggers or 0,
                 )
             )
+
     with TemporaryDirectory() as directory:
         path = Path(directory) / "sweep.csv"
         pd.DataFrame(rows).to_csv(path, index=False)
         saved = pd.read_csv(path)
+
     saved["rate"] = saved.windows / saved.duration_ms
 
 
@@ -92,11 +102,11 @@ Use a persistent directory to retain the CSV after the script exits.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-67
+.. GENERATED FROM PYTHON SOURCE LINES 76-77
 
 Verify that a colleague can recover the plotted data without rerunning the optics.
 
-.. GENERATED FROM PYTHON SOURCE LINES 67-88
+.. GENERATED FROM PYTHON SOURCE LINES 77-99
 
 .. code-block:: Python
 
@@ -120,6 +130,7 @@ Verify that a colleague can recover the plotted data without rerunning the optic
         ylabel="Recorded windows per ms",
         ylim=(0, None),
     )
+
     figure.show()
 
 
@@ -142,7 +153,7 @@ Verify that a colleague can recover the plotted data without rerunning the optic
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.909 seconds)
+   **Total running time of the script:** (0 minutes 2.013 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_save_parameter_sweep.py:

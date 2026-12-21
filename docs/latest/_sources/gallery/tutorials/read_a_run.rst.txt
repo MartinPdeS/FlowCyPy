@@ -27,7 +27,7 @@ channel, segment and rank.
 The highlighted window is the first matched arrival in the event table. The peak
 index counts samples within this window.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-48
+.. GENERATED FROM PYTHON SOURCE LINES 11-53
 
 .. code-block:: Python
 
@@ -44,6 +44,7 @@ index counts samples within this window.
         background_power=0.1 * ureg.nW,
         include_rin_noise=False,
     )
+
     sample = microbeads(
         name="Reference",
         diameter=100 * ureg.nm,
@@ -55,8 +56,11 @@ index counts samples within this window.
     record = instrument.run(run_time=10 * ureg.ms, random_state=42)
 
     analog = record.signal.analog
+
     digital = record.signal.digital
+
     peaks = record.peaks.xs("forward", level="Detector")
+
     truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
     arrival = truth.events.loc[truth.events.Matched].iloc[0]
     segment = int(arrival.SegmentID)
@@ -66,6 +70,7 @@ index counts samples within this window.
     window = digital.loc[segment]
     offset = (window["Time"].to_numpy() * digital.attrs["units"]["Time"]).m_as("us") - center
     peak = peaks.loc[segment].iloc[0]
+
     print(truth.events.head(), window.head(), peaks.head(), sep="\n")
 
 
@@ -102,11 +107,11 @@ index counts samples within this window.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-50
+.. GENERATED FROM PYTHON SOURCE LINES 54-55
 
 Explain why these tables have different row counts.
 
-.. GENERATED FROM PYTHON SOURCE LINES 50-82
+.. GENERATED FROM PYTHON SOURCE LINES 55-87
 
 .. code-block:: Python
 
@@ -163,7 +168,7 @@ Explain why these tables have different row counts.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.541 seconds)
+   **Total running time of the script:** (0 minutes 0.613 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_read_a_run.py:

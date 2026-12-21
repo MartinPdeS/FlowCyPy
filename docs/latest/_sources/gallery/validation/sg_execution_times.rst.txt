@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:07.589** total execution time for 10 files **from gallery/validation**:
+**00:08.052** total execution time for 10 files **from gallery/validation**:
 
 .. container::
 
@@ -33,32 +33,32 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_gallery_validation_k_estimator.py` (``k_estimator.py``)
-     - 00:02.365
+     - 00:02.848
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_j_estimator.py` (``j_estimator.py``)
-     - 00:02.340
+     - 00:02.838
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_background_variance.py` (``background_variance.py``)
-     - 00:00.932
-     - 0.0
-   * - :ref:`sphx_glr_gallery_validation_interpolation_error.py` (``interpolation_error.py``)
-     - 00:00.417
+     - 00:00.734
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_unit_invariance.py` (``unit_invariance.py``)
-     - 00:00.369
+     - 00:00.376
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_interpolation_error.py` (``interpolation_error.py``)
+     - 00:00.344
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_linear_power.py` (``linear_power.py``)
-     - 00:00.260
+     - 00:00.202
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_conditional_distribution.py` (``conditional_distribution.py``)
-     - 00:00.248
+     - 00:00.197
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_adc_convergence.py` (``adc_convergence.py``)
-     - 00:00.247
+     - 00:00.191
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_homogeneous_limit.py` (``homogeneous_limit.py``)
-     - 00:00.225
+     - 00:00.177
      - 0.0
    * - :ref:`sphx_glr_gallery_validation_assignment_oracle.py` (``assignment_oracle.py``)
-     - 00:00.185
+     - 00:00.146
      - 0.0

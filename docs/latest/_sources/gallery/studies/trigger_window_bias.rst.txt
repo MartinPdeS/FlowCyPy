@@ -29,7 +29,7 @@ intervals. The laser is set to 200 mW and analog filters are bypassed. Horizonta
 bars mark actual saved samples. A valid match requires the center inside the window.
 A longer window can increase coincidence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-95
+.. GENERATED FROM PYTHON SOURCE LINES 13-21
 
 .. code-block:: Python
 
@@ -42,77 +42,39 @@ A longer window can increase coincidence.
     from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_locator
 
 
-    def acquire(
-        *,
-        diameter=100,
-        index=1.39,
-        density=1e7,
-        duration=5,
-        seed=42,
-        power=200,
-        background=0.1,
-        noise=True,
-    ):
-        """Simulate a raw waveform for identical spheres.
-
-        Parameters
-        ----------
-        diameter, index, density : float
-            Diameter in nm, particle index and concentration in particles/mL.
-        duration, seed : int
-            Duration in ms and random seed.
-        power, background : float
-            Laser power in mW and background in nW.
-        noise : bool
-            Include shot noise.
-
-        Returns
-        -------
-        RunRecord
-            Unfiltered acquisition with the laser intensity noise disabled.
-        """
-        instrument = facs_canto(
-            optical_power=power * ureg.mW,
-            background_power=background * ureg.nW,
-            include_rin_noise=False,
-            include_shot_noise=noise,
-        )
-        instrument.opto_electronics.analog_processing = []
-        sample = microbeads(
-            name="Beads",
-            diameter=diameter * ureg.nm,
-            refractive_index=index,
-            concentration=density * ureg.particle / ureg.mL,
-        )
-        instrument.fluidics.scatterer_collection.add_population(sample)
-        return instrument.acquire(run_time=duration * ureg.ms, random_state=seed)
 
 
-    def process(*, acquisition, threshold=0.351, post=60):
-        """Trigger on forward voltage and report one maximum per channel.
 
-        Parameters
-        ----------
-        acquisition : RunRecord
-            Raw signal sampled at 10 MHz.
-        threshold, post : float, int
-            Absolute threshold in nV and samples after crossing.
 
-        Returns
-        -------
-        RunRecord
-            Processed acquisition including digital segments.
-        """
-        trigger = discriminator.FixedWindow(
-            trigger_channel="forward",
-            threshold=threshold * ureg.nV,
-            pre_buffer=5,
-            post_buffer=post,
-            max_triggers=-1,
-        )
-        locator = peak_locator.GlobalPeakLocator(compute_width=False)
-        processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-        return acquisition.process(digital_processing=processing)
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 22-24
+
+Start with the unfiltered detector signal
+-----------------------------------------
+
+.. GENERATED FROM PYTHON SOURCE LINES 24-43
+
+.. code-block:: Python
+
+
+    instrument = facs_canto(
+        optical_power=200 * ureg.mW,
+        background_power=0.1 * ureg.nW,
+        include_rin_noise=False,
+        include_shot_noise=True,
+    )
+
+    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+    collection = instrument.fluidics.scatterer_collection
+
+    blank_beads = microbeads(
+        name="Beads",
+        diameter=100 * ureg.nm,
+        refractive_index=1.39,
+        concentration=0 * ureg.particle / ureg.mL,  # Keep the optical background without bead arrivals.
+    )
+    collection.add_population(blank_beads)
 
 
 
@@ -121,36 +83,26 @@ A longer window can increase coincidence.
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 96-100
+.. GENERATED FROM PYTHON SOURCE LINES 44-48
 
 Freeze one voltage threshold before comparing samples
 ------------------------------------------------------
 A separate 10 ms blank sets the baseline and noise scale. Keep that
 calibration fixed across all settings and independent test seeds.
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-119
+.. GENERATED FROM PYTHON SOURCE LINES 48-58
 
 .. code-block:: Python
 
-    blank = acquire(density=0, seed=10, duration=10)
+
+    blank = instrument.acquire(run_time=10 * ureg.ms, random_state=10)
     voltage = blank.signal.analog["forward"].m_as("nV")
     baseline = np.median(voltage)
     noise_scale = np.std(voltage)
-    threshold = baseline + 5 * noise_scale
-    print(f"Threshold {threshold:.3f} nV")
 
-    sizes = np.arange(80, 201, 20)
-    fractions = {16: [], 60: []}
-    for seed in range(41, 44):
-        runs = [acquire(diameter=size, seed=seed) for size in sizes]
-        for post in fractions:
-            recalls = []
-            for run in runs:
-                result = process(acquisition=run, threshold=threshold, post=post)
-                truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
-                recalls.append(100 * truth.summary()["Recall"])
-            fractions[post].append(recalls)
+    threshold = baseline + 5 * noise_scale  # Set the threshold once from the blank.
+
+    print(f"Threshold {threshold:.3f} nV")
 
 
 
@@ -165,11 +117,70 @@ calibration fixed across all settings and independent test seeds.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 120-121
+.. GENERATED FROM PYTHON SOURCE LINES 59-60
+
+Replay each waveform with two window lengths at the same voltage threshold.
+
+.. GENERATED FROM PYTHON SOURCE LINES 60-104
+
+.. code-block:: Python
+
+
+    sizes = np.arange(80, 201, 20)
+    fractions = {16: [], 60: []}
+    example_windows = {}
+
+    for seed in range(41, 44):
+        runs = []
+
+        for size in sizes:
+            beads = microbeads(
+                name="Beads",
+                diameter=size * ureg.nm,
+                refractive_index=1.39,
+                concentration=1e7 * ureg.particle / ureg.mL,
+            )
+
+            collection.populations = [beads]
+            runs.append(instrument.acquire(run_time=5 * ureg.ms, random_state=seed))
+
+        for post in fractions:
+            trigger = discriminator.FixedWindow(
+                trigger_channel="forward",
+                threshold=threshold * ureg.nV,
+                pre_buffer=5,
+                post_buffer=post,
+                max_triggers=-1,  # Record every trigger.
+            )
+
+            locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
+            processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
+
+            recalls = []
+
+            for size, run in zip(sizes, runs, strict=True):
+                result = run.process(digital_processing=processing)
+                if seed == 43 and size == 160:
+                    example_windows[post] = result.signal.digital  # Keep the exact windows for the plot.
+
+                truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+                recalls.append(100 * truth.summary()["Recall"])
+
+            fractions[post].append(recalls)
+
+
+
+
+
+
+
+
+.. GENERATED FROM PYTHON SOURCE LINES 105-106
 
 Inspect the first isolated bead in one of the bright acquisitions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 121-127
+.. GENERATED FROM PYTHON SOURCE LINES 106-112
 
 .. code-block:: Python
 
@@ -186,12 +197,12 @@ Inspect the first isolated bead in one of the bright acquisitions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-130
+.. GENERATED FROM PYTHON SOURCE LINES 113-115
 
 A bright bead crosses the same absolute threshold earlier. Compare each window end
 against time zero before interpreting the match rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 130-174
+.. GENERATED FROM PYTHON SOURCE LINES 115-162
 
 .. code-block:: Python
 
@@ -201,21 +212,23 @@ against time zero before interpreting the match rate.
     signal = run.signal.analog["forward"].m_as("nV")[selected]
     left.series(times[selected] - center, signal, color="#223853")
     left.reference(axis="x", start=0, color=colors[4], dash="dot")
+
     for row, (post, values) in enumerate(fractions.items()):
-        windows = process(acquisition=run, threshold=threshold, post=post).signal.digital
+        windows = example_windows[post]
         offsets = (windows["Time"].to_numpy() * windows.attrs["units"]["Time"]).m_as("us") - center
         near = offsets[abs(offsets) < 7]
-        for position in np.atleast_1d(signal.max() * (1.17 + 0.16 * row)):
-            left.shape(
-                type="line",
-                x0=near.min(),
-                x1=near.max(),
-                y0=position,
-                y1=position,
-                line_color=colors[row],
-                line_width=6,
-            )
+        position = signal.max() * (1.17 + 0.16 * row)
+        left.shape(
+            type="line",
+            x0=near.min(),
+            x1=near.max(),
+            y0=position,
+            y1=position,
+            line_color=colors[row],
+            line_width=6,
+        )
         values = np.asarray(values)
+
         line = right.series(
             sizes,
             values.mean(axis=0),
@@ -225,6 +238,7 @@ against time zero before interpreting the match rate.
             width=2,
         )
         right.band(sizes, values.min(axis=0), values.max(axis=0), color=line.line.color, opacity=0.16)
+
     left.axes(
         title="Stored intervals · 160 nm bead",
         xlabel="Time from arrival (µs)",
@@ -260,7 +274,7 @@ against time zero before interpreting the match rate.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.767 seconds)
+   **Total running time of the script:** (0 minutes 2.533 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_trigger_window_bias.py:

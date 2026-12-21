@@ -54,22 +54,27 @@ Use illustrative RIN densities that make the effect visible. With a 10 MHz
 sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 7.1% and 2.2% RMS fractional intensity noise, respectively.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-58
+.. GENERATED FROM PYTHON SOURCE LINES 25-65
 
 .. code-block:: Python
 
 
     violet = Laser(wavelength=405 * ureg.nm, optical_power=8 * ureg.mW, rin=-90 * ureg.dB_per_Hz)
     blue = Laser(wavelength=488 * ureg.nm, optical_power=20 * ureg.mW, rin=-100 * ureg.dB_per_Hz)
+
     instrument = facs_canto(lasers=[violet, blue], include_shot_noise=False)
+
     optics = instrument.opto_electronics
+
     detectors = []
+
     for name, angle, laser in [
         ("Violet side", 90, violet),
         ("Violet forward", 0, violet),
         ("Blue side", 90, blue),
     ]:
         optical_filter = Bandpass(center=laser.wavelength, width=10 * ureg.nm)
+
         detector = pmt(
             name=name,
             phi_angle=angle * ureg.degree,
@@ -78,9 +83,11 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
             dark_current=0 * ureg.ampere,
         )
         detectors.append(detector)
+
     optics.detectors = detectors
     # An ideal transimpedance amplifier preserves the sample-by-sample fluctuations.
     optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=None)
+
     beads = microbeads(
         name="Beads",
         diameter=300 * ureg.nm,
@@ -98,7 +105,7 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-61
+.. GENERATED FROM PYTHON SOURCE LINES 66-68
 
 .. code-block:: Python
 
@@ -122,11 +129,12 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 62-67
+.. GENERATED FROM PYTHON SOURCE LINES 69-75
 
 .. code-block:: Python
 
     optics.source.include_rin_noise = False
+
     reference_record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
     noisy = noisy_record.signal.analog
     reference = reference_record.signal.analog
@@ -138,13 +146,13 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-71
+.. GENERATED FROM PYTHON SOURCE LINES 76-79
 
 Compare the two side-scatter channels around an isolated bead. The quiet
 acquisition uses identical particle arrivals. Each subplot uses its own
 voltage scale since the two lasers deliver different scatter powers.
 
-.. GENERATED FROM PYTHON SOURCE LINES 71-78
+.. GENERATED FROM PYTHON SOURCE LINES 79-86
 
 .. code-block:: Python
 
@@ -162,16 +170,19 @@ voltage scale since the two lasers deliver different scatter powers.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-87
+.. GENERATED FROM PYTHON SOURCE LINES 87-98
 
 .. code-block:: Python
 
     figure, axes = panels(rows=2, columns=1, sharex=True)
+
     for axis, channel in zip(axes, ("Violet side", "Blue side"), strict=True):
         axis.series(time[window] - center, noisy[channel].m_as("microvolt")[window], name="RIN on")
         axis.series(time[window] - center, reference[channel].m_as("microvolt")[window], name="RIN off")
         axis.axes(title=channel, ylabel="Voltage (µV)")
+
     axes[-1].axes(xlabel="Time from bead arrival (µs)")
+
     figure.show()
 
 
@@ -192,14 +203,14 @@ voltage scale since the two lasers deliver different scatter powers.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-92
+.. GENERATED FROM PYTHON SOURCE LINES 99-103
 
 For all pulses, calculate the fractional change at each sample. Keep
 samples above 10% of the reference peak in every channel to avoid dividing
 by a near-zero signal. A shared laser gives the same fractional change at
 both detectors. The two separate lasers give an uncorrelated cloud.
 
-.. GENERATED FROM PYTHON SOURCE LINES 92-99
+.. GENERATED FROM PYTHON SOURCE LINES 103-110
 
 .. code-block:: Python
 
@@ -217,18 +228,21 @@ both detectors. The two separate lasers give an uncorrelated cloud.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-109
+.. GENERATED FROM PYTHON SOURCE LINES 111-123
 
 .. code-block:: Python
 
     figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
+
     for axis, other, label in zip(
         axes, (violet_forward, blue_side), ("405 nm forward scatter", "488 nm side scatter"), strict=True
     ):
         axis.series(violet_side, other, mode="markers", size=3.0)
         correlation = np.corrcoef(violet_side, other)[0, 1]
         axis.axes(title=f"{label}\nr = {correlation:.2f}", xlabel="405 nm side scatter change (%)")
+
     axes[0].axes(ylabel="Other channel change (%)")
+
     figure.show()
 
 
@@ -251,7 +265,7 @@ both detectors. The two separate lasers give an uncorrelated cloud.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.139 seconds)
+   **Total running time of the script:** (0 minutes 2.074 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_laser_intensity_noise.py:

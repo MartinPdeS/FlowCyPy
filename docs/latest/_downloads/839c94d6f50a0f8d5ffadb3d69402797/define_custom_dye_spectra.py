@@ -34,6 +34,7 @@ green_dye = Fluorophore(
     emission_wavelengths=wavelengths,
     photon_weights=(8, 15, 35, 25, 10, 5, 2, 0, 0),
 )
+
 orange_dye = Fluorophore(
     name="Orange dye",
     absorption_cross_section=1e-20 * ureg.meter**2,
@@ -41,6 +42,7 @@ orange_dye = Fluorophore(
     emission_wavelengths=wavelengths,
     photon_weights=(0, 0, 2, 4, 7, 15, 28, 30, 14),
 )
+
 dyes = [green_dye, orange_dye]
 bandpass = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
 transmitted = bandpass.transmits(wavelength=wavelengths)
@@ -54,6 +56,7 @@ transmitted = bandpass.transmits(wavelength=wavelengths)
 # conversion to detector voltage.
 
 figure, axes = panels(rows=2, columns=1, sharex=True, sharey=True)
+
 for axis, dye in zip(axes, dyes, strict=True):
     fraction = np.asarray(dye.photon_weights)
     passed = fraction[transmitted].sum()
@@ -61,7 +64,9 @@ for axis, dye in zip(axes, dyes, strict=True):
     axis.add(go.Bar(x=wavelengths.m_as("nm"), y=100 * fraction))
     axis.axes(title=f"{dye.name} · {passed:.0%} of emitted photons transmitted")
     axis.axes(ylabel="Photons per bin (%)")
+
 axes[-1].axes(xlabel="Emission wavelength (nm)")
+
 figure.show()
 
 # %%
@@ -75,10 +80,12 @@ figure.show()
 
 instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
 orange_filter = Bandpass(center=570 * ureg.nm, width=30 * ureg.nm)
+
 filters = {
     "green": bandpass,
     "orange": orange_filter,
 }
+
 instrument.opto_electronics.detectors = [
     pmt(
         name=channel,
@@ -90,8 +97,10 @@ instrument.opto_electronics.detectors = [
     )
     for channel, optical_filter in filters.items()
 ]
+
 for dye in dyes:
     label = Label(fluorophore=dye, molecules_per_particle=20_000)
+
     beads = microbeads(
         name=dye.name,
         diameter=300 * ureg.nm,
@@ -102,6 +111,7 @@ for dye in dyes:
     instrument.fluidics.scatterer_collection.add_population(beads)
 
 record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
+
 for dye, events in zip(dyes, record.event_collection, strict=True):
     assert events.name == dye.name
     energy_weights = np.asarray(dye.photon_weights) / wavelengths.m_as("nm")
@@ -109,6 +119,7 @@ for dye, events in zip(dyes, record.event_collection, strict=True):
     predicted = energy_weights[transmitted].sum() / energy_weights[orange_mask].sum()
     measured = (events.get_quantity("green") / events.get_quantity("orange")).m_as("")
     np.testing.assert_allclose(measured, predicted)
+
     print(f"{events.name}: green/orange power ratio {measured.mean():.3f} (predicted {predicted:.3f})")
 
 # %%
@@ -124,13 +135,17 @@ powers = np.array(
         for channel in filters
     ]
 )
+
 print("Single-stain medians (pW)", powers)
 matrix = powers / np.diag(powers)
+
 figure, (axis,) = panels(rows=1, columns=1)
 axis.add(go.Heatmap(z=np.asarray(matrix), colorscale="Blues", zmin=0, zmax=1, showscale=False))
 axis.axes(ylim=(len(matrix) - 0.5, -0.5))
+
 for (row, column), value in np.ndenumerate(matrix):
     axis.note(x=column, y=row, text=f"{value:.1%}", font_color="white" if value > 0.5 else "#18334d")
+
 axis.axes(
     xticks=[0, 1],
     xticklabels=[d.name for d in dyes],
@@ -139,4 +154,5 @@ axis.axes(
     ylabel="Channel",
     title="Optical spillover relative to primary channel",
 )
+
 figure.show()

@@ -24,62 +24,73 @@ instrument = facs_canto(
     include_rin_noise=False,
     include_shot_noise=True,
 )
+
 optics = instrument.opto_electronics
-optics.analog_processing = []
-optics.digitizer.use_auto_range = False
+
+optics.analog_processing = []  # Bypass the preset analog filters.
+optics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
 optics.digitizer.set_channel_voltage_range("forward", 0 * ureg.nV, 2 * ureg.nV)
 optics.digitizer.set_channel_voltage_range("side", 0 * ureg.nV, 1 * ureg.nV)
-instrument.digital_processing = DigitalProcessing(
-    discriminator=discriminator.FixedWindow(
-        trigger_channel="forward",
-        threshold=0.351 * ureg.nV,
-        pre_buffer=5,
-        post_buffer=60,
-        max_triggers=-1,
-    ),
-    peak_locator=peak_locator.GlobalPeakLocator(compute_width=False),
+
+trigger = discriminator.FixedWindow(
+    trigger_channel="forward",
+    threshold=0.351 * ureg.nV,
+    pre_buffer=5,
+    post_buffer=60,
+    max_triggers=-1,  # Record every trigger.
 )
 
+locator = peak_locator.GlobalPeakLocator(compute_width=False)
+instrument.digital_processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
 
-def measure(*, diameter, density, seed):
-    """Run a pilot or test sample on the same instrument.
+# %%
+# Compare the reference with each candidate using the same pilot seed.
 
-    Parameters
-    ----------
-    diameter, density : float
-        Sphere diameter in nm and concentration in particles/mL.
-    seed : int
-        Random seed for the acquisition.
+candidates = np.arange(1, 4.1, 0.5) * 1e7
+pilot_samples = [(70, 4e7)] + [(85, density) for density in candidates]
+counts = []
 
-    Returns
-    -------
-    RunRecord
-        Five milliseconds of acquisition with detected peaks.
-    """
+for diameter, density in pilot_samples:
     sample = microbeads(
         name=f"{diameter} nm",
         diameter=diameter * ureg.nm,
         refractive_index=1.39,
         concentration=density * ureg.particle / ureg.mL,
     )
+
     instrument.fluidics.scatterer_collection.populations = [sample]
-    return instrument.run(run_time=5 * ureg.ms, random_state=seed)
 
+    pilot = instrument.run(run_time=5 * ureg.ms, random_state=12)
+    counts.append(pilot.number_of_triggers)
 
-reference = measure(diameter=70, density=4e7, seed=12)
-candidates = np.arange(1, 4.1, 0.5) * 1e7
-rates = [measure(diameter=85, density=d, seed=12).number_of_triggers for d in candidates]
-choice = candidates[np.argmin(abs(np.array(rates) - reference.number_of_triggers))]
+reference = counts[0]
+choice = candidates[np.argmin(abs(np.array(counts[1:]) - reference))]
 
 # %%
-# Use independent test acquisitions to compare the detected height pairs.
-# The shared histogram bins make the two forward distributions comparable.
+# Use independent seeds to compare the two selected samples.
 
-dim = measure(diameter=70, density=4e7, seed=65)
-bright = measure(diameter=85, density=choice, seed=66)
+records = []
+
+for diameter, density, seed in [(70, 4e7, 65), (85, choice, 66)]:
+    sample = microbeads(
+        name=f"{diameter} nm",
+        diameter=diameter * ureg.nm,
+        refractive_index=1.39,
+        concentration=density * ureg.particle / ureg.mL,
+    )
+
+    instrument.fluidics.scatterer_collection.populations = [sample]
+    records.append(instrument.run(run_time=5 * ureg.ms, random_state=seed))
+
+# %%
+# Use shared bins so the forward distributions are comparable.
+
+dim, bright = records
 heights = pd.concat([dim.peaks, bright.peaks]).xs("forward", level="Detector")["Height"]
 edges = np.histogram_bin_edges(heights, bins=32)
+
 figure, (left, right) = panels()
+
 for record, label, color in [
     (dim, "70 nm · 40 million/mL", COLORS[0]),
     (bright, f"85 nm · {choice / 1e6:g} million/mL", COLORS[1]),
@@ -96,6 +107,8 @@ for record, label, color in [
     record.plot_peaks(
         x="forward", panel=right, bins=edges, color=color, title="Forward height distribution"
     )
+
 figure.update_layout(barmode="overlay")
 figure.update_traces(opacity=0.6, selector=dict(type="bar"))
+
 figure.show()

@@ -27,7 +27,7 @@ enabled.
 Spread is half the central 68% interval. Trajectory variation remains in all four
 runs. Windows are centered on known arrival times.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-55
+.. GENERATED FROM PYTHON SOURCE LINES 11-63
 
 .. code-block:: Python
 
@@ -42,9 +42,11 @@ runs. Windows are centered on known arrival times.
     from FlowCyPy.dyes import fitc
 
     samples = []
+
     for shot in (False, True):
         for sampled in (False, True):
             instrument = facs_canto(include_shot_noise=shot, include_rin_noise=False)
+
             detector = pmt(
                 name="green",
                 phi_angle=90 * ureg.degree,
@@ -53,14 +55,18 @@ runs. Windows are centered on known arrival times.
                 optical_filter=Bandpass(center=530 * ureg.nm, width=30 * ureg.nm),
                 dark_current=0 * ureg.ampere,
             )
+
             optics = instrument.opto_electronics
             optics.detectors = [*optics.detectors, detector]
+
             settings = (
                 {"molecules_per_area": 500 / (np.pi * (300 * ureg.nm) ** 2)}
                 if sampled
                 else {"molecules_per_particle": 500}
             )
+
             labels = [Label(fluorophore=fitc(), **settings)]
+
             beads = microbeads(
                 name="Beads",
                 diameter=300 * ureg.nm,
@@ -69,7 +75,9 @@ runs. Windows are centered on known arrival times.
                 labels=labels,
             )
             instrument.fluidics.scatterer_collection.add_population(beads)
+
             record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+
             peaks = record.analog_peaks(
                 detector="green", half_window=2 * ureg.us, minimum_separation=8 * ureg.us
             )
@@ -82,11 +90,11 @@ runs. Windows are centered on known arrival times.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-57
+.. GENERATED FROM PYTHON SOURCE LINES 64-65
 
 Attribute changes to the factors varied and report the interaction.
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-77
+.. GENERATED FROM PYTHON SOURCE LINES 65-86
 
 .. code-block:: Python
 
@@ -103,6 +111,7 @@ Attribute changes to the factors varied and report the interaction.
                 name=f"{name} · spread {spread:.2g} nV",
                 shape="hv",
             )
+
         axis.axes(
             title="Shot noise on" if offset else "Shot noise off",
             xlabel="Green maximum (nV)",
@@ -131,7 +140,7 @@ Attribute changes to the factors varied and report the interaction.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.057 seconds)
+   **Total running time of the script:** (0 minutes 3.127 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_label_variability.py:

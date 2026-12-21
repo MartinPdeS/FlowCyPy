@@ -22,7 +22,9 @@ instrument = facs_canto(
     include_rin_noise=False,
     include_shot_noise=True,
 )
-instrument.opto_electronics.analog_processing = []
+
+instrument.opto_electronics.analog_processing = []  # Apply the test filter separately.
+
 beads = microbeads(
     name="Beads",
     diameter=100 * ureg.nm,
@@ -30,27 +32,34 @@ beads = microbeads(
     concentration=1e7 * ureg.particle / ureg.mL,
 )
 instrument.fluidics.scatterer_collection.add_population(beads)
+
 run = instrument.acquire(run_time=5 * ureg.ms, random_state=42)
 signal = run.signal.analog
 time = signal["Time"].m_as("us")
 raw = signal["forward"]
 arrivals = np.sort(run.event_collection[0]["Time"].m_as("us"))
 quiet = np.ones(len(time), bool)
+
 for center in arrivals:
     quiet[abs(time - center) < 5] = False
+
 cutoffs = [0.25, 0.5, 1, 1.5, 2, 3, 4]
 rows = []
+
 for cutoff in cutoffs:
     circuit = circuits.BesselLowPass(cutoff_frequency=cutoff * ureg.MHz, order=4, gain=1)
+
     filtered = circuit.process(
         signal=raw.copy(), sampling_rate=instrument.opto_electronics.digitizer.sampling_rate
     )
+
     peaks = run.analog_peaks(
         detector="forward",
         half_window=4 * ureg.us,
         minimum_separation=10 * ureg.us,
         waveform=filtered,
     )
+
     baseline = filtered.m_as("nV")[quiet]
     rows.append(
         [
@@ -59,6 +68,7 @@ for cutoff in cutoffs:
             np.median(peaks["Delay"].m_as("us")),
         ]
     )
+
 noise, height, delay = np.array(rows).T
 
 # %%
@@ -67,9 +77,11 @@ noise, height, delay = np.array(rows).T
 figure, (left, right) = panels(rows=1, columns=2)
 
 left.series(noise, height, mode="lines+markers", symbol="circle")
+
 for x, y, cutoff in zip(noise, height, cutoffs, strict=True):
     if cutoff in [cutoffs[0], cutoffs[2], cutoffs[-1]]:
         left.note(x=x, y=y, text=str(cutoff), yshift=9)
+
 left.axes(
     title="Cutoff labels in MHz",
     xlabel="Baseline SD (nV)",

@@ -31,14 +31,17 @@ for offset in offsets:
         y=np.full_like(positions, offset) * ureg.um,
         z=positions * ureg.um,
     )
+
     intensity = field.m_as("V/m") ** 2
     left.series(positions, intensity / 1000000.0, name=f"{offset} µm")
+
 for speed in (3, 6, 9):
     right.series(
         time,
         np.interp(time * speed, positions, intensity, left=0, right=0) / 1000000.0,
         name=f"{speed} m/s",
     )
+
 left.axes(title="Beam cross-sections", xlabel="Axial position (µm)", ylabel="Squared field (kV²/m²)")
 right.axes(
     title="Centered trajectories", xlabel="Time from crossing (µs)", ylabel="Squared field (kV²/m²)"

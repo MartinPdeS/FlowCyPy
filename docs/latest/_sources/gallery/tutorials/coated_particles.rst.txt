@@ -27,7 +27,7 @@ diameter to a homogeneous reference.
 A 5 nm coating adds 10 nm to the core diameter. Hold the outside size fixed by
 subtracting twice the shell thickness.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-33
+.. GENERATED FROM PYTHON SOURCE LINES 11-35
 
 .. code-block:: Python
 
@@ -41,9 +41,11 @@ subtracting twice the shell thickness.
     instrument = facs_canto()
     sizes = np.linspace(60, 200, 71)
     thickness = 5
+
     uniform = sphere_power(
         instrument=instrument, detector="side", diameter=sizes * ureg.nm, refractive_index=1.39
     ).m_as("pW")
+
     coated = sphere_power(
         instrument=instrument,
         detector="side",
@@ -60,11 +62,11 @@ subtracting twice the shell thickness.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-35
+.. GENERATED FROM PYTHON SOURCE LINES 36-37
 
 Compute the outer diameter by hand and verify the equal-index case.
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-62
+.. GENERATED FROM PYTHON SOURCE LINES 37-65
 
 .. code-block:: Python
 
@@ -75,6 +77,7 @@ Compute the outer diameter by hand and verify the equal-index case.
         left.shape(
             type="circle", x0=-radius, x1=radius, y0=-radius, y1=radius, fillcolor=color, line_width=0
         )
+
     left.note(x=0, y=0, text="90 nm core", font_color="white")
     left.note(x=33, y=34, text="5 nm shell", showarrow=True, ay=-40, ax=0)
     left.axes(
@@ -116,7 +119,7 @@ Compute the outer diameter by hand and verify the equal-index case.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.225 seconds)
+   **Total running time of the script:** (0 minutes 0.196 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_coated_particles.py:

@@ -25,7 +25,7 @@ Several particles can share a trigger even when the peak finder returns only
 one maximum. Enable laser intensity noise and shot noise to test the timing
 match on a noisy signal. The 100 pV threshold is illustrative.
 
-.. GENERATED FROM PYTHON SOURCE LINES 9-34
+.. GENERATED FROM PYTHON SOURCE LINES 9-35
 
 .. code-block:: Python
 
@@ -47,6 +47,7 @@ match on a noisy signal. The 100 pV threshold is illustrative.
         include_shot_noise=True,
         include_rin_noise=True,
     )
+
     concentration = 5e7 * ureg.particle / ureg.milliliter
     exosomes = vesicles.exosome(concentration=concentration)
     vldl = lipoproteins.vldl(concentration=concentration)
@@ -61,7 +62,7 @@ match on a noisy signal. The 100 pV threshold is illustrative.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-41
+.. GENERATED FROM PYTHON SOURCE LINES 36-42
 
 Match peaks to simulated arrivals
 ---------------------------------
@@ -70,14 +71,16 @@ be used once across overlapping segments. The assignment maximizes the
 number of matches, then minimizes total absolute timing error. The tolerance
 includes any filter delay. Choose it from timing calibration for your system.
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-74
+.. GENERATED FROM PYTHON SOURCE LINES 42-80
 
 .. code-block:: Python
 
 
     truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.microsecond)
+
     print(truth.summary())
     print(truth.efficiency())
+
     figure, (left, right) = panels(rows=1, columns=2)
     pairs = record.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
     record.plot_peaks(
@@ -85,6 +88,7 @@ includes any filter delay. Choose it from timing calibration for your system.
     )
     rates = truth.efficiency()
     positions = np.arange(len(rates))
+
     for label, offset, color in [("Capture", -0.17, "#3458ae"), ("Recall", 0.17, "#007d79")]:
         bars = right.add(
             go.Bar(
@@ -98,6 +102,7 @@ includes any filter delay. Choose it from timing calibration for your system.
             )
         )
         bars.update(texttemplate="%{x:.1f}%", textposition="outside")
+
     right.axes(
         yticks=positions,
         yticklabels=rates.index,
@@ -105,6 +110,7 @@ includes any filter delay. Choose it from timing calibration for your system.
         title="All simulated arrivals",
         xlabel="Fraction of arrivals (%)",
     )
+
     figure.show()
 
 
@@ -135,7 +141,7 @@ includes any filter delay. Choose it from timing calibration for your system.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 75-80
+.. GENERATED FROM PYTHON SOURCE LINES 81-86
 
 Inspect possible merges and splits
 ----------------------------------
@@ -143,7 +149,7 @@ Multiple candidates indicate timing ambiguity. Timing alone cannot establish
 whether a pair of physical pulses actually merged. Inspect signed errors in
 seconds and compare the underlying waveforms when interpreting these flags.
 
-.. GENERATED FROM PYTHON SOURCE LINES 80-104
+.. GENERATED FROM PYTHON SOURCE LINES 86-112
 
 .. code-block:: Python
 
@@ -166,9 +172,11 @@ seconds and compare the underlying waveforms when interpreting these flags.
         errors, pairs.loc[errors.index, "forward-H"], mode="markers", color="#007d79", size=4.7, opacity=0.5
     )
     right.axes(title="Timing and brightness", ylabel="Forward height (counts)")
+
     for axis in (left, right):
         axis.reference(axis="x", start=0, color="#c55520", dash="dash")
         axis.axes(xlabel="Peak minus arrival (µs)", xlim=(-0.5, 0.5))
+
     figure.show()
 
 
@@ -206,7 +214,7 @@ seconds and compare the underlying waveforms when interpreting these flags.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-111
+.. GENERATED FROM PYTHON SOURCE LINES 113-119
 
 Read back the detector table
 ----------------------------
@@ -215,7 +223,7 @@ population labels. Each row represents a segment and a peak rank. For
 multi-peak locators the ranks are ordered by height within each detector
 and may refer to different particles. Indices are local sample positions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-119
+.. GENERATED FROM PYTHON SOURCE LINES 119-129
 
 .. code-block:: Python
 
@@ -223,8 +231,10 @@ and may refer to different particles. Indices are local sample positions.
     with TemporaryDirectory() as directory:
         path = Path(directory) / "mixture.FCS"
         record.export_fcs(path=path, cytometer="FACSCanto simulation")
+
         dataset = read_fcs(path=path)
         measured = dataset.to_dataframe()
+
         print(measured.head())
         np.testing.assert_array_equal(measured.to_numpy(), record.peaks.get_flattened_dataframe().to_numpy())
 
@@ -248,7 +258,7 @@ and may refer to different particles. Indices are local sample positions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.616 seconds)
+   **Total running time of the script:** (0 minutes 4.172 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_match_arrivals_and_export_peaks.py:

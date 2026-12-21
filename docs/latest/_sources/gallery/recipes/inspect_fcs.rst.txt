@@ -28,7 +28,7 @@ For a standalone run put :download:`the Cytek peak table
 </../data/cytek_rosetta_beads.csv>` beside the script. This example converts measured
 CSV values into FCS. It cannot reconstruct missing instrument metadata.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-35
+.. GENERATED FROM PYTHON SOURCE LINES 12-37
 
 .. code-block:: Python
 
@@ -50,9 +50,11 @@ CSV values into FCS. It cannot reconstruct missing instrument metadata.
 
     with TemporaryDirectory() as directory:
         path = Path(directory) / "measured.fcs"
+
         features = measured[["FSC-H", "SSC-H", "FSC-A", "SSC-A"]]
         write_fcs(path=path, data=features, preserve_dtype=True)
         data = read_fcs(path=path).to_dataframe()
+
     print(data.describe().T)
 
 
@@ -74,11 +76,11 @@ CSV values into FCS. It cannot reconstruct missing instrument metadata.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-37
+.. GENERATED FROM PYTHON SOURCE LINES 38-39
 
 Decide which transformations or channel mappings still need to be applied.
 
-.. GENERATED FROM PYTHON SOURCE LINES 37-56
+.. GENERATED FROM PYTHON SOURCE LINES 39-58
 
 .. code-block:: Python
 
@@ -122,7 +124,7 @@ Decide which transformations or channel mappings still need to be applied.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.231 seconds)
+   **Total running time of the script:** (0 minutes 0.186 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_inspect_fcs.py:

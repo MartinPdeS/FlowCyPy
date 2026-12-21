@@ -69,7 +69,7 @@ retained by the side-scatter trigger.
 Step 1: Define Flow Cell and Fluidics
 -------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-103
+.. GENERATED FROM PYTHON SOURCE LINES 40-104
 
 .. code-block:: Python
 
@@ -121,6 +121,7 @@ Step 1: Define Flow Cell and Fluidics
     )
 
     gamma_sampling = populations.GammaModel(number_of_samples=5_000)
+
     population_1 = populations.SpherePopulation(
         name="Pop 1",
         medium_refractive_index=medium_refractive_index,
@@ -143,12 +144,12 @@ Step 1: Define Flow Cell and Fluidics
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 104-106
+.. GENERATED FROM PYTHON SOURCE LINES 105-107
 
 Step 2: Define Optical Subsystem
 --------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-158
+.. GENERATED FROM PYTHON SOURCE LINES 107-161
 
 .. code-block:: Python
 
@@ -172,6 +173,7 @@ Step 2: Define Optical Subsystem
         numerical_aperture=1.1,
         responsivity=1 * ureg.ampere / ureg.watt,
     )
+
     forward_detector = Detector(
         name="forward",
         phi_angle=0 * ureg.degree,
@@ -179,6 +181,7 @@ Step 2: Define Optical Subsystem
         cache_numerical_aperture=0.1,
         responsivity=1 * ureg.ampere / ureg.watt,
     )
+
     detectors = [side_detector, forward_detector]
 
     digitizer = Digitizer(
@@ -211,12 +214,12 @@ Step 2: Define Optical Subsystem
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 159-161
+.. GENERATED FROM PYTHON SOURCE LINES 162-164
 
 Step 3: Signal Processing Configuration
 ---------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 161-177
+.. GENERATED FROM PYTHON SOURCE LINES 164-180
 
 .. code-block:: Python
 
@@ -226,7 +229,7 @@ Step 3: Signal Processing Configuration
         threshold="4sigma",
         pre_buffer=40,
         post_buffer=40,
-        max_triggers=-1,
+        max_triggers=-1,  # Record every trigger.
     )
 
     peak_algo = peak_locator.GlobalPeakLocator()
@@ -243,12 +246,12 @@ Step 3: Signal Processing Configuration
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 178-180
+.. GENERATED FROM PYTHON SOURCE LINES 181-183
 
 Step 4: Run Simulation
 ----------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 180-191
+.. GENERATED FROM PYTHON SOURCE LINES 183-194
 
 .. code-block:: Python
 
@@ -270,11 +273,11 @@ Step 4: Run Simulation
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 192-193
+.. GENERATED FROM PYTHON SOURCE LINES 195-196
 
 Compare the two detectors on the same recorded windows.
 
-.. GENERATED FROM PYTHON SOURCE LINES 193-204
+.. GENERATED FROM PYTHON SOURCE LINES 196-209
 
 .. code-block:: Python
 
@@ -282,12 +285,14 @@ Compare the two detectors on the same recorded windows.
 
     analog = run_record.signal.analog
     time = analog["Time"].m_as("us")
+
     figure, (left, right) = panels(rows=1, columns=2)
     window = time < 100
     left.series(time[window], analog["forward"].m_as("uV")[window], name="forward")
     left.series(time[window], analog["side"].m_as("uV")[window], name="side")
     left.axes(title="First 100 µs", xlabel="Time (µs)", ylabel="Analog voltage (µV)")
     run_record.plot_peaks(x="forward", y="side", panel=right, title="Detected peak pairs")
+
     figure.show()
 
 
@@ -310,7 +315,7 @@ Compare the two detectors on the same recorded windows.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.761 seconds)
+   **Total running time of the script:** (0 minutes 0.701 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_assemble_a_flow_cytometer.py:

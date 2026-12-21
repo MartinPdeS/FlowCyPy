@@ -48,7 +48,7 @@ Mix two bead sizes
 Give both populations the same refractive index and concentration.
 The standard deviations describe the spread of diameters within each group.
 
-.. GENERATED FROM PYTHON SOURCE LINES 19-37
+.. GENERATED FROM PYTHON SOURCE LINES 19-40
 
 .. code-block:: Python
 
@@ -56,18 +56,21 @@ The standard deviations describe the spread of diameters within each group.
     concentration = 1e7 * ureg.particle / ureg.mL
     small = fcp.distributions.Normal(mean=90 * ureg.nm, standard_deviation=4 * ureg.nm)
     large = fcp.distributions.Normal(mean=110 * ureg.nm, standard_deviation=5 * ureg.nm)
+
     beads_90 = microbeads(
         name="90 nm",
         diameter=small,
         refractive_index=1.39,
         concentration=concentration,
     )
+
     beads_110 = microbeads(
         name="110 nm",
         diameter=large,
         refractive_index=1.39,
         concentration=concentration,
     )
+
     sample = fcp.Sample(populations=[beads_90, beads_110])
 
 
@@ -77,7 +80,7 @@ The standard deviations describe the spread of diameters within each group.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-43
+.. GENERATED FROM PYTHON SOURCE LINES 41-46
 
 Record a short acquisition
 --------------------------
@@ -85,7 +88,7 @@ The FACSCanto preset includes shot noise and laser intensity noise.
 The trigger threshold is illustrative. For a quantitative study, set
 it using a blank acquisition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-54
+.. GENERATED FROM PYTHON SOURCE LINES 46-60
 
 .. code-block:: Python
 
@@ -95,8 +98,11 @@ it using a blank acquisition.
         background_power=0.1 * ureg.nW,
         threshold=0.4 * ureg.nV,
     )
+
     experiment = fcp.Experiment(sample=sample, cytometer=instrument)
+
     result = experiment.run(duration=35 * ureg.ms, seed=42)
+
     print("Particle arrivals", result.record.number_of_scatterers)
     print("Trigger windows", result.record.number_of_triggers)
 
@@ -114,14 +120,14 @@ it using a blank acquisition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-59
+.. GENERATED FROM PYTHON SOURCE LINES 61-65
 
 Inspect the recorded peaks
 --------------------------
 Each point pairs the forward and side maxima of one trigger window.
 Look for two peaks in the histogram above the scatter plot.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-62
+.. GENERATED FROM PYTHON SOURCE LINES 65-68
 
 .. code-block:: Python
 
@@ -146,7 +152,7 @@ Look for two peaks in the histogram above the scatter plot.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 63-68
+.. GENERATED FROM PYTHON SOURCE LINES 69-74
 
 Reveal the particle identities
 ------------------------------
@@ -154,7 +160,7 @@ A label requires a single arrival in the window and a forward peak
 within 0.5 µs of that arrival. Unassigned points remain gray.
 Compare the overlap along the two axes before choosing a detector.
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-71
+.. GENERATED FROM PYTHON SOURCE LINES 74-77
 
 .. code-block:: Python
 
@@ -182,7 +188,7 @@ Compare the overlap along the two axes before choosing a detector.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.957 seconds)
+   **Total running time of the script:** (0 minutes 4.234 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_first_acquisition.py:

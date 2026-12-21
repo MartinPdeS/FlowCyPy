@@ -27,7 +27,7 @@ same outer diameter.
 Test a radial shell thickness of 5 nm in the preset side channel. The relative
 tolerance allows solver roundoff with an absolute floor of 10⁻¹² pW near zero.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-33
+.. GENERATED FROM PYTHON SOURCE LINES 11-35
 
 .. code-block:: Python
 
@@ -40,9 +40,11 @@ tolerance allows solver roundoff with an absolute floor of 10⁻¹² pW near zer
 
     instrument = facs_canto()
     sizes = np.linspace(50, 350, 120)
+
     homogeneous = sphere_power(
         instrument=instrument, detector="side", diameter=sizes * ureg.nm, refractive_index=1.39
     ).m_as("pW")
+
     coated = sphere_power(
         instrument=instrument,
         detector="side",
@@ -60,11 +62,11 @@ tolerance allows solver roundoff with an absolute floor of 10⁻¹² pW near zer
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-35
+.. GENERATED FROM PYTHON SOURCE LINES 36-37
 
 Use the known limiting case to catch geometry or material mapping errors.
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-45
+.. GENERATED FROM PYTHON SOURCE LINES 37-47
 
 .. code-block:: Python
 
@@ -99,7 +101,7 @@ Use the known limiting case to catch geometry or material mapping errors.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.225 seconds)
+   **Total running time of the script:** (0 minutes 0.177 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_homogeneous_limit.py:

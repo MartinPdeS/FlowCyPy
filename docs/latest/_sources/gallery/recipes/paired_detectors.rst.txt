@@ -28,7 +28,7 @@ Compare optical powers at arrival with peak heights from the same acquisition.
 Noise and triggering affect the measured peaks. Each recorded window contributes
 one pair of heights, even when it contains several particles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-38
+.. GENERATED FROM PYTHON SOURCE LINES 12-40
 
 .. code-block:: Python
 
@@ -49,10 +49,12 @@ one pair of heights, even when it contains several particles.
     )
 
     sizes = distributions.Normal(mean=100 * ureg.nm, standard_deviation=6 * ureg.nm, low_cutoff=60 * ureg.nm)
+
     sample = microbeads(
         name="Beads", diameter=sizes, refractive_index=1.39, concentration=2e7 * ureg.particle / ureg.mL
     )
     instrument.fluidics.scatterer_collection.add_population(sample)
+
     record = instrument.run(run_time=35 * ureg.ms, random_state=20)
     events = record.event_collection[0]
     forward = events["forward"].m_as("pW")
@@ -65,11 +67,11 @@ one pair of heights, even when it contains several particles.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-40
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Check that paired points describe the same particle before comparing channels.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-53
+.. GENERATED FROM PYTHON SOURCE LINES 42-56
 
 .. code-block:: Python
 
@@ -85,6 +87,7 @@ Check that paired points describe the same particle before comparing channels.
     record.plot_peaks(
         x="forward", y="side", panel=right, title=f"Acquisition · {record.number_of_triggers} windows"
     )
+
     figure.show()
 
 
@@ -107,7 +110,7 @@ Check that paired points describe the same particle before comparing channels.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.612 seconds)
+   **Total running time of the script:** (0 minutes 4.419 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_paired_detectors.py:

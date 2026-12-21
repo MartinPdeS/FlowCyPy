@@ -23,6 +23,7 @@ instrument = facs_canto(
     background_power=0.1 * ureg.nW,
     include_rin_noise=False,
 )
+
 sample = microbeads(
     name="Reference",
     diameter=75 * ureg.nm,
@@ -33,9 +34,11 @@ instrument.fluidics.scatterer_collection.add_population(sample)
 
 exposure = [0.0]
 counts = [0]
+
 for batch in instrument.stream(run_time=25 * ureg.ms, chunk_duration=3 * ureg.ms, random_state=44):
     exposure.append(exposure[-1] + batch.run_time.m_as("ms"))
     counts.append(counts[-1] + (batch.number_of_triggers or 0))
+
 rate = counts[-1] / exposure[-1]
 
 # %%
@@ -85,4 +88,5 @@ right.axes(
     xlabel="Elapsed exposure (ms)",
     ylabel="Windows per ms",
 )
+
 figure.show()

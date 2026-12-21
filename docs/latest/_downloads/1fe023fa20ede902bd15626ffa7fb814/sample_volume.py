@@ -22,6 +22,7 @@ instrument = facs_canto(
     background_power=0.1 * ureg.nW,
     include_rin_noise=False,
 )
+
 sample = microbeads(
     name="Reference",
     diameter=100 * ureg.nm,
@@ -35,11 +36,13 @@ rate = instrument.fluidics.flow_cell.sample.volume_flow
 volume = (durations * rate).m_as("nL")
 expected = (durations * rate * sample.concentration).m_as("particle")
 counts = []
+
 for duration in durations:
     blocks = instrument.fluidics.generate_event_collection(
         run_time=duration, sampling_rate=10 * ureg.MHz, random_state=42
     )
     counts.append(len(blocks[0]))
+
 np.testing.assert_allclose(
     (durations * rate.to("mL/s") * sample.concentration).m_as("particle"), expected
 )

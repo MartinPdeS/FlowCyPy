@@ -56,7 +56,7 @@ Use the Alexa Fluor 488 reference lifetime of 4.1 ns and quantum yield of
 by its peak value at 495 nm and place all emission at 519 nm.
 Keep the bead size, refractive index and concentration equal in both populations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 27-46
+.. GENERATED FROM PYTHON SOURCE LINES 27-48
 
 .. code-block:: Python
 
@@ -64,6 +64,7 @@ Keep the bead size, refractive index and concentration equal in both populations
     instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
     dye = alexa_fluor_488()
     label = Label(fluorophore=dye, molecules_per_particle=20_000)
+
     labeled = microbeads(
         name="Labeled",
         diameter=300 * ureg.nm,
@@ -71,6 +72,7 @@ Keep the bead size, refractive index and concentration equal in both populations
         concentration=2e7 * ureg.particle / ureg.mL,
         labels=[label],
     )
+
     unlabeled = microbeads(
         name="Unlabeled",
         diameter=300 * ureg.nm,
@@ -86,7 +88,7 @@ Keep the bead size, refractive index and concentration equal in both populations
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-53
+.. GENERATED FROM PYTHON SOURCE LINES 49-55
 
 Add a green PMT and acquire both signals
 ----------------------------------------
@@ -95,12 +97,13 @@ accepts fluorescence from 515 through 545 nm, including the 519 nm
 emission bin. Optical noise and green PMT dark current are disabled to make the
 relationship between individual events and pulses visible.
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-67
+.. GENERATED FROM PYTHON SOURCE LINES 55-72
 
 .. code-block:: Python
 
 
     optical_filter = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
+
     green = pmt(
         name="green",
         phi_angle=90 * ureg.degree,
@@ -109,8 +112,10 @@ relationship between individual events and pulses visible.
         optical_filter=optical_filter,
         dark_current=0 * ureg.ampere,
     )
+
     optics = instrument.opto_electronics
     optics.detectors = [*optics.detectors, green]
+
     record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
 
 
@@ -120,7 +125,7 @@ relationship between individual events and pulses visible.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 68-73
+.. GENERATED FROM PYTHON SOURCE LINES 73-78
 
 Match pulses to their particles
 -------------------------------
@@ -128,16 +133,19 @@ The top panel marks each bead's arrival. Read vertically to compare the
 side-scatter and green-channel responses. Closely spaced arrivals can
 contribute to the same pulse. Each voltage panel has its own scale.
 
-.. GENERATED FROM PYTHON SOURCE LINES 73-98
+.. GENERATED FROM PYTHON SOURCE LINES 78-107
 
 .. code-block:: Python
 
 
     figure, axes = panels(rows=3, columns=1, sharex=True, row_heights=(1, 2, 2))
+
     for row, events in enumerate(record.event_collection):
         arrivals = events.get_quantity("Time").m_as("microsecond")
+
         for position in np.atleast_1d(arrivals):
             axes[0].shape(type="line", x0=position, x1=position, y0=row - 0.28, y1=row + 0.28)
+
     axes[0].axes(yticks=[0, 1], yticklabels=["Labeled", "Unlabeled"])
     axes[0].axes(ylim=(-0.5, 1.5))
     axes[0].axes(title="Particle arrivals and detector responses")
@@ -155,6 +163,7 @@ contribute to the same pulse. Each voltage panel has its own scale.
     )
     axes[2].axes(ylabel="Fluorescence (nV)")
     axes[2].axes(xlabel="Time (µs)")
+
     figure.show()
 
 
@@ -175,7 +184,7 @@ contribute to the same pulse. Each voltage panel has its own scale.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-106
+.. GENERATED FROM PYTHON SOURCE LINES 108-115
 
 Read simulated labels and trigger on fluorescence
 -------------------------------------------------
@@ -185,27 +194,34 @@ Triggering on green selects bright pulses and extracts the corresponding
 time window from every detector. The threshold below is illustrative and
 depends on the peak voltage of this noise-free record.
 
-.. GENERATED FROM PYTHON SOURCE LINES 106-126
+.. GENERATED FROM PYTHON SOURCE LINES 115-142
 
 .. code-block:: Python
 
 
     labeled_events = record.event_collection[0]
     counts = labeled_events.get_quantity(label.column_name)
+
     print(f"{len(counts)} labeled beads with {counts.magnitude[0]:.0f} molecules per bead")
+
     threshold = analog["green"].max() / 2
+
     trigger_window = discriminator.DynamicWindow(
         trigger_channel="green",
         threshold=threshold,
         pre_buffer=8,
         post_buffer=8,
     )
+
     peak_algorithm = peak_locator.GlobalPeakLocator()
+
     processing = DigitalProcessing(
         discriminator=trigger_window,
         peak_locator=peak_algorithm,
     )
+
     processed = record.process(digital_processing=processing)
+
     print(f"Green-triggered segments: {processed.number_of_triggers}")
     print("Channels with digitized peaks:", processed.peaks.index.unique("Detector").tolist())
 
@@ -224,7 +240,7 @@ depends on the peak voltage of this noise-free record.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-133
+.. GENERATED FROM PYTHON SOURCE LINES 143-149
 
 Compare the same bead with photon shot noise enabled
 ----------------------------------------------------
@@ -233,12 +249,13 @@ Turn on photon shot noise and zoom in on the labeled bead nearest the middle
 of the record. The green channel now fluctuates around the deterministic
 pulse. In this example the background and dark current are both zero.
 
-.. GENERATED FROM PYTHON SOURCE LINES 133-143
+.. GENERATED FROM PYTHON SOURCE LINES 149-160
 
 .. code-block:: Python
 
 
     optics.source.include_shot_noise = True
+
     noisy = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
     arrival_times = labeled_events.get_quantity("Time").m_as("microsecond")
     np.testing.assert_array_equal(
@@ -254,7 +271,7 @@ pulse. In this example the background and dark current are both zero.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 144-153
+.. GENERATED FROM PYTHON SOURCE LINES 161-171
 
 .. code-block:: Python
 
@@ -266,6 +283,7 @@ pulse. In this example the background and dark current are both zero.
     )
     axis.series(time[near_bead] - center, analog["green"].m_as("nanovolt")[near_bead], name="Mean response")
     axis.axes(xlabel="Time from bead arrival (µs)", ylabel="Green voltage (nV)")
+
     figure.show()
 
 
@@ -288,7 +306,7 @@ pulse. In this example the background and dark current are both zero.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.480 seconds)
+   **Total running time of the script:** (0 minutes 0.420 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_detect_labeled_beads.py:

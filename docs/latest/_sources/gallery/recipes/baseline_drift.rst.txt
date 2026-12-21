@@ -27,7 +27,7 @@ initialization transients explicitly.
 Add a known drift to the simulated raw voltage. Remove the median residual in each
 series before comparing variation with the drift-free reference.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-43
+.. GENERATED FROM PYTHON SOURCE LINES 11-47
 
 .. code-block:: Python
 
@@ -45,7 +45,9 @@ series before comparing variation with the drift-free reference.
         include_rin_noise=False,
         include_shot_noise=True,
     )
-    instrument.opto_electronics.analog_processing = []
+
+    instrument.opto_electronics.analog_processing = []  # Apply the test filter separately.
+
     beads = microbeads(
         name="Beads",
         diameter=100 * ureg.nm,
@@ -53,6 +55,7 @@ series before comparing variation with the drift-free reference.
         concentration=1e7 * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
     record = instrument.acquire(run_time=1 * ureg.ms, random_state=42)
     signal = record.signal.analog
     time = signal["Time"].m_as("us")
@@ -60,6 +63,7 @@ series before comparing variation with the drift-free reference.
     drift = 1.5 * np.sin(2 * np.pi * time / 700)
     observed = reference + drift
     servo = circuits.BaselineRestorationServo(time_constant=15 * ureg.us)
+
     corrected = servo.process(signal=observed * ureg.nV, sampling_rate=10 * ureg.MHz).m_as("nV")
     steady = time > 75
 
@@ -70,11 +74,11 @@ series before comparing variation with the drift-free reference.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-45
+.. GENERATED FROM PYTHON SOURCE LINES 48-49
 
 Check whether dim pulses are lost when the baseline changes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-59
+.. GENERATED FROM PYTHON SOURCE LINES 49-65
 
 .. code-block:: Python
 
@@ -84,9 +88,11 @@ Check whether dim pulses are lost when the baseline changes.
     left.series(time, observed, name="Input", width=0.8)
     left.series(time, observed - corrected, name="Estimated baseline")
     left.axes(title="Added sinusoidal drift", xlabel="Time (µs)", ylabel="Voltage (nV)")
+
     for values, label in [(observed, "Before"), (corrected, "After")]:
         residual = values - reference
         right.series(time[steady], (residual - np.median(residual[steady]))[steady], name=label)
+
     right.axes(
         title="Residual after five time constants", xlabel="Time (µs)", ylabel="Centered error (nV)"
     )
@@ -113,7 +119,7 @@ Check whether dim pulses are lost when the baseline changes.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.347 seconds)
+   **Total running time of the script:** (0 minutes 0.284 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_baseline_drift.py:

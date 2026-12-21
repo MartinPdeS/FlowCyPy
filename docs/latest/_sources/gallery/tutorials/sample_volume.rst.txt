@@ -27,7 +27,7 @@ expected sample volume before running.
 FlowCyPy rounds explicit population counts per run. These steps show rounding at
 small sample volumes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-47
+.. GENERATED FROM PYTHON SOURCE LINES 11-50
 
 .. code-block:: Python
 
@@ -45,6 +45,7 @@ small sample volumes.
         background_power=0.1 * ureg.nW,
         include_rin_noise=False,
     )
+
     sample = microbeads(
         name="Reference",
         diameter=100 * ureg.nm,
@@ -58,11 +59,13 @@ small sample volumes.
     volume = (durations * rate).m_as("nL")
     expected = (durations * rate * sample.concentration).m_as("particle")
     counts = []
+
     for duration in durations:
         blocks = instrument.fluidics.generate_event_collection(
             run_time=duration, sampling_rate=10 * ureg.MHz, random_state=42
         )
         counts.append(len(blocks[0]))
+
     np.testing.assert_allclose(
         (durations * rate.to("mL/s") * sample.concentration).m_as("particle"), expected
     )
@@ -74,11 +77,11 @@ small sample volumes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-49
+.. GENERATED FROM PYTHON SOURCE LINES 51-52
 
 Repeat in µL and mL and check identical predictions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-57
+.. GENERATED FROM PYTHON SOURCE LINES 52-60
 
 .. code-block:: Python
 
@@ -111,7 +114,7 @@ Repeat in µL and mL and check identical predictions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.254 seconds)
+   **Total running time of the script:** (0 minutes 0.180 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_sample_volume.py:

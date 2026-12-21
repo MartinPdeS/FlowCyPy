@@ -62,7 +62,7 @@ because identical percentiles need not give identical trigger rates.
 
 The third column is the assumed background power in nW per detector.
 
-.. GENERATED FROM PYTHON SOURCE LINES 33-127
+.. GENERATED FROM PYTHON SOURCE LINES 33-146
 
 .. code-block:: Python
 
@@ -73,8 +73,10 @@ The third column is the assumed background power in nW per detector.
         ("Stray light", 0.80, 3.0),
         ("Clean optics", 0.80, 0.022),
     ]
+
     sizes = [90, 110, 130, 150, 170, 190, 210, 230]
     results = {}
+
     for name, aperture, background in designs:
         instrument = facs_canto(
             optical_power=100 * ureg.mW,
@@ -82,6 +84,7 @@ The third column is the assumed background power in nW per detector.
             include_shot_noise=True,
             include_rin_noise=False,
         )
+
         forward = pmt(
             name="FSC",
             phi_angle=0 * ureg.degree,
@@ -90,6 +93,7 @@ The third column is the assumed background power in nW per detector.
             dark_current=0 * ureg.pA,
             sampling=200,
         )
+
         side = pmt(
             name="SSC",
             phi_angle=90 * ureg.degree,
@@ -97,28 +101,37 @@ The third column is the assumed background power in nW per detector.
             dark_current=0 * ureg.pA,
             sampling=200,
         )
+
         optics = instrument.opto_electronics
         optics.detectors = [forward, side]
+
         optics.analog_processing = [
             circuits.BesselLowPass(cutoff_frequency=2 * ureg.MHz, order=4, gain=1)
         ]
+
         blank = microbeads(
             name="Blank",
             diameter=130 * ureg.nm,
             refractive_index=1.39,
             concentration=0 * ureg.particle / ureg.mL,
         )
+
         collection = instrument.fluidics.scatterer_collection
         collection.add_population(blank)
+
         calibration = instrument.run(
             run_time=10 * ureg.ms, random_state=11, digital_processing=DigitalProcessing()
         )
+
         threshold = np.quantile(calibration.signal.analog["SSC"].m_as("nV"), 0.99995) * ureg.nV
+
         trigger = discriminator.FixedWindow(
             trigger_channel="SSC", threshold=threshold, pre_buffer=10, post_buffer=65, max_triggers=-1
         )
+
         locator = peak_locator.GlobalPeakLocator(compute_width=False)
         instrument.digital_processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
+
         validation_blank = instrument.run(run_time=20 * ureg.ms, random_state=12)
 
         large = microbeads(
@@ -127,17 +140,20 @@ The third column is the assumed background power in nW per detector.
             refractive_index=1.39,
             concentration=1e7 * ureg.particle / ureg.mL,
         )
+
         collection.populations = [large]
+
         control = instrument.run(run_time=5 * ureg.ms, random_state=21)
         large_truth = control.match_ground_truth(detector="SSC", tolerance=0.8 * ureg.us)
 
         # Auto-range the bright control separately. Use the same fixed ADC ranges
         # for the small-particle runs so the two scatter plots are comparable.
 
-        optics.digitizer.use_auto_range = False
+        optics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
         optics.digitizer.set_channel_voltage_range("SSC", -0.1 * ureg.nV, 10 * ureg.nV)
         optics.digitizer.set_channel_voltage_range("FSC", -0.1 * ureg.nV, 14 * ureg.nV)
         collection.populations = []
+
         for size in sizes:
             beads = microbeads(
                 name=f"{size} nm",
@@ -150,9 +166,12 @@ The third column is the assumed background power in nW per detector.
                 concentration=2e6 * ureg.particle / ureg.mL,
             )
             collection.add_population(beads)
+
         record = instrument.run(run_time=60 * ureg.ms, random_state=42)
+
         truth = record.match_ground_truth(detector="SSC", tolerance=0.8 * ureg.us)
         recall = truth.efficiency().loc["130 nm", "Recall"]
+
         print(
             f"{name}: {validation_blank.number_of_triggers or 0} blank triggers in 20 ms, "
             f"5 µm recall {large_truth.summary()['Recall']:.1%}, 130 nm recall {recall:.1%}"
@@ -176,13 +195,13 @@ The third column is the assumed background power in nW per detector.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 128-131
+.. GENERATED FROM PYTHON SOURCE LINES 147-150
 
 **Which peaks made it through the trigger?** Each point pairs two measured
 ADC heights from the same window. Color identifies the simulated diameter of
 a unique SSC match. Gray points include ambiguous and unmatched windows.
 
-.. GENERATED FROM PYTHON SOURCE LINES 131-148
+.. GENERATED FROM PYTHON SOURCE LINES 150-168
 
 .. code-block:: Python
 
@@ -201,6 +220,7 @@ a unique SSC match. Gray points include ambiguous and unmatched windows.
         colorbar_tickvals=np.array(sizes) * 1e-9,
         colorbar_ticktext=sizes,
     )
+
     figure.show()
 
 
@@ -221,7 +241,7 @@ a unique SSC match. Gray points include ambiguous and unmatched windows.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 149-154
+.. GENERATED FROM PYTHON SOURCE LINES 169-174
 
 **Count what the scatter plots omit.** Recall divides one-to-one SSC matches
 within 0.8 µs by all arrivals in that population, including particles that
@@ -229,15 +249,17 @@ never triggered. The mixed sample contains 120 arrivals per nominal size
 with 3% diameter variation. An early threshold crossing or a shared window
 can cost matches even for bright particles.
 
-.. GENERATED FROM PYTHON SOURCE LINES 154-169
+.. GENERATED FROM PYTHON SOURCE LINES 174-192
 
 .. code-block:: Python
 
 
     figure, (axis,) = panels(columns=1)
+
     for name, truth in results.items():
         by_size = truth.efficiency().loc[[f"{size} nm" for size in sizes]]
         axis.series(sizes, 100 * by_size["Recall"], name=name, mode="lines+markers")
+
     axis.reference(axis="x", start=130, color="#64748b", dash="dash")
     axis.axes(
         title="Which arrivals produced a matched SSC peak?",
@@ -246,6 +268,7 @@ can cost matches even for bright particles.
         xticks=sizes,
         ylim=(-3, 104),
     )
+
     figure.show()
 
 
@@ -266,7 +289,7 @@ can cost matches even for bright particles.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 170-175
+.. GENERATED FROM PYTHON SOURCE LINES 193-198
 
 Compare the two wide-aperture designs with high and low background. The
 collector admits the same particle signal in both cases. Extra background
@@ -277,7 +300,7 @@ for an experimental comparison of optical designs.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 25.181 seconds)
+   **Total running time of the script:** (0 minutes 41.425 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_small_particle_sensitivity.py:

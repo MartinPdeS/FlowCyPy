@@ -27,6 +27,7 @@ green_dye = Fluorophore(
     emission_wavelengths=wavelengths,
     photon_weights=(8, 15, 35, 25, 10, 5, 2, 0, 0),
 )
+
 orange_dye = Fluorophore(
     name="Orange dye",
     absorption_cross_section=1e-20 * ureg.meter**2,
@@ -34,6 +35,7 @@ orange_dye = Fluorophore(
     emission_wavelengths=wavelengths,
     photon_weights=(0, 0, 2, 4, 7, 15, 28, 30, 14),
 )
+
 dyes = [green_dye, orange_dye]
 
 centers = np.arange(505, 581, 5)
@@ -43,6 +45,7 @@ fractions = []
 # Means here are at most 55 photons. The tail above 200 is negligible.
 counts = np.arange(201)
 log_factorial = np.cumsum(np.log(np.maximum(counts, 1)))
+
 for i, width in enumerate(widths):
     for j, center in enumerate(centers):
         band = Bandpass(center=center * ureg.nm, width=width * ureg.nm)
@@ -62,6 +65,7 @@ figure, (left, right) = panels(rows=1, columns=2)
 
 for fraction, dye in zip(np.array(fractions).T, dyes):
     left.series(centers, 100 * fraction, name=dye.name, shape="hvh")
+
 left.axes(title="30 nm passband", ylabel="Photons transmitted (%)")
 mesh = right.add(
     go.Heatmap(
@@ -75,6 +79,7 @@ mesh = right.add(
     )
 )
 right.axes(title="Green acceptance (%)", ylabel="Full width (nm)")
+
 for axis in [left, right]:
     axis.axes(xlabel="Filter center (nm)")
 

@@ -28,7 +28,7 @@ Both illustrative single stains supply 50 expected photoelectrons before filteri
 Add five background electrons and use the 99th percentile of the orange Poisson
 control as the cutoff. The binned spectra cause steps at band edges.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-58
+.. GENERATED FROM PYTHON SOURCE LINES 12-61
 
 .. code-block:: Python
 
@@ -50,6 +50,7 @@ control as the cutoff. The binned spectra cause steps at band edges.
         emission_wavelengths=wavelengths,
         photon_weights=(8, 15, 35, 25, 10, 5, 2, 0, 0),
     )
+
     orange_dye = Fluorophore(
         name="Orange dye",
         absorption_cross_section=1e-20 * ureg.meter**2,
@@ -57,6 +58,7 @@ control as the cutoff. The binned spectra cause steps at band edges.
         emission_wavelengths=wavelengths,
         photon_weights=(0, 0, 2, 4, 7, 15, 28, 30, 14),
     )
+
     dyes = [green_dye, orange_dye]
 
     centers = np.arange(505, 581, 5)
@@ -66,6 +68,7 @@ control as the cutoff. The binned spectra cause steps at band edges.
     # Means here are at most 55 photons. The tail above 200 is negligible.
     counts = np.arange(201)
     log_factorial = np.cumsum(np.log(np.maximum(counts, 1)))
+
     for i, width in enumerate(widths):
         for j, center in enumerate(centers):
             band = Bandpass(center=center * ureg.nm, width=width * ureg.nm)
@@ -85,11 +88,11 @@ control as the cutoff. The binned spectra cause steps at band edges.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-60
+.. GENERATED FROM PYTHON SOURCE LINES 62-63
 
 Look for a region that tolerates small changes in filter center.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-82
+.. GENERATED FROM PYTHON SOURCE LINES 63-87
 
 .. code-block:: Python
 
@@ -98,6 +101,7 @@ Look for a region that tolerates small changes in filter center.
 
     for fraction, dye in zip(np.array(fractions).T, dyes):
         left.series(centers, 100 * fraction, name=dye.name, shape="hvh")
+
     left.axes(title="30 nm passband", ylabel="Photons transmitted (%)")
     mesh = right.add(
         go.Heatmap(
@@ -111,6 +115,7 @@ Look for a region that tolerates small changes in filter center.
         )
     )
     right.axes(title="Green acceptance (%)", ylabel="Full width (nm)")
+
     for axis in [left, right]:
         axis.axes(xlabel="Filter center (nm)")
 
@@ -136,7 +141,7 @@ Look for a region that tolerates small changes in filter center.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.263 seconds)
+   **Total running time of the script:** (0 minutes 0.181 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_filter_selection.py:

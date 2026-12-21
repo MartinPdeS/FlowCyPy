@@ -109,6 +109,7 @@ df = event_collection[0].to_dataframe()
 # Particle positions are colored by their local velocity.
 
 figure, (ax,) = panels(rows=1, columns=1)
+
 for region, label in [(flow_cell.sheath, "Sheath"), (flow_cell.sample, "Sample")]:
     width = region.width.m_as("micrometer")
     height = region.height.m_as("micrometer")
@@ -121,6 +122,7 @@ particles = ax.series(
     mode="markers",
     color=df.Velocity.to("meter/second").magnitude,
 )
+
 ratio = (flow_cell.sheath.volume_flow / flow_cell.sample.volume_flow).magnitude
 ax.axes(
     xlabel="x position [µm]",
@@ -129,4 +131,5 @@ ax.axes(
     aspect="equal",
 )
 particles.update(marker_colorbar_title="Velocity [m/s]")
+
 figure.show()

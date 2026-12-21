@@ -24,7 +24,7 @@ Import an emission spectrum from CSV
 Read wavelength and intensity columns, check ordering and normalize by integrated
 area.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-46
+.. GENERATED FROM PYTHON SOURCE LINES 10-47
 
 .. code-block:: Python
 
@@ -53,6 +53,7 @@ area.
     600,4
     640,0""")
     )
+
     wavelength = table.nm.to_numpy()
     density = table.intensity.to_numpy()
     assert np.all(np.diff(wavelength) > 0) and np.all(density >= 0)
@@ -71,11 +72,11 @@ area.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-48
+.. GENERATED FROM PYTHON SOURCE LINES 48-49
 
 Verify that nonuniform wavelength spacing is included in the integral.
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-70
+.. GENERATED FROM PYTHON SOURCE LINES 49-72
 
 .. code-block:: Python
 
@@ -97,6 +98,7 @@ Verify that nonuniform wavelength spacing is included in the integral.
     right.axes(
         title=f"{fraction[stop] - fraction[start]:.1%} inside the band", ylabel="Cumulative photons (%)"
     )
+
     for axis in (left, right):
         axis.axes(xlabel="Wavelength (nm)")
 
@@ -122,7 +124,7 @@ Verify that nonuniform wavelength spacing is included in the integral.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.202 seconds)
+   **Total running time of the script:** (0 minutes 0.201 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_import_emission_spectrum.py:

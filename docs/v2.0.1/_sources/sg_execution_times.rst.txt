@@ -1,0 +1,289 @@
+
+:orphan:
+
+.. _sphx_glr_sg_execution_times:
+
+
+Computation times
+=================
+**04:16.459** total execution time for 85 files **from all galleries**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_gallery_studies_small_particle_sensitivity.py` (``../examples/studies/small_particle_sensitivity.py``)
+     - 00:41.425
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_reproduce_rosetta_mix_markers.py` (``../examples/studies/reproduce_rosetta_mix_markers.py``)
+     - 00:27.845
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_concentration_sweep.py` (``../examples/studies/concentration_sweep.py``)
+     - 00:24.906
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_vesicle_gate.py` (``../examples/studies/vesicle_gate.py``)
+     - 00:15.434
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_compare_scatter_with_cytek_bead_data.py` (``../examples/studies/compare_scatter_with_cytek_bead_data.py``)
+     - 00:12.588
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_flow_throughput.py` (``../examples/studies/flow_throughput.py``)
+     - 00:11.631
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_acquire_scatter_on_facs_canto.py` (``../examples/tutorials/acquire_scatter_on_facs_canto.py``)
+     - 00:09.435
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_cluster_particles_by_scatter.py` (``../examples/tutorials/cluster_particles_by_scatter.py``)
+     - 00:08.839
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_limit_of_detection.py` (``../examples/studies/limit_of_detection.py``)
+     - 00:08.628
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_first_gate.py` (``../examples/tutorials/first_gate.py``)
+     - 00:06.513
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_label_detection.py` (``../examples/studies/label_detection.py``)
+     - 00:06.008
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_peak_height_distribution.py` (``../examples/tutorials/peak_height_distribution.py``)
+     - 00:05.608
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_size_selection.py` (``../examples/studies/size_selection.py``)
+     - 00:04.668
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_paired_detectors.py` (``../examples/recipes/paired_detectors.py``)
+     - 00:04.419
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_mixture_proportions.py` (``../examples/tutorials/mixture_proportions.py``)
+     - 00:04.415
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_first_acquisition.py` (``../examples/tutorials/first_acquisition.py``)
+     - 00:04.234
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_match_arrivals_and_export_peaks.py` (``../examples/studies/match_arrivals_and_export_peaks.py``)
+     - 00:04.172
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_illumination_range.py` (``../examples/studies/illumination_range.py``)
+     - 00:03.792
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_fcs_comparison.py` (``../examples/studies/fcs_comparison.py``)
+     - 00:03.598
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_peak_features.py` (``../examples/tutorials/peak_features.py``)
+     - 00:03.229
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_label_variability.py` (``../examples/recipes/label_variability.py``)
+     - 00:03.127
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_background_approximation.py` (``../examples/studies/background_approximation.py``)
+     - 00:02.909
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_k_estimator.py` (``../examples/validation/k_estimator.py``)
+     - 00:02.848
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_j_estimator.py` (``../examples/validation/j_estimator.py``)
+     - 00:02.838
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_trigger_window_bias.py` (``../examples/studies/trigger_window_bias.py``)
+     - 00:02.533
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_compare_laser_intensity_noise.py` (``../examples/studies/compare_laser_intensity_noise.py``)
+     - 00:02.074
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_save_parameter_sweep.py` (``../examples/recipes/save_parameter_sweep.py``)
+     - 00:02.013
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_brightness_or_concentration.py` (``../examples/studies/brightness_or_concentration.py``)
+     - 00:01.824
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_transfer_a_sample.py` (``../examples/tutorials/transfer_a_sample.py``)
+     - 00:01.767
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_compare_size_exclusion_cutoffs.py` (``../examples/studies/compare_size_exclusion_cutoffs.py``)
+     - 00:01.399
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_threshold_sensitivity.py` (``../examples/studies/threshold_sensitivity.py``)
+     - 00:01.325
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_timing_tolerance.py` (``../examples/recipes/timing_tolerance.py``)
+     - 00:01.214
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_repeat_acquisitions.py` (``../examples/tutorials/repeat_acquisitions.py``)
+     - 00:01.188
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_size_spread.py` (``../examples/tutorials/size_spread.py``)
+     - 00:01.086
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_rare_events.py` (``../examples/studies/rare_events.py``)
+     - 00:00.967
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_independent_batches.py` (``../examples/recipes/independent_batches.py``)
+     - 00:00.801
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_background_variance.py` (``../examples/validation/background_variance.py``)
+     - 00:00.734
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_assemble_a_flow_cytometer.py` (``../examples/tutorials/assemble_a_flow_cytometer.py``)
+     - 00:00.701
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_peak_rank_pairing.py` (``../examples/recipes/peak_rank_pairing.py``)
+     - 00:00.690
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_focused_flow.py` (``../examples/tutorials/focused_flow.py``)
+     - 00:00.678
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_compare_peak_locators.py` (``../examples/recipes/compare_peak_locators.py``)
+     - 00:00.646
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_read_a_run.py` (``../examples/tutorials/read_a_run.py``)
+     - 00:00.613
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_platelets_and_debris.py` (``../examples/recipes/platelets_and_debris.py``)
+     - 00:00.592
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_reuse_response_table.py` (``../examples/recipes/reuse_response_table.py``)
+     - 00:00.533
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_compare_scatter_systems.py` (``../examples/studies/compare_scatter_systems.py``)
+     - 00:00.517
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_detect_labeled_beads.py` (``../examples/tutorials/detect_labeled_beads.py``)
+     - 00:00.420
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_unit_invariance.py` (``../examples/validation/unit_invariance.py``)
+     - 00:00.376
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_simulate_ev_lipoprotein_mixture.py` (``../examples/tutorials/simulate_ev_lipoprotein_mixture.py``)
+     - 00:00.354
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_filter_bandwidth.py` (``../examples/recipes/filter_bandwidth.py``)
+     - 00:00.346
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_interpolation_error.py` (``../examples/validation/interpolation_error.py``)
+     - 00:00.344
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_trigger_from_blank.py` (``../examples/tutorials/trigger_from_blank.py``)
+     - 00:00.337
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_define_custom_dye_spectra.py` (``../examples/tutorials/define_custom_dye_spectra.py``)
+     - 00:00.329
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_compare_detector_noise.py` (``../examples/tutorials/compare_detector_noise.py``)
+     - 00:00.318
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_replay_thresholds.py` (``../examples/recipes/replay_thresholds.py``)
+     - 00:00.307
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_build_a_reusable_scatter_system.py` (``../examples/tutorials/build_a_reusable_scatter_system.py``)
+     - 00:00.291
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_collection_geometry.py` (``../examples/studies/collection_geometry.py``)
+     - 00:00.288
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_baseline_drift.py` (``../examples/recipes/baseline_drift.py``)
+     - 00:00.284
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_select_detector_channels.py` (``../examples/studies/select_detector_channels.py``)
+     - 00:00.279
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_label_density.py` (``../examples/recipes/label_density.py``)
+     - 00:00.261
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_map_particle_velocities_in_the_flow_cell.py` (``../examples/studies/map_particle_velocities_in_the_flow_cell.py``)
+     - 00:00.260
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_false_dual_positives.py` (``../examples/studies/false_dual_positives.py``)
+     - 00:00.230
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_wavelength_comparison.py` (``../examples/studies/wavelength_comparison.py``)
+     - 00:00.224
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_membrane_response.py` (``../examples/studies/membrane_response.py``)
+     - 00:00.210
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_linear_power.py` (``../examples/validation/linear_power.py``)
+     - 00:00.202
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_measure_blank_trigger_rate.py` (``../examples/studies/measure_blank_trigger_rate.py``)
+     - 00:00.201
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_select_a_laser_on_sony_id7000.py` (``../examples/tutorials/select_a_laser_on_sony_id7000.py``)
+     - 00:00.201
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_import_emission_spectrum.py` (``../examples/recipes/import_emission_spectrum.py``)
+     - 00:00.201
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_conditional_distribution.py` (``../examples/validation/conditional_distribution.py``)
+     - 00:00.197
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_excite_one_bead_with_two_lasers.py` (``../examples/tutorials/excite_one_bead_with_two_lasers.py``)
+     - 00:00.196
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_coated_particles.py` (``../examples/tutorials/coated_particles.py``)
+     - 00:00.196
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_adc_convergence.py` (``../examples/validation/adc_convergence.py``)
+     - 00:00.191
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_serial_dilution.py` (``../examples/tutorials/serial_dilution.py``)
+     - 00:00.190
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_measure_fluorescence_gate_loss.py` (``../examples/studies/measure_fluorescence_gate_loss.py``)
+     - 00:00.187
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_beam_position.py` (``../examples/tutorials/beam_position.py``)
+     - 00:00.186
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_inspect_fcs.py` (``../examples/recipes/inspect_fcs.py``)
+     - 00:00.186
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_compare_analog_filters.py` (``../examples/studies/compare_analog_filters.py``)
+     - 00:00.182
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_filter_selection.py` (``../examples/studies/filter_selection.py``)
+     - 00:00.181
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_sample_volume.py` (``../examples/tutorials/sample_volume.py``)
+     - 00:00.180
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_bead_equivalent_size.py` (``../examples/studies/bead_equivalent_size.py``)
+     - 00:00.178
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_homogeneous_limit.py` (``../examples/validation/homogeneous_limit.py``)
+     - 00:00.177
+     - 0.0
+   * - :ref:`sphx_glr_gallery_studies_choose_digitizer_voltage_range.py` (``../examples/studies/choose_digitizer_voltage_range.py``)
+     - 00:00.165
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_stock_counts.py` (``../examples/recipes/stock_counts.py``)
+     - 00:00.153
+     - 0.0
+   * - :ref:`sphx_glr_gallery_tutorials_index_contrast.py` (``../examples/tutorials/index_contrast.py``)
+     - 00:00.152
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_truncate_a_population.py` (``../examples/recipes/truncate_a_population.py``)
+     - 00:00.147
+     - 0.0
+   * - :ref:`sphx_glr_gallery_validation_assignment_oracle.py` (``../examples/validation/assignment_oracle.py``)
+     - 00:00.146
+     - 0.0

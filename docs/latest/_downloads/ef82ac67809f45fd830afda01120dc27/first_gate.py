@@ -21,52 +21,15 @@ from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.fluidics import distributions
 
+# %%
+# Fix the detector ranges so the same ADC counts represent the same
+# voltage in both acquisitions.
 
-def bead_population(*, diameter_nm):
-    """Build a bead population with a 4.5% diameter CV.
+arrivals_by_run = []
+records = []
+tables = []
 
-    Parameters
-    ----------
-    diameter_nm : int
-        Nominal diameter in nanometres.
-
-    Returns
-    -------
-    SpherePopulation
-        Beads at ten million particles per millilitre.
-    """
-    diameter = distributions.Normal(
-        mean=diameter_nm * ureg.nm,
-        standard_deviation=0.045 * diameter_nm * ureg.nm,
-        low_cutoff=0.8 * diameter_nm * ureg.nm,
-    )
-    return microbeads(
-        name=str(diameter_nm),
-        diameter=diameter,
-        refractive_index=1.39,
-        concentration=1e7 * ureg.particle / ureg.mL,
-    )
-
-
-def bead_table(*, seed, control=False):
-    """Simulate a sample at fixed detector ranges.
-
-    Parameters
-    ----------
-    seed : int
-        Random seed for the acquisition.
-    control : bool
-        Use only 110 nm beads for the control.
-
-    Returns
-    -------
-    pandas.DataFrame
-        Detected features and simulated identity per window.
-    RunRecord
-        Acquisition used to plot the paired heights.
-    pandas.DataFrame
-        All arrivals, including those outside the gate and undetected particles.
-    """
+for seed, diameters in [(31, (110,)), (47, (90, 110))]:
     instrument = facs_canto(
         optical_power=200 * ureg.mW,
         background_power=0.1 * ureg.nW,
@@ -74,32 +37,55 @@ def bead_table(*, seed, control=False):
         include_rin_noise=True,
         include_shot_noise=True,
     )
+
     adc = instrument.opto_electronics.digitizer
-    adc.use_auto_range = False
+    adc.use_auto_range = False  # Keep the ADC scale fixed across runs.
     adc.set_channel_voltage_range("forward", -2 * ureg.nV, 18 * ureg.nV)
     adc.set_channel_voltage_range("side", -2 * ureg.nV, 18 * ureg.nV)
+
     sample = instrument.fluidics.scatterer_collection
-    large_beads = bead_population(diameter_nm=110)
-    if control:
-        sample.add_population(large_beads)
-    else:
-        small_beads = bead_population(diameter_nm=90)
-        sample.add_population(small_beads, large_beads)
+
+    for diameter_nm in diameters:
+        diameter = distributions.Normal(
+            mean=diameter_nm * ureg.nm,
+            standard_deviation=0.045 * diameter_nm * ureg.nm,
+            low_cutoff=0.8 * diameter_nm * ureg.nm,
+        )
+
+        beads = microbeads(
+            name=str(diameter_nm),
+            diameter=diameter,
+            refractive_index=1.39,
+            concentration=1e7 * ureg.particle / ureg.mL,
+        )
+        sample.add_population(beads)
+
     result = instrument.run(run_time=35 * ureg.ms, random_state=seed)
+
     truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
     points = result.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
     points["identity"] = truth.population_labels().fillna("Unassigned")
     points.loc[truth.peaks["WindowArrivals"] > 1, "identity"] = "Multiple"
-    return points, result, truth.events
 
+    arrivals_by_run.append(truth.events)
+    records.append(result)
+    tables.append(points)
 
-controls, control_record, _ = bead_table(seed=31, control=True)
+# %%
+# Set the gate on the 110 nm control, then score the independent mixture.
+
+control_record, mixture_record = records
+
+controls, points = tables
+arrivals = arrivals_by_run[1]
+
 features = ["forward-H", "side-H"]
 low, high = np.percentile(controls[features], [2, 98], axis=0)
-points, mixture_record, arrivals = bead_table(seed=47)
+
 inside = ((points[features] >= low) & (points[features] <= high)).all(axis=1)
 targets = points.identity == "110"
 recovered = int((targets & inside).sum())
+
 print(pd.crosstab(points.identity, inside))
 print(
     "Purity",
@@ -114,8 +100,10 @@ print(
 figure, (left, right) = panels(rows=1, columns=2, sharex=True, sharey=True)
 control_record.plot_peaks(x="forward", y="side", panel=left, title="110 nm control")
 mixture_record.plot_peaks(x="forward", y="side", panel=right, title="Held-out mixture")
+
 for axis in (left, right):
     axis.shape(
         type="rect", x0=low[0], x1=high[0], y0=low[1], y1=high[1], line_color="#183957", line_width=2
     )
+
 figure.show()

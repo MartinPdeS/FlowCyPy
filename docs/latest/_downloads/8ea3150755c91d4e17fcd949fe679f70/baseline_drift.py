@@ -22,7 +22,9 @@ instrument = facs_canto(
     include_rin_noise=False,
     include_shot_noise=True,
 )
-instrument.opto_electronics.analog_processing = []
+
+instrument.opto_electronics.analog_processing = []  # Apply the test filter separately.
+
 beads = microbeads(
     name="Beads",
     diameter=100 * ureg.nm,
@@ -30,6 +32,7 @@ beads = microbeads(
     concentration=1e7 * ureg.particle / ureg.mL,
 )
 instrument.fluidics.scatterer_collection.add_population(beads)
+
 record = instrument.acquire(run_time=1 * ureg.ms, random_state=42)
 signal = record.signal.analog
 time = signal["Time"].m_as("us")
@@ -37,6 +40,7 @@ reference = signal["forward"].m_as("nV")
 drift = 1.5 * np.sin(2 * np.pi * time / 700)
 observed = reference + drift
 servo = circuits.BaselineRestorationServo(time_constant=15 * ureg.us)
+
 corrected = servo.process(signal=observed * ureg.nV, sampling_rate=10 * ureg.MHz).m_as("nV")
 steady = time > 75
 
@@ -48,9 +52,11 @@ figure, (left, right) = panels(rows=1, columns=2)
 left.series(time, observed, name="Input", width=0.8)
 left.series(time, observed - corrected, name="Estimated baseline")
 left.axes(title="Added sinusoidal drift", xlabel="Time (µs)", ylabel="Voltage (nV)")
+
 for values, label in [(observed, "Before"), (corrected, "After")]:
     residual = values - reference
     right.series(time[steady], (residual - np.median(residual[steady]))[steady], name=label)
+
 right.axes(
     title="Residual after five time constants", xlabel="Time (µs)", ylabel="Centered error (nV)"
 )

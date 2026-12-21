@@ -19,15 +19,18 @@ from FlowCyPy.samples.beads import microbeads
 factors = np.array([1, 2, 4, 8, 16, 32, 64, 128])
 duration = 2 * ureg.ms
 counts = []
+
 for factor in factors:
     instrument = facs_canto()
     stock = instrument.fluidics.scatterer_collection
+
     small_beads = microbeads(
         name="90 nm",
         diameter=90 * ureg.nm,
         refractive_index=1.39,
         concentration=1e8 * ureg.particle / ureg.mL,
     )
+
     large_beads = microbeads(
         name="110 nm",
         diameter=110 * ureg.nm,
@@ -40,6 +43,7 @@ for factor in factors:
         run_time=duration, sampling_rate=10 * ureg.MHz, random_state=10
     )
     counts.append([len(block) for block in collection])
+
 volume = (instrument.fluidics.flow_cell.sample.volume_flow * duration).m_as("mL")
 
 # %%

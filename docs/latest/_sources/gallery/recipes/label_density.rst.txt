@@ -24,7 +24,7 @@ Compare surface and volume labeling
 Set equal expected labels at one reference diameter. Vary diameter while holding the
 two densities fixed.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-28
+.. GENERATED FROM PYTHON SOURCE LINES 10-30
 
 .. code-block:: Python
 
@@ -40,10 +40,12 @@ two densities fixed.
 
 
     reference = 200 * ureg.nm
+
     labels = [
         Label(fluorophore=fitc(), molecules_per_area=1000 / (np.pi * reference**2)),
         Label(fluorophore=fitc(), molecules_per_volume=6000 / (np.pi * reference**3)),
     ]
+
     sizes = distributions.Uniform(lower_bound=100 * ureg.nm, upper_bound=350 * ureg.nm)
 
 
@@ -53,11 +55,11 @@ two densities fixed.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
+.. GENERATED FROM PYTHON SOURCE LINES 31-32
 
 Identify which loading assumption better represents the intended sample.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-56
+.. GENERATED FROM PYTHON SOURCE LINES 32-60
 
 .. code-block:: Python
 
@@ -66,6 +68,7 @@ Identify which loading assumption better represents the intended sample.
 
     for axis, label, exponent, title in zip((left, right), labels, [2, 3], ["Surface", "Volume"]):
         instrument = facs_canto()
+
         sample = microbeads(
             name=title,
             diameter=sizes,
@@ -77,6 +80,7 @@ Identify which loading assumption better represents the intended sample.
         block = instrument.fluidics.generate_event_collection(
             run_time=1 * ureg.ms, sampling_rate=1 * ureg.MHz, random_state=23
         )[0]
+
         diameter = block.get_quantity("Diameter").m_as("nm")
         count = block.get_quantity(label.column_name).m_as("")
         axis.series(diameter, count, mode="markers", size=3.0, opacity=0.25)
@@ -108,7 +112,7 @@ Identify which loading assumption better represents the intended sample.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.326 seconds)
+   **Total running time of the script:** (0 minutes 0.261 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_label_density.py:

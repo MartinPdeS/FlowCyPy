@@ -50,11 +50,12 @@ pattern challenges the square-root approximation.
 
 Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
 
-.. GENERATED FROM PYTHON SOURCE LINES 21-52
+.. GENERATED FROM PYTHON SOURCE LINES 21-61
 
 .. code-block:: Python
 
     rows = []
+
     for setting in [40, 60, 80, 100, 140, 180, 220]:
         for seed in range(3):
             instrument = facs_canto(
@@ -63,7 +64,9 @@ Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
                 include_rin_noise=False,
                 include_shot_noise=True,
             )
-            instrument.opto_electronics.analog_processing = []
+
+            instrument.opto_electronics.analog_processing = []  # Measure noise before analog filtering.
+
             beads = microbeads(
                 name="Beads",
                 diameter=100 * ureg.nm,
@@ -71,15 +74,21 @@ Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
                 concentration=2e7 * ureg.particle / ureg.mL,
             )
             instrument.fluidics.scatterer_collection.add_population(beads)
+
             run = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+
             measured = run.analog_peaks(
                 detector="forward", half_window=1 * ureg.us, minimum_separation=6 * ureg.us
             )
+
             baseline = np.median(run.signal.analog["forward"].m_as("nV"))
+
             peaks = measured["Height"].m_as("nV") - baseline
             low, median, high = np.percentile(peaks, [16, 50, 84])
             rows.append([median, (high - low) / 2, len(peaks)])
+
     signal, spread, counts = np.array(rows).T
+
     print("Isolated peaks per run", counts.min(), counts.max())
     x, y = 1 / np.sqrt(signal), spread / signal
     coefficient = (x @ y) / (x @ x)
@@ -98,11 +107,11 @@ Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-54
+.. GENERATED FROM PYTHON SOURCE LINES 62-63
 
 Look for systematic deviations from zero rather than relying on a fitted slope alone.
 
-.. GENERATED FROM PYTHON SOURCE LINES 54-73
+.. GENERATED FROM PYTHON SOURCE LINES 63-82
 
 .. code-block:: Python
 
@@ -146,7 +155,7 @@ Look for systematic deviations from zero rather than relying on a fitted slope a
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.340 seconds)
+   **Total running time of the script:** (0 minutes 2.838 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_j_estimator.py:

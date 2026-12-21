@@ -16,6 +16,7 @@ from FlowCyPy.units import ureg
 instrument = facs_canto(optical_power=100 * ureg.milliwatt, background_power=2 * ureg.microwatt)
 diameter_distribution = distributions.Delta(value=150 * ureg.nanometer)
 refractive_index_distribution = distributions.Delta(value=1.39)
+
 population = populations.SpherePopulation(
     name="Population",
     concentration=5e9 * ureg.particle / ureg.milliliter,
@@ -38,11 +39,14 @@ figure, (axis,) = panels(rows=1, columns=1)
 axis.series(time, signal.m_as("millivolt"), name="Raw signal")
 baseline_restoration = circuits.BaselineRestorationServo(time_constant=10 * ureg.microsecond)
 low_pass_filter = circuits.BesselLowPass(cutoff_frequency=3 * ureg.megahertz, order=4, gain=2)
+
 for label, circuit in [
     ("Baseline restored", baseline_restoration),
     ("Bessel low-pass", low_pass_filter),
 ]:
     filtered = circuit.process(signal=signal.copy(), sampling_rate=sampling_rate)
     axis.series(time, filtered.m_as("millivolt"), name=label)
+
 axis.axes(xlabel="Time [µs]", ylabel="Forward-scatter voltage [mV]")
+
 figure.show()

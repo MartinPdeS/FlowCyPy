@@ -27,7 +27,7 @@ Track the refractive index contrast.
 Use the same 90° detector and a 20 mW laser for each point. The dots mark equal
 particle and medium indices.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-33
+.. GENERATED FROM PYTHON SOURCE LINES 11-37
 
 .. code-block:: Python
 
@@ -40,11 +40,15 @@ particle and medium indices.
 
     indices = np.linspace(1.30, 1.52, 111)
     media = np.array([1.33, 1.38])
+
     channel = ScatterChannel(
         name="Scatter", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=400
     )
+
     system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+
     instrument = system(optical_power=20 * ureg.mW)
+
     response = sphere_power(
         instrument=instrument,
         detector="Scatter",
@@ -60,11 +64,11 @@ particle and medium indices.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 34-35
+.. GENERATED FROM PYTHON SOURCE LINES 38-39
 
 Predict which sample is hardest to see and check the prediction against power.
 
-.. GENERATED FROM PYTHON SOURCE LINES 35-46
+.. GENERATED FROM PYTHON SOURCE LINES 39-51
 
 .. code-block:: Python
 
@@ -74,6 +78,7 @@ Predict which sample is hardest to see and check the prediction against power.
     for medium, values in zip(media, response, strict=True):
         axis.series(indices, values, name=f"Medium {medium:.2f}")
         axis.series(medium, values[np.argmin(abs(indices - medium))], mode="markers", size=9.1)
+
     axis.axes(
         xlabel="Particle refractive index", ylabel="Side scatter (pW)", title="120 nm spheres at 488 nm"
     )
@@ -100,7 +105,7 @@ Predict which sample is hardest to see and check the prediction against power.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.194 seconds)
+   **Total running time of the script:** (0 minutes 0.152 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_index_contrast.py:

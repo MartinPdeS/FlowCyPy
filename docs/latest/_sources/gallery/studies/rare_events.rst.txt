@@ -29,7 +29,7 @@ A planning model uses 3,000 Poisson draws per volume at five targets/µL and an
 assumed independent background of 0.1 positives/µL. It assumes constant recovery and
 ignores coincidence.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-57
+.. GENERATED FROM PYTHON SOURCE LINES 13-66
 
 .. code-block:: Python
 
@@ -48,7 +48,9 @@ ignores coincidence.
         include_rin_noise=False,
         include_shot_noise=True,
     )
-    instrument.opto_electronics.analog_processing = []
+
+    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
     beads = microbeads(
         name="Beads",
         diameter=85 * ureg.nm,
@@ -56,20 +58,27 @@ ignores coincidence.
         concentration=1e7 * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
     sample = instrument.acquire(run_time=20 * ureg.ms, random_state=42)
+
     trigger = discriminator.FixedWindow(
         trigger_channel="forward",
         threshold=0.351 * ureg.nV,
         pre_buffer=5,
         post_buffer=60,
-        max_triggers=-1,
+        max_triggers=-1,  # Record every trigger.
     )
+
     global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
     processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
     result = sample.process(digital_processing=processing)
+
     probability = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us).summary()[
         "Recall"
     ]
+
     generator = np.random.default_rng(42)
     volumes = np.geomspace(0.1, 10, 40)
     mean_targets = 5 * volumes
@@ -84,12 +93,12 @@ ignores coincidence.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-60
+.. GENERATED FROM PYTHON SOURCE LINES 67-69
 
 Plan acquisition volume. FlowCyPy rounds explicit population counts, so sample
 abundances externally if modeling counting fluctuations.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-75
+.. GENERATED FROM PYTHON SOURCE LINES 69-86
 
 .. code-block:: Python
 
@@ -98,12 +107,14 @@ abundances externally if modeling counting fluctuations.
 
     for minimum in (1, 5, 10):
         left.series(volumes, 100 * (matches >= minimum).mean(axis=0), name=f"At least {minimum}")
+
     left.axes(
         title=f"Reference recovery · {probability:.0%}", ylabel="Runs reaching target (%)", xscale="log"
     )
     right.series(volumes, matches.mean(axis=0), name="Matched targets")
     right.series(volumes, false_events.mean(axis=0), name="False positives", dash="dash")
     right.axes(title="Illustrative gate contamination", ylabel="Mean count per run")
+
     for panel in (left, right):
         panel.axes(xlabel="Sample volume (µL)")
 
@@ -129,7 +140,7 @@ abundances externally if modeling counting fluctuations.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.739 seconds)
+   **Total running time of the script:** (0 minutes 0.967 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_rare_events.py:

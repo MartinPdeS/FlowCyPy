@@ -27,7 +27,7 @@ partial batch.
 Each batch has its own time origin and periodic boundaries. Accumulate exposure
 before dividing, since each duration need not be equal.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-41
+.. GENERATED FROM PYTHON SOURCE LINES 11-44
 
 .. code-block:: Python
 
@@ -46,6 +46,7 @@ before dividing, since each duration need not be equal.
         background_power=0.1 * ureg.nW,
         include_rin_noise=False,
     )
+
     sample = microbeads(
         name="Reference",
         diameter=75 * ureg.nm,
@@ -56,9 +57,11 @@ before dividing, since each duration need not be equal.
 
     exposure = [0.0]
     counts = [0]
+
     for batch in instrument.stream(run_time=25 * ureg.ms, chunk_duration=3 * ureg.ms, random_state=44):
         exposure.append(exposure[-1] + batch.run_time.m_as("ms"))
         counts.append(counts[-1] + (batch.number_of_triggers or 0))
+
     rate = counts[-1] / exposure[-1]
 
 
@@ -68,11 +71,11 @@ before dividing, since each duration need not be equal.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-43
+.. GENERATED FROM PYTHON SOURCE LINES 45-46
 
 Report the pooled rate and disclose filter resets and per-batch rounding.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-89
+.. GENERATED FROM PYTHON SOURCE LINES 46-93
 
 .. code-block:: Python
 
@@ -121,6 +124,7 @@ Report the pooled rate and disclose filter resets and per-batch rounding.
         xlabel="Elapsed exposure (ms)",
         ylabel="Windows per ms",
     )
+
     figure.show()
 
 
@@ -143,7 +147,7 @@ Report the pooled rate and disclose filter resets and per-batch rounding.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.814 seconds)
+   **Total running time of the script:** (0 minutes 0.801 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_independent_batches.py:

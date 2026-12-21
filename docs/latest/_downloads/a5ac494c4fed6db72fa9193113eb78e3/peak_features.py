@@ -24,7 +24,9 @@ instrument = facs_canto(
     include_rin_noise=False,
     include_shot_noise=True,
 )
-instrument.opto_electronics.analog_processing = []
+
+instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
 beads = microbeads(
     name="Beads",
     diameter=distributions.Normal(
@@ -36,19 +38,25 @@ beads = microbeads(
     concentration=2e7 * ureg.particle / ureg.mL,
 )
 instrument.fluidics.scatterer_collection.add_population(beads)
+
 acquisition = instrument.acquire(run_time=30 * ureg.ms, random_state=42)
+
 trigger = discriminator.FixedWindow(
     trigger_channel="forward",
     threshold=0.351 * ureg.nV,
     pre_buffer=5,
     post_buffer=60,
-    max_triggers=-1,
+    max_triggers=-1,  # Record every trigger.
 )
+
 global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
 processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
 record = acquisition.process(digital_processing=processing)
 locator = peak_locator.GlobalPeakLocator(compute_area=True, compute_width=True)
 measured = record.locate_peaks(peak_locator=locator)
+
 peaks = measured.peaks.xs("forward", level="Detector")
 window = measured.signal.digital.loc[peaks.index[0][0]]
 codes = window["forward"].to_numpy()
@@ -68,7 +76,9 @@ left.series(times[codes.argmax()], codes.max(), mode="markers", name="Maximum", 
 left.axes(
     title="Digital samples", xlabel="Time from window start (µs)", ylabel="Forward signal (counts)"
 )
+
 truth = measured.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+
 labels = (
     truth.peaks["WindowArrivals"]
     .gt(1)
@@ -82,4 +92,5 @@ measured.plot_peaks(
     title=f"Median support · {peaks.Width.median() / 10:.2f} µs",
     ylabel="Area (count samples)",
 )
+
 figure.show()

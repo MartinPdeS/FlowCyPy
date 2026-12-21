@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Verify time sampling and digitization convergence &#8212; FlowCyPy 2.0.0 documentation</title>
+    <title>Verify time sampling and digitization convergence &#8212; FlowCyPy 2.0.1 documentation</title>
   
   
   
@@ -35,6 +35,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
     <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/examples.css?v=116bde3d" />
     <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=23ad2d7b" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=47ef99a5" />
     <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=050412cf" />
@@ -48,7 +49,7 @@
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/flowcypy-plotly.min.js"></script>
-    <script src="../../_static/documentation_options.js?v=79f5c508"></script>
+    <script src="../../_static/documentation_options.js?v=d0b5b16e"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -58,7 +59,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.1';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -72,7 +73,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.0.0" />
+  <meta name="docsearch:version" content="2.0.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -689,9 +690,11 @@ Phase and quantization can make errors nonmonotone.</p>
 </span><span class="w">
 </span><span class="k">for</span> <span class="n">bits</span><span class="p">,</span> <span class="n">marker</span> <span class="ow">in</span> <span class="p">[</span><span class="p">(</span><span class="mi">8</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">o</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="mi">12</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">s</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">,</span> <span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">^</span><span class="s2">&quot;</span><span class="p">)</span><span class="p">]</span><span class="p">:</span><span class="w">
 </span>    <span class="n">errors</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span><span class="w">
 </span>    <span class="k">for</span> <span class="n">rate</span> <span class="ow">in</span> <span class="n">rates</span><span class="p">:</span><span class="w">
 </span>        <span class="n">times</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">10</span> <span class="o">*</span> <span class="n">rate</span><span class="p">)</span> <span class="o">/</span> <span class="n">rate</span><span class="w">
 </span>        <span class="n">input_signal</span> <span class="o">=</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="mf">0.5</span> <span class="o">*</span> <span class="p">(</span><span class="p">(</span><span class="n">times</span> <span class="o">-</span> <span class="n">center</span><span class="p">)</span> <span class="o">/</span> <span class="n">width</span><span class="p">)</span> <span class="o">*</span><span class="o">*</span> <span class="mi">2</span><span class="p">)</span><span class="w">
+</span><span class="w">
 </span>        <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.Digitizer"><span class="n">digitizer</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.digitizer.Digitizer" title="FlowCyPy.opto_electronics.Digitizer"><span class="n">Digitizer</span></a><span class="p">(</span><span class="w">
 </span>            <span class="n">sampling_rate</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">rate</span><span class="p">)</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">MHz</span><span class="p">,</span><span class="w">
 </span>            <span class="n">bit_depth</span><span class="o">=</span><span class="n">bits</span><span class="p">,</span><span class="w">
@@ -700,6 +703,7 @@ Phase and quantization can make errors nonmonotone.</p>
 </span>            <span class="n">use_auto_range</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span>            <span class="n">output_signed_codes</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span><span class="w">
 </span>        <span class="p">)</span><span class="w">
+</span><span class="w">
 </span>        <span class="n">reconstructed</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-method reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.digitizer.Digitizer.digitize_signal" title="FlowCyPy.opto_electronics.Digitizer.digitize_signal"><span class="n">digitizer</span><span class="o">.</span><span class="n">digitize_signal</span></a><span class="p">(</span><span class="n">input_signal</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">mV</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">100</span> <span class="o">/</span> <span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="o">*</span><span class="n">bits</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span>        <span class="n">errors</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="w">
 </span>            <span class="p">[</span><span class="w">
@@ -708,7 +712,9 @@ Phase and quantization can make errors nonmonotone.</p>
 </span>                <span class="mi">100</span> <span class="o">*</span> <span class="nb">abs</span><span class="p">(</span><span class="n">reconstructed</span><span class="o">.</span><span class="n">max</span><span class="p">(</span><span class="p">)</span> <span class="o">/</span> <span class="n">amplitude</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">,</span><span class="w">
 </span>            <span class="p">]</span><span class="w">
 </span>        <span class="p">)</span><span class="w">
+</span><span class="w">
 </span>    <span class="n">timing</span><span class="p">,</span> <span class="n">area</span><span class="p">,</span> <span class="n">height</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">errors</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="w">
+</span><span class="w">
 </span>    <span class="nb">print</span><span class="p">(</span><span class="n">bits</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">bits · absolute height error (</span><span class="s2">%</span><span class="s2">)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">height</span><span class="p">)</span><span class="w">
 </span>    <span class="n">left</span><span class="o">.</span><span class="n">series</span><span class="p">(</span><span class="w">
 </span>        <span class="mi">1000</span> <span class="o">/</span> <span class="n">rates</span><span class="p">,</span><span class="w">
@@ -723,8 +729,10 @@ Phase and quantization can make errors nonmonotone.</p>
 </span>        <span class="n">mode</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">lines+markers</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
 </span>        <span class="n">symbol</span><span class="o">=</span><span class="p">{</span><span class="s2">&quot;</span><span class="s2">o</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">circle</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">s</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">square</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">^</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">triangle-up</span><span class="s2">&quot;</span><span class="p">,</span> <span class="s2">&quot;</span><span class="s2">x</span><span class="s2">&quot;</span><span class="p">:</span> <span class="s2">&quot;</span><span class="s2">x</span><span class="s2">&quot;</span><span class="p">}</span><span class="p">[</span><span class="n">marker</span><span class="p">]</span><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
+</span><span class="w">
 </span><span class="n">left</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Time of largest sample</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Absolute timing error (ns)</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">right</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">title</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Rectangle-rule integral</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">ylabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Absolute area error (</span><span class="s2">%</span><span class="s2">)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">yscale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="w">
 </span><span class="k">for</span> <span class="n">axis</span> <span class="ow">in</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">)</span><span class="p">:</span><span class="w">
 </span>    <span class="n">axis</span><span class="o">.</span><span class="n">axes</span><span class="p">(</span><span class="n">xlabel</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Sample spacing (ns)</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">xscale</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">log</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -738,7 +746,7 @@ Phase and quantization can make errors nonmonotone.</p>
  5.34065766e-02 5.46156248e-03 5.46156248e-03]
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.247 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.191 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-validation-adc-convergence-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/42d0a47d06b0e623f5d6a192768f122e/adc_convergence.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">adc_convergence.ipynb</span></code></a></p>

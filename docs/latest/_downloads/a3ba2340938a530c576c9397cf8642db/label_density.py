@@ -19,10 +19,12 @@ from FlowCyPy.dyes import fitc
 
 
 reference = 200 * ureg.nm
+
 labels = [
     Label(fluorophore=fitc(), molecules_per_area=1000 / (np.pi * reference**2)),
     Label(fluorophore=fitc(), molecules_per_volume=6000 / (np.pi * reference**3)),
 ]
+
 sizes = distributions.Uniform(lower_bound=100 * ureg.nm, upper_bound=350 * ureg.nm)
 
 # %%
@@ -32,6 +34,7 @@ figure, (left, right) = panels(rows=1, columns=2)
 
 for axis, label, exponent, title in zip((left, right), labels, [2, 3], ["Surface", "Volume"]):
     instrument = facs_canto()
+
     sample = microbeads(
         name=title,
         diameter=sizes,
@@ -43,6 +46,7 @@ for axis, label, exponent, title in zip((left, right), labels, [2, 3], ["Surface
     block = instrument.fluidics.generate_event_collection(
         run_time=1 * ureg.ms, sampling_rate=1 * ureg.MHz, random_state=23
     )[0]
+
     diameter = block.get_quantity("Diameter").m_as("nm")
     count = block.get_quantity(label.column_name).m_as("")
     axis.series(diameter, count, mode="markers", size=3.0, opacity=0.25)

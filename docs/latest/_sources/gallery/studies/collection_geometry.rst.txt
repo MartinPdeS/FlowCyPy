@@ -29,7 +29,7 @@ FlowCyPy applies shot noise and the detector response to 1 µs samples with
 10 pW of optical background. The same evaluation set selects the displayed
 extremes. Each sample represents an on-axis measurement without triggering.
 
-.. GENERATED FROM PYTHON SOURCE LINES 13-56
+.. GENERATED FROM PYTHON SOURCE LINES 13-62
 
 .. code-block:: Python
 
@@ -50,24 +50,30 @@ extremes. Each sample represents an on-axis measurement without triggering.
     scores = np.zeros((len(apertures), len(angles)))
     responses = {}
     grid = np.linspace(110, 275, 45)
+
     for i, aperture in enumerate(apertures):
         for j, angle in enumerate(angles):
             channel = ScatterChannel(
                 name="Scatter", phi_angle=angle * ureg.degree, numerical_aperture=aperture, sampling=400
             )
+
             system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+
             instrument = system(optical_power=20 * ureg.mW)
+
             optics = instrument.opto_electronics
             optics.source.include_rin_noise = False
             optics.source.include_shot_noise = True
             optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
             optics.digitizer.sampling_rate = 1 * ureg.MHz
+
             power = sphere_power(
                 instrument=instrument,
                 detector="Scatter",
                 diameter=grid * ureg.nm,
                 refractive_index=1.39,
             )
+
             sampled = np.interp(diameters.ravel(), grid, power.m_as("pW")) * ureg.pW
             trace = {"Time": np.arange(sampled.size) * ureg.us, "Scatter": background + sampled}
             voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)
@@ -83,11 +89,11 @@ extremes. Each sample represents an on-axis measurement without triggering.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 57-58
+.. GENERATED FROM PYTHON SOURCE LINES 63-64
 
 The extremes include sampling variation. Validate a chosen angle on another run.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-91
+.. GENERATED FROM PYTHON SOURCE LINES 64-100
 
 .. code-block:: Python
 
@@ -104,9 +110,11 @@ The extremes include sampling variation. Validate a chosen angle on another run.
         ylabel="Numerical aperture",
         title="Target acceptance (%)",
     )
+
     for color, index in enumerate([scores.argmax(), scores.argmin()]):
         i, j = np.unravel_index(index, scores.shape)
         readings, cutoff = responses[i, j]
+
         for k in range(2):
             right.series(
                 np.sort(readings[:, k] / cutoff),
@@ -116,6 +124,7 @@ The extremes include sampling variation. Validate a chosen angle on another run.
                 shape="hv",
                 dash="solid" if k else "dash",
             )
+
     right.reference(axis="x", start=1, color="#596273", width=1)
     right.axes(
         xlabel="Voltage / cutoff",
@@ -145,7 +154,7 @@ The extremes include sampling variation. Validate a chosen angle on another run.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.476 seconds)
+   **Total running time of the script:** (0 minutes 0.288 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_collection_geometry.py:

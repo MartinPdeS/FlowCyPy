@@ -27,7 +27,7 @@ The preset uses a rectangular flow cell. Estimate crossing times for a 20 µm pa
 the sampled axial speeds. This geometric duration is distinct from measured pulse
 width.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-41
+.. GENERATED FROM PYTHON SOURCE LINES 11-43
 
 .. code-block:: Python
 
@@ -46,6 +46,7 @@ width.
         background_power=0.1 * ureg.nW,
         include_rin_noise=False,
     )
+
     sample = microbeads(
         name="Reference",
         diameter=100 * ureg.nm,
@@ -57,6 +58,7 @@ width.
     collection = instrument.fluidics.generate_event_collection(
         run_time=10 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=51
     )
+
     particles = collection[0]
     velocity = particles["Velocity"].m_as("m/s")
     crossing = 20 / velocity
@@ -68,11 +70,11 @@ width.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 42-43
+.. GENERATED FROM PYTHON SOURCE LINES 44-45
 
 Locate the fastest particles and relate speed to pulse duration.
 
-.. GENERATED FROM PYTHON SOURCE LINES 43-60
+.. GENERATED FROM PYTHON SOURCE LINES 45-62
 
 .. code-block:: Python
 
@@ -114,7 +116,7 @@ Locate the fastest particles and relate speed to pulse duration.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.734 seconds)
+   **Total running time of the script:** (0 minutes 0.678 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_focused_flow.py:

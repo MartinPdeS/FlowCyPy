@@ -27,24 +27,30 @@ diameters = rng.normal([180, 205], 15, size=(500, 2))
 scores = np.zeros((len(apertures), len(angles)))
 responses = {}
 grid = np.linspace(110, 275, 45)
+
 for i, aperture in enumerate(apertures):
     for j, angle in enumerate(angles):
         channel = ScatterChannel(
             name="Scatter", phi_angle=angle * ureg.degree, numerical_aperture=aperture, sampling=400
         )
+
         system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+
         instrument = system(optical_power=20 * ureg.mW)
+
         optics = instrument.opto_electronics
         optics.source.include_rin_noise = False
         optics.source.include_shot_noise = True
         optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
         optics.digitizer.sampling_rate = 1 * ureg.MHz
+
         power = sphere_power(
             instrument=instrument,
             detector="Scatter",
             diameter=grid * ureg.nm,
             refractive_index=1.39,
         )
+
         sampled = np.interp(diameters.ravel(), grid, power.m_as("pW")) * ureg.pW
         trace = {"Time": np.arange(sampled.size) * ureg.us, "Scatter": background + sampled}
         voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)
@@ -68,9 +74,11 @@ left.axes(
     ylabel="Numerical aperture",
     title="Target acceptance (%)",
 )
+
 for color, index in enumerate([scores.argmax(), scores.argmin()]):
     i, j = np.unravel_index(index, scores.shape)
     readings, cutoff = responses[i, j]
+
     for k in range(2):
         right.series(
             np.sort(readings[:, k] / cutoff),
@@ -80,6 +88,7 @@ for color, index in enumerate([scores.argmax(), scores.argmin()]):
             shape="hv",
             dash="solid" if k else "dash",
         )
+
 right.reference(axis="x", start=1, color="#596273", width=1)
 right.axes(
     xlabel="Voltage / cutoff",

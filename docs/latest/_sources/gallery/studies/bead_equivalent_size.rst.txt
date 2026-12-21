@@ -27,7 +27,7 @@ lower refractive index and compare with truth.
 The dotted line is the signal of a 120 nm low-index sphere. This optical calibration
 neglects electronic noise and masks values outside the first increasing branch.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-35
+.. GENERATED FROM PYTHON SOURCE LINES 11-40
 
 .. code-block:: Python
 
@@ -41,18 +41,23 @@ neglects electronic noise and masks values outside the first increasing branch.
     channel = ScatterChannel(
         name="Scatter", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=400
     )
+
     system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+
     instrument = system(optical_power=20 * ureg.mW)
     sizes = np.linspace(30, 200, 171)
+
     reference = sphere_power(
         instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.59
     ).m_as("pW")
+
     low_index = sphere_power(
         instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
     ).m_as("pW")
     # Use only the first increasing branch to obtain a unique calibration.
     end = next(iter(np.flatnonzero(np.diff(reference) <= 0) + 1), len(sizes))
     equivalent = np.interp(low_index, reference[:end], sizes[:end], left=np.nan, right=np.nan)
+
     print("Outside calibration", np.count_nonzero(~np.isfinite(equivalent)))
 
 
@@ -68,12 +73,12 @@ neglects electronic noise and masks values outside the first increasing branch.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 36-38
+.. GENERATED FROM PYTHON SOURCE LINES 41-43
 
 Quantify material-dependent bias. Mark ambiguous or out-of-range inversions instead of
 extrapolating.
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-59
+.. GENERATED FROM PYTHON SOURCE LINES 43-64
 
 .. code-block:: Python
 
@@ -119,7 +124,7 @@ extrapolating.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.232 seconds)
+   **Total running time of the script:** (0 minutes 0.178 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_bead_equivalent_size.py:

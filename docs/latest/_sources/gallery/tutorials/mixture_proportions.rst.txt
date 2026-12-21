@@ -27,7 +27,7 @@ the event collection. Give each size an illustrative 4.5% diameter CV.
 Matched fractions use only assigned peaks. Print the absolute counts before comparing
 proportions.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-58
+.. GENERATED FROM PYTHON SOURCE LINES 11-64
 
 .. code-block:: Python
 
@@ -47,11 +47,13 @@ proportions.
         include_rin_noise=True,
         include_shot_noise=True,
     )
+
     small_beads_diameter = distributions.Normal(
         mean=70 * ureg.nm,
         standard_deviation=70 * 0.045 * ureg.nm,
         low_cutoff=70 * 0.8 * ureg.nm,
     )
+
     small_beads = microbeads(
         name="70 nm",
         diameter=small_beads_diameter,
@@ -64,6 +66,7 @@ proportions.
         standard_deviation=110 * 0.045 * ureg.nm,
         low_cutoff=110 * 0.8 * ureg.nm,
     )
+
     large_beads = microbeads(
         name="110 nm",
         diameter=large_beads_diameter,
@@ -72,10 +75,13 @@ proportions.
     )
 
     instrument.fluidics.scatterer_collection.add_population(small_beads, large_beads)
+
     result = instrument.run(run_time=25 * ureg.ms, random_state=42)
+
     truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
     counts = truth.efficiency()
     counts["stock"] = {"70 nm": 3, "110 nm": 1}
+
     print(counts)
 
 
@@ -94,23 +100,27 @@ proportions.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-60
+.. GENERATED FROM PYTHON SOURCE LINES 65-66
 
 Compare the mixture at each stage using the same population order as the scatter plot.
 
-.. GENERATED FROM PYTHON SOURCE LINES 60-87
+.. GENERATED FROM PYTHON SOURCE LINES 66-99
 
 .. code-block:: Python
 
 
     composition = counts[["stock", "Arrivals", "Matched"]].T
+
     composition.index = [
         "Stock",
         f"Arrivals ({len(truth.events)})",
         f"Matched ({truth.summary()['Matched']})",
     ]
+
     fractions = composition.div(composition.sum(axis=1), axis=0)
+
     figure = go.Figure()
+
     for population, shares in fractions.items():
         figure.add_bar(
             y=fractions.index,
@@ -120,6 +130,7 @@ Compare the mixture at each stage using the same population order as the scatter
             texttemplate="%{x:.0%}",
             textposition="inside",
         )
+
     figure.update_layout(
         template="plotly_white",
         colorway=colors,
@@ -127,6 +138,7 @@ Compare the mixture at each stage using the same population order as the scatter
         xaxis_tickformat=".0%",
         title="Population composition through the acquisition",
     )
+
     figure.show()
 
 
@@ -147,13 +159,13 @@ Compare the mixture at each stage using the same population order as the scatter
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 88-91
+.. GENERATED FROM PYTHON SOURCE LINES 100-103
 
 Locate the two components in the recorded windows. A window containing
 several particles can have a matched peak, so distinguish it from a
 single-arrival match when interpreting the population fractions above.
 
-.. GENERATED FROM PYTHON SOURCE LINES 91-93
+.. GENERATED FROM PYTHON SOURCE LINES 103-105
 
 .. code-block:: Python
 
@@ -180,7 +192,7 @@ single-arrival match when interpreting the population fractions above.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.830 seconds)
+   **Total running time of the script:** (0 minutes 4.415 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_mixture_proportions.py:

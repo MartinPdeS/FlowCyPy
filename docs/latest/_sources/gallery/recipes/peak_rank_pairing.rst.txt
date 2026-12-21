@@ -26,7 +26,7 @@ Check whether peaks with the same height rank occur at the same time in both cha
 The labels are ranks in descending height. Overlapping subwindows can duplicate
 maxima. Check time consistency before pairing channel features.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-55
+.. GENERATED FROM PYTHON SOURCE LINES 10-65
 
 .. code-block:: Python
 
@@ -45,7 +45,9 @@ maxima. Check time consistency before pairing channel features.
         include_rin_noise=False,
         include_shot_noise=True,
     )
-    instrument.opto_electronics.analog_processing = []
+
+    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
     beads = microbeads(
         name="Beads",
         diameter=95 * ureg.nm,
@@ -53,26 +55,34 @@ maxima. Check time consistency before pairing channel features.
         concentration=1e8 * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
     acquisition = instrument.acquire(run_time=5 * ureg.ms, random_state=42)
+
     trigger = discriminator.FixedWindow(
         trigger_channel="forward",
         threshold=0.351 * ureg.nV,
         pre_buffer=5,
         post_buffer=60,
-        max_triggers=-1,
+        max_triggers=-1,  # Record every trigger.
     )
+
     global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
     processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
     record = acquisition.process(digital_processing=processing)
+
     locator = peak_locator.SlidingWindowPeakLocator(
         window_size=24, window_step=20, max_number_of_peaks=3
     )
+
     segmented = record.locate_peaks(peak_locator=locator)
 
     indices = segmented.peaks["Index"].unstack("Detector")
     valid = indices.loc[(indices >= 0).all(axis=1)]
     offset = (valid.forward - valid.side).abs()
     segment = offset.idxmax()[0]
+
     digital = segmented.signal.digital.loc[segment]
 
 
@@ -82,12 +92,12 @@ maxima. Check time consistency before pairing channel features.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-58
+.. GENERATED FROM PYTHON SOURCE LINES 66-68
 
 Compare the time difference with the sampling interval and any known detector delay.
 Large discrepancies need inspection.
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-80
+.. GENERATED FROM PYTHON SOURCE LINES 68-92
 
 .. code-block:: Python
 
@@ -97,8 +107,10 @@ Large discrepancies need inspection.
     for name in ["forward", "side"]:
         values = digital[name].to_numpy()
         left.series(np.arange(len(values / values.max())), values / values.max(), name=name)
+
         for rank, position in valid.loc[segment, name].items():
             left.note(x=position, y=values[int(position)] / values.max(), text=str(rank + 1))
+
     left.axes(title=f"Height ranks · window {segment}", xlabel="Sample index", ylabel="Relative height")
     right.add(
         histogram(
@@ -134,7 +146,7 @@ Large discrepancies need inspection.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.558 seconds)
+   **Total running time of the script:** (0 minutes 0.690 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_peak_rank_pairing.py:

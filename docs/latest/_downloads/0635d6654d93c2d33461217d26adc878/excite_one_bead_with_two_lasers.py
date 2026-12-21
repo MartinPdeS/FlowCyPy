@@ -18,6 +18,7 @@ from FlowCyPy.units import ureg
 
 violet = Laser(wavelength=405 * ureg.nm, optical_power=8 * ureg.mW, rin=-145 * ureg.dB_per_Hz)
 blue = Laser(wavelength=488 * ureg.nm, optical_power=20 * ureg.mW)
+
 instrument = facs_canto(lasers=[violet, blue])
 
 # %%
@@ -27,6 +28,7 @@ instrument = facs_canto(lasers=[violet, blue])
 
 dye = fitc(relative_absorption={violet.wavelength: 0.1, blue.wavelength: 0.8})
 label = Label(fluorophore=dye, molecules_per_particle=10_000)
+
 beads = microbeads(
     name="FITC beads",
     diameter=300 * ureg.nm,
@@ -37,6 +39,7 @@ beads = microbeads(
 instrument.fluidics.scatterer_collection.add_population(beads)
 
 optical_filter = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
+
 green = pmt(
     name="Green",
     phi_angle=90 * ureg.degree,
@@ -44,6 +47,7 @@ green = pmt(
     signals=("fluorescence",),
     optical_filter=optical_filter,
 )
+
 optics = instrument.opto_electronics
 optics.detectors = [*optics.detectors, green]
 
@@ -53,6 +57,7 @@ optics.detectors = [*optics.detectors, green]
 
 record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)
 events = record.event_collection[0]
+
 for channel in ("Green[405 nm]", "Green[488 nm]", "Green"):
     print(f"{channel}: {events.get_quantity(channel).m_as('pW')[:3]} pW")
 
@@ -61,6 +66,7 @@ for channel in ("Green[405 nm]", "Green[488 nm]", "Green"):
 powers = np.array([events.get_quantity(name).m_as("pW") for name in ("Green[405 nm]", "Green[488 nm]")])
 total = events.get_quantity("Green").m_as("pW")
 np.testing.assert_allclose(powers.sum(axis=0), total)
+
 figure, (left, right) = panels(rows=1, columns=2)
 
 # Hold the 488 nm line fixed. Under a linear excitation model the violet
@@ -88,4 +94,5 @@ left.axes(
 signal = record.signal.analog
 right.series(signal["Time"].m_as("us"), signal["Green"].m_as("nV"), color="#007d79")
 right.axes(title="8 mW violet and 20 mW blue", xlabel="Time (µs)", ylabel="Green voltage (nV)")
+
 figure.show()

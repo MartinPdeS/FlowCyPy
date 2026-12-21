@@ -27,7 +27,7 @@ window rate and the variation in forward peak heights.
 Use half the central 68% interval divided by the median of recorded heights. This
 statistic includes coincidence and threshold selection.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-52
+.. GENERATED FROM PYTHON SOURCE LINES 11-60
 
 .. code-block:: Python
 
@@ -42,6 +42,7 @@ statistic includes coincidence and threshold selection.
     flows = [5, 10, 20, 40, 60, 80, 120]
     rates = []
     spreads = []
+
     for flow in flows:
         instrument = facs_canto(
             sample_volume_flow=flow * ureg.uL / ureg.minute,
@@ -49,7 +50,9 @@ statistic includes coincidence and threshold selection.
             background_power=0.1 * ureg.nW,
             include_rin_noise=False,
         )
-        instrument.opto_electronics.analog_processing = []
+
+        instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
         sample = microbeads(
             name="Beads",
             diameter=100 * ureg.nm,
@@ -57,16 +60,21 @@ statistic includes coincidence and threshold selection.
             concentration=3e7 * ureg.particle / ureg.mL,
         )
         instrument.fluidics.scatterer_collection.add_population(sample)
+
         acquisition = instrument.acquire(run_time=20 * ureg.ms, random_state=42)
+
         trigger = discriminator.FixedWindow(
             trigger_channel="forward",
             threshold=0.4 * ureg.nV,
             pre_buffer=5,
             post_buffer=60,
-            max_triggers=-1,
+            max_triggers=-1,  # Record every trigger.
         )
+
         global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
         processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
         result = acquisition.process(digital_processing=processing)
         heights = result.peaks.xs("forward", level="Detector").Height
         rates.append(len(heights) / 20)
@@ -79,12 +87,12 @@ statistic includes coincidence and threshold selection.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 53-55
+.. GENERATED FROM PYTHON SOURCE LINES 61-63
 
 Compare the window rate with the known sample flux. Multiple particles can share one
 window.
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-67
+.. GENERATED FROM PYTHON SOURCE LINES 63-76
 
 .. code-block:: Python
 
@@ -96,6 +104,7 @@ window.
     left.axes(title="20 ms exposure", ylabel="Rate (thousands/s)")
     right.series(flows, spreads, mode="lines+markers", symbol="circle")
     right.axes(title="Forward peak variability", ylabel="Robust CV of ADC counts (%)")
+
     for axis in [left, right]:
         axis.axes(xlabel="Sample flow (µL/min)")
 
@@ -121,7 +130,7 @@ window.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 6.996 seconds)
+   **Total running time of the script:** (0 minutes 11.631 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_flow_throughput.py:

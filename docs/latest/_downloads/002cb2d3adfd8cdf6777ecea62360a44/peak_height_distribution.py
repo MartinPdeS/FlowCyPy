@@ -24,6 +24,7 @@ instrument = facs_canto(
     background_power=0.1 * ureg.nW,
     include_rin_noise=True,
 )
+
 sample = microbeads(
     name="Reference",
     diameter=distributions.Normal(
@@ -52,6 +53,8 @@ axis.reference(axis="x", start=median, color=colors[1], width=2, name=f"Median {
 axis.axes(
     title=f"{len(height)} peaks · CV {cv:.1%}", xlabel="Forward height (counts)", ylabel="Windows"
 )
+
 truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
 truth.plot_peaks(x="forward", y="side", panel=right, title="Single-arrival matches")
+
 figure.show()

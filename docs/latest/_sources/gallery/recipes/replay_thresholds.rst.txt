@@ -26,7 +26,7 @@ Acquire once and reprocess the same waveform with two discriminators.
 The voltage samples and noise realization stay fixed. Only the trigger setting
 changes.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-37
+.. GENERATED FROM PYTHON SOURCE LINES 10-40
 
 .. code-block:: Python
 
@@ -45,7 +45,9 @@ changes.
         include_rin_noise=False,
         include_shot_noise=True,
     )
-    instrument.opto_electronics.analog_processing = []
+
+    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
     beads = microbeads(
         name="Beads",
         diameter=75 * ureg.nm,
@@ -53,6 +55,7 @@ changes.
         concentration=1e8 * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
     acquisition = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
     signal = acquisition.signal.analog
     time = signal["Time"].m_as("us")
@@ -64,12 +67,12 @@ changes.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 41-43
 
 Read the two strips on the same time scale. A crossing can shift the start of a window
 as well as remove it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-85
+.. GENERATED FROM PYTHON SOURCE LINES 43-95
 
 .. code-block:: Python
 
@@ -77,17 +80,22 @@ as well as remove it.
     figure, (left, right) = panels(rows=1, columns=2)
 
     left.series(time[time < 120], signal["forward"].m_as("nV")[time < 120], color=colors[4], width=1)
+
     for row, threshold in enumerate([0.33, 0.5]):
         trigger = discriminator.FixedWindow(
             trigger_channel="forward",
             threshold=threshold * ureg.nV,
             pre_buffer=5,
             post_buffer=60,
-            max_triggers=-1,
+            max_triggers=-1,  # Record every trigger.
         )
+
         global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
         processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
         result = acquisition.process(digital_processing=processing)
+
         digital = result.signal.digital
         intervals = digital.groupby(level="SegmentID").Time.agg(["min", "max"])
         start = (intervals["min"].to_numpy() * digital.attrs["units"]["Time"]).m_as("us")
@@ -106,7 +114,9 @@ as well as remove it.
                 showlegend=False,
             )
         )
+
         print(threshold, len(start), "windows over 2 ms")
+
     left.axes(xlabel="Time (µs)", ylabel="Signal (nV)", title="One acquisition", xlim=(0, 120))
     right.axes(
         xlabel="Time (µs)",
@@ -146,7 +156,7 @@ as well as remove it.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.326 seconds)
+   **Total running time of the script:** (0 minutes 0.307 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_replay_thresholds.py:

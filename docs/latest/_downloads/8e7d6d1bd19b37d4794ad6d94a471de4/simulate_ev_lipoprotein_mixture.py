@@ -18,6 +18,7 @@ instrument = facs_canto(
     include_shot_noise=False,
     include_rin_noise=False,
 )
+
 concentration = 5e7 * ureg.particle / ureg.milliliter
 exosomes = vesicles.exosome(concentration=concentration)
 vldl = lipoproteins.vldl(concentration=concentration)
@@ -30,6 +31,7 @@ record = instrument.run(run_time=400 * ureg.microsecond, random_state=42)
 analog_figure = record.plot_analog(
     title="Detector signals and particle arrivals", figure_size=(6.3, 4.3)
 )
+
 time_unit = record.signal.analog["Time"].max().to_compact().units
 window_end = (100 * ureg.microsecond).m_as(time_unit)
 analog_figure.update_xaxes(range=[0, window_end])

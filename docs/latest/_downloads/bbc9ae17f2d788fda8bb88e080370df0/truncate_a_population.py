@@ -19,6 +19,7 @@ unit = ureg.particle / ureg.mL
 density = 1e9 * unit
 bounds = (65, 72)
 parent = vesicles.exosome(concentration=density)
+
 selected = vesicles.exosome(
     concentration=density,
     minimum_diameter=bounds[0] * ureg.nm,
@@ -31,15 +32,18 @@ selected = vesicles.exosome(
 figure, (axis,) = panels(rows=1, columns=1)
 
 axis.reference(axis="x", start=bounds[0], stop=bounds[1], color=colors[0], opacity=0.1)
+
 for sample, name in [(parent, "Stock"), (selected, "Retained")]:
     instrument = facs_canto()
     instrument.fluidics.scatterer_collection.add_population(sample)
     events = instrument.fluidics.generate_event_collection(
         run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=42
     )
+
     block = events[0]
     counts, edges = np.histogram(block["Diameter"].m_as("nm"), bins=np.arange(40, 81, 0.5))
     axis.series(edges, np.r_[counts, counts[-1]], shape="hv", name=f"{name} · {len(block):,}")
+
 axis.axes(
     xlabel="Diameter (nm)",
     ylabel="Particles per 0.5 nm",

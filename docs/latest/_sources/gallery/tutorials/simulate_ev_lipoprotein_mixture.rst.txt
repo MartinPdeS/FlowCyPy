@@ -25,7 +25,7 @@ Use the built-in exosome and very-low-density lipoprotein (VLDL) presets
 for a simulated 488 nm FACSCanto acquisition. Compare a short view of the
 analog detector signals with paired peak heights from the full acquisition.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-28
+.. GENERATED FROM PYTHON SOURCE LINES 11-29
 
 .. code-block:: Python
 
@@ -39,6 +39,7 @@ analog detector signals with paired peak heights from the full acquisition.
         include_shot_noise=False,
         include_rin_noise=False,
     )
+
     concentration = 5e7 * ureg.particle / ureg.milliliter
     exosomes = vesicles.exosome(concentration=concentration)
     vldl = lipoproteins.vldl(concentration=concentration)
@@ -53,17 +54,18 @@ analog detector signals with paired peak heights from the full acquisition.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 29-30
+.. GENERATED FROM PYTHON SOURCE LINES 30-31
 
 Show both detector signals and the simulated particle arrivals on a shared time axis.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-38
+.. GENERATED FROM PYTHON SOURCE LINES 31-40
 
 .. code-block:: Python
 
     analog_figure = record.plot_analog(
         title="Detector signals and particle arrivals", figure_size=(6.3, 4.3)
     )
+
     time_unit = record.signal.analog["Time"].max().to_compact().units
     window_end = (100 * ureg.microsecond).m_as(time_unit)
     analog_figure.update_xaxes(range=[0, window_end])
@@ -87,11 +89,11 @@ Show both detector signals and the simulated particle arrivals on a shared time 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 39-40
+.. GENERATED FROM PYTHON SOURCE LINES 41-42
 
 Plot paired peak heights and the distribution of each channel's peak heights.
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-50
+.. GENERATED FROM PYTHON SOURCE LINES 42-52
 
 .. code-block:: Python
 
@@ -126,7 +128,7 @@ Plot paired peak heights and the distribution of each channel's peak heights.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.464 seconds)
+   **Total running time of the script:** (0 minutes 0.354 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_simulate_ev_lipoprotein_mixture.py:

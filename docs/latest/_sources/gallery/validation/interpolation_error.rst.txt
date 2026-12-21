@@ -27,7 +27,7 @@ indices, including rapidly changing regions.
 The midpoint acceptance tolerance is 3%. Independent points probe other positions
 within each cell. The table switches to direct calculations for rejected cells.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-57
+.. GENERATED FROM PYTHON SOURCE LINES 11-62
 
 .. code-block:: Python
 
@@ -46,12 +46,15 @@ within each cell. The table switches to direct calculations for rejected cells.
     size_grid = np.linspace(70, 170, 41)
     index_grid = np.linspace(1.37, 1.49, 13)
     start = perf_counter()
+
     table = OpticalResponseTable(
         instrument=instrument, diameter=size_grid * ureg.nm, refractive_index=index_grid, rtol=0.03
     ).build()
+
     build_time = perf_counter() - start
     distribution = distributions.Uniform(lower_bound=71 * ureg.nm, upper_bound=169 * ureg.nm)
     indices = distributions.Uniform(lower_bound=1.371 * ureg.RIU, upper_bound=1.489 * ureg.RIU)
+
     beads = microbeads(
         name="Test",
         diameter=distribution,
@@ -62,6 +65,7 @@ within each cell. The table switches to direct calculations for rejected cells.
     blocks = instrument.fluidics.generate_event_collection(
         run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=31
     )
+
     optics = instrument.opto_electronics
 
     optics.add_coupling_to_dataframe(event_collection=blocks)
@@ -75,6 +79,7 @@ within each cell. The table switches to direct calculations for rejected cells.
     relative = 100 * abs(approximate / reference - 1)
     cells = (np.searchsorted(size_grid, diameter) - 1, np.searchsorted(index_grid, index) - 1)
     fallback = table.validate().max(axis=2)[cells] > 0.03
+
     print("Direct fallback rows", int(fallback.sum()), "Maximum error (%)", relative.max())
 
 
@@ -90,11 +95,11 @@ within each cell. The table switches to direct calculations for rejected cells.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-59
+.. GENERATED FROM PYTHON SOURCE LINES 63-64
 
 Test whether midpoint checks miss larger errors elsewhere in a cell.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-79
+.. GENERATED FROM PYTHON SOURCE LINES 64-84
 
 .. code-block:: Python
 
@@ -139,7 +144,7 @@ Test whether midpoint checks miss larger errors elsewhere in a cell.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.417 seconds)
+   **Total running time of the script:** (0 minutes 0.344 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_interpolation_error.py:

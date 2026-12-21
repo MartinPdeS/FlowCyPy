@@ -20,10 +20,14 @@ from FlowCyPy.units import ureg
 concentration = 1e8 * ureg.particle / ureg.mL
 vesicles = fcp.samples.EV(concentration=concentration)
 lipoproteins = fcp.samples.VLDL(concentration=concentration)
+
 sample = fcp.Sample(populations=[vesicles, lipoproteins])
+
 instrument = fcp.systems.FACSCanto()
+
 experiment = fcp.Experiment(sample=sample, cytometer=instrument)
 run = experiment.configured(duration=5 * ureg.ms, model="optical")
+
 problem = fcp.classification.ClassificationProblem(
     positive_population="EV",
     negative_population="VLDL",
@@ -40,13 +44,19 @@ problem = fcp.classification.ClassificationProblem(
 training = run.run(seed=11).optical
 validation = run.run(seed=12).optical
 classifier = fcp.classification.LinearDiscriminant()
+
 candidates = problem.compare_channels(
     classifier=classifier,
     training=training.dataset(),
     validation=validation.dataset(),
 )
-ranking = sorted(candidates.items(), key=lambda item: -item[1].average_precision)
-for channels, scores in ranking:
+
+precision = {channels: scores.average_precision for channels, scores in candidates.items()}
+ranking = sorted(precision, key=precision.get, reverse=True)
+
+for channels in ranking:
+    scores = candidates[channels]
+
     print(f"{' + '.join(channels):24} {scores.average_precision:.3f}")
 
 # %%
@@ -57,14 +67,18 @@ for channels, scores in ranking:
 # accepted particles. This comparison uses ideal optical powers. A hardware
 # study would also need to account for noise and missed triggers.
 
-selected, _ = ranking[0]
+selected = ranking[0]
+
 testing = run.run(seed=13).optical
+
 evaluation = problem.evaluate(
     classifier=classifier,
     training=training.dataset(channels=selected),
     testing=testing.dataset(channels=selected),
 )
+
 print("Held-out average precision", round(evaluation.average_precision, 3))
+
 figure = evaluation.plot.precision_recall()
 figure.update_traces(mode="lines", line_color="#007F7B", line_width=3)
 figure.update_layout(
@@ -77,4 +91,5 @@ figure.update_layout(
     xaxis_tickformat=".0%",
     yaxis_tickformat=".0%",
 )
+
 figure.show()

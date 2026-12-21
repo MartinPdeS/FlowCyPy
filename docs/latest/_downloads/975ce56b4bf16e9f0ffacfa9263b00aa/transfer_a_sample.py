@@ -28,6 +28,7 @@ figure, (left, right) = panels(rows=1, columns=2)
 
 for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnalyzer")]:
     instrument = factory(optical_power=20 * ureg.mW)
+
     for size in sizes:
         beads = microbeads(
             name=str(size),
@@ -40,13 +41,16 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
             concentration=1e7 * ureg.particle / ureg.mL,
         )
         instrument.fluidics.scatterer_collection.add_population(beads)
+
     detector = next(item for item in instrument.opto_electronics.detectors if item.name == "SSC")
+
     print(
         label,
         detector.phi_angle,
         detector.numerical_aperture,
         instrument.opto_electronics.digitizer.bit_depth,
     )
+
     record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
     blocks = record.event_collection
     values = [block["SSC"].m_as("pW") for block in blocks]
@@ -63,6 +67,7 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
     peaks = record.analog_peaks(
         detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
     )
+
     selected = peaks.xs("120", level="Population")
     right.series(
         selected["Diameter"].m_as("nm"),
@@ -72,6 +77,7 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
         size=5.7,
         opacity=0.7,
     )
+
 left.axes(
     title="Median response by size",
     xlabel="Nominal diameter (nm)",
@@ -81,4 +87,5 @@ left.axes(
 right.axes(
     title="Inside the 120 nm population", xlabel="Sampled diameter (nm)", ylabel="Peak voltage (nV)"
 )
+
 figure.show()

@@ -25,15 +25,20 @@ from FlowCyPy.units import ureg
 
 violet = Laser(wavelength=405 * ureg.nm, optical_power=8 * ureg.mW, rin=-90 * ureg.dB_per_Hz)
 blue = Laser(wavelength=488 * ureg.nm, optical_power=20 * ureg.mW, rin=-100 * ureg.dB_per_Hz)
+
 instrument = facs_canto(lasers=[violet, blue], include_shot_noise=False)
+
 optics = instrument.opto_electronics
+
 detectors = []
+
 for name, angle, laser in [
     ("Violet side", 90, violet),
     ("Violet forward", 0, violet),
     ("Blue side", 90, blue),
 ]:
     optical_filter = Bandpass(center=laser.wavelength, width=10 * ureg.nm)
+
     detector = pmt(
         name=name,
         phi_angle=angle * ureg.degree,
@@ -42,9 +47,11 @@ for name, angle, laser in [
         dark_current=0 * ureg.ampere,
     )
     detectors.append(detector)
+
 optics.detectors = detectors
 # An ideal transimpedance amplifier preserves the sample-by-sample fluctuations.
 optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=None)
+
 beads = microbeads(
     name="Beads",
     diameter=300 * ureg.nm,
@@ -60,6 +67,7 @@ noisy_record.plot_analog(include_scatterer=False).show()
 
 # %%
 optics.source.include_rin_noise = False
+
 reference_record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
 noisy = noisy_record.signal.analog
 reference = reference_record.signal.analog
@@ -77,11 +85,14 @@ window = np.abs(time - center) <= 3
 
 # %%
 figure, axes = panels(rows=2, columns=1, sharex=True)
+
 for axis, channel in zip(axes, ("Violet side", "Blue side"), strict=True):
     axis.series(time[window] - center, noisy[channel].m_as("microvolt")[window], name="RIN on")
     axis.series(time[window] - center, reference[channel].m_as("microvolt")[window], name="RIN off")
     axis.axes(title=channel, ylabel="Voltage (µV)")
+
 axes[-1].axes(xlabel="Time from bead arrival (µs)")
+
 figure.show()
 
 # %%
@@ -98,11 +109,14 @@ violet_side, violet_forward, blue_side = (100 * (measured[inside] / quiet[inside
 
 # %%
 figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
+
 for axis, other, label in zip(
     axes, (violet_forward, blue_side), ("405 nm forward scatter", "488 nm side scatter"), strict=True
 ):
     axis.series(violet_side, other, mode="markers", size=3.0)
     correlation = np.corrcoef(violet_side, other)[0, 1]
     axis.axes(title=f"{label}\nr = {correlation:.2f}", xlabel="405 nm side scatter change (%)")
+
 axes[0].axes(ylabel="Other channel change (%)")
+
 figure.show()

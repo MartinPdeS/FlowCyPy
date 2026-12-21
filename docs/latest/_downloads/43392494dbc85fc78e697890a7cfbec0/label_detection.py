@@ -21,8 +21,10 @@ from FlowCyPy.dyes import fitc
 
 loadings = [0, 1, 3, 10, 30, 100, 300, 1000]
 samples = []
+
 for loading in loadings:
     instrument = facs_canto(include_shot_noise=True, include_rin_noise=False)
+
     detector = pmt(
         name="green",
         phi_angle=90 * ureg.degree,
@@ -32,10 +34,12 @@ for loading in loadings:
         dark_current=0 * ureg.ampere,
         current_noise_density=0.707 * ureg.femtoampere / ureg.hertz**0.5,
     )
+
     optics = instrument.opto_electronics
     optics.detectors = [*optics.detectors, detector]
     settings = {"molecules_per_area": loading / (np.pi * (300 * ureg.nm) ** 2)}
     labels = [Label(fluorophore=fitc(), **settings)] if loading else []
+
     beads = microbeads(
         name="Beads",
         diameter=300 * ureg.nm,
@@ -44,11 +48,14 @@ for loading in loadings:
         labels=labels,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
     record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+
     peaks = record.analog_peaks(
         detector="green", half_window=2 * ureg.us, minimum_separation=8 * ureg.us
     )
     samples.append(peaks["Height"].m_as("nV"))
+
 gate = np.percentile(samples[0], 99)
 
 # %%
@@ -63,6 +70,7 @@ for i in [0, 2, 4, 5]:
         name=f"{loadings[i]} labels",
         shape="hv",
     )
+
 left.reference(axis="x", start=gate, color="#596273", dash="dash")
 left.axes(
     title="Control and stained beads", xlabel="Green maximum (nV)", ylabel="Cumulative fraction"

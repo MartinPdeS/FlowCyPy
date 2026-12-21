@@ -22,6 +22,7 @@ instrument = facs_canto(
     background_power=0.1 * ureg.nW,
     include_rin_noise=False,
 )
+
 sample = microbeads(
     name="Reference",
     diameter=100 * ureg.nm,
@@ -32,13 +33,17 @@ instrument.fluidics.scatterer_collection.add_population(sample)
 
 # Lock the ADC scale before comparing heights between acquisitions.
 digitizer = instrument.opto_electronics.digitizer
-digitizer.use_auto_range = False
+digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
+
 for channel in ("forward", "side"):
     digitizer.set_channel_voltage_range(channel, -5 * ureg.nV, 15 * ureg.nV)
+
 heights = []
+
 for seed in [42, 42, *range(43, 54)]:
     result = instrument.run(run_time=3 * ureg.ms, random_state=seed)
     heights.append(result.peaks.xs("forward", level="Detector")["Height"].to_numpy())
+
 np.testing.assert_array_equal(heights[0], heights[1])
 
 # %%
@@ -60,8 +65,10 @@ left.axes(
     xlabel="Window number",
     ylabel="Forward height (counts)",
 )
+
 for seed, values in enumerate(heights[1:], start=42):
     low, median, high = np.percentile(values, [10, 50, 90])
+
     for position in np.atleast_1d(seed):
         right.shape(
             type="line",
@@ -73,11 +80,14 @@ for seed, values in enumerate(heights[1:], start=42):
             line_width=3,
             opacity=0.55,
         )
+
     right.series(seed, median, mode="markers", color=colors[1])
+
 right.axes(
     title="Median and central 80% by run",
     xlabel="Random seed",
     ylabel="Forward height (counts)",
     xticks=range(42, 54, 2),
 )
+
 figure.show()

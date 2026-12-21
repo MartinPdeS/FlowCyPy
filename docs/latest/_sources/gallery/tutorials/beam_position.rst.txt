@@ -54,7 +54,7 @@ illumination before scattering and amplification.
 
 Find which change affects peak height and which affects transit time.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-48
+.. GENERATED FROM PYTHON SOURCE LINES 25-51
 
 .. code-block:: Python
 
@@ -67,14 +67,17 @@ Find which change affects peak height and which affects transit time.
             y=np.full_like(positions, offset) * ureg.um,
             z=positions * ureg.um,
         )
+
         intensity = field.m_as("V/m") ** 2
         left.series(positions, intensity / 1000000.0, name=f"{offset} µm")
+
     for speed in (3, 6, 9):
         right.series(
             time,
             np.interp(time * speed, positions, intensity, left=0, right=0) / 1000000.0,
             name=f"{speed} m/s",
         )
+
     left.axes(title="Beam cross-sections", xlabel="Axial position (µm)", ylabel="Squared field (kV²/m²)")
     right.axes(
         title="Centered trajectories", xlabel="Time from crossing (µs)", ylabel="Squared field (kV²/m²)"
@@ -102,7 +105,7 @@ Find which change affects peak height and which affects transit time.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.236 seconds)
+   **Total running time of the script:** (0 minutes 0.186 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_beam_position.py:

@@ -19,6 +19,7 @@ from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_l
 flows = [5, 10, 20, 40, 60, 80, 120]
 rates = []
 spreads = []
+
 for flow in flows:
     instrument = facs_canto(
         sample_volume_flow=flow * ureg.uL / ureg.minute,
@@ -26,7 +27,9 @@ for flow in flows:
         background_power=0.1 * ureg.nW,
         include_rin_noise=False,
     )
-    instrument.opto_electronics.analog_processing = []
+
+    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
     sample = microbeads(
         name="Beads",
         diameter=100 * ureg.nm,
@@ -34,16 +37,21 @@ for flow in flows:
         concentration=3e7 * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(sample)
+
     acquisition = instrument.acquire(run_time=20 * ureg.ms, random_state=42)
+
     trigger = discriminator.FixedWindow(
         trigger_channel="forward",
         threshold=0.4 * ureg.nV,
         pre_buffer=5,
         post_buffer=60,
-        max_triggers=-1,
+        max_triggers=-1,  # Record every trigger.
     )
+
     global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
     processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
     result = acquisition.process(digital_processing=processing)
     heights = result.peaks.xs("forward", level="Detector").Height
     rates.append(len(heights) / 20)
@@ -60,6 +68,7 @@ left.series(flows, rates, mode="lines+markers", name="Recorded windows", symbol=
 left.axes(title="20 ms exposure", ylabel="Rate (thousands/s)")
 right.series(flows, spreads, mode="lines+markers", symbol="circle")
 right.axes(title="Forward peak variability", ylabel="Robust CV of ADC counts (%)")
+
 for axis in [left, right]:
     axis.axes(xlabel="Sample flow (µL/min)")
 

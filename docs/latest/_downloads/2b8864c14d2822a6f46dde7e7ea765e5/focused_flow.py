@@ -23,6 +23,7 @@ instrument = facs_canto(
     background_power=0.1 * ureg.nW,
     include_rin_noise=False,
 )
+
 sample = microbeads(
     name="Reference",
     diameter=100 * ureg.nm,
@@ -34,6 +35,7 @@ instrument.fluidics.scatterer_collection.add_population(sample)
 collection = instrument.fluidics.generate_event_collection(
     run_time=10 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=51
 )
+
 particles = collection[0]
 velocity = particles["Velocity"].m_as("m/s")
 crossing = 20 / velocity

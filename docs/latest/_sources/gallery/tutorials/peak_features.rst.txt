@@ -28,7 +28,7 @@ The default support spans the complete segment, so the width reflects the window
 length. The height is a maximum, and area includes the baseline. Counts are sampled
 every 0.1 µs.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-57
+.. GENERATED FROM PYTHON SOURCE LINES 12-65
 
 .. code-block:: Python
 
@@ -47,7 +47,9 @@ every 0.1 µs.
         include_rin_noise=False,
         include_shot_noise=True,
     )
-    instrument.opto_electronics.analog_processing = []
+
+    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
     beads = microbeads(
         name="Beads",
         diameter=distributions.Normal(
@@ -59,19 +61,25 @@ every 0.1 µs.
         concentration=2e7 * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
     acquisition = instrument.acquire(run_time=30 * ureg.ms, random_state=42)
+
     trigger = discriminator.FixedWindow(
         trigger_channel="forward",
         threshold=0.351 * ureg.nV,
         pre_buffer=5,
         post_buffer=60,
-        max_triggers=-1,
+        max_triggers=-1,  # Record every trigger.
     )
+
     global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
     processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
     record = acquisition.process(digital_processing=processing)
     locator = peak_locator.GlobalPeakLocator(compute_area=True, compute_width=True)
     measured = record.locate_peaks(peak_locator=locator)
+
     peaks = measured.peaks.xs("forward", level="Detector")
     window = measured.signal.digital.loc[peaks.index[0][0]]
     codes = window["forward"].to_numpy()
@@ -84,11 +92,11 @@ every 0.1 µs.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 58-59
+.. GENERATED FROM PYTHON SOURCE LINES 66-67
 
 Convert sample widths to time using the acquisition sampling rate.
 
-.. GENERATED FROM PYTHON SOURCE LINES 59-86
+.. GENERATED FROM PYTHON SOURCE LINES 67-97
 
 .. code-block:: Python
 
@@ -104,7 +112,9 @@ Convert sample widths to time using the acquisition sampling rate.
     left.axes(
         title="Digital samples", xlabel="Time from window start (µs)", ylabel="Forward signal (counts)"
     )
+
     truth = measured.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+
     labels = (
         truth.peaks["WindowArrivals"]
         .gt(1)
@@ -118,6 +128,7 @@ Convert sample widths to time using the acquisition sampling rate.
         title=f"Median support · {peaks.Width.median() / 10:.2f} µs",
         ylabel="Area (count samples)",
     )
+
     figure.show()
 
 
@@ -140,7 +151,7 @@ Convert sample widths to time using the acquisition sampling rate.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.962 seconds)
+   **Total running time of the script:** (0 minutes 3.229 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_peak_features.py:

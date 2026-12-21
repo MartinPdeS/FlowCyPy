@@ -28,7 +28,7 @@ and coefficient of variation. Use a nominal diameter of 100 nm and an illustrati
 The CV is the sample standard deviation divided by the mean. This distribution
 describes triggered windows and can include coincidences.
 
-.. GENERATED FROM PYTHON SOURCE LINES 12-43
+.. GENERATED FROM PYTHON SOURCE LINES 12-44
 
 .. code-block:: Python
 
@@ -47,6 +47,7 @@ describes triggered windows and can include coincidences.
         background_power=0.1 * ureg.nW,
         include_rin_noise=True,
     )
+
     sample = microbeads(
         name="Reference",
         diameter=distributions.Normal(
@@ -70,11 +71,11 @@ describes triggered windows and can include coincidences.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 44-45
+.. GENERATED FROM PYTHON SOURCE LINES 45-46
 
 Explain what the spread means and how a clipped tail would change it.
 
-.. GENERATED FROM PYTHON SOURCE LINES 45-58
+.. GENERATED FROM PYTHON SOURCE LINES 46-61
 
 .. code-block:: Python
 
@@ -88,8 +89,10 @@ Explain what the spread means and how a clipped tail would change it.
     axis.axes(
         title=f"{len(height)} peaks · CV {cv:.1%}", xlabel="Forward height (counts)", ylabel="Windows"
     )
+
     truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
     truth.plot_peaks(x="forward", y="side", panel=right, title="Single-arrival matches")
+
     figure.show()
 
 
@@ -112,7 +115,7 @@ Explain what the spread means and how a clipped tail would change it.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.286 seconds)
+   **Total running time of the script:** (0 minutes 5.608 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_peak_height_distribution.py:

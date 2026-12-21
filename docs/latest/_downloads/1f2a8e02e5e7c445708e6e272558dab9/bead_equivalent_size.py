@@ -18,18 +18,23 @@ from FlowCyPy.response import sphere_power
 channel = ScatterChannel(
     name="Scatter", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=400
 )
+
 system = ScatterSystem(wavelength=488 * ureg.nm, channels=(channel,))
+
 instrument = system(optical_power=20 * ureg.mW)
 sizes = np.linspace(30, 200, 171)
+
 reference = sphere_power(
     instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.59
 ).m_as("pW")
+
 low_index = sphere_power(
     instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
 ).m_as("pW")
 # Use only the first increasing branch to obtain a unique calibration.
 end = next(iter(np.flatnonzero(np.diff(reference) <= 0) + 1), len(sizes))
 equivalent = np.interp(low_index, reference[:end], sizes[:end], left=np.nan, right=np.nan)
+
 print("Outside calibration", np.count_nonzero(~np.isfinite(equivalent)))
 
 # %%

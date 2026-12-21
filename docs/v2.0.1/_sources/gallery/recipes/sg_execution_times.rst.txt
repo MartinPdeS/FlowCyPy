@@ -1,0 +1,85 @@
+
+:orphan:
+
+.. _sphx_glr_gallery_recipes_sg_execution_times:
+
+
+Computation times
+=================
+**00:15.921** total execution time for 17 files **from gallery/recipes**:
+
+.. container::
+
+  .. raw:: html
+
+    <style scoped>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    </style>
+    <script src="https://code.jquery.com/jquery-3.7.0.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script type="text/javascript" class="init">
+    $(document).ready( function () {
+        $('table.sg-datatable').DataTable({order: [[1, 'desc']]});
+    } );
+    </script>
+
+  .. list-table::
+   :header-rows: 1
+   :class: table table-striped sg-datatable
+
+   * - Example
+     - Time
+     - Mem (MB)
+   * - :ref:`sphx_glr_gallery_recipes_paired_detectors.py` (``paired_detectors.py``)
+     - 00:04.419
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_label_variability.py` (``label_variability.py``)
+     - 00:03.127
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_save_parameter_sweep.py` (``save_parameter_sweep.py``)
+     - 00:02.013
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_timing_tolerance.py` (``timing_tolerance.py``)
+     - 00:01.214
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_independent_batches.py` (``independent_batches.py``)
+     - 00:00.801
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_peak_rank_pairing.py` (``peak_rank_pairing.py``)
+     - 00:00.690
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_compare_peak_locators.py` (``compare_peak_locators.py``)
+     - 00:00.646
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_platelets_and_debris.py` (``platelets_and_debris.py``)
+     - 00:00.592
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_reuse_response_table.py` (``reuse_response_table.py``)
+     - 00:00.533
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_filter_bandwidth.py` (``filter_bandwidth.py``)
+     - 00:00.346
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_replay_thresholds.py` (``replay_thresholds.py``)
+     - 00:00.307
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_baseline_drift.py` (``baseline_drift.py``)
+     - 00:00.284
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_label_density.py` (``label_density.py``)
+     - 00:00.261
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_import_emission_spectrum.py` (``import_emission_spectrum.py``)
+     - 00:00.201
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_inspect_fcs.py` (``inspect_fcs.py``)
+     - 00:00.186
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_stock_counts.py` (``stock_counts.py``)
+     - 00:00.153
+     - 0.0
+   * - :ref:`sphx_glr_gallery_recipes_truncate_a_population.py` (``truncate_a_population.py``)
+     - 00:00.147
+     - 0.0

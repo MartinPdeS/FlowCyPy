@@ -85,6 +85,7 @@ ri_dist = distributions.Normal(
 )
 
 gamma_sampling = populations.GammaModel(number_of_samples=5_000)
+
 population_1 = populations.SpherePopulation(
     name="Pop 1",
     medium_refractive_index=medium_refractive_index,
@@ -123,6 +124,7 @@ side_detector = Detector(
     numerical_aperture=1.1,
     responsivity=1 * ureg.ampere / ureg.watt,
 )
+
 forward_detector = Detector(
     name="forward",
     phi_angle=0 * ureg.degree,
@@ -130,6 +132,7 @@ forward_detector = Detector(
     cache_numerical_aperture=0.1,
     responsivity=1 * ureg.ampere / ureg.watt,
 )
+
 detectors = [side_detector, forward_detector]
 
 digitizer = Digitizer(
@@ -164,7 +167,7 @@ triggering = discriminator.FixedWindow(
     threshold="4sigma",
     pre_buffer=40,
     post_buffer=40,
-    max_triggers=-1,
+    max_triggers=-1,  # Record every trigger.
 )
 
 peak_algo = peak_locator.GlobalPeakLocator()
@@ -194,10 +197,12 @@ run_record = cytometer.run(run_time=1 * ureg.millisecond, random_state=42)
 
 analog = run_record.signal.analog
 time = analog["Time"].m_as("us")
+
 figure, (left, right) = panels(rows=1, columns=2)
 window = time < 100
 left.series(time[window], analog["forward"].m_as("uV")[window], name="forward")
 left.series(time[window], analog["side"].m_as("uV")[window], name="side")
 left.axes(title="First 100 µs", xlabel="Time (µs)", ylabel="Analog voltage (µV)")
 run_record.plot_peaks(x="forward", y="side", panel=right, title="Detected peak pairs")
+
 figure.show()
