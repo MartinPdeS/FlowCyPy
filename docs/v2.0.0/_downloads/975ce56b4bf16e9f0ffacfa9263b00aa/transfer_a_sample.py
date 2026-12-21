@@ -1,0 +1,84 @@
+"""
+Transfer a sample between instrument presets
+============================================
+
+Run the same bead definition on two named instruments. Inspect their channel names,
+optical settings and digitizer bit depths. Give each bead population an illustrative
+4.5% diameter CV and use the same random seed on both instruments.
+
+The two 488 nm presets share reference electronics. Compare the modeled optical
+response before interpreting ADC counts. This comparison does not rank real
+instruments.
+"""
+
+from FlowCyPy.plotting import panels
+import numpy as np
+from FlowCyPy.units import ureg
+from FlowCyPy.systems.bd import facs_canto_ii
+from FlowCyPy.samples.beads import microbeads
+from FlowCyPy.fluidics import distributions
+from FlowCyPy.systems.nanofcm import nanoanalyzer
+
+sizes = [80, 120, 180, 240]
+
+# %%
+# List the settings that must be matched before interpreting a difference.
+
+figure, (left, right) = panels(rows=1, columns=2)
+
+for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnalyzer")]:
+    instrument = factory(optical_power=20 * ureg.mW)
+    for size in sizes:
+        beads = microbeads(
+            name=str(size),
+            diameter=distributions.Normal(
+                mean=size * ureg.nm,
+                standard_deviation=0.045 * size * ureg.nm,
+                low_cutoff=0.8 * size * ureg.nm,
+            ),
+            refractive_index=1.45,
+            concentration=1e7 * ureg.particle / ureg.mL,
+        )
+        instrument.fluidics.scatterer_collection.add_population(beads)
+    detector = next(item for item in instrument.opto_electronics.detectors if item.name == "SSC")
+    print(
+        label,
+        detector.phi_angle,
+        detector.numerical_aperture,
+        instrument.opto_electronics.digitizer.bit_depth,
+    )
+    record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+    blocks = record.event_collection
+    values = [block["SSC"].m_as("pW") for block in blocks]
+    left.series(
+        sizes,
+        [np.median(value) for value in values],
+        mode="lines+markers",
+        name=label,
+        symbol="circle",
+    )
+
+    # Exclude nearby arrivals from every population before measuring a
+    # local maximum in the two microseconds around each 120 nm bead.
+    peaks = record.analog_peaks(
+        detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
+    )
+    selected = peaks.xs("120", level="Population")
+    right.series(
+        selected["Diameter"].m_as("nm"),
+        selected["Height"].m_as("nV"),
+        mode="markers",
+        name=label,
+        size=5.7,
+        opacity=0.7,
+    )
+left.axes(
+    title="Median response by size",
+    xlabel="Nominal diameter (nm)",
+    ylabel="Side scatter (pW)",
+    yscale="log",
+)
+right.axes(
+    title="Inside the 120 nm population", xlabel="Sampled diameter (nm)", ylabel="Peak voltage (nV)"
+)
+figure.show()

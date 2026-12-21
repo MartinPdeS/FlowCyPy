@@ -24,7 +24,7 @@ Import an emission spectrum from CSV
 Read wavelength and intensity columns, check ordering and normalize by integrated
 area.
 
-.. GENERATED FROM PYTHON SOURCE LINES 10-47
+.. GENERATED FROM PYTHON SOURCE LINES 10-46
 
 .. code-block:: Python
 
@@ -35,7 +35,6 @@ area.
     from FlowCyPy.units import ureg
     from FlowCyPy.fluorescence import Bandpass
     from io import StringIO
-    from scipy.integrate import cumulative_trapezoid
 
 
     # Replace this illustrative export with a CSV of photon density per nm.
@@ -59,7 +58,7 @@ area.
     assert np.all(np.diff(wavelength) > 0) and np.all(density >= 0)
     grid = np.arange(480, 641)
     spectrum = np.interp(grid, wavelength, density)
-    area = cumulative_trapezoid(spectrum, grid, initial=0)
+    area = np.r_[0.0, np.cumsum(np.diff(grid) * (spectrum[1:] + spectrum[:-1]) / 2)]
     fraction = area / area[-1]
     band = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
     passed = band.transmits(wavelength=grid * ureg.nm)
@@ -72,11 +71,11 @@ area.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 48-49
+.. GENERATED FROM PYTHON SOURCE LINES 47-48
 
 Verify that nonuniform wavelength spacing is included in the integral.
 
-.. GENERATED FROM PYTHON SOURCE LINES 49-71
+.. GENERATED FROM PYTHON SOURCE LINES 48-70
 
 .. code-block:: Python
 
@@ -123,7 +122,7 @@ Verify that nonuniform wavelength spacing is included in the integral.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.189 seconds)
+   **Total running time of the script:** (0 minutes 0.202 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_import_emission_spectrum.py:

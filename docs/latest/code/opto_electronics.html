@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Opto-electronics &#8212; FlowCyPy 1.9.1 documentation</title>
+    <title>Opto-electronics &#8212; FlowCyPy 2.0.0 documentation</title>
   
   
   
@@ -37,7 +37,7 @@
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../_static/default.css?v=23ad2d7b" />
     <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=47ef99a5" />
-    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=0a4cfd6e" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=050412cf" />
     <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=10b023ef" />
     <link rel="stylesheet" type="text/css" href="../_static/explorer.css?v=dc23d1a2" />
   
@@ -47,7 +47,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=13acaba6"></script>
+    <script src="../_static/documentation_options.js?v=79f5c508"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -56,7 +56,7 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '1.9.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
@@ -70,7 +70,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="1.9.1" />
+  <meta name="docsearch:version" content="2.0.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -683,7 +683,7 @@ column ‘Csca’. Default is False.</p></td>
 <dl class="py property">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.amplifier">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">amplifier</span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.amplifier" title="Link to this definition">#</a></dt>
-<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a></p>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a> · <a class="reference internal" href="../gallery/tutorials/compare_detector_noise.html">Compare optical power with detector noise</a></p>
 </dd></dl>
 
 <dl class="py property">
@@ -792,8 +792,8 @@ column ‘Csca’. Default is False.</p></td>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.OptoElectronics.convert_optical_power_to_voltage">
-<span class="sig-name descname"><span class="pre">convert_optical_power_to_voltage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_signal_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emission</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.convert_optical_power_to_voltage" title="Link to this definition">#</a></dt>
-<dd><p>Convert optical power traces to analog voltage traces by applying the full optoelectronic chain.</p>
+<span class="sig-name descname"><span class="pre">convert_optical_power_to_voltage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.OptoElectronics" title="FlowCyPy.opto_electronics.system.OptoElectronics"><span class="pre">FlowCyPy.opto_electronics.system.OptoElectronics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">power_signal_dict</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_generator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emission</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current_only</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.OptoElectronics.convert_optical_power_to_voltage" title="Link to this definition">#</a></dt>
+<dd><p>Convert optical power traces to analog voltage traces by applying the full optoelectronic chain. Set current_only to stop before amplification.</p>
 <dl class="field-list">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
@@ -964,6 +964,12 @@ population event data and computes the detected optical response.</p>
 <p><code class="docutils literal notranslate"><span class="pre">run</span></code> updates each non-empty event frame in place. Empty frames are
 skipped. PyMieSim remains responsible for the scattering physics and
 its sequential setup validation.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.opto_electronics.coupling_model.ScatteringModel.cross_section">
+<span class="sig-name descname"><span class="pre">cross_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel" title="FlowCyPy.opto_electronics.coupling_model.ScatteringModel"><span class="pre">FlowCyPy.opto_electronics.coupling_model.ScatteringModel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel.cross_section" title="Link to this definition">#</a></dt>
+<dd><p>Return scattering cross sections in square meters for a nonempty population block.</p>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="FlowCyPy.opto_electronics.coupling_model.ScatteringModel.run">
 <span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel" title="FlowCyPy.opto_electronics.coupling_model.ScatteringModel"><span class="pre">FlowCyPy.opto_electronics.coupling_model.ScatteringModel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_frames</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_cross_section</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel.run" title="Link to this definition">#</a></dt>
@@ -2665,6 +2671,7 @@ time window must be converted into a number of samples.</p>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scattering-model">Scattering model</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel"><code class="docutils literal notranslate"><span class="pre">ScatteringModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel.cross_section"><code class="docutils literal notranslate"><span class="pre">ScatteringModel.cross_section()</span></code></a></li>
 <li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.opto_electronics.coupling_model.ScatteringModel.run"><code class="docutils literal notranslate"><span class="pre">ScatteringModel.run()</span></code></a></li>
 </ul>
 </li>

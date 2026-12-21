@@ -442,6 +442,23 @@ Examples: Studies
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="Does side scatter improve the identification of extracellular vesicles (EVs) among very low-density lipoproteins (VLDL)? Compare detector subsets on a validation acquisition. Keep a third acquisition for the final estimate.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_select_detector_channels_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/select_detector_channels`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choose detectors for a rare population</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="Generate one broad size distribution. Reprocess the same waveform at three thresholds.">
 
 .. only:: html
@@ -577,6 +594,7 @@ Examples: Studies
    /gallery/studies/membrane_response
    /gallery/studies/rare_events
    /gallery/studies/reproduce_rosetta_mix_markers
+   /gallery/studies/select_detector_channels
    /gallery/studies/size_selection
    /gallery/studies/small_particle_sensitivity
    /gallery/studies/threshold_sensitivity

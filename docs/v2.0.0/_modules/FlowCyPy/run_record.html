@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FlowCyPy.run_record &#8212; FlowCyPy 2.0.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../../_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_layout.css?v=47ef99a5" />
+    <link rel="stylesheet" type="text/css" href="../../_static/martinpdes_brand.css?v=050412cf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/homepage.css?v=10b023ef" />
+    <link rel="stylesheet" type="text/css" href="../../_static/explorer.css?v=dc23d1a2" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../../_static/documentation_options.js?v=79f5c508"></script>
+    <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = '_modules/FlowCyPy/run_record';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="2.0.0" />
+  
+    
+    <script src="../../_static/searchtools.js"></script>
+    <script src="../../_static/language_data.js"></script>
+    <script src="../../searchindex.js"></script>
+  
+  </head>
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../../_static/logo-light.svg" class="logo__image only-light" alt="FlowCyPy logo"/>
+    <img src="../../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="FlowCyPy logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../../resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">Module code</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">FlowCyPy.run_record</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  
+  
+  
+  <h1>Source code for FlowCyPy.run_record</h1><div class="highlight"><pre>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">plotly.graph_objects</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">go</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">TypedUnit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Frequency</span><span class="p">,</span> <span class="n">Time</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.plotting.signals</span><span class="w"> </span><span class="kn">import</span> <span class="n">timeline</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.sub_frames.events</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventDataFrame</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.digital_processing</span><span class="w"> </span><span class="kn">import</span> <span class="n">DigitalProcessing</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.event_collection</span><span class="w"> </span><span class="kn">import</span> <span class="n">EventCollection</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.sub_frames.acquisition</span><span class="w"> </span><span class="kn">import</span> <span class="n">AcquisitionDataFrame</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.sub_frames.peaks</span><span class="w"> </span><span class="kn">import</span> <span class="n">PeakDataFrame</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.sub_frames.triggered</span><span class="w"> </span><span class="kn">import</span> <span class="n">TriggerDataFrame</span>
+
+<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">SignalRecord</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Container grouping the signal representations associated with one run.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    analog : Any, optional</span>
+<span class="sd">        Analog signal representation for the acquisition. This is typically an</span>
+<span class="sd">        ``AcquisitionDataFrame`` or another structured signal container.</span>
+<span class="sd">    digital : Any, optional</span>
+<span class="sd">        Digital triggered signal representation for the acquisition. This is</span>
+<span class="sd">        typically a ``TriggerDataFrame`` or another structured signal container.</span>
+<span class="sd">    """</span>
+
+    <span class="n">analog</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">digital</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">current</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">triggered</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+
+
+<span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">RunRecord</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""</span>
+<span class="sd">    Container storing the outputs and context of one flow cytometry run.</span>
+
+<span class="sd">    This class is the main result object returned by the simulation pipeline.</span>
+<span class="sd">    It stores both the acquisition context and all available downstream data,</span>
+<span class="sd">    including analog signals, digital triggered segments, and peak features.</span>
+
+<span class="sd">    The object is intentionally self descriptive. In particular, it can store</span>
+<span class="sd">    the ``opto_electronics`` configuration used during acquisition so the run</span>
+<span class="sd">    may later be processed further without requiring the caller to pass that</span>
+<span class="sd">    configuration again.</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    run_time : Time</span>
+<span class="sd">        Acquisition duration.</span>
+<span class="sd">    event_collection : EventCollection</span>
+<span class="sd">        Structured event collection used for the run.</span>
+<span class="sd">    opto_electronics : Any, optional</span>
+<span class="sd">        Opto electronic configuration used during acquisition.</span>
+<span class="sd">    digital_processing : Any, optional</span>
+<span class="sd">        Signal processing configuration used during downstream processing.</span>
+<span class="sd">    signal : SignalRecord, optional</span>
+<span class="sd">        Container holding analog and digital signal objects.</span>
+<span class="sd">    peaks : Any, optional</span>
+<span class="sd">        Peak level data extracted from triggered digital segments.</span>
+<span class="sd">    discriminator : Any, optional</span>
+<span class="sd">        Discriminator object used for triggering.</span>
+<span class="sd">    """</span>
+
+    <span class="n">run_time</span><span class="p">:</span> <span class="n">Time</span>
+    <span class="n">event_collection</span><span class="p">:</span> <span class="n">EventCollection</span>
+    <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">digital_processing</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+    <span class="n">signal</span><span class="p">:</span> <span class="n">SignalRecord</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="n">SignalRecord</span><span class="p">)</span>
+    <span class="n">peaks</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span>
+
+    <span class="n">_filtered_analog</span><span class="p">:</span> <span class="n">AcquisitionDataFrame</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span>
+        <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">init</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="nb">repr</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">compare</span><span class="o">=</span><span class="kc">False</span>
+    <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">process</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">digital_processing</span><span class="p">:</span> <span class="n">DigitalProcessing</span><span class="p">,</span> <span class="n">until</span><span class="o">=</span><span class="s2">"peaks"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RunRecord"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Process this acquisition using the supplied trigger and peak settings.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        digital_processing : DigitalProcessing</span>
+<span class="sd">            Discriminator and optional peak locator to apply.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        RunRecord</span>
+<span class="sd">            New result with independent digital segments and peak features.</span>
+<span class="sd">            The analog circuits are applied on the first call. Subsequent calls</span>
+<span class="sd">            reuse that filtered waveform and the original particle events.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">until</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"triggering"</span><span class="p">,</span> <span class="s2">"digitization"</span><span class="p">,</span> <span class="s2">"peaks"</span><span class="p">}:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Expected triggering, digitization or peaks."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Processing requires the acquisition's opto_electronics."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Processing requires analog signal data."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filtered_analog</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">analog_processing</span><span class="p">:</span>
+                <span class="n">filtered</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">apply_analog_processing</span><span class="p">(</span>
+                    <span class="n">analog_dict</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="o">.</span><span class="n">raw_data</span>
+                <span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_filtered_analog</span> <span class="o">=</span> <span class="n">AcquisitionDataFrame</span><span class="o">.</span><span class="n">_construct_from_signal_dict</span><span class="p">(</span><span class="n">filtered</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_filtered_analog</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_process_filtered</span><span class="p">(</span>
+            <span class="n">analog</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_filtered_analog</span><span class="p">,</span> <span class="n">digital_processing</span><span class="o">=</span><span class="n">digital_processing</span><span class="p">,</span> <span class="n">until</span><span class="o">=</span><span class="n">until</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_process_filtered</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">analog</span><span class="p">:</span> <span class="n">AcquisitionDataFrame</span><span class="p">,</span> <span class="n">digital_processing</span><span class="p">:</span> <span class="n">DigitalProcessing</span><span class="p">,</span> <span class="n">until</span><span class="o">=</span><span class="s2">"peaks"</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RunRecord"</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Trigger, digitize and locate peaks on an already filtered waveform."""</span>
+        <span class="c1"># Plotting can rescale dataframe columns. Give each result its own units</span>
+        <span class="c1"># and column bindings while sharing the underlying samples.</span>
+        <span class="n">analog_view</span> <span class="o">=</span> <span class="n">analog</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">deep</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">run_record</span> <span class="o">=</span> <span class="n">RunRecord</span><span class="p">(</span>
+            <span class="n">run_time</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">run_time</span><span class="p">,</span>
+            <span class="n">event_collection</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">event_collection</span><span class="p">,</span>
+            <span class="n">opto_electronics</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">digital_processing</span><span class="o">=</span><span class="n">digital_processing</span><span class="p">,</span>
+            <span class="n">signal</span><span class="o">=</span><span class="n">SignalRecord</span><span class="p">(</span><span class="n">analog</span><span class="o">=</span><span class="n">analog_view</span><span class="p">),</span>
+        <span class="p">)</span>
+        <span class="n">run_record</span><span class="o">.</span><span class="n">_filtered_analog</span> <span class="o">=</span> <span class="n">analog</span>
+        <span class="n">triggered_analog_dict</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="n">digital_processing</span><span class="o">.</span><span class="n">discriminator</span><span class="o">.</span><span class="n">run_with_dict</span><span class="p">(</span><span class="n">analog</span><span class="o">.</span><span class="n">raw_data</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">digital_processing</span><span class="o">.</span><span class="n">discriminator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+            <span class="k">else</span> <span class="kc">None</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">triggered_analog_dict</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">run_record</span>
+
+        <span class="k">if</span> <span class="n">until</span> <span class="o">==</span> <span class="s2">"triggering"</span><span class="p">:</span>
+            <span class="n">run_record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">triggered</span> <span class="o">=</span> <span class="n">triggered_analog_dict</span>
+            <span class="k">return</span> <span class="n">run_record</span>
+
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">triggered_analog_dict</span><span class="p">[</span><span class="s2">"segment_id"</span><span class="p">])</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span>
+                <span class="s2">"No triggers detected. Returning analog signal without digital processing."</span>
+            <span class="p">)</span>
+            <span class="k">return</span> <span class="n">run_record</span>
+
+        <span class="n">triggered_digital_dict</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">digitize_data_dict</span><span class="p">(</span>
+            <span class="n">triggered_analog_dict</span>
+        <span class="p">)</span>
+
+        <span class="n">run_record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">digital</span> <span class="o">=</span> <span class="n">TriggerDataFrame</span><span class="o">.</span><span class="n">_construct_from_flat_dict</span><span class="p">(</span>
+            <span class="n">triggered_digital_dict</span><span class="p">,</span>
+        <span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">until</span> <span class="o">==</span> <span class="s2">"peaks"</span> <span class="ow">and</span> <span class="n">digital_processing</span><span class="o">.</span><span class="n">peak_locator</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">peaks_dict</span> <span class="o">=</span> <span class="n">digital_processing</span><span class="o">.</span><span class="n">peak_locator</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">triggered_digital_dict</span><span class="p">)</span>
+
+            <span class="n">run_record</span><span class="o">.</span><span class="n">peaks</span> <span class="o">=</span> <span class="n">PeakDataFrame</span><span class="o">.</span><span class="n">_construct_from_dict</span><span class="p">(</span><span class="n">peaks_dict</span><span class="p">)</span>
+
+        <span class="k">return</span> <span class="n">run_record</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">detector_names</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the list of detector names associated with this run.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        list[str]</span>
+<span class="sd">            List of detector names.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">]</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">number_of_scatterers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the total number of simulated scatterers across all populations.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int</span>
+<span class="sd">            Total number of event rows across the event collection.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span> <span class="k">for</span> <span class="n">events</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_collection</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">number_of_triggers</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the number of triggered segments detected during the run.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        int or None</span>
+<span class="sd">            Number of unique triggered segments if digital data are available,</span>
+<span class="sd">            otherwise ``None``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">triggered</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">triggered</span><span class="p">[</span><span class="s2">"segment_id"</span><span class="p">]))</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">digital</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">digital</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"SegmentID"</span><span class="p">))</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">capture_ratio</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the ratio of detected triggers to simulated scatterers.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        float or None</span>
+<span class="sd">            Capture ratio if trigger data are available and at least one</span>
+<span class="sd">            scatterer exists, otherwise ``None``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_triggers</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_scatterers</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_triggers</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_scatterers</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_valid_peaks</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Exclude unused peak slots, including custom native padding values."""</span>
+        <span class="n">locator</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">digital_processing</span><span class="p">,</span> <span class="s2">"peak_locator"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">padding</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">locator</span><span class="p">,</span> <span class="s2">"padding_value"</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+        <span class="n">padded</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">peaks</span> <span class="o">==</span> <span class="n">padding</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">padding</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">padded</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Nonnegative padding is ambiguous. Use a negative peak locator padding_value."</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">peaks</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="o">~</span><span class="n">padded</span> <span class="o">&amp;</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">peaks</span><span class="p">[</span><span class="s2">"Index"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">)]</span>
+
+<div class="viewcode-block" id="RunRecord.analog_peaks">
+<a class="viewcode-back" href="../../code/flow_cytometer.html#FlowCyPy.run_record.RunRecord.analog_peaks">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">analog_peaks</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">detector</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">half_window</span><span class="p">:</span> <span class="n">Time</span><span class="p">,</span> <span class="n">minimum_separation</span><span class="p">:</span> <span class="n">Time</span><span class="p">,</span> <span class="n">waveform</span><span class="o">=</span><span class="kc">None</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">EventDataFrame</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Measure local analog maxima around isolated simulated arrivals.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        detector : str</span>
+<span class="sd">            Analog detector channel.</span>
+<span class="sd">        half_window : Quantity</span>
+<span class="sd">            Positive time on either side of the known arrival to search.</span>
+<span class="sd">        minimum_separation : Quantity</span>
+<span class="sd">            Required gap to both neighbors across all populations and to the</span>
+<span class="sd">            acquisition boundaries. Must be at least the half-window.</span>
+<span class="sd">        waveform : Quantity, optional</span>
+<span class="sd">            Filtered voltage samples on the same time grid, shape (n_samples,).</span>
+<span class="sd">            By default use the record's analog channel.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        EventDataFrame</span>
+<span class="sd">            Selected arrivals in time order, with Height in the waveform units</span>
+<span class="sd">            and Delay in seconds from arrival to the first maximum. Windows</span>
+<span class="sd">            without a sample are omitted. No trigger or baseline subtraction</span>
+<span class="sd">            is applied, so these measurements cannot estimate trigger recall.</span>
+<span class="sd">        """</span>
+        <span class="n">radius</span> <span class="o">=</span> <span class="n">half_window</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span>
+        <span class="n">gap</span> <span class="o">=</span> <span class="n">minimum_separation</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">radius</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">gap</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">radius</span> <span class="o">&lt;=</span> <span class="n">gap</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Require 0 &lt; half_window &lt;= minimum_separation, both finite."</span><span class="p">)</span>
+        <span class="n">analog</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span>
+        <span class="k">if</span> <span class="n">analog</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"An analog acquisition is required."</span><span class="p">)</span>
+        <span class="n">time</span> <span class="o">=</span> <span class="n">analog</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span>
+        <span class="n">channel</span> <span class="o">=</span> <span class="n">analog</span><span class="p">[</span><span class="n">detector</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">waveform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">channel</span> <span class="o">=</span> <span class="n">waveform</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">units</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">channel</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="n">time</span><span class="o">.</span><span class="n">shape</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The waveform must match the acquisition time grid."</span><span class="p">)</span>
+
+        <span class="n">events</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">event_collection</span><span class="o">.</span><span class="n">get_concatenated_dataframe</span><span class="p">()</span>
+        <span class="n">arrivals</span> <span class="o">=</span> <span class="n">events</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">events</span><span class="p">)</span> <span class="k">else</span> <span class="n">np</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+        <span class="n">order</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="n">arrivals</span><span class="p">)</span>
+        <span class="n">arrivals</span> <span class="o">=</span> <span class="n">arrivals</span><span class="p">[</span><span class="n">order</span><span class="p">]</span>
+        <span class="n">gaps</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">arrivals</span><span class="p">,</span> <span class="n">prepend</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">append</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">run_time</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"s"</span><span class="p">))</span>
+        <span class="n">selected</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">flatnonzero</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">minimum</span><span class="p">(</span><span class="n">gaps</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">gaps</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span> <span class="o">&gt;</span> <span class="n">gap</span><span class="p">)</span>
+        <span class="n">centers</span> <span class="o">=</span> <span class="n">arrivals</span><span class="p">[</span><span class="n">selected</span><span class="p">]</span>
+        <span class="n">starts</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">centers</span> <span class="o">-</span> <span class="n">radius</span><span class="p">)</span>
+        <span class="n">stops</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">searchsorted</span><span class="p">(</span><span class="n">time</span><span class="p">,</span> <span class="n">centers</span> <span class="o">+</span> <span class="n">radius</span><span class="p">,</span> <span class="n">side</span><span class="o">=</span><span class="s2">"right"</span><span class="p">)</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="n">stops</span> <span class="o">&gt;</span> <span class="n">starts</span>
+        <span class="n">indices</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+            <span class="p">[</span>
+                <span class="n">start</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">channel</span><span class="o">.</span><span class="n">magnitude</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">stop</span><span class="p">])</span>
+                <span class="k">for</span> <span class="n">start</span><span class="p">,</span> <span class="n">stop</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">starts</span><span class="p">[</span><span class="n">valid</span><span class="p">],</span> <span class="n">stops</span><span class="p">[</span><span class="n">valid</span><span class="p">],</span> <span class="n">strict</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+            <span class="p">],</span>
+            <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">peaks</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">order</span><span class="p">[</span><span class="n">selected</span><span class="p">[</span><span class="n">valid</span><span class="p">]]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+        <span class="n">peaks</span><span class="o">.</span><span class="n">set_column</span><span class="p">(</span><span class="s2">"Height"</span><span class="p">,</span> <span class="n">channel</span><span class="p">[</span><span class="n">indices</span><span class="p">])</span>
+        <span class="n">peaks</span><span class="o">.</span><span class="n">set_column</span><span class="p">(</span><span class="s2">"Delay"</span><span class="p">,</span> <span class="n">time</span><span class="p">[</span><span class="n">indices</span><span class="p">]</span> <span class="o">-</span> <span class="n">centers</span><span class="p">[</span><span class="n">valid</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="n">ureg</span><span class="o">.</span><span class="n">second</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">peaks</span></div>
+
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">locate_peaks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">peak_locator</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Apply a new peak locator without repeating triggering or digitization.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        peak_locator : BasePeakLocator</span>
+<span class="sd">            Algorithm to run on the existing digital windows.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        RunRecord</span>
+<span class="sd">            New peak results sharing the original acquisition and digital samples.</span>
+<span class="sd">        """</span>
+        <span class="n">digital</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">digital</span>
+        <span class="k">if</span> <span class="n">digital</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Peak location requires digital segments."</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">digital</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">digital</span><span class="o">.</span><span class="n">detector_names</span><span class="p">}</span>
+        <span class="n">data</span><span class="p">[</span><span class="s2">"segment_id"</span><span class="p">]</span> <span class="o">=</span> <span class="n">digital</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+        <span class="n">data</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span> <span class="o">=</span> <span class="n">digital</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="o">*</span> <span class="n">digital</span><span class="o">.</span><span class="n">get_units</span><span class="p">(</span><span class="s2">"Time"</span><span class="p">)</span>
+        <span class="n">processing</span> <span class="o">=</span> <span class="n">DigitalProcessing</span><span class="p">(</span>
+            <span class="n">discriminator</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">digital_processing</span><span class="o">.</span><span class="n">discriminator</span><span class="p">,</span>
+            <span class="n">peak_locator</span><span class="o">=</span><span class="n">peak_locator</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">RunRecord</span><span class="p">(</span>
+            <span class="n">run_time</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">run_time</span><span class="p">,</span>
+            <span class="n">event_collection</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">event_collection</span><span class="p">,</span>
+            <span class="n">opto_electronics</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">digital_processing</span><span class="o">=</span><span class="n">processing</span><span class="p">,</span>
+            <span class="n">signal</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">signal</span><span class="p">,</span>
+            <span class="n">peaks</span><span class="o">=</span><span class="n">PeakDataFrame</span><span class="o">.</span><span class="n">_construct_from_dict</span><span class="p">(</span><span class="n">peak_locator</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">data</span><span class="p">)),</span>
+        <span class="p">)</span>
+        <span class="n">result</span><span class="o">.</span><span class="n">_filtered_analog</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_filtered_analog</span>
+        <span class="k">return</span> <span class="n">result</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">match_ground_truth</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">detector</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">:</span> <span class="n">Time</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Compare arrivals and peaks one-to-one within trigger windows.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        detector : str</span>
+<span class="sd">            Name of the channel to score.</span>
+<span class="sd">        tolerance : pint.Quantity</span>
+<span class="sd">            Maximum absolute timing difference, including any electronics delay.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        GroundTruth</span>
+<span class="sd">            Arrival and peak tables, including unmatched rows.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.ground_truth</span><span class="w"> </span><span class="kn">import</span> <span class="n">match_ground_truth</span>
+
+        <span class="k">return</span> <span class="n">match_ground_truth</span><span class="p">(</span><span class="n">record</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span> <span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="n">tolerance</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">export_fcs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">path</span><span class="p">,</span> <span class="n">cytometer</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">version</span><span class="o">=</span><span class="s2">"3.1"</span><span class="p">,</span> <span class="n">preserve_dtype</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Write one FCS row per segment and peak rank using FCSBridge.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        path : path-like</span>
+<span class="sd">            Output file. Heights are digitizer counts, indices are local samples.</span>
+<span class="sd">        cytometer : str, optional</span>
+<span class="sd">            Instrument name, required for FCS 3.2.</span>
+<span class="sd">        version : str</span>
+<span class="sd">            FCS revision. Default exports use float32 channel values.</span>
+<span class="sd">        preserve_dtype : bool</span>
+<span class="sd">            Request lossless storage of the numeric table from FCSBridge.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.io</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_fcs</span>
+
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">peaks</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">peaks</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No peaks to export."</span><span class="p">)</span>
+        <span class="n">valid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_valid_peaks</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">valid</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No peaks to export."</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">set</span><span class="p">(</span><span class="n">valid</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"Detector"</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">set</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">peaks</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">get_level_values</span><span class="p">(</span><span class="s2">"Detector"</span><span class="p">)</span>
+        <span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"FCS requires complete peak ranks across detectors."</span><span class="p">)</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">valid</span><span class="o">.</span><span class="n">get_flattened_dataframe</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">()</span><span class="o">.</span><span class="n">any</span><span class="p">():</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"FCS requires complete peak ranks across detectors."</span><span class="p">)</span>
+        <span class="n">write_fcs</span><span class="p">(</span>
+            <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
+            <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
+            <span class="n">cytometer</span><span class="o">=</span><span class="n">cytometer</span><span class="p">,</span>
+            <span class="n">version</span><span class="o">=</span><span class="n">version</span><span class="p">,</span>
+            <span class="n">preserve_dtype</span><span class="o">=</span><span class="n">preserve_dtype</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">annotate_detected_events</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Return simulated events annotated with trigger detection status.</span>
+
+<span class="sd">        Detection is determined by matching each event arrival time to a</span>
+<span class="sd">        digital trigger segment. The method preserves all simulated events,</span>
+<span class="sd">        including events that were not detected. This is trigger capture, not</span>
+<span class="sd">        peak-localization success.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionAnalyzer</span>
+
+        <span class="k">return</span> <span class="n">DetectionAnalyzer</span><span class="p">()</span><span class="o">.</span><span class="n">annotate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">detection_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">population_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Compute trigger-detection statistics for one population.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        population_name : str</span>
+<span class="sd">            Population label to analyze, for example ``"EVs"``.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            Population name, simulated event count, detected event count, and</span>
+<span class="sd">            detection efficiency. The result also reports how many detected</span>
+<span class="sd">            events participated in a multi-event trigger segment and which</span>
+<span class="sd">            other populations were present. The efficiency is relative to</span>
+<span class="sd">            events that survived the simulated SEC cutoff.</span>
+
+<span class="sd">        Notes</span>
+<span class="sd">        -----</span>
+<span class="sd">        The computation is ``DetectedEvents / SimulatedEvents``. An event is</span>
+<span class="sd">        detected when its arrival time lies inclusively between the first and</span>
+<span class="sd">        last sample of a digital trigger segment.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionAnalyzer</span>
+
+        <span class="k">return</span> <span class="n">DetectionAnalyzer</span><span class="o">.</span><span class="n">population_statistics</span><span class="p">(</span>
+            <span class="n">events</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">annotate_detected_events</span><span class="p">(),</span> <span class="n">population_name</span><span class="o">=</span><span class="n">population_name</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">coincidence_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""Count trigger segments by the number of assigned simulated arrivals.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        dict[str, Any]</span>
+<span class="sd">            TotalTriggerSegments counts all digital segments. EmptySegments,</span>
+<span class="sd">            SingleEventSegments, and CoincidentSegments count segments with</span>
+<span class="sd">            zero, one, and at least two assigned arrivals, respectively.</span>
+<span class="sd">            TriggerSegments counts occupied segments and is the denominator</span>
+<span class="sd">            of CoincidenceRate. PopulationCombinations records which</span>
+<span class="sd">            populations share coincident segments.</span>
+<span class="sd">        """</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">.analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">DetectionAnalyzer</span>
+
+        <span class="k">return</span> <span class="n">DetectionAnalyzer</span><span class="p">()</span><span class="o">.</span><span class="n">coincidence_statistics</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">scatterer_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the rate of simulated scatterers over the acquisition interval.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pint.Quantity</span>
+<span class="sd">            Scatterer rate in particles per second.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_scatterers</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_time</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"second"</span><span class="p">)</span>
+
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">trigger_rate</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Frequency</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return the trigger rate over the acquisition interval.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        pint.Quantity or None</span>
+<span class="sd">            Trigger rate in events per second if trigger data are available,</span>
+<span class="sd">            otherwise ``None``.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_triggers</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">number_of_triggers</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">run_time</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s2">"second"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot_analog</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">figure_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">save_as</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">xlim</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">ylim</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">include_scatterer</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">detectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">show_arrivals</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">show_threshold</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Show analog signals on a shared time axis.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        detectors : sequence of str, optional</span>
+<span class="sd">            Detector names in display order. Defaults to all detectors.</span>
+<span class="sd">        show_arrivals : bool, optional</span>
+<span class="sd">            Include arrival times. Overrides include_scatterer when provided.</span>
+<span class="sd">        show_threshold : bool, optional</span>
+<span class="sd">            Show resolved trigger voltages on analog traces only.</span>
+<span class="sd">        xlim, ylim : tuple of float, optional</span>
+<span class="sd">            Limits in the compact units printed on the axes.</span>
+<span class="sd">        figure_size : tuple of float, optional</span>
+<span class="sd">            Width and height in hundreds of pixels.</span>
+<span class="sd">        title, save_as : str, optional</span>
+<span class="sd">            Figure title and optional output path.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        plotly.graph_objects.Figure</span>
+<span class="sd">            Detector traces with synchronized horizontal zoom.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">timeline</span><span class="p">(</span>
+            <span class="n">record</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>
+            <span class="n">digital</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+            <span class="n">detectors</span><span class="o">=</span><span class="n">detectors</span><span class="p">,</span>
+            <span class="n">show_arrivals</span><span class="o">=</span><span class="n">include_scatterer</span> <span class="k">if</span> <span class="n">show_arrivals</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">show_arrivals</span><span class="p">,</span>
+            <span class="n">show_threshold</span><span class="o">=</span><span class="n">show_threshold</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
+            <span class="n">figure_size</span><span class="o">=</span><span class="n">figure_size</span><span class="p">,</span>
+            <span class="n">save_as</span><span class="o">=</span><span class="n">save_as</span><span class="p">,</span>
+            <span class="n">xlim</span><span class="o">=</span><span class="n">xlim</span><span class="p">,</span>
+            <span class="n">ylim</span><span class="o">=</span><span class="n">ylim</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot_digital</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">figure_size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">save_as</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">title</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">xlim</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">ylim</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">include_scatterer</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">detectors</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">show_arrivals</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Show digital signals on a shared time axis.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        detectors : sequence of str, optional</span>
+<span class="sd">            Detector names in display order. Defaults to all detectors.</span>
+<span class="sd">        show_arrivals : bool, optional</span>
+<span class="sd">            Include arrival times. Overrides include_scatterer when provided.</span>
+<span class="sd">        xlim, ylim : tuple of float, optional</span>
+<span class="sd">            Limits in the compact units printed on the axes.</span>
+<span class="sd">        figure_size : tuple of float, optional</span>
+<span class="sd">            Width and height in hundreds of pixels.</span>
+<span class="sd">        title, save_as : str, optional</span>
+<span class="sd">            Figure title and optional output path.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        plotly.graph_objects.Figure</span>
+<span class="sd">            Detector traces with synchronized horizontal zoom.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="n">timeline</span><span class="p">(</span>
+            <span class="n">record</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>
+            <span class="n">digital</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+            <span class="n">detectors</span><span class="o">=</span><span class="n">detectors</span><span class="p">,</span>
+            <span class="n">show_arrivals</span><span class="o">=</span><span class="n">include_scatterer</span> <span class="k">if</span> <span class="n">show_arrivals</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">show_arrivals</span><span class="p">,</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
+            <span class="n">figure_size</span><span class="o">=</span><span class="n">figure_size</span><span class="p">,</span>
+            <span class="n">save_as</span><span class="o">=</span><span class="n">save_as</span><span class="p">,</span>
+            <span class="n">xlim</span><span class="o">=</span><span class="n">xlim</span><span class="p">,</span>
+            <span class="n">ylim</span><span class="o">=</span><span class="n">ylim</span><span class="p">,</span>
+        <span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">plot_peaks</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">x</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">y</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">z</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">go</span><span class="o">.</span><span class="n">Figure</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Plot peak features using the run peak dataframe.</span>
+
+<span class="sd">        Parameters</span>
+<span class="sd">        ----------</span>
+<span class="sd">        x, y, z : str or tuple[str, str], optional</span>
+<span class="sd">            A detector name selects its detected height. To select another</span>
+<span class="sd">            feature, pass ``(detector_name, feature_name)``.</span>
+<span class="sd">            The provided axis combination selects a 1D histogram, 2D plot, or</span>
+<span class="sd">            3D plot.</span>
+<span class="sd">        **kwargs</span>
+<span class="sd">            Additional keyword arguments forwarded to the underlying peak plot</span>
+<span class="sd">            helper. For a scatter plot, pass ``labels`` indexed by segment</span>
+<span class="sd">            and peak rank to group points, or ``panel`` to draw in a subplot.</span>
+<span class="sd">            Use ``color="Population"`` with an explicit matching tolerance</span>
+<span class="sd">            to annotate simulated arrivals, or pass ``marginals=False`` to hide counts.</span>
+<span class="sd">            Ranks are detector-local and do not imply a time match in a</span>
+<span class="sd">            multi-peak window.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        plotly.graph_objects.Figure</span>
+<span class="sd">            Generated figure.</span>
+
+<span class="sd">        Raises</span>
+<span class="sd">        ------</span>
+<span class="sd">        ValueError</span>
+<span class="sd">            If no peak dataframe is available or the requested axis combination</span>
+<span class="sd">            is invalid.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">peaks</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"No peak dataframe is available in this run record."</span><span class="p">)</span>
+
+        <span class="k">if</span> <span class="n">x</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">z</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">y</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"Provide x for a histogram, x and y for scatter, or all three coordinates."</span>
+            <span class="p">)</span>
+        <span class="n">color</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"color"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">color</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">color</span> <span class="o">==</span> <span class="s2">"Population"</span><span class="p">:</span>
+            <span class="k">if</span> <span class="s2">"labels"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Supply either explicit labels or color='Population'."</span><span class="p">)</span>
+            <span class="n">tolerance</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"tolerance"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">tolerance</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Provide a timing tolerance to match simulated populations."</span><span class="p">)</span>
+            <span class="n">detector</span> <span class="o">=</span> <span class="n">x</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="n">truth</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">match_ground_truth</span><span class="p">(</span><span class="n">detector</span><span class="o">=</span><span class="n">detector</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="n">tolerance</span><span class="p">)</span>
+            <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"color"</span><span class="p">)</span>
+            <span class="n">kwargs</span><span class="p">[</span><span class="s2">"labels"</span><span class="p">]</span> <span class="o">=</span> <span class="n">truth</span><span class="o">.</span><span class="n">population_labels</span><span class="p">()</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">peaks</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="o">=</span><span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="o">=</span><span class="n">z</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""</span>
+<span class="sd">        Return a concise summary string for the run record.</span>
+
+<span class="sd">        Returns</span>
+<span class="sd">        -------</span>
+<span class="sd">        str</span>
+<span class="sd">            Human readable summary of the run.</span>
+<span class="sd">        """</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"RunRecord(run_time=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">run_time</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"number_of_scatterers=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">number_of_scatterers</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"number_of_triggers=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">number_of_triggers</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"scatterer_rate=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">scatterer_rate</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"trigger_rate=</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">trigger_rate</span><span class="si">}</span><span class="s2">)"</span>
+        <span class="p">)</span>
+</pre></div>
+
+  
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

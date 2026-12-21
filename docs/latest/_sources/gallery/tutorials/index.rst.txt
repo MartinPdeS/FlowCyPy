@@ -119,6 +119,23 @@ Examples: Tutorials
 
 .. raw:: html
 
+    <div class="sphx-glr-thumbcontainer" tooltip="How much of the variation in a detector reading comes from the particles? Keep the same particles and trajectories while adding noise to a forward detector and three side collection modes.">
+
+.. only:: html
+
+  .. image:: /gallery/tutorials/images/thumb/sphx_glr_compare_detector_noise_thumb.png
+    :alt:
+
+  :doc:`/gallery/tutorials/compare_detector_noise`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare optical power with detector noise</div>
+    </div>
+
+
+.. raw:: html
+
     <div class="sphx-glr-thumbcontainer" tooltip="A nominal 530/30 channel has a center wavelength of 530 nm and a full width of 30 nm. Use two illustrative dye spectra to calculate how much of each dye&#x27;s emission enters that channel, including spillover from an orange-emitting dye.">
 
 .. only:: html
@@ -170,7 +187,7 @@ Examples: Tutorials
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Can two bead sizes be distinguished in a single measurement? Run a simulated sample and compare what the detector records with the known bead identities.">
+    <div class="sphx-glr-thumbcontainer" tooltip="Can you identify a bead from its forward and side scatter signals? First look at the recorded peaks alone. Then reveal the simulated bead identities to see where the two sizes overlap.">
 
 .. only:: html
 
@@ -456,6 +473,7 @@ Examples: Tutorials
    /gallery/tutorials/build_a_reusable_scatter_system
    /gallery/tutorials/cluster_particles_by_scatter
    /gallery/tutorials/coated_particles
+   /gallery/tutorials/compare_detector_noise
    /gallery/tutorials/define_custom_dye_spectra
    /gallery/tutorials/detect_labeled_beads
    /gallery/tutorials/excite_one_bead_with_two_lasers

@@ -2,74 +2,69 @@
 From a bead mixture to a scatter plot
 =====================================
 
-Can two bead sizes be distinguished in a single measurement? Run a simulated
-sample and compare what the detector records with the known bead identities.
-
-The diameters are nominal. Use an illustrative 4.5% diameter CV with a lower
-cutoff at 80% of the mean. Enable shot noise and relative intensity noise.
+Can you identify a bead from its forward and side scatter signals?
+First look at the recorded peaks alone. Then reveal the simulated bead
+identities to see where the two sizes overlap.
 """
 
+import FlowCyPy as fcp
 from FlowCyPy.samples.beads import microbeads
-from FlowCyPy.fluidics import distributions
-from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
 
 # %%
-# Start with a preset and two bead sizes
-# --------------------------------------
-# Give both populations the same material and concentration. The absolute
-# trigger is illustrative. Use a blank to set it for a quantitative study.
-instrument = facs_canto(
-    optical_power=200 * ureg.mW,
-    threshold=0.4 * ureg.nV,
-    background_power=0.1 * ureg.nW,
-    include_rin_noise=True,
-    include_shot_noise=True,
-)
+# Mix two bead sizes
+# ------------------
+# Give both populations the same refractive index and concentration.
+# The standard deviations describe the spread of diameters within each group.
 
-small_beads_diameter = distributions.Normal(
-    mean=90 * ureg.nm,
-    standard_deviation=90 * 0.045 * ureg.nm,
-    low_cutoff=90 * 0.8 * ureg.nm,
-)
-small_beads = microbeads(
+concentration = 1e7 * ureg.particle / ureg.mL
+small = fcp.distributions.Normal(mean=90 * ureg.nm, standard_deviation=4 * ureg.nm)
+large = fcp.distributions.Normal(mean=110 * ureg.nm, standard_deviation=5 * ureg.nm)
+beads_90 = microbeads(
     name="90 nm",
-    diameter=small_beads_diameter,
+    diameter=small,
     refractive_index=1.39,
-    concentration=1e7 * ureg.particle / ureg.mL,
+    concentration=concentration,
 )
-
-large_beads_diameter = distributions.Normal(
-    mean=110 * ureg.nm,
-    standard_deviation=110 * 0.045 * ureg.nm,
-    low_cutoff=110 * 0.8 * ureg.nm,
-)
-large_beads = microbeads(
+beads_110 = microbeads(
     name="110 nm",
-    diameter=large_beads_diameter,
+    diameter=large,
     refractive_index=1.39,
-    concentration=1e7 * ureg.particle / ureg.mL,
+    concentration=concentration,
 )
-
-instrument.fluidics.scatterer_collection.add_population(small_beads, large_beads)
-record = instrument.run(run_time=35 * ureg.ms, random_state=42)
-print("Arrivals", record.number_of_scatterers)
-print("Trigger windows", record.number_of_triggers)
+sample = fcp.Sample(populations=[beads_90, beads_110])
 
 # %%
-# Plot the detected heights
-# -------------------------
-# Each point pairs the forward and side maxima of one recorded window.
-# The marginal histograms show the distribution in each detector.
+# Record a short acquisition
+# --------------------------
+# The FACSCanto preset includes shot noise and laser intensity noise.
+# The trigger threshold is illustrative. For a quantitative study, set
+# it using a blank acquisition.
 
-record.plot_peaks(x="forward", y="side").show()
+instrument = fcp.systems.FACSCanto(
+    optical_power=200 * ureg.mW,
+    background_power=0.1 * ureg.nW,
+    threshold=0.4 * ureg.nV,
+)
+experiment = fcp.Experiment(sample=sample, cytometer=instrument)
+result = experiment.run(duration=35 * ureg.ms, seed=42)
+print("Particle arrivals", result.record.number_of_scatterers)
+print("Trigger windows", result.record.number_of_triggers)
 
 # %%
-# Check the populations
-# ---------------------
-# Use the same peaks and identify the particles that generated them.
-# A label requires a single arrival in the window and a forward peak within
-# 0.5 µs of that arrival. The remaining windows appear as Unassigned.
+# Inspect the recorded peaks
+# --------------------------
+# Each point pairs the forward and side maxima of one trigger window.
+# Look for two peaks in the histogram above the scatter plot.
 
-truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
+result.plot.peaks(x="forward", y="side").show()
+
+# %%
+# Reveal the particle identities
+# ------------------------------
+# A label requires a single arrival in the window and a forward peak
+# within 0.5 µs of that arrival. Unassigned points remain gray.
+# Compare the overlap along the two axes before choosing a detector.
+
+truth = result.ground_truth(detector="forward", tolerance=0.5 * ureg.us)
 truth.plot_peaks(x="forward", y="side", color="Population").show()
