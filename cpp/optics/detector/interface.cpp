@@ -88,7 +88,7 @@ PYBIND11_MODULE(detector, module) {
             dependent noise calculations.
 
             In a typical FlowCyPy workflow, detector objects are assembled into an
-            :class:`OptoElectronics` configuration and are used to convert channel
+            :class:`FlowCyPy.Optics` configuration and are used to convert channel
             specific optical power into detector current prior to amplification and
             digitization.
 

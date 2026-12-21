@@ -13,17 +13,10 @@ from FlowCyPy.fluidics import (
     distributions,
     populations,
 )
-from FlowCyPy.opto_electronics import (
-    Amplifier,
-    Detector,
-    Digitizer,
-    OptoElectronics,
-    Photodiode,
-    PhotonicLantern,
-    SingleModeFiber,
-    circuits,
-    source,
-)
+from FlowCyPy.electronics import Amplifier, Digitizer, circuits
+from FlowCyPy.optics import Detector, source
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.optics.collection import Photodiode, PhotonicLantern, SingleModeFiber
 from FlowCyPy.run_record import RunRecord
 from FlowCyPy.sub_frames.acquisition import AcquisitionDataFrame
 from FlowCyPy.sub_frames.events import EventDataFrame
@@ -115,7 +108,7 @@ def scatterer_collection():
 
 
 @pytest.fixture
-def opto_electronics(detector_0, detector_1, amplifier, digitizer):
+def optics(detector_0, detector_1):
     beam = source.Gaussian(
         waist_z=10 * ureg.micrometer,
         waist_y=60 * ureg.micrometer,
@@ -123,12 +116,12 @@ def opto_electronics(detector_0, detector_1, amplifier, digitizer):
         optical_power=100e-3 * ureg.watt,
     )
 
-    return OptoElectronics(
-        detectors=[detector_0, detector_1],
-        source=beam,
-        amplifier=amplifier,
-        digitizer=digitizer,
-    )
+    return Optics(detectors=[detector_0, detector_1], source=beam)
+
+
+@pytest.fixture
+def electronics(amplifier, digitizer):
+    return Electronics(amplifier=amplifier, digitizer=digitizer)
 
 
 @pytest.fixture
@@ -174,16 +167,17 @@ def make_run_record_with_peaks() -> RunRecord:
     )
 
 
-def make_short_run_record(flow_cytometer, opto_electronics) -> RunRecord:
+def make_short_run_record(flow_cytometer, optics, electronics) -> RunRecord:
     return flow_cytometer.run(
         run_time=0.05 * ureg.millisecond,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=DigitalProcessing(),
         random_state=42,
     )
 
 
-def test_configured_cytometer_reuses_acquisition_settings(flow_cytometer, opto_electronics):
+def test_configured_cytometer_reuses_acquisition_settings(flow_cytometer, optics, electronics):
     trigger = discriminator.DynamicWindow(
         trigger_channel="default",
         threshold="3 sigma",
@@ -193,7 +187,8 @@ def test_configured_cytometer_reuses_acquisition_settings(flow_cytometer, opto_e
     )
     instrument = FlowCytometer(
         fluidics=flow_cytometer.fluidics,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=DigitalProcessing(discriminator=trigger),
     )
     settings = {"run_time": 0.05 * ureg.millisecond, "random_state": 123}
@@ -208,23 +203,24 @@ def test_configured_cytometer_reuses_acquisition_settings(flow_cytometer, opto_e
 
 
 @pytest.mark.parametrize("use_filter", [False, True])
-def test_process_thresholds_in_either_order(opto_electronics, use_filter):
+def test_process_thresholds_in_either_order(optics, electronics, use_filter):
     if use_filter:
-        opto_electronics.analog_processing = [
+        electronics.analog_processing = [
             circuits.BaselineRestorationServo(time_constant=100 * ureg.microsecond)
         ]
     waveform = np.zeros(100)
     waveform[20:24] = 2
     waveform[60:64] = 4
     analog = {
-        "Time": np.arange(100) / opto_electronics.digitizer.sampling_rate,
+        "Time": np.arange(100) / electronics.digitizer.sampling_rate,
         "default": waveform * ureg.volt,
         "default_bis": waveform * ureg.volt,
     }
     acquisition = RunRecord(
-        run_time=100 / opto_electronics.digitizer.sampling_rate,
+        run_time=100 / electronics.digitizer.sampling_rate,
         event_collection=EventCollection(),
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
     )
     acquisition.signal.analog = AcquisitionDataFrame._construct_from_signal_dict(analog)
     other = AcquisitionDataFrame._construct_from_signal_dict(
@@ -262,35 +258,56 @@ def test_process_thresholds_in_either_order(opto_electronics, use_filter):
         assert record.peaks.equals(repeated.peaks)
 
 
-def test_run_overrides_configured_components(flow_cytometer, opto_electronics):
+@pytest.mark.parametrize("override", ["optics", "electronics"])
+def test_independent_acquisition_override(flow_cytometer, optics, electronics, override):
+    """Use one replacement for a single acquisition and keep both defaults intact."""
     instrument = facs_canto_ii()
     instrument.fluidics = flow_cytometer.fluidics
-    original_optics = instrument.opto_electronics
+    defaults = instrument.optics, instrument.electronics
+    replacement = optics if override == "optics" else electronics
+
+    record = instrument.acquire(
+        run_time=0.05 * ureg.millisecond,
+        random_state=123,
+        **{override: replacement},
+    )
+
+    assert record.optics is (optics if override == "optics" else defaults[0])
+    assert record.electronics is (electronics if override == "electronics" else defaults[1])
+    assert (instrument.optics, instrument.electronics) == defaults
+
+
+def test_run_overrides_configured_components(flow_cytometer, optics, electronics):
+    instrument = facs_canto_ii()
+    instrument.fluidics = flow_cytometer.fluidics
+    original_optics = instrument.optics
     processing = DigitalProcessing()
     record = instrument.run(
         run_time=0.05 * ureg.millisecond,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=processing,
         random_state=123,
     )
-    assert record.opto_electronics is opto_electronics
+    assert record.optics is optics
+    assert record.electronics is electronics
     assert record.digital_processing is processing
-    assert instrument.opto_electronics is original_optics
+    assert instrument.optics is original_optics
     assert instrument.digital_processing is not processing
 
 
 @pytest.mark.parametrize("duplicate", [False, True])
-def test_acquisition_requires_distinct_detectors(flow_cytometer, opto_electronics, detector_0, duplicate):
-    opto_electronics.detectors = [detector_0, detector_0] if duplicate else []
+def test_acquisition_requires_distinct_detectors(flow_cytometer, optics, electronics, detector_0, duplicate):
+    optics.detectors = [detector_0, detector_0] if duplicate else []
     message = "Detector names must be unique" if duplicate else "at least one detector"
     with pytest.raises(ValueError, match=message):
-        flow_cytometer.acquire(run_time=1 * ureg.millisecond, opto_electronics=opto_electronics)
+        flow_cytometer.acquire(run_time=1 * ureg.millisecond, optics=optics, electronics=electronics)
 
 
 def test_cytek_reference_scatter_channels():
     """Keep the original bead study's optical paths and sensitivities paired."""
     instrument = cytek_reference()
-    detectors = {detector.name: detector for detector in instrument.opto_electronics.detectors}
+    detectors = {detector.name: detector for detector in instrument.optics.detectors}
     forward, side = detectors["FSC"], detectors["SSC"]
     assert forward.phi_angle.m_as("degree") == pytest.approx(0)
     assert forward.numerical_aperture == pytest.approx(0.10)
@@ -307,7 +324,7 @@ def test_preset_requires_sample():
 
 
 def test_acquisition_requires_optics(flow_cytometer):
-    with pytest.raises(ValueError, match="opto_electronics"):
+    with pytest.raises(ValueError, match="optics"):
         flow_cytometer.acquire(run_time=1 * ureg.millisecond)
 
 
@@ -317,25 +334,26 @@ def test_acquisition_requires_optics(flow_cytometer):
 )
 def test_flow_cytometer_rejects_invalid_run_time(
     flow_cytometer,
-    opto_electronics,
+    optics, electronics,
     run_time,
     exception,
 ):
     with pytest.raises(exception, match="run_time"):
-        flow_cytometer.acquire(run_time=run_time, opto_electronics=opto_electronics)
+        flow_cytometer.acquire(run_time=run_time, optics=optics, electronics=electronics)
 
 
-def test_flow_cytometer_acquisition(flow_cytometer, opto_electronics):
+def test_flow_cytometer_acquisition(flow_cytometer, optics, electronics):
     run_record = make_short_run_record(
         flow_cytometer=flow_cytometer,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
     )
 
     assert run_record.signal.analog["default"].units == ureg.volt
     assert np.std(run_record.signal.analog["default"].magnitude) > 0
 
 
-def test_explicit_pulses_wrap_with_mixed_units(flow_cytometer, opto_electronics):
+def test_explicit_pulses_wrap_with_mixed_units(flow_cytometer, optics, electronics):
     """Check boundary pulses and detector amplitudes against explicit periodic copies."""
     frame = EventDataFrame()
     frame.set_column("Time", [1000, 50000, 99000], unit=ureg.nanosecond)
@@ -359,11 +377,11 @@ def test_explicit_pulses_wrap_with_mixed_units(flow_cytometer, opto_electronics)
     flow_cytometer._add_explicit_model_signals(
         event_collection=EventCollection(events_list=[events]),
         signal_dict=signals,
-        opto_electronics=opto_electronics,
+        optics=optics,
     )
 
-    for detector in opto_electronics.detectors:
-        expected = opto_electronics.source.generate_pulses(
+    for detector in optics.detectors:
+        expected = optics.source.generate_pulses(
             velocities=np.array([3, 1, 2, 3, 1]) * ureg.meter / ureg.second,
             pulse_centers=np.array([-1, 1, 50, 99, 101]) * ureg.microsecond,
             pulse_amplitudes=events.get_quantity(detector.name)[[2, 0, 1, 2, 0]].to(
@@ -379,12 +397,12 @@ def test_explicit_pulses_wrap_with_mixed_units(flow_cytometer, opto_electronics)
 
 
 def test_sphere_coupling_accepts_scaled_refractive_index_units(
-    flow_cytometer, opto_electronics
+    flow_cytometer, optics, electronics
 ):
     """The same refractive indices in milli-RIU yield the same coupled powers."""
     events = flow_cytometer.fluidics.generate_event_collection(
         run_time=0.01 * ureg.millisecond,
-        sampling_rate=opto_electronics.digitizer.sampling_rate,
+        sampling_rate=electronics.digitizer.sampling_rate,
         random_state=123,
     )
     scaled = events.convert_units(
@@ -395,8 +413,8 @@ def test_sphere_coupling_accepts_scaled_refractive_index_units(
         inplace=False,
     )
     for collection in (events, scaled):
-        opto_electronics.add_coupling_to_dataframe(event_collection=collection)
-    for detector in opto_electronics.detectors:
+        optics.add_coupling_to_dataframe(event_collection=collection)
+    for detector in optics.detectors:
         expected = events[0].get_quantity(detector.name).to("watt")
         assert expected.size > 0
         np.testing.assert_allclose(
@@ -407,10 +425,11 @@ def test_sphere_coupling_accepts_scaled_refractive_index_units(
         )
 
 
-def test_flow_cytometer_multiple_detectors(flow_cytometer, opto_electronics):
+def test_flow_cytometer_multiple_detectors(flow_cytometer, optics, electronics):
     run_record = make_short_run_record(
         flow_cytometer=flow_cytometer,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
     )
 
     detector_0_signal = run_record.signal.analog["default"]
@@ -420,9 +439,9 @@ def test_flow_cytometer_multiple_detectors(flow_cytometer, opto_electronics):
     assert not np.all(detector_1_signal == 0 * ureg.volt)
 
 
-def test_gamma_and_explicit_models_complete_acquisition(flow_cytometer, opto_electronics):
+def test_gamma_and_explicit_models_complete_acquisition(flow_cytometer, optics, electronics):
     explicit_record = flow_cytometer.acquire(
-        0.05 * ureg.millisecond, opto_electronics, random_state=123
+        0.05 * ureg.millisecond, optics, electronics, random_state=123
     )
 
     gamma_population = populations.SpherePopulation(
@@ -438,7 +457,8 @@ def test_gamma_and_explicit_models_complete_acquisition(flow_cytometer, opto_ele
             flow_cell=flow_cytometer.fluidics.flow_cell,
             scatterer_collection=ScattererCollection(populations=[gamma_population]),
         ),
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
     )
     gamma_record = gamma_instrument.acquire(0.05 * ureg.millisecond, random_state=123)
 
@@ -453,9 +473,9 @@ def test_gamma_and_explicit_models_complete_acquisition(flow_cytometer, opto_ele
     assert "ParticleTrace" in gamma_events.metadata
 
 
-def test_analog_plot_displays_each_acquired_channel(flow_cytometer, opto_electronics):
+def test_analog_plot_displays_each_acquired_channel(flow_cytometer, optics, electronics):
     """Each detector axis shows its acquired voltages on the acquisition time grid."""
-    record = make_short_run_record(flow_cytometer, opto_electronics)
+    record = make_short_run_record(flow_cytometer, optics, electronics)
     analog = record.signal.analog
     time = analog["Time"]
     voltages = {name: analog[name] for name in record.detector_names}
@@ -475,16 +495,17 @@ def test_analog_plot_displays_each_acquired_channel(flow_cytometer, opto_electro
 
 
 def test_run_reports_maximum_of_each_digitized_segment(
-    flow_cytometer, opto_electronics
+    flow_cytometer, optics, electronics
 ):
     """Verify every reported peak against the recorded ADC samples for that channel."""
-    opto_electronics.analog_processing = [
+    electronics.analog_processing = [
         circuits.BaselineRestorationServo(time_constant=10 * ureg.microsecond),
         circuits.BesselLowPass(cutoff_frequency=1 * ureg.megahertz, order=4, gain=2),
     ]
     record = flow_cytometer.run(
         run_time=0.05 * ureg.millisecond,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=DigitalProcessing(
             discriminator=discriminator.DynamicWindow(
                 trigger_channel="default", threshold="1 sigma",
@@ -503,7 +524,7 @@ def test_run_reports_maximum_of_each_digitized_segment(
             samples = segment[detector].to_numpy()
             peak = record.peaks.loc[(detector, segment_id, 0)]
             assert samples.min() >= 0
-            assert samples.max() < 2**opto_electronics.digitizer.bit_depth
+            assert samples.max() < 2**electronics.digitizer.bit_depth
             assert peak["Height"] == samples.max()
             assert peak["Index"] == np.argmax(samples)
 
@@ -599,11 +620,15 @@ def test_preset_uses_live_optics_and_sample(scatterer_collection):
     first = facs_canto_ii()
     other = facs_canto_ii()
     first.fluidics.scatterer_collection.add_population(*scatterer_collection.populations)
-    optics = first.opto_electronics
-    optics.digitizer.sampling_rate = 5 * ureg.megahertz
+    optics = first.optics
+    electronics = first.electronics
+    electronics.digitizer.sampling_rate = 5 * ureg.megahertz
     assert isinstance(first, FlowCytometer)
-    assert first.opto_electronics is optics
-    assert other.opto_electronics.digitizer.sampling_rate == 10 * ureg.megahertz
+    assert first.optics is optics
+    assert first.electronics is electronics
+    assert not hasattr(optics, "digitizer")
+    assert not hasattr(electronics, "source")
+    assert other.electronics.digitizer.sampling_rate == 10 * ureg.megahertz
     assert not other.fluidics.scatterer_collection.populations
     record = first.run(run_time=0.05 * ureg.millisecond, random_state=123)
     times = record.signal.analog["Time"].to("second").magnitude
@@ -621,7 +646,7 @@ def test_preset_uses_live_optics_and_sample(scatterer_collection):
 def test_rosettax_scattering_geometry(factory, wavelength_nm, names, apertures):
     """Match catalog wavelengths and collection cones and trigger on a modeled channel."""
     system = factory()
-    optics = system.opto_electronics
+    optics = system.optics
     assert optics.source.wavelength.to("nm").magnitude == pytest.approx(wavelength_nm)
     assert [d.name for d in optics.detectors] == names
     assert [d.numerical_aperture for d in optics.detectors] == pytest.approx(apertures)
@@ -653,22 +678,22 @@ def test_plotly_projection_modes_and_html(tmp_path):
 
 
 @pytest.mark.parametrize("direction", ["forward", "side"])
-def test_mode_power_budget(flow_cytometer, opto_electronics, direction):
+def test_mode_power_budget(flow_cytometer, optics, electronics, direction):
     """Compare modal powers with a co-located integrating photodiode."""
     settings = dict(direction=direction, numerical_aperture=0.3, sampling=1024)
     diode = Photodiode(name="total", **settings)
     fiber = SingleModeFiber(name="fiber", **settings)
     lantern = PhotonicLantern(name="ports", modes=["LP01", "LP11a", "LP11b"], **settings)
-    opto_electronics.detectors = [diode, fiber, *lantern]
+    optics.detectors = [diode, fiber, *lantern]
     events = flow_cytometer.fluidics.generate_event_collection(
         run_time=0.01 * ureg.millisecond,
-        sampling_rate=opto_electronics.digitizer.sampling_rate,
+        sampling_rate=electronics.digitizer.sampling_rate,
         random_state=123,
     )
-    opto_electronics.add_coupling_to_dataframe(event_collection=events)
+    optics.add_coupling_to_dataframe(event_collection=events)
     total, fundamental, *ports = [
         events[0].get_quantity(detector.name).m_as("W")
-        for detector in opto_electronics.detectors
+        for detector in optics.detectors
     ]
     assert total.size > 0
     assert np.all(total > 0)
@@ -689,9 +714,9 @@ def test_invalid_lantern(modes):
         PhotonicLantern(name="side", modes=modes, direction="side", numerical_aperture=0.25)
 
 
-def test_gaussian_power_integral(opto_electronics):
+def test_gaussian_power_integral(optics):
     """Integrate peak-field irradiance over the asymmetric focal plane."""
-    beam = opto_electronics.source
+    beam = optics.source
     y, z = np.meshgrid(np.linspace(-300, 300, 121), np.linspace(-50, 50, 121))
     field = beam.get_amplitude_signal(
         x=np.zeros(y.size) * ureg.um,
@@ -704,7 +729,7 @@ def test_gaussian_power_integral(opto_electronics):
     assert power == pytest.approx(beam.optical_power.m_as("W"), rel=1e-4)
 
 
-def test_four_channel_acquisition(flow_cytometer, opto_electronics):
+def test_four_channel_acquisition(flow_cytometer, optics, electronics):
     """Carry a masked forward detector and three side ports through electronics."""
     forward = Photodiode(
         name="FSC",
@@ -718,10 +743,11 @@ def test_four_channel_acquisition(flow_cytometer, opto_electronics):
         numerical_aperture=0.4,
         modes=["LP01", "LP11a", "LP11b"],
     )
-    opto_electronics.detectors = [forward, *side]
+    optics.detectors = [forward, *side]
     record = flow_cytometer.acquire(
         run_time=0.05 * ureg.millisecond,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         random_state=123,
     )
     for name in ("FSC", "SSC.LP01", "SSC.LP11a", "SSC.LP11b"):

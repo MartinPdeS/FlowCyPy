@@ -11,7 +11,7 @@ from FlowCyPy.plotting import panels
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import fitc
 from FlowCyPy.fluorescence import Bandpass, Label
-from FlowCyPy.opto_electronics import Laser
+from FlowCyPy.optics import Laser
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
@@ -48,7 +48,7 @@ green = pmt(
     optical_filter=optical_filter,
 )
 
-optics = instrument.opto_electronics
+optics = instrument.optics
 optics.detectors = [*optics.detectors, green]
 
 # %%

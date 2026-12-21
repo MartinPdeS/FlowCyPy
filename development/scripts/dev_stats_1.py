@@ -59,7 +59,7 @@ trigger = DynamicWindow(
     max_triggers=-1,
     pre_buffer=64,
     post_buffer=64,
-    digitizer=flow_cytometer.opto_electronics.digitizer,
+    digitizer=flow_cytometer.electronics.digitizer,
 )
 
 analog_trigger = trigger.run(
@@ -72,7 +72,7 @@ analog_trigger = trigger.run(
 analog_trigger.plot()
 
 digital_trigger = analog_trigger.digitalize(
-    digitizer=flow_cytometer.opto_electronics.digitizer
+    digitizer=flow_cytometer.electronics.digitizer
 )
 
 

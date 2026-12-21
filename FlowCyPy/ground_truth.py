@@ -205,7 +205,7 @@ def match_ground_truth(*, record, detector, tolerance):
     digital = record.signal.digital
     if record.detector_names and detector not in record.detector_names:
         raise KeyError(detector)
-    if digital is None and record.opto_electronics is not None and (record.digital_processing is None or record.digital_processing.discriminator is None):
+    if digital is None and record.optics is not None and (record.digital_processing is None or record.digital_processing.discriminator is None):
         raise ValueError("Process the acquisition with a discriminator first.")
     if digital is not None and record.peaks is None and len(digital):
         raise ValueError("Process the acquisition with a peak locator first.")

@@ -31,7 +31,7 @@ for ratio in (0, 0.5, 2, 5):
         include_rin_noise=True,
     )
 
-    adc = instrument.opto_electronics.digitizer
+    adc = instrument.electronics.digitizer
     adc.use_auto_range = False  # Keep the ADC scale fixed across runs.
 
     for name in ("forward", "side"):

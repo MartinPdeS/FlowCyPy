@@ -15,7 +15,9 @@ from matplotlib.transforms import blended_transform_factory
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes
 
 from FlowCyPy import fluidics
-from FlowCyPy import opto_electronics
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.electronics import Amplifier, Digitizer, circuits
+from FlowCyPy.optics import Detector, source
 from FlowCyPy import digital_processing
 from FlowCyPy import FlowCytometer
 
@@ -1139,7 +1141,7 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
         flow_cell=flow_cell,
     )
 
-    beam = opto_electronics.source.Gaussian(
+    beam = source.Gaussian(
         waist_z=10 * ureg.micrometer,
         waist_y=60 * ureg.micrometer,
         wavelength=488 * ureg.nanometer,
@@ -1148,7 +1150,7 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
         debug_mode=False,
     )
 
-    detector_side = opto_electronics.Detector(
+    detector_side = Detector(
         name="side",
         phi_angle=90 * ureg.degree,
         numerical_aperture=0.9 * ureg.AU,
@@ -1156,7 +1158,7 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
         dark_current=20 * ureg.nanoampere,
     )
 
-    detector_forward = opto_electronics.Detector(
+    detector_forward = Detector(
         name="forward",
         phi_angle=0 * ureg.degree,
         numerical_aperture=0.2 * ureg.AU,
@@ -1165,7 +1167,7 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
         dark_current=20 * ureg.nanoampere,
     )
 
-    amplifier = opto_electronics.Amplifier(
+    amplifier = Amplifier(
         gain=0.1 * ureg.volt / ureg.ampere,
         bandwidth=10 * ureg.megahertz,
         voltage_noise_density=(
@@ -1173,7 +1175,7 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
         ),
     )
 
-    digitizer = opto_electronics.Digitizer(
+    digitizer = Digitizer(
         bit_depth=20,
         use_auto_range=True,
         sampling_rate=30 * ureg.megahertz,
@@ -1181,20 +1183,15 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
     )
 
     analog_processing = [
-        opto_electronics.circuits.BesselLowPass(
+        circuits.BesselLowPass(
             cutoff_frequency=2 * ureg.megahertz,
             order=4,
             gain=2,
         ),
     ]
 
-    optical_system = opto_electronics.OptoElectronics(
-        detectors=[detector_side, detector_forward],
-        source=beam,
-        amplifier=amplifier,
-        digitizer=digitizer,
-        analog_processing=analog_processing,
-    )
+    optics = Optics(detectors=[detector_side, detector_forward], source=beam)
+    electronics = Electronics(amplifier=amplifier, digitizer=digitizer, analog_processing=analog_processing)
 
     discriminator = digital_processing.discriminator.DynamicWindow(
         trigger_channel='side',
@@ -1220,7 +1217,7 @@ for index, (sec, lp_concentration, ev_concentration) in enumerate(zip(sec_values
     )
 
     run_record = cytometer.run(
-        opto_electronics=optical_system,
+        optics=optics, electronics=electronics,
         run_time=10 * ureg.millisecond,
         digital_processing=processing,
     )

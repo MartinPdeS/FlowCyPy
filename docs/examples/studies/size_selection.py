@@ -21,7 +21,7 @@ instrument = facs_canto(
     optical_power=200 * ureg.mW, background_power=0.1 * ureg.nW, include_rin_noise=False
 )
 
-instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
 sizes = distributions.Normal(
     mean=70 * ureg.nm, standard_deviation=12 * ureg.nm, low_cutoff=30 * ureg.nm

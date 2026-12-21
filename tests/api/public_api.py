@@ -12,7 +12,8 @@ def test_top_level_public_api_is_explicit():
         "Fluidics",
         "distributions",
         "populations",
-        "OptoElectronics",
+        "Optics",
+        "Electronics",
         "circuits",
         "source",
         "DigitalProcessing",
@@ -51,7 +52,7 @@ def test_top_level_import_is_lazy():
             (
                 "import sys; import FlowCyPy; "
                 "assert 'FlowCyPy.flow_cytometer' not in sys.modules; "
-                "assert 'FlowCyPy.opto_electronics' not in sys.modules; "
+                "assert 'FlowCyPy.optics' not in sys.modules; "
                 "assert 'FlowCyPy.digital_processing' not in sys.modules"
             ),
         ],

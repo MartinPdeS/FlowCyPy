@@ -61,14 +61,15 @@ class ArrayRecord:
 
     run_time: object
     event_collection: tuple
-    opto_electronics: object
+    optics: object
+    electronics: object
     digital_processing: object = None
     signal: object = field(default_factory=lambda: SimpleNamespace(analog=None, current=None, digital=None, triggered=None))
     peak_data: object = None
 
     @property
     def detector_names(self):
-        return [item.name for item in self.opto_electronics.detectors]
+        return [item.name for item in self.optics.detectors]
 
     @property
     def number_of_scatterers(self):
@@ -98,7 +99,7 @@ class ArrayRecord:
                     frame.set_column(column_name=name, values=value)
             blocks.append(PopulationEvents(dataframe=frame, population=item.population, sampling_method=item.sampling_method, name=item.name, scatterer_type=item.scatterer_type, metadata=item.metadata))
         collection = EventCollection(events_list=blocks)
-        record = RunRecord(run_time=self.run_time, event_collection=collection, opto_electronics=self.opto_electronics, digital_processing=self.digital_processing)
+        record = RunRecord(run_time=self.run_time, event_collection=collection, optics=self.optics, electronics=self.electronics, digital_processing=self.digital_processing)
         if self.signal.analog is not None:
             record.signal.analog = AcquisitionDataFrame._construct_from_signal_dict(self.signal.analog)
         if self.signal.digital is not None:

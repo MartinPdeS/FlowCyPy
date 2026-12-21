@@ -1,11 +1,13 @@
 """Instrument configurations for BD Biosciences."""
 
 from TypedUnit import FlowRate, Power, Voltage
-from FlowCyPy import digital_processing, opto_electronics
+from FlowCyPy import digital_processing
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.electronics import Amplifier, Digitizer, circuits
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.flow_cytometer import FlowCytometer
 from FlowCyPy.fluidics import SampleFlowRate, SheathFlowRate
-from FlowCyPy.opto_electronics.laser import Laser
+from FlowCyPy.optics.laser import Laser
 from FlowCyPy.systems._assembly import (
     ScatterChannel,
     ScatterSystem,
@@ -56,12 +58,12 @@ def facs_canto(
         include_rin_noise=include_rin_noise,
     )
 
-    amplifier = opto_electronics.Amplifier(
+    amplifier = Amplifier(
         gain=10 * ureg.volt / ureg.ampere,
         bandwidth=2 * ureg.megahertz,
     )
 
-    digitizer = opto_electronics.Digitizer(
+    digitizer = Digitizer(
         bit_depth=14,
         use_auto_range=True,
         sampling_rate=10 * ureg.megahertz,
@@ -83,21 +85,16 @@ def facs_canto(
     )
 
     analog_processing = [
-        opto_electronics.circuits.BaselineRestorationServo(
+        circuits.BaselineRestorationServo(
             time_constant=50 * ureg.microsecond
         ),
-        opto_electronics.circuits.BesselLowPass(
+        circuits.BesselLowPass(
             cutoff_frequency=2 * ureg.megahertz, order=4, gain=2
         ),
     ]
 
-    optics = opto_electronics.OptoElectronics(
-        detectors=[detector_0, detector_1],
-        source=source,
-        digitizer=digitizer,
-        analog_processing=analog_processing,
-        amplifier=amplifier,
-    )
+    optics = Optics(detectors=[detector_0, detector_1], source=source)
+    electronics = Electronics(digitizer=digitizer, analog_processing=analog_processing, amplifier=amplifier)
 
     triggering = digital_processing.discriminator.DynamicWindow(
         trigger_channel="forward",
@@ -116,7 +113,8 @@ def facs_canto(
     instrument=assemble(
         sample_volume_flow=sample_volume_flow,
         sheath_volume_flow=sheath_volume_flow,
-        opto_electronics=optics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=processing,
         background_power=background_power,
     )

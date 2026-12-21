@@ -1,10 +1,13 @@
 """Instrument configurations for Cytek."""
 
 from TypedUnit import FlowRate, Power, Voltage
-from FlowCyPy import digital_processing, opto_electronics
+from FlowCyPy import digital_processing
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.electronics import Amplifier, Digitizer, circuits
+from FlowCyPy.optics import Detector
 from FlowCyPy.flow_cytometer import FlowCytometer
 from FlowCyPy.fluidics import SampleFlowRate, SheathFlowRate
-from FlowCyPy.opto_electronics.laser import Laser
+from FlowCyPy.optics.laser import Laser
 from FlowCyPy.systems._assembly import (
     ScatterChannel,
     ScatterSystem,
@@ -61,12 +64,12 @@ def reference(
         default_rin=-250 * ureg.dB_per_Hz,
     )
 
-    amplifier = opto_electronics.Amplifier(
+    amplifier = Amplifier(
         gain=1 * ureg.volt / ureg.ampere,
         bandwidth=2 * ureg.megahertz,
     )
 
-    digitizer = opto_electronics.Digitizer(
+    digitizer = Digitizer(
         sampling_rate=10 * ureg.megahertz,
         bit_depth=22,
         use_auto_range=False,
@@ -80,7 +83,7 @@ def reference(
         "SSC", -16 * ureg.microvolt, 16 * ureg.microvolt
     )
 
-    forward = opto_electronics.Detector(
+    forward = Detector(
         name="FSC",
         phi_angle=0 * ureg.degree,
         numerical_aperture=0.1,
@@ -91,7 +94,7 @@ def reference(
         current_noise_density=1500 * ureg.femtoampere / ureg.sqrt_hertz,
     )
 
-    side = opto_electronics.Detector(
+    side = Detector(
         name="SSC",
         phi_angle=90 * ureg.degree,
         numerical_aperture=1.1,
@@ -102,21 +105,16 @@ def reference(
     )
 
     analog_processing = [
-        opto_electronics.circuits.BesselLowPass(
+        circuits.BesselLowPass(
             cutoff_frequency=2.3 * ureg.megahertz, order=2, gain=2
         ),
-        opto_electronics.circuits.BaselineRestorationServo(
+        circuits.BaselineRestorationServo(
             time_constant=20 * ureg.microsecond, initialize_with_first_sample=False
         ),
     ]
 
-    optics = opto_electronics.OptoElectronics(
-        detectors=[forward, side],
-        source=source,
-        digitizer=digitizer,
-        analog_processing=analog_processing,
-        amplifier=amplifier,
-    )
+    optics = Optics(detectors=[forward, side], source=source)
+    electronics = Electronics(digitizer=digitizer, analog_processing=analog_processing, amplifier=amplifier)
 
     discriminator = digital_processing.discriminator.DynamicWindow(
         trigger_channel="SSC",
@@ -143,7 +141,8 @@ def reference(
     return assemble(
         sample_volume_flow=sample_volume_flow,
         sheath_volume_flow=sheath_volume_flow,
-        opto_electronics=optics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=processing,
         background_power=background_power,
     )

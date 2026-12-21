@@ -1,8 +1,8 @@
 import numpy as np
 import pytest
-from FlowCyPy.opto_electronics.source import Gaussian
+from FlowCyPy.optics.source import Gaussian
 from TypedUnit import ureg
-from FlowCyPy.opto_electronics import Detector
+from FlowCyPy.optics import Detector
 
 SAMPLE_COUNT = 5000
 

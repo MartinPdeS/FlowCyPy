@@ -1,16 +1,13 @@
-# cpp/source/CMakeLists.txt
-set(NAME "source")
+# cpp/digitizer/CMakeLists.txt
+set(NAME "digitizer")
 set(LIB_NAME "${NAME}_lib")
 
 add_library("${LIB_NAME}" STATIC "${NAME}.cpp")
-target_link_libraries("${LIB_NAME}" PUBLIC OpenMP::OpenMP_CXX)
 target_link_libraries("${LIB_NAME}" PUBLIC flowcypy_openmp)
-target_include_directories("${LIB_NAME}" PUBLIC ${OpenMP_CXX_INCLUDE_DIRS})
 
-
-pybind11_add_module("${NAME}" MODULE interface.cpp)
-set_target_properties("${NAME}" PROPERTIES OUTPUT_NAME "${NAME}")
-target_link_libraries("${NAME}" PUBLIC pybind11::module "${LIB_NAME}" pint_lib flowcypy_openmp)
+pybind11_add_module("interface_${NAME}" MODULE interface.cpp)
+set_target_properties("interface_${NAME}" PROPERTIES OUTPUT_NAME "${NAME}")
+target_link_libraries("interface_${NAME}" PUBLIC pybind11::module "${LIB_NAME}" pint_lib)
 
 # --- macOS: use shared Homebrew libomp, not a vendored copy -------------
 if(APPLE)
@@ -24,8 +21,8 @@ if(APPLE)
 endif()
 
 install(
-    TARGETS "${LIB_NAME}" "${NAME}"
-    LIBRARY DESTINATION "FlowCyPy/opto_electronics"
-    RUNTIME DESTINATION "FlowCyPy/opto_electronics"
-    ARCHIVE DESTINATION "FlowCyPy/opto_electronics"
+    TARGETS "${LIB_NAME}" "interface_${NAME}"
+    LIBRARY DESTINATION "FlowCyPy/electronics"
+    RUNTIME DESTINATION "FlowCyPy/electronics"
+    ARCHIVE DESTINATION "FlowCyPy/electronics"
 )

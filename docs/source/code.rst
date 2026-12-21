@@ -24,11 +24,17 @@ codebase using Sphinx `autoclass` directives.
 
       Model particle flow and event generation.
 
-   .. grid-item-card:: Optoelectronics
-      :link: code/opto_electronics
+   .. grid-item-card:: Optics
+      :link: code/optics
       :link-type: doc
 
-      Explore sources, detectors, and signal acquisition.
+      Configure illumination and detector channels.
+
+   .. grid-item-card:: Electronics
+      :link: code/electronics
+      :link-type: doc
+
+      Set amplification, filtering and digitization.
 
    .. grid-item-card:: Digital processing
       :link: code/digital_processing
@@ -42,5 +48,6 @@ codebase using Sphinx `autoclass` directives.
 
    code/flow_cytometer
    code/fluidics
-   code/opto_electronics
+   code/optics
+   code/electronics
    code/digital_processing

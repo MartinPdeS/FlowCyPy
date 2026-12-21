@@ -2,7 +2,7 @@
 #include <pybind11/stl.h>
 #include <pybind11/numpy.h>
 
-#include <opto_electronics/source/source.h>
+#include <optics/source/source.h>
 #include <pint/pint.h>
 #include <cmath>
 #include <limits>
@@ -16,7 +16,7 @@ using namespace FlowCyPy;
 template<class Profile>
 auto laser_constructor() {
     return py::init([](py::iterable lasers, py::kwargs settings) {
-        const auto laser_type = py::module_::import("FlowCyPy.opto_electronics.laser").attr("Laser");
+        const auto laser_type = py::module_::import("FlowCyPy.optics.laser").attr("Laser");
         std::shared_ptr<Profile> profile;
         std::set<double> wavelengths;
         if (settings.contains("wavelength") || settings.contains("optical_power"))
@@ -48,7 +48,7 @@ auto laser_constructor() {
 
 PYBIND11_MODULE(source, module) {
     py::object ureg = get_shared_ureg();
-    module.attr("Laser") = py::module_::import("FlowCyPy.opto_electronics.laser").attr("Laser");
+    module.attr("Laser") = py::module_::import("FlowCyPy.optics.laser").attr("Laser");
 
     module.doc() = R"doc(
         Optical source models for FlowCyPy.
@@ -85,7 +85,7 @@ PYBIND11_MODULE(source, module) {
         )doc"
         )
         .def_property_readonly("lasers", [ureg](const BaseSource& beam) {
-            const auto laser = py::module_::import("FlowCyPy.opto_electronics.laser").attr("Laser");
+            const auto laser = py::module_::import("FlowCyPy.optics.laser").attr("Laser");
             auto build = [&](double wavelength, double power, double rin) {
                 return laser(py::arg("wavelength") = py::float_(wavelength) * ureg.attr("meter"),
                              py::arg("optical_power") = py::float_(power) * ureg.attr("watt"),

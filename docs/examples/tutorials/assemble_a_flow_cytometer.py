@@ -18,14 +18,9 @@ from FlowCyPy.fluidics import (
     SheathFlowRate,
 )
 from FlowCyPy.fluidics import distributions
-from FlowCyPy.opto_electronics import (
-    Detector,
-    Digitizer,
-    OptoElectronics,
-    Amplifier,
-    source,
-    circuits,
-)
+from FlowCyPy.optics import Detector, source
+from FlowCyPy.electronics import Digitizer, Amplifier, circuits
+from FlowCyPy import Optics, Electronics
 from FlowCyPy.digital_processing import (
     DigitalProcessing,
     peak_locator,
@@ -149,13 +144,8 @@ amplifier = Amplifier(
     current_noise_density=0.0 * ureg.femtoampere / ureg.sqrt_hertz,
 )
 
-opto_electronics = OptoElectronics(
-    digitizer=digitizer,
-    detectors=detectors,
-    source=source,
-    amplifier=amplifier,
-    analog_processing=analog_processing,
-)
+optics = Optics(detectors=detectors, source=source)
+electronics = Electronics(digitizer=digitizer, amplifier=amplifier, analog_processing=analog_processing)
 
 
 # %%
@@ -183,7 +173,8 @@ digital_processing = DigitalProcessing(
 
 cytometer = FlowCytometer(
     fluidics=fluidics,
-    opto_electronics=opto_electronics,
+    optics=optics,
+    electronics=electronics,
     digital_processing=digital_processing,
     background_power=0.001 * ureg.milliwatt,
 )

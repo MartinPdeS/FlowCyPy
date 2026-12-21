@@ -164,13 +164,15 @@ def load_result(file):
     channels = payload.pop("channels")
     if provenance is not None:
         experiment = restore(provenance)
-        optics = experiment.cytometer.opto_electronics
+        optics = experiment.cytometer.optics
+        electronics = experiment.cytometer.electronics
         processing = experiment.cytometer.digital_processing
         populations = experiment.sample.populations
     else:
         optics = SimpleNamespace(detectors=[SimpleNamespace(name=name) for name in channels])
+        electronics = None
         processing = None
         populations = [SimpleNamespace(name=name, concentration=None, sampling_method=None) for name in names]
     blocks = tuple(Block(population=pop, columns=columns) for pop, columns in zip(populations, payload.pop("columns"), strict=True))
-    record = ArrayRecord(run_time=payload.pop("duration"), event_collection=blocks, opto_electronics=optics, digital_processing=processing, signal=SimpleNamespace(**payload.pop("signal")), peak_data=payload.pop("peaks"))
+    record = ArrayRecord(run_time=payload.pop("duration"), event_collection=blocks, optics=optics, electronics=electronics, digital_processing=processing, signal=SimpleNamespace(**payload.pop("signal")), peak_data=payload.pop("peaks"))
     return Result(record=record, provenance=provenance, **payload)

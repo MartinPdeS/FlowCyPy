@@ -7,7 +7,8 @@ import numpy as np
 from .arrays import Block, ArrayRecord
 from .fields import modal_field
 from .noise import NoiseModel
-from .opto_electronics import Amplifier, ScatteringModel
+from FlowCyPy.electronics import Amplifier
+from FlowCyPy.optics import ScatteringModel
 from .results import Result
 from .units import ureg
 
@@ -84,7 +85,8 @@ class Pipeline:
         self.cache = cache
         self.noise = noise
         self.complex_fields = complex_fields
-        self.optics = self.instrument.opto_electronics
+        self.optics = self.instrument.optics
+        self.electronics = self.instrument.electronics
         self.source = self.optics.source
         self.cell = self.instrument.fluidics.flow_cell
         self.timings = {}
@@ -192,13 +194,13 @@ class Pipeline:
     def measure(self, *, collected, temporal=False):
         """Return a NoiseReport for isolated peak estimates or sampled traces."""
         if temporal:
-            traces = self.optics.initialize_optical_signal_dict(run_time=self.duration, background_power=self.instrument.background_power)
-            self.instrument._add_explicit_model_signals(event_collection=collected, signal_dict=traces, opto_electronics=self.optics)
+            traces = self.optics.initialize_optical_signal_dict(time=self.electronics.digitizer.get_time_series(run_time=self.duration), background_power=self.instrument.background_power)
+            self.instrument._add_explicit_model_signals(event_collection=collected, signal_dict=traces, optics=self.optics)
             watts = np.column_stack([traces[d.name].m_as("W") for d in self.optics.detectors])
         else:
             watts = np.column_stack([np.concatenate([b[d.name].m_as("W") for b in collected if len(b)] or [np.empty(0)]) for d in self.optics.detectors])
             watts += self.instrument.background_power.m_as("W")
-        report = (self.noise or NoiseModel()).measure(power=watts * ureg.W, optics=self.optics, seed=self.seed, temporal=temporal)
+        report = (self.noise or NoiseModel()).measure(power=watts * ureg.W, optics=self.optics, electronics=self.electronics, seed=self.seed, temporal=temporal)
         return report
 
     def run(self, *, until, model, response_table=None):
@@ -255,7 +257,7 @@ class Pipeline:
             else:
                 blocks = tuple(Block(population=p, columns={k: v.copy() for k, v in c.items()}) for p, c in zip(self.experiment.sample.populations, cached, strict=True))
             self.timings[name] = perf_counter() - previous
-        record = ArrayRecord(run_time=self.duration, event_collection=blocks, opto_electronics=self.optics, digital_processing=self.instrument.digital_processing)
+        record = ArrayRecord(run_time=self.duration, event_collection=blocks, optics=self.optics, electronics=self.electronics, digital_processing=self.instrument.digital_processing)
         if model == "statistical":
             previous = perf_counter()
             self.report = self.measure(collected=blocks)
@@ -274,17 +276,17 @@ class Pipeline:
         """Run sampled electronics and stop at the specified downstream stage."""
         start = perf_counter()
         if self.noise is None:
-            traces = self.instrument.compute_analog(run_time=self.duration, event_collection=record.event_collection, opto_electronics=self.optics, random_generator=np.random.default_rng(self.seed) if self.seed is not None else None, current_only=until == "photodetection")
+            traces = self.instrument.compute_analog(run_time=self.duration, event_collection=record.event_collection, optics=self.optics, electronics=self.electronics, random_generator=np.random.default_rng(self.seed) if self.seed is not None else None, current_only=until == "photodetection")
         else:
             self.report = self.measure(collected=record.event_collection, temporal=True)
-            traces = {"Time": self.optics.digitizer.get_time_series(run_time=self.duration)}
-            amp = self.optics.amplifier
+            traces = {"Time": self.electronics.digitizer.get_time_series(run_time=self.duration)}
+            amp = self.electronics.amplifier
             if not self.noise.amplifier_noise:
                 amp = Amplifier(gain=amp.gain, bandwidth=amp.bandwidth, filter_order=amp.filter_order)
             seeds = np.random.default_rng(self.seed).spawn(len(record.detector_names))
             for i, name in enumerate(record.detector_names):
                 current = self.report.measured[:, i] * ureg.A
-                traces[name] = current if until == "photodetection" else amp.amplify(signal=current, sampling_rate=self.optics.digitizer.sampling_rate, seed=int(seeds[i].integers(2**32)))
+                traces[name] = current if until == "photodetection" else amp.amplify(signal=current, sampling_rate=self.electronics.digitizer.sampling_rate, seed=int(seeds[i].integers(2**32)))
         if until == "photodetection":
             record.signal.current = traces
             self.timings[until] = perf_counter() - start
@@ -297,7 +299,7 @@ class Pipeline:
         if processing is None or processing.discriminator is None:
             return
         start = perf_counter()
-        filtered = self.optics.apply_analog_processing(analog_dict=traces) if self.optics.analog_processing else traces
+        filtered = self.electronics.apply_analog_processing(analog_dict=traces) if self.electronics.analog_processing else traces
         record.signal.analog = filtered
         windows = processing.discriminator.run_with_dict(filtered)
         self.timings["triggering"] = perf_counter() - start
@@ -307,7 +309,7 @@ class Pipeline:
         if windows is None or not len(windows["segment_id"]):
             return
         start = perf_counter()
-        digital = self.optics.digitizer.digitize_data_dict(windows)
+        digital = self.electronics.digitizer.digitize_data_dict(windows)
         record.signal.digital = digital
         self.timings["digitization"] = perf_counter() - start
         if until == "peaks" and processing.peak_locator is not None:

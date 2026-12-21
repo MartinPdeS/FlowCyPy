@@ -9,7 +9,7 @@ survives. Known input voltages let us measure the errors directly.
 
 from FlowCyPy.plotting import panels
 import numpy as np
-from FlowCyPy.opto_electronics import Digitizer
+from FlowCyPy.electronics import Digitizer
 from FlowCyPy.units import ureg
 
 # %%

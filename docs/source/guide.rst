@@ -51,7 +51,7 @@ a fresh FlowCytometer. Edit its components, add your sample and run the acquisit
    from FlowCyPy.units import ureg
 
    system = facs_canto_ii(optical_power=30 * ureg.milliwatt)
-   system.opto_electronics.digitizer.bit_depth = 16
+   system.electronics.digitizer.bit_depth = 16
    beads = SpherePopulation(
        name="beads", diameter=200 * ureg.nanometer, refractive_index=1.59,
        medium_refractive_index=1.33, concentration=1e8 * ureg.particle / ureg.milliliter,
@@ -78,7 +78,7 @@ a wavelength suffix selects a single-laser acquisition, for example ``sony.id700
 Apogee geometries require angular weighting and a rectangular blocker that the
 detector model does not implement.
 
-For your own instrument, pass the fluidics, opto_electronics and digital_processing
+For your own instrument, pass the fluidics, optics, electronics and digital_processing
 components to ``FlowCytometer``. To use the shared reference electronics,
 define a ``ScatterSystem`` with a wavelength and a tuple of ``ScatterChannel`` objects.
 The first channel is the default trigger. Follow :doc:`gallery/tutorials/build_a_reusable_scatter_system`
@@ -150,7 +150,7 @@ FITC absorption at 488 nm by its peak value at 494 nm.
        signals=("fluorescence",),
        optical_filter=Bandpass(center=530 * ureg.nm, width=30 * ureg.nm),
    )
-   optics = instrument.opto_electronics
+   optics = instrument.optics
    optics.detectors = [*optics.detectors, green]
    record = instrument.acquire(run_time=1 * ureg.millisecond, random_state=42)
    voltage = record.signal.analog["green"]

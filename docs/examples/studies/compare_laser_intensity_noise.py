@@ -13,7 +13,8 @@ from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.fluorescence import Bandpass
-from FlowCyPy.opto_electronics import Amplifier, Laser
+from FlowCyPy.electronics import Amplifier
+from FlowCyPy.optics import Laser
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
@@ -28,7 +29,8 @@ blue = Laser(wavelength=488 * ureg.nm, optical_power=20 * ureg.mW, rin=-100 * ur
 
 instrument = facs_canto(lasers=[violet, blue], include_shot_noise=False)
 
-optics = instrument.opto_electronics
+optics = instrument.optics
+electronics = instrument.electronics
 
 detectors = []
 
@@ -50,7 +52,7 @@ for name, angle, laser in [
 
 optics.detectors = detectors
 # An ideal transimpedance amplifier preserves the sample-by-sample fluctuations.
-optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=None)
+electronics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=None)
 
 beads = microbeads(
     name="Beads",

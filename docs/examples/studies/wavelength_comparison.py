@@ -16,7 +16,7 @@ import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
 from FlowCyPy.response import sphere_power
-from FlowCyPy.opto_electronics import Amplifier
+from FlowCyPy.electronics import Amplifier
 
 rng = np.random.default_rng(42)
 background = 10 * ureg.pW
@@ -39,11 +39,12 @@ for wavelength in [405, 488]:
 
     instrument = system(optical_power=20 * ureg.mW)
 
-    optics = instrument.opto_electronics
+    optics = instrument.optics
+    electronics = instrument.electronics
     optics.source.include_rin_noise = False
     optics.source.include_shot_noise = True
-    optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
-    optics.digitizer.sampling_rate = 1 * ureg.MHz
+    electronics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
+    electronics.digitizer.sampling_rate = 1 * ureg.MHz
 
     power = sphere_power(
         instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
@@ -52,7 +53,7 @@ for wavelength in [405, 488]:
     signal = np.r_[np.zeros(blank_samples), np.repeat(power.m_as("pW"), trials)] * ureg.pW
     trace = {"Time": np.arange(signal.size) * ureg.us, "Scatter": background + signal}
 
-    voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)["Scatter"].m_as(
+    voltage = electronics.convert_optical_power_to_voltage(trace, optics=optics, random_generator=rng)["Scatter"].m_as(
         "nV"
     )
 

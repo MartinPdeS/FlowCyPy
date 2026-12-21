@@ -45,7 +45,7 @@ blocks = instrument.fluidics.generate_event_collection(
     run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=31
 )
 
-optics = instrument.opto_electronics
+optics = instrument.optics
 
 with TemporaryDirectory() as directory:
     path = Path(directory) / "response.npz"

@@ -9,9 +9,9 @@ if TYPE_CHECKING:
     from FlowCyPy.run_record import RunRecord
 from FlowCyPy.fluidics import Fluidics, FlowSettings, populations
 from FlowCyPy.instrument import Configuration
-from FlowCyPy.opto_electronics import ScatteringModel
-from FlowCyPy.opto_electronics import OptoElectronics
-from FlowCyPy.opto_electronics.system import _next_noise_seed
+from FlowCyPy.optics import ScatteringModel
+from FlowCyPy import Optics, Electronics
+from FlowCyPy._acquisition import _next_noise_seed
 
 
 class FlowCytometer:
@@ -30,8 +30,10 @@ class FlowCytometer:
         Common amplifier, digitizer and ordered analog circuits.
     background_power : pint.Quantity, optional
         Constant optical background added to every detector channel.
-    opto_electronics : OptoElectronics, optional
-        Default optical and electronic components for acquisitions.
+    optics : Optics, optional
+        Illumination source and detector channels.
+    electronics : Electronics, optional
+        Amplifier, analog filters and digitizer.
     digital_processing : DigitalProcessing, optional
         Default processing applied by run().
     """
@@ -42,7 +44,8 @@ class FlowCytometer:
         fluidics: Fluidics | FlowSettings,
         background_power: Power | None = 0 * ureg.milliwatt,
         *,
-        opto_electronics: OptoElectronics | None = None,
+        optics: Optics | None = None,
+        electronics: Electronics | None = None,
         digital_processing: DigitalProcessing | None = None,
         illumination=None,
         channels=None,
@@ -53,20 +56,21 @@ class FlowCytometer:
     ):
         self.configuration = None
         if isinstance(fluidics, FlowSettings):
-            if opto_electronics is not None or digital_processing is not None or illumination is None or channels is None:
+            if optics is not None or electronics is not None or digital_processing is not None or illumination is None or channels is None:
                 raise ValueError("Use FlowSettings with illumination, channels and optional processing.")
             self.configuration = Configuration(
                 fluidics=fluidics, illumination=illumination, channels=tuple(channels), processing=processing,
                 amplifier=amplifier, digitizer=digitizer, analog_processing=tuple(analog_processing),
             )
-            fluidics, opto_electronics, digital_processing = self.configuration.build()
+            fluidics, optics, electronics, digital_processing = self.configuration.build()
         elif any(item is not None for item in (illumination, channels, processing, amplifier, digitizer)) or analog_processing:
             raise ValueError("Component configuration requires FlowSettings.")
-        self.opto_electronics = opto_electronics
+        self.optics = optics
+        self.electronics = electronics
         self.digital_processing = digital_processing
         self.fluidics = fluidics
         self.background_power = 0 * ureg.watt if background_power is None else background_power
-        if opto_electronics is not None:
+        if optics is not None:
             self._validate_background_power()
 
     def summary(self):
@@ -74,12 +78,13 @@ class FlowCytometer:
         cell=self.fluidics.flow_cell
         lines=["FlowCytometer", f"Cell {cell.width.to('um'):.6g~P} × {cell.height.to('um'):.6g~P}",
                f"Sample {cell.sample.volume_flow.to('uL/min'):.6g~P} · sheath {cell.sheath.volume_flow.to('mL/min'):.6g~P}"]
-        optics=self.opto_electronics
+        optics=self.optics
         if optics is not None:
             lines.append(f"Beam {optics.source.wavelength.to('nm'):.6g~P} · {optics.source.optical_power.to('mW'):.6g~P}")
             for channel in optics.detectors:
                 lines.append(f"{channel.name} · {getattr(channel,'mode_number','Aperture')} · NA {channel.numerical_aperture:g} · {channel.phi_angle.to('deg'):.6g~P}")
-            lines.append(f"ADC {optics.digitizer.bit_depth} bits · {optics.digitizer.sampling_rate.to('MHz'):.6g~P}")
+        if self.electronics is not None:
+            lines.append(f"ADC {self.electronics.digitizer.bit_depth} bits · {self.electronics.digitizer.sampling_rate.to('MHz'):.6g~P}")
         return "\n".join(lines)
 
     def _validate_background_power(self) -> None:
@@ -95,7 +100,7 @@ class FlowCytometer:
         self,
         event_collection: "EventCollection",
         signal_dict: dict,
-        opto_electronics: OptoElectronics,
+        optics: Optics,
     ) -> dict:
         """
         Add explicit model detector signals to the optical power dictionary.
@@ -108,8 +113,8 @@ class FlowCytometer:
             Uniform sample times under "Time" and one optical power array per
             detector, all of shape (n_samples,). Detector powers are incremented
             in place.
-        opto_electronics : OptoElectronics
-            Opto electronic configuration.
+        optics : Optics
+            Illumination source and detector channels.
 
         Returns
         -------
@@ -137,7 +142,7 @@ class FlowCytometer:
 
             event_times = events.get_quantity("Time")
             velocities = events.get_quantity("Velocity")
-            support_margin = 4 * opto_electronics.source.get_particle_width(velocities)
+            support_margin = 4 * optics.source.get_particle_width(velocities)
 
             # A pulse within four widths of an edge also contributes on the
             # opposite side of the periodic acquisition window.
@@ -156,18 +161,18 @@ class FlowCytometer:
                 (late_events, np.arange(event_times.size), early_events)
             )
             generate_pulse = partial(
-                opto_electronics.source.generate_pulses,
+                optics.source.generate_pulses,
                 velocities=velocities[event_indices],
                 pulse_centers=pulse_centers,
                 time_array=sample_times,
                 base_level=0 * ureg.watt,
             )
-            for detector in opto_electronics.detectors:
+            for detector in optics.detectors:
                 name = detector.name
                 components = events.metadata.get("FluorescencePower", {}).get(name)
                 needs_spectral_trace = components is not None and (
-                    opto_electronics.source.include_shot_noise
-                    or opto_electronics.source._has_multiple_lasers
+                    optics.source.include_shot_noise
+                    or optics.source._has_multiple_lasers
                     or any(len(dye) == 3 for dye in components[1])
                 )
                 if not needs_spectral_trace:
@@ -191,7 +196,8 @@ class FlowCytometer:
         self,
         run_time: Time,
         event_collection: "EventCollection",
-        opto_electronics: OptoElectronics,
+        optics: Optics,
+        electronics: Electronics,
         *,
         random_generator: np.random.Generator | None = None,
         current_only: bool = False,
@@ -205,8 +211,10 @@ class FlowCytometer:
             Acquisition duration.
         event_collection : EventCollection
             Population event blocks with optical coupling already evaluated.
-        opto_electronics : OptoElectronics
-            Opto electronic configuration.
+        optics : Optics
+            Illumination source and detector channels.
+        electronics : Electronics
+            Amplifier, analog filters and digitizer.
         random_generator : numpy.random.Generator, optional
             Random stream for analog signal generation.
         current_only : bool, optional
@@ -218,15 +226,15 @@ class FlowCytometer:
             Channel traces in volts, or amperes when current_only is true.
         """
         self._validate_run_time(run_time)
-        power_signal_dict = opto_electronics.initialize_optical_signal_dict(
-            run_time=run_time,
+        power_signal_dict = optics.initialize_optical_signal_dict(
+            time=electronics.digitizer.get_time_series(run_time=run_time),
             background_power=self.background_power,
         )
 
         spectral_traces = self._add_explicit_model_signals(
             event_collection=event_collection,
             signal_dict=power_signal_dict,
-            opto_electronics=opto_electronics,
+            optics=optics,
         )
 
         gamma_rng, noise_rng = (
@@ -245,10 +253,10 @@ class FlowCytometer:
             if expected_number_of_particles == 0:
                 continue
 
-            if len(opto_electronics.detectors) == 0:
-                raise ValueError("opto_electronics must contain at least one detector.")
+            if len(optics.detectors) == 0:
+                raise ValueError("optics must contain at least one detector.")
 
-            for detector in opto_electronics.detectors:
+            for detector in optics.detectors:
                 reference_mean_amplitude = events.get_quantity(detector.name).mean()
                 if reference_mean_amplitude > 0 * ureg.watt:
                     break
@@ -256,7 +264,7 @@ class FlowCytometer:
                 # A population invisible to every channel still has an occupancy trace.
                 reference_mean_amplitude = 1 * ureg.watt
 
-            reference_power_trace = opto_electronics.source.get_gamma_trace(
+            reference_power_trace = optics.source.get_gamma_trace(
                 time_array=power_signal_dict["Time"],
                 shape=expected_number_of_particles,
                 scale=reference_mean_amplitude,
@@ -269,10 +277,10 @@ class FlowCytometer:
             events.metadata["ParticleTrace"] = particle_trace
             events.metadata["TimeTrace"] = power_signal_dict["Time"]
 
-            for detector in opto_electronics.detectors:
+            for detector in optics.detectors:
                 mean_amplitude = events.get_quantity(detector.name).mean()
-                if opto_electronics.source._has_multiple_lasers:
-                    for index, laser in enumerate(opto_electronics.source.lasers):
+                if optics.source._has_multiple_lasers:
+                    for index, laser in enumerate(optics.source.lasers):
                         nm = laser.wavelength.m_as("nm")
                         line_mean = events.get_quantity(f"{detector.name}[{nm:g} nm]").mean()
                         key = (detector.name, nm, 0.0, index)
@@ -280,8 +288,8 @@ class FlowCytometer:
                 else:
                     power_signal_dict[detector.name] += particle_trace * mean_amplitude
 
-        return opto_electronics.convert_optical_power_to_voltage(
-            power_signal_dict, random_generator=noise_rng, emission=spectral_traces, current_only=current_only
+        return electronics.convert_optical_power_to_voltage(
+            power_signal_dict, optics=optics, random_generator=noise_rng, emission=spectral_traces, current_only=current_only
         )
 
     def process_analog(
@@ -290,7 +298,8 @@ class FlowCytometer:
         event_collection: "EventCollection",
         analog_dict: dict,
         digital_processing: DigitalProcessing,
-        opto_electronics: OptoElectronics,
+        optics: Optics,
+        electronics: Electronics,
     ) -> "RunRecord":
         """
         Process an existing analog acquisition through the downstream signal
@@ -306,8 +315,10 @@ class FlowCytometer:
             Analog voltage signal dictionary.
         digital_processing : DigitalProcessing
             Signal processing configuration.
-        opto_electronics : OptoElectronics
-            Opto electronic configuration associated with the analog signal.
+        optics : Optics
+            Illumination source and detector channels.
+        electronics : Electronics
+            Amplifier, analog filters and digitizer.
 
         Returns
         -------
@@ -321,9 +332,10 @@ class FlowCytometer:
         acquisition = RunRecord(
             run_time=run_time,
             event_collection=event_collection,
-            opto_electronics=opto_electronics,
+            optics=optics,
+            electronics=electronics,
         )
-        processed = opto_electronics.apply_analog_processing(analog_dict=analog_dict)
+        processed = electronics.apply_analog_processing(analog_dict=analog_dict)
         return acquisition._process_filtered(
             analog=AcquisitionDataFrame._construct_from_signal_dict(processed),
             digital_processing=digital_processing,
@@ -332,7 +344,8 @@ class FlowCytometer:
     def acquire(
         self,
         run_time: Time,
-        opto_electronics: OptoElectronics | None = None,
+        optics: Optics | None = None,
+        electronics: Electronics | None = None,
         random_state: int | np.random.Generator | None = None,
         *,
         response_table=None,
@@ -346,8 +359,10 @@ class FlowCytometer:
         ----------
         run_time : Time
             Acquisition duration.
-        opto_electronics : OptoElectronics, optional
-            Override the optics configured on this instrument for this acquisition.
+        optics : Optics, optional
+            Illumination source and detector channels.
+        electronics : Electronics, optional
+            Amplifier, analog filters and digitizer.
 
         until : str, optional
             Stop at sampling, fluidics, scattering, collection, photodetection or amplification.
@@ -363,13 +378,13 @@ class FlowCytometer:
         -------
         RunRecord
             Run record containing the event collection, analog voltage
-            waveforms, and the opto electronic configuration used to produce
+            waveforms, and the optical and electronic settings used to produce
             them.
         """
         self._validate_run_time(run_time)
         if until not in {"sampling","fluidics","scattering","collection","photodetection","amplification"}:
             raise ValueError("Unknown acquisition stage.")
-        if self.opto_electronics is not None:
+        if self.optics is not None:
             self._validate_background_power()
             sample = self.fluidics.scatterer_collection.populations
             if not sample:
@@ -379,15 +394,19 @@ class FlowCytometer:
                 raise ValueError("Each population must have a non-empty name.")
             if len(set(names)) != len(names):
                 raise ValueError("Population names must be unique.")
-        if opto_electronics is None:
-            opto_electronics = self.opto_electronics
-        if opto_electronics is None:
+        if optics is None:
+            optics = self.optics
+        if optics is None:
             raise ValueError(
-                "Set opto_electronics on the instrument or pass it to acquire or run."
+                "Set optics on the instrument or pass it to acquire or run."
             )
-        detectors = getattr(opto_electronics, "detectors", None)
+        if electronics is None:
+            electronics = self.electronics
+        if electronics is None:
+            raise ValueError("Set electronics on the instrument or supply it for this run.")
+        detectors = getattr(optics, "detectors", None)
         if not detectors:
-            raise ValueError("opto_electronics must contain at least one detector.")
+            raise ValueError("optics must contain at least one detector.")
 
         names = [getattr(detector, "name", None) for detector in detectors]
         if any(not isinstance(name, str) or not name.strip() for name in names):
@@ -399,7 +418,7 @@ class FlowCytometer:
             random_state = int(random_state.integers(0, np.iinfo(np.uint32).max))
         event_collection = self.fluidics.generate_event_collection(
             run_time=run_time,
-            sampling_rate=opto_electronics.digitizer.sampling_rate,
+            sampling_rate=electronics.digitizer.sampling_rate,
             random_state=random_state,
             properties_only=until == "sampling",
         )
@@ -409,7 +428,8 @@ class FlowCytometer:
         run_record = RunRecord(
             run_time=run_time,
             event_collection=event_collection,
-            opto_electronics=opto_electronics,
+            optics=optics,
+            electronics=electronics,
         )
         if medium_refractive_index is not None:
             for block in event_collection:
@@ -418,21 +438,21 @@ class FlowCytometer:
         if until in {"sampling", "fluidics"}:
             return run_record
         if until == "scattering":
-            if opto_electronics.source._has_multiple_lasers:
+            if optics.source._has_multiple_lasers:
                 raise ValueError("Cross-section-only results require one wavelength.")
-            model = ScatteringModel(source=opto_electronics.source, detector=detectors[0])
+            model = ScatteringModel(source=optics.source, detector=detectors[0])
             for block in event_collection:
                 if not block.empty:
                     block.set_quantity_column("Csca", model.cross_section(frame=block))
             return run_record
 
         if response_table is None:
-            opto_electronics.add_coupling_to_dataframe(
+            optics.add_coupling_to_dataframe(
                 event_collection=event_collection,
                 compute_cross_section=False,
             )
         else:
-            response_table.apply(event_collection=event_collection, optics=opto_electronics)
+            response_table.apply(event_collection=event_collection, optics=optics)
 
         if until == "collection":
             return run_record
@@ -441,7 +461,8 @@ class FlowCytometer:
             current_only=until == "photodetection",
             run_time=run_time,
             event_collection=event_collection,
-            opto_electronics=opto_electronics,
+            optics=optics,
+            electronics=electronics,
             random_generator=(
                 np.random.default_rng(random_state) if random_state is not None else None
             ),
@@ -471,7 +492,8 @@ class FlowCytometer:
     def run(
         self,
         run_time: Time,
-        opto_electronics: OptoElectronics | None = None,
+        optics: Optics | None = None,
+        electronics: Electronics | None = None,
         digital_processing: DigitalProcessing | None = None,
         random_state: int | np.random.Generator | None = None,
         *,
@@ -484,8 +506,10 @@ class FlowCytometer:
         ----------
         run_time : Time
             Acquisition duration.
-        opto_electronics : OptoElectronics, optional
-            Override the optics configured on this instrument for this acquisition.
+        optics : Optics, optional
+            Illumination source and detector channels.
+        electronics : Electronics, optional
+            Amplifier, analog filters and digitizer.
         digital_processing : DigitalProcessing, optional
             Override the configured processing for this run. If neither is supplied,
             use the default DigitalProcessing settings.
@@ -508,7 +532,8 @@ class FlowCytometer:
 
         acquired_run_record = self.acquire(
             run_time=run_time,
-            opto_electronics=opto_electronics,
+            optics=optics,
+            electronics=electronics,
             response_table=response_table,
             random_state=random_state,
         )

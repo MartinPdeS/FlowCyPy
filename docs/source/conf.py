@@ -41,7 +41,7 @@ globals().update(
         version="auto",
         repository="MartinPdeS/FlowCyPy",
         logo="../images/logo-light.svg",
-        favicon="_static/favicon.ico",
+        favicon="_static/favicon.svg",
         docs_root=Path(__file__).resolve().parent,
         profile="scientific-gallery",
         homepage={

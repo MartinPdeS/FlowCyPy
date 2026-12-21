@@ -12,7 +12,7 @@ target_link_libraries("${NAME}" PUBLIC pybind11::module "${LIB_NAME}" pint_lib)
 
 install(
     TARGETS "${LIB_NAME}" "${NAME}"
-    LIBRARY DESTINATION "FlowCyPy/opto_electronics"
-    RUNTIME DESTINATION "FlowCyPy/opto_electronics"
-    ARCHIVE DESTINATION "FlowCyPy/opto_electronics"
+    LIBRARY DESTINATION "FlowCyPy/optics"
+    RUNTIME DESTINATION "FlowCyPy/optics"
+    ARCHIVE DESTINATION "FlowCyPy/optics"
 )

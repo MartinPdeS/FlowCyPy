@@ -5,8 +5,13 @@ from math import isfinite
 from numbers import Real
 import re
 import numpy as np
-from .units import ureg
-from .opto_electronics import source
+from ..units import ureg
+from . import source
+from .laser import Laser
+from .detector import Detector
+from .coupling_model import ScatteringModel
+
+__all__ = ["Aperture", "Detector", "GaussianBeam", "Laser", "PhotonicLantern", "ScatteringModel", "SingleModeFiber", "source"]
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -116,7 +121,7 @@ class PhotonicLantern(Aperture):
 
     def channels(self, *, prefix, detector):
         """Return one independent channel per mode in input order."""
-        from .instrument import Channel
+        from ..instrument import Channel
 
         ports = []
         for mode in self.modes:

@@ -3,7 +3,7 @@ import pytest
 from PyMieSim.units import ureg
 from FlowCyPy.detectors.photodiodes import apd, pin
 from FlowCyPy.detectors.photomultipliers import pmt
-from FlowCyPy.opto_electronics import Detector
+from FlowCyPy.optics import Detector
 
 
 @pytest.mark.parametrize(

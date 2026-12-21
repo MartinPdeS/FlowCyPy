@@ -1,7 +1,7 @@
 """Reference electrical settings shared by detector channel factories."""
 
 from dataclasses import dataclass
-from FlowCyPy.opto_electronics.detector import Detector
+from FlowCyPy.optics.detector import Detector
 from FlowCyPy.units import ureg
 
 

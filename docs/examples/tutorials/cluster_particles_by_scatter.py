@@ -37,7 +37,7 @@ for seed, diameters in [(32, (90, 110)), (99, (90, 110))]:
         include_shot_noise=True,
     )
 
-    adc = instrument.opto_electronics.digitizer
+    adc = instrument.electronics.digitizer
     adc.use_auto_range = False  # Keep the ADC scale fixed across runs.
     adc.set_channel_voltage_range("forward", -2 * ureg.nV, 18 * ureg.nV)
     adc.set_channel_voltage_range("side", -2 * ureg.nV, 18 * ureg.nV)

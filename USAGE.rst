@@ -92,7 +92,7 @@ The default component setup uses a common 10 V/A amplifier with 2 MHz
 bandwidth and a 14-bit auto-ranging digitizer at 10 MHz. A four-sigma
 dynamic trigger uses the first channel, with 20 samples before and after.
 Override amplifier, digitizer, analog_processing and processing on the
-cytometer to use other settings. Use the existing OptoElectronics and
+cytometer to use other settings. Use the Optics, Electronics and
 Fluidics constructors for a fully assembled instrument.
 
 Peak matrices have one row per segment and peak rank and one column per
@@ -424,14 +424,9 @@ Simulate a simple flow cytometer experiment:
     # %%
     # Step 2: Define Optical Subsystem
     # --------------------------------
-    from FlowCyPy.opto_electronics import (
-        Detector,
-        Digitizer,
-        OptoElectronics,
-        Amplifier,
-        source,
-        circuits,
-    )
+    from FlowCyPy import Optics, Electronics
+    from FlowCyPy.optics import Detector, source
+    from FlowCyPy.electronics import Amplifier, Digitizer, circuits
 
     analog_processing = [
         circuits.BaselineRestorationServo(time_constant=100 * ureg.microsecond),
@@ -477,10 +472,9 @@ Simulate a simple flow cytometer experiment:
         current_noise_density=0.0 * ureg.femtoampere / ureg.sqrt_hertz,
     )
 
-    opto_electronics = OptoElectronics(
+    optics = Optics(detectors=detectors, source=source)
+    electronics = Electronics(
         digitizer=digitizer,
-        detectors=detectors,
-        source=source,
         amplifier=amplifier,
         analog_processing=analog_processing,
     )
@@ -521,7 +515,8 @@ Simulate a simple flow cytometer experiment:
     )
 
     run_record = cytometer.run(
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=digital_processing,
         run_time=1 * ureg.millisecond,
     )
@@ -682,11 +677,11 @@ Forward and side collection
 ---------------------------
 
 For four signals, use one masked photodiode and three ideal lantern ports.
-Use this list as the detectors argument to OptoElectronics.
+Use this list as the detectors argument to Optics.
 
 .. code-block:: python
 
-    from FlowCyPy.opto_electronics import Photodiode, PhotonicLantern, SingleModeFiber
+    from FlowCyPy.optics.collection import Photodiode, PhotonicLantern, SingleModeFiber
 
     forward = Photodiode(
         name="FSC",

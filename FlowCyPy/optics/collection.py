@@ -1,7 +1,7 @@
 """Directional collection channels for the native scattering pipeline."""
 
 from collections.abc import Iterable, Iterator
-from FlowCyPy.opto_electronics.system import Detector
+from FlowCyPy.optics.detector import Detector
 from FlowCyPy.units import ureg
 
 

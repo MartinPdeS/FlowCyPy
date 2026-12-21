@@ -24,7 +24,7 @@ endif()
 
 install(
     TARGETS "${LIB_NAME}" "${NAME}"
-    LIBRARY DESTINATION "FlowCyPy/opto_electronics"
-    RUNTIME DESTINATION "FlowCyPy/opto_electronics"
-    ARCHIVE DESTINATION "FlowCyPy/opto_electronics"
+    LIBRARY DESTINATION "FlowCyPy/electronics"
+    RUNTIME DESTINATION "FlowCyPy/electronics"
+    ARCHIVE DESTINATION "FlowCyPy/electronics"
 )

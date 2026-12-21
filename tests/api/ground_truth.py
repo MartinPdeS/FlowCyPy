@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 from FlowCyPy.fluidics import populations
 from FlowCyPy.io import read_fcs, write_fcs
-from FlowCyPy.opto_electronics import SingleModeFiber
+from FlowCyPy.optics.collection import SingleModeFiber
 from FlowCyPy.response import OpticalResponseTable
 from FlowCyPy.run_record import RunRecord, SignalRecord
 from FlowCyPy.samples import lipoproteins
@@ -321,7 +321,7 @@ def test_digital_timeline_preserves_gaps_and_original_units():
     digital.attrs["units"] = {"Time": ureg.us}
     digital["SSC"] = [1, 2, 3, 4]
     record.signal.digital = digital
-    record.opto_electronics = SimpleNamespace(detectors=[SimpleNamespace(name="SSC")])
+    record.optics = SimpleNamespace(detectors=[SimpleNamespace(name="SSC")])
     figure = record.plot_digital(show_arrivals=False)
     np.testing.assert_allclose(figure.data[0].x, [0, 1, np.nan, 8, 9])
     np.testing.assert_allclose(figure.data[0].y, [1, 2, np.nan, 3, 4])
@@ -332,7 +332,7 @@ def test_digital_timeline_preserves_gaps_and_original_units():
 def test_mode_response_cache(mode):
     """Changing only the mode or orientation invalidates the response."""
     instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
-    optics = instrument.opto_electronics
+    optics = instrument.optics
     settings = dict(name="SSC", direction="side", numerical_aperture=0.25)
     original = SingleModeFiber(mode=mode, **settings)
     optics.detectors = [original]

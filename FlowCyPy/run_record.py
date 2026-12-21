@@ -47,7 +47,7 @@ class RunRecord:
     including analog signals, digital triggered segments, and peak features.
 
     The object is intentionally self descriptive. In particular, it can store
-    the ``opto_electronics`` configuration used during acquisition so the run
+    the optical and electronic settings used during acquisition so the run
     may later be processed further without requiring the caller to pass that
     configuration again.
 
@@ -57,8 +57,10 @@ class RunRecord:
         Acquisition duration.
     event_collection : EventCollection
         Structured event collection used for the run.
-    opto_electronics : Any, optional
-        Opto electronic configuration used during acquisition.
+    optics : Any, optional
+        Source and detector channels used during acquisition.
+    electronics : Any, optional
+        Amplifier, analog filters and digitizer used during acquisition.
     digital_processing : Any, optional
         Signal processing configuration used during downstream processing.
     signal : SignalRecord, optional
@@ -71,7 +73,8 @@ class RunRecord:
 
     run_time: Time
     event_collection: EventCollection
-    opto_electronics: Any = None
+    optics: Any = None
+    electronics: Any = None
     digital_processing: Any = None
     signal: SignalRecord = field(default_factory=SignalRecord)
     peaks: Any = None
@@ -97,13 +100,13 @@ class RunRecord:
         """
         if until not in {"triggering", "digitization", "peaks"}:
             raise ValueError("Expected triggering, digitization or peaks.")
-        if self.opto_electronics is None:
-            raise ValueError("Processing requires the acquisition's opto_electronics.")
+        if self.electronics is None:
+            raise ValueError("Processing requires the acquisition's electronics.")
         if self.signal is None or self.signal.analog is None:
             raise ValueError("Processing requires analog signal data.")
         if self._filtered_analog is None:
-            if self.opto_electronics.analog_processing:
-                filtered = self.opto_electronics.apply_analog_processing(
+            if self.electronics.analog_processing:
+                filtered = self.electronics.apply_analog_processing(
                     analog_dict=self.signal.analog.raw_data
                 )
                 self._filtered_analog = AcquisitionDataFrame._construct_from_signal_dict(filtered)
@@ -123,7 +126,8 @@ class RunRecord:
         run_record = RunRecord(
             run_time=self.run_time,
             event_collection=self.event_collection,
-            opto_electronics=self.opto_electronics,
+            optics=self.optics,
+            electronics=self.electronics,
             digital_processing=digital_processing,
             signal=SignalRecord(analog=analog_view),
         )
@@ -147,7 +151,7 @@ class RunRecord:
             )
             return run_record
 
-        triggered_digital_dict = self.opto_electronics.digitizer.digitize_data_dict(
+        triggered_digital_dict = self.electronics.digitizer.digitize_data_dict(
             triggered_analog_dict
         )
 
@@ -172,9 +176,9 @@ class RunRecord:
         list[str]
             List of detector names.
         """
-        if self.opto_electronics is None:
+        if self.optics is None:
             return []
-        return [detector.name for detector in self.opto_electronics.detectors]
+        return [detector.name for detector in self.optics.detectors]
 
     @property
     def number_of_scatterers(self) -> int:
@@ -323,7 +327,8 @@ class RunRecord:
         result = RunRecord(
             run_time=self.run_time,
             event_collection=self.event_collection,
-            opto_electronics=self.opto_electronics,
+            optics=self.optics,
+            electronics=self.electronics,
             digital_processing=processing,
             signal=self.signal,
             peaks=PeakDataFrame._construct_from_dict(peak_locator.run(data)),

@@ -8,7 +8,7 @@ from .units import ureg
 from .fluidics import FlowCell
 from .fields import interfere
 from .classification import ClassificationProblem
-from .opto_electronics import source
+from FlowCyPy.optics import source
 
 
 @dataclass(frozen=True, kw_only=True)

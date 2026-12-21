@@ -12,7 +12,8 @@ from FlowCyPy.dyes import (
 )
 from FlowCyPy.fluidics import distributions, populations
 from FlowCyPy.fluorescence import Bandpass, Fluorophore, Label, _decay_bin_averages
-from FlowCyPy.opto_electronics import Amplifier, Laser, source
+from FlowCyPy.electronics import Amplifier
+from FlowCyPy.optics import Laser, source
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
 
@@ -32,7 +33,7 @@ def _instrument(*, shot_noise, count, lifetime=None):
         include_rin_noise=False,
         background_power=0 * ureg.watt,
     )
-    optics = workflow.opto_electronics
+    optics = workflow.optics
     dye = Fluorophore(
         name="test",
         absorption_cross_section=2e-20 * ureg.meter**2,
@@ -78,7 +79,7 @@ def test_fluorescence_acquisition(*, shot_noise):
     block = record.event_collection[0]
     counts = block.get_quantity("Label:test").magnitude
     assert len(counts) > 1 and np.ptp(counts) > 0
-    source = workflow.opto_electronics.source
+    source = workflow.optics.source
     # Independent Gaussian irradiance and solid-angle reference for NA=0.8 in air.
     irradiance = 2 * source.optical_power / (np.pi * source.waist_y * source.waist_z)
     irradiance = irradiance * np.exp(
@@ -111,7 +112,7 @@ def test_fluorescence_acquisition(*, shot_noise):
 @pytest.mark.parametrize("shot_noise", [False, True])
 def test_mixed_channel_and_scatter_default(*, shot_noise):
     workflow = _instrument(shot_noise=shot_noise, count=10000)
-    optics = workflow.opto_electronics
+    optics = workflow.optics
     geometry = {"phi_angle": 90 * ureg.degree, "numerical_aperture": 0.8}
     optics.detectors = [
         pmt(name="scatter", **geometry),
@@ -128,7 +129,7 @@ def test_mixed_channel_and_scatter_default(*, shot_noise):
     assert np.isfinite(record.signal.analog["mixed"].m_as("V")).all()
     block = record.event_collection[0]
     reference = _instrument(shot_noise=False, count=0)
-    reference.opto_electronics.detectors = optics.detectors
+    reference.optics.detectors = optics.detectors
     blank = reference.acquire(**settings).event_collection[0]
     np.testing.assert_array_equal(
         block.get_quantity("scatter").m_as("W"), blank.get_quantity("scatter").m_as("W")
@@ -144,7 +145,8 @@ def test_mixed_channel_and_scatter_default(*, shot_noise):
 
 def test_emission_shot_noise_uses_emitted_photon_energy():
     workflow = _instrument(shot_noise=True, count=10000)
-    optics = workflow.opto_electronics
+    optics = workflow.optics
+    electronics = workflow.electronics
     time = np.arange(12000) * ureg.microsecond
     wavelength = 650 * ureg.nm
     photon_power = (
@@ -157,15 +159,15 @@ def test_emission_shot_noise_uses_emitted_photon_energy():
     }
     power["Time"] = time
     # Unit gain and an unrestricted amplifier bandwidth expose single photons in volts.
-    optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
-    voltages = optics.convert_optical_power_to_voltage(
-        power,
+    electronics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
+    voltages = electronics.convert_optical_power_to_voltage(
+        power, optics=optics,
         random_generator=np.random.default_rng(31),
         emission={("red", 650): np.full(time.size, 0.5) * photon_power},
     )
     detector = optics.detectors[1]
     counts = (
-        voltages["red"] / (photon_power * detector.responsivity * optics.amplifier.gain)
+        voltages["red"] / (photon_power * detector.responsivity * electronics.amplifier.gain)
     ).m_as("")
     np.testing.assert_allclose(counts, counts.round(), atol=1e-12)
     assert counts.mean() == pytest.approx(0.5, abs=0.04)
@@ -213,7 +215,7 @@ def test_fluorophore_lifetime_in_acquisition():
     traces = []
     for lifetime in (None, 0 * ureg.ns, 1 * ureg.microsecond):
         workflow = _instrument(shot_noise=False, count=10000, lifetime=lifetime)
-        workflow.opto_electronics.amplifier = Amplifier(
+        workflow.electronics.amplifier = Amplifier(
             gain=1 * ureg.volt / ureg.ampere
         )
         record = workflow.acquire(run_time=50 * ureg.microsecond, random_state=17)
@@ -239,17 +241,19 @@ def test_invalid_lifetime(invalid):
 
 def test_overlapping_spectra_with_different_lifetimes():
     """Two dyes emitting at the same wavelength decay independently before summation."""
-    optics = _instrument(shot_noise=False, count=1).opto_electronics
-    optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
+    instrument = _instrument(shot_noise=False, count=1)
+    optics = instrument.optics
+    electronics = instrument.electronics
+    electronics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
     time = np.arange(128) * ureg.ns
     pulse = np.zeros(time.size) * ureg.nanowatt
     pulse[0] = 1 * ureg.nanowatt
     power = {detector.name: pulse.copy() for detector in optics.detectors}
     power["Time"] = time
-    voltages = optics.convert_optical_power_to_voltage(
-        power, emission={("green", 520, 2e-9): pulse, ("green", 520, 4e-9): 2 * pulse}
+    voltages = electronics.convert_optical_power_to_voltage(
+        power, optics=optics, emission={("green", 520, 2e-9): pulse, ("green", 520, 4e-9): 2 * pulse}
     )
-    conversion = optics.detectors[0].responsivity * optics.amplifier.gain
+    conversion = optics.detectors[0].responsivity * electronics.amplifier.gain
     expected = pulse.copy()
     for lifetime_ns, amplitude in [(2, 1), (4, 2)]:
         # After a single 1 ns square pulse the remaining light decays exponentially.
@@ -361,7 +365,7 @@ def test_colocated_lasers_add_on_the_same_particles(*, profile):
                   for nm, power in [(405, 8), (488, 20)])
     dye = fitc(relative_absorption={405 * ureg.nm: 0.1, 488 * ureg.nm: 0.8})
     instrument = facs_canto(lasers=lines)
-    optics = instrument.opto_electronics
+    optics = instrument.optics
     optics.detectors = [
         pmt(name="violet", signals=("scatter",), optical_filter=Bandpass(center=405 * ureg.nm, width=10 * ureg.nm),
             phi_angle=90 * ureg.degree, numerical_aperture=0.8, dark_current=0 * ureg.ampere),
@@ -414,11 +418,13 @@ def test_laser_rin_follows_excitation_across_detectors(*, noisy_violet):
               rin=-90 * ureg.dB_per_Hz if noisy_violet else None),
         Laser(wavelength=488 * ureg.nm, optical_power=10 * ureg.mW, rin=-100 * ureg.dB_per_Hz),
     ]
-    optics = facs_canto(lasers=lines, include_shot_noise=False).opto_electronics
-    optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere, bandwidth=None)
+    instrument = facs_canto(lasers=lines, include_shot_noise=False)
+    optics = instrument.optics
+    electronics = instrument.electronics
+    electronics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere, bandwidth=None)
     optics.detectors = [pmt(name=name, phi_angle=90 * ureg.degree, numerical_aperture=0.8,
                             dark_current=0 * ureg.ampere) for name in ("violet", "blue", "both")]
-    power = optics.initialize_optical_signal_dict(run_time=2 * ureg.ms, background_power=0 * ureg.W)
+    power = optics.initialize_optical_signal_dict(time=electronics.digitizer.get_time_series(run_time=2 * ureg.ms), background_power=0 * ureg.W)
     trace = np.ones(power["Time"].size) * ureg.pW
     emission = {
         ("violet", 520, 0, 0): trace, ("blue", 520, 0, 1): trace,
@@ -426,15 +432,15 @@ def test_laser_rin_follows_excitation_across_detectors(*, noisy_violet):
     }
     for enabled in (True, False):
         optics.source.include_rin_noise = enabled
-        signals = optics.convert_optical_power_to_voltage(
-            power, emission=emission, random_generator=np.random.default_rng(42)
+        signals = electronics.convert_optical_power_to_voltage(
+            power, optics=optics, emission=emission, random_generator=np.random.default_rng(42)
         )
         violet = signals["violet"].m_as("V")
         blue = signals["blue"].m_as("V")
         np.testing.assert_allclose(signals["both"].m_as("V"), violet + blue, atol=0)
         for values, laser in zip((violet, blue), lines, strict=True):
             if enabled and laser.rin is not None:
-                variance = 10 ** (laser.rin.m_as("dB_per_Hz") / 10) * optics.digitizer.sampling_rate.m_as("Hz") / 2
+                variance = 10 ** (laser.rin.m_as("dB_per_Hz") / 10) * electronics.digitizer.sampling_rate.m_as("Hz") / 2
                 assert values.std() / values.mean() == pytest.approx(np.sqrt(variance), rel=0.05)
             else:
                 assert np.ptp(values) == 0

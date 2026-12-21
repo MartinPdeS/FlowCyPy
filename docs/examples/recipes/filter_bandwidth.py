@@ -14,7 +14,7 @@ import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
-from FlowCyPy.opto_electronics import circuits
+from FlowCyPy.electronics import circuits
 
 instrument = facs_canto(
     optical_power=200 * ureg.mW,
@@ -23,7 +23,7 @@ instrument = facs_canto(
     include_shot_noise=True,
 )
 
-instrument.opto_electronics.analog_processing = []  # Apply the test filter separately.
+instrument.electronics.analog_processing = []  # Apply the test filter separately.
 
 beads = microbeads(
     name="Beads",
@@ -50,7 +50,7 @@ for cutoff in cutoffs:
     circuit = circuits.BesselLowPass(cutoff_frequency=cutoff * ureg.MHz, order=4, gain=1)
 
     filtered = circuit.process(
-        signal=raw.copy(), sampling_rate=instrument.opto_electronics.digitizer.sampling_rate
+        signal=raw.copy(), sampling_rate=instrument.electronics.digitizer.sampling_rate
     )
 
     peaks = run.analog_peaks(

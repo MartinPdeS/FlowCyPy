@@ -43,7 +43,7 @@ for size in [35, 55, 70]:
         include_rin_noise=False,
     )
 
-    adc = instrument.opto_electronics.digitizer
+    adc = instrument.electronics.digitizer
     adc.use_auto_range = False  # Keep the ADC scale fixed across runs.
 
     for name in ("forward", "side"):

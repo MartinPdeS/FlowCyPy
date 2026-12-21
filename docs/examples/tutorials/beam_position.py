@@ -15,7 +15,7 @@ from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 
 
-beam = facs_canto().opto_electronics.source
+beam = facs_canto().optics.source
 offsets = [60, 30, 0]
 positions = np.linspace(-24, 24, 201)
 time = np.linspace(-4, 4, 201)

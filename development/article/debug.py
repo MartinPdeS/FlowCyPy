@@ -7,14 +7,9 @@ from FlowCyPy.fluidics import (
     SampleFlowRate,
     SheathFlowRate,
 )
-from FlowCyPy.opto_electronics import (
-    Detector,
-    OptoElectronics,
-    Amplifier,
-    source,
-    Digitizer,
-    circuits,
-)
+from FlowCyPy.optics import Detector, source
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.electronics import Amplifier, Digitizer, circuits
 from FlowCyPy.digital_processing import DigitalProcessing, peak_locator, discriminator
 from FlowCyPy import FlowCytometer
 from FlowCyPy.fluidics import distributions
@@ -79,13 +74,8 @@ analog_processing = [
     # circuits.BaselineRestorator(window_size=2 * ureg.microsecond),
 ]
 
-opto_electronics = OptoElectronics(
-    analog_processing=analog_processing,
-    detectors=detectors,
-    digitizer=digitizer,
-    source=source,
-    amplifier=amplifier,
-)
+optics = Optics(detectors=detectors, source=source)
+electronics = Electronics(analog_processing=analog_processing, digitizer=digitizer, amplifier=amplifier)
 
 cytometer = FlowCytometer(
     fluidics=fluidics,
@@ -95,7 +85,7 @@ cytometer = FlowCytometer(
 print("done")
 
 run_record = cytometer.acquire(
-    run_time=30 * ureg.millisecond, opto_electronics=opto_electronics
+    run_time=30 * ureg.millisecond, optics=optics, electronics=electronics
 )
 
 triggering = discriminator.DynamicWindow(

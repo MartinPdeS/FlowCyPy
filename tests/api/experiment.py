@@ -190,7 +190,7 @@ def test_physics_cache(experiment):
 def test_balanced_fields(experiment):
     """The two polarizations must reproduce power, including a reference phase reversal."""
     result = experiment.run(duration=50 * ureg.us, seed=42, model="optical", complex_fields=True)
-    for channel in experiment.cytometer.opto_electronics.detectors[1:]:
+    for channel in experiment.cytometer.optics.detectors[1:]:
         optical = result.optical[channel.name]
         for phase, sign in [(0, 1), (180, -1)]:
             power = fcp.interfere(signal=optical.amplitude, reference=optical.amplitude, phase=phase * ureg.degree)
@@ -199,11 +199,12 @@ def test_balanced_fields(experiment):
 
 def test_statistical_shot(experiment):
     """Compare native time samples and event noise with the predicted RMS."""
-    optics = experiment.cytometer.opto_electronics
+    optics = experiment.cytometer.optics
+    electronics = experiment.cytometer.electronics
     count = 30000
     power = np.full((count, 4), 1e-9) * ureg.W
-    rate = optics.digitizer.sampling_rate
-    report = fcp.NoiseModel(bandwidth=rate / 2, detector_noise=False, amplifier_noise=False, dark_current_noise=False).measure(power=power, optics=optics, seed=42)
+    rate = electronics.digitizer.sampling_rate
+    report = fcp.NoiseModel(bandwidth=rate / 2, detector_noise=False, amplifier_noise=False, dark_current_noise=False).measure(power=power, optics=optics, electronics=electronics, seed=42)
     native = optics.source.add_shot_noise_to_signal(power[:, 0], np.arange(count) / rate, seed=18)
     expected = report.budget()["shot"].m_as("A")[0]
     assert expected > 0
@@ -248,8 +249,8 @@ def test_installed_reference_checks(tmp_path, experiment):
 def test_readout_replacement(experiment):
     """Native settings can change independently and the implicit seed is replayable."""
     changed = experiment.replace(**{"amplifier.gain": 20 * ureg.V / ureg.A, "digitizer.bit_depth": 12})
-    assert changed.cytometer.opto_electronics.digitizer.bit_depth == 12
-    assert experiment.cytometer.opto_electronics.digitizer.bit_depth == 14
+    assert changed.cytometer.electronics.digitizer.bit_depth == 12
+    assert experiment.cytometer.electronics.digitizer.bit_depth == 14
     first = changed.run(duration=100 * ureg.us, model="statistical")
     second = changed.run(duration=100 * ureg.us, model="statistical", seed=first.seed)
     np.testing.assert_array_equal(first.statistics.magnitude, second.statistics.magnitude)
@@ -292,7 +293,7 @@ def test_native_equivalence(experiment):
 def test_shared_rin(experiment):
     """A single source produces identical fractional fluctuations across ports."""
     exp = experiment.replace(**{"illumination.include_rin_noise": True, "illumination.rin": -100 * ureg.dB_per_Hz, "illumination.bandwidth": 2 * ureg.MHz})
-    report = fcp.NoiseModel(shot_noise=False, bandwidth=2 * ureg.MHz).measure(power=np.ones((20000, 4)) * ureg.nW, optics=exp.cytometer.opto_electronics, seed=123)
+    report = fcp.NoiseModel(shot_noise=False, bandwidth=2 * ureg.MHz).measure(power=np.ones((20000, 4)) * ureg.nW, optics=exp.cytometer.optics, electronics=exp.cytometer.electronics, seed=123)
     fractions = report.measured / report.ideal
     np.testing.assert_allclose(fractions[:, 0], fractions[:, 3])
     assert fractions[:, 0].std() == pytest.approx(np.sqrt(2e-4), rel=0.025)

@@ -72,12 +72,8 @@ fluidics = Fluidics(scatterer_collection=scatterer_collection, flow_cell=flow_ce
 # %%
 # Step 2: Define Optical Subsystem
 # --------------------------------
-from FlowCyPy.opto_electronics import (
-    Detector,
-    OptoElectronics,
-    TransimpedanceAmplifier,
-    source,
-)
+from FlowCyPy.optics import Detector, TransimpedanceAmplifier, source
+from FlowCyPy import Optics, Electronics
 
 from FlowCyPy.detector import DetectorType
 
@@ -105,9 +101,8 @@ amplifier = TransimpedanceAmplifier(
     current_noise_density=0.2 * ureg.femtoampere / ureg.sqrt_hertz,
 )
 
-opto_electronics = OptoElectronics(
-    detectors=detectors, source=source, amplifier=amplifier
-)
+optics = Optics(detectors=detectors, source=source)
+electronics = Electronics(amplifier=amplifier)
 
 
 # %%
@@ -153,7 +148,7 @@ signal_processing = SignalProcessing(
 from FlowCyPy import FlowCytometer
 
 cytometer = FlowCytometer(
-    opto_electronics=opto_electronics,
+    optics=optics, electronics=electronics,
     fluidics=fluidics,
     signal_processing=signal_processing,
     background_power=0.001 * ureg.milliwatt,

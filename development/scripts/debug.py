@@ -69,12 +69,8 @@ scatterer_collection.dilute(factor=80)
 
 fluidics = Fluidics(scatterer_collection=scatterer_collection, flow_cell=flow_cell)
 
-from FlowCyPy.opto_electronics import (
-    Detector,
-    OptoElectronics,
-    TransimpedanceAmplifier,
-    source,
-)
+from FlowCyPy.optics import Detector, TransimpedanceAmplifier, source
+from FlowCyPy import Optics, Electronics
 
 source = source.GaussianBeam(
     numerical_aperture=0.1 * ureg.AU,
@@ -111,9 +107,8 @@ amplifier = TransimpedanceAmplifier(
     current_noise_density=0.2 * ureg.femtoampere / ureg.sqrt_hertz,
 )
 
-opto_electronics = OptoElectronics(
-    detectors=detectors, source=source, amplifier=amplifier
-)
+optics = Optics(detectors=detectors, source=source)
+electronics = Electronics(amplifier=amplifier)
 
 
 from FlowCyPy.signal_processing import (
@@ -153,7 +148,7 @@ signal_processing = SignalProcessing(
 from FlowCyPy import FlowCytometer
 
 cytometer = FlowCytometer(
-    opto_electronics=opto_electronics,
+    optics=optics, electronics=electronics,
     fluidics=fluidics,
     signal_processing=signal_processing,
     background_power=0.001 * ureg.milliwatt,

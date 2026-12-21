@@ -34,14 +34,14 @@ class NoiseModel:
             if item is not None and not 0 < float(item.m_as(unit)) < np.inf:
                 raise ValueError(f"Expected positive finite {unit}.")
 
-    def measure(self, *, power, optics, seed=None, temporal=False):
+    def measure(self, *, power, optics, electronics, seed=None, temporal=False):
         """Return ideal currents, measured currents and per-term RMS for a (rows, channels) watt matrix."""
         rng = np.random.default_rng(seed)
         watts = np.asarray(power.m_as("W"), dtype=float)
         if watts.ndim != 2 or watts.shape[1] != len(optics.detectors) or not np.isfinite(watts).all() or np.any(watts < 0):
             raise ValueError("Expected finite nonnegative optical powers by channel.")
-        adc = optics.digitizer
-        amplifier = optics.amplifier
+        adc = electronics.digitizer
+        amplifier = electronics.amplifier
         beam = optics.source
         gain = float(amplifier.gain.m_as("V/A"))
         nyquist = adc.sampling_rate.m_as("Hz") / 2

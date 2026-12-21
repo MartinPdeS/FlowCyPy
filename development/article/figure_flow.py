@@ -32,7 +32,9 @@ from FlowCyPy.fluidics import (
     SampleFlowRate,
     SheathFlowRate,
 )
-from FlowCyPy.opto_electronics import Detector, OptoElectronics, Amplifier, source
+from FlowCyPy.optics import Detector, source
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.electronics import Amplifier
 from FlowCyPy.signal_processing import (
     Digitizer,
     SignalProcessing,
@@ -119,9 +121,8 @@ amplifier = Amplifier(
     # current_noise_density=0.01 * ureg.femtoampere / ureg.sqrt_hertz,
 )
 
-opto_electronics = OptoElectronics(
-    detectors=detectors, source=source, amplifier=amplifier
-)
+optics = Optics(detectors=detectors, source=source)
+electronics = Electronics(amplifier=amplifier)
 
 digitizer = Digitizer(
     sampling_rate=10 * ureg.megahertz,
@@ -155,7 +156,7 @@ signal_processing = SignalProcessing(
 )
 
 cytometer = FlowCytometer(
-    opto_electronics=opto_electronics,
+    optics=optics, electronics=electronics,
     fluidics=fluidics,
     signal_processing=signal_processing,
     background_power=0.01 * ureg.milliwatt,

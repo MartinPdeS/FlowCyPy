@@ -5,8 +5,8 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 import numpy as np
 from FlowCyPy.fluidics import distributions, populations
-from FlowCyPy.opto_electronics.coupling_model import ScatteringModel
-from FlowCyPy.opto_electronics.system import _next_noise_seed
+from FlowCyPy.optics.coupling_model import ScatteringModel
+from FlowCyPy._acquisition import _next_noise_seed
 from FlowCyPy.units import ureg
 
 

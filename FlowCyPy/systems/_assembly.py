@@ -11,14 +11,10 @@ from FlowCyPy.fluidics import (
     ScattererCollection,
     SheathFlowRate,
 )
-from FlowCyPy.opto_electronics import (
-    Amplifier,
-    Detector,
-    Digitizer,
-    OptoElectronics,
-    source,
-)
-from FlowCyPy.opto_electronics.laser import Laser
+from FlowCyPy.electronics import Amplifier, Digitizer
+from FlowCyPy.optics import Detector, source
+from FlowCyPy import Optics, Electronics
+from FlowCyPy.optics.laser import Laser
 from FlowCyPy.units import ureg
 
 
@@ -36,7 +32,8 @@ def assemble(
     *,
     sample_volume_flow: SampleFlowRate | FlowRate,
     sheath_volume_flow: SheathFlowRate | FlowRate,
-    opto_electronics: OptoElectronics,
+    optics: Optics,
+    electronics: Electronics,
     digital_processing: DigitalProcessing,
     background_power: Power,
 ) -> FlowCytometer:
@@ -53,7 +50,8 @@ def assemble(
     )
     return FlowCytometer(
         fluidics=Fluidics(flow_cell=cell, scatterer_collection=ScattererCollection()),
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=digital_processing,
         background_power=background_power,
     )
@@ -152,24 +150,22 @@ class ScatterSystem:
         Returns
         -------
         FlowCytometer
-            Independent fluidics, optics and processing components.
+            Independent fluidics, optics, electronics and digital processing.
         """
-        optics = OptoElectronics(
-            detectors=[channel.build() for channel in self.channels],
-            source=preset_beam(
-                lasers=self.lasers if lasers is None else lasers,
-                wavelength=self.wavelength,
-                optical_power=optical_power,
-                waist_y=65 * ureg.micrometer,
-                waist_z=10 * ureg.micrometer,
-            ),
-            amplifier=Amplifier(
-                gain=10 * ureg.volt / ureg.ampere, bandwidth=2 * ureg.megahertz
-            ),
-            digitizer=Digitizer(
-                sampling_rate=10 * ureg.megahertz, bit_depth=14, use_auto_range=True
-            ),
+        beam = preset_beam(
+            lasers=self.lasers if lasers is None else lasers,
+            wavelength=self.wavelength,
+            optical_power=optical_power,
+            waist_y=65 * ureg.micrometer,
+            waist_z=10 * ureg.micrometer,
         )
+        detectors = [channel.build() for channel in self.channels]
+        optics = Optics(detectors=detectors, source=beam)
+
+        amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=2 * ureg.megahertz)
+        digitizer = Digitizer(sampling_rate=10 * ureg.megahertz, bit_depth=14, use_auto_range=True)
+        electronics = Electronics(amplifier=amplifier, digitizer=digitizer)
+
         processing = DigitalProcessing(
             discriminator=discriminator.DynamicWindow(
                 trigger_channel=self.channels[0].name,
@@ -182,7 +178,8 @@ class ScatterSystem:
         return assemble(
             sample_volume_flow=sample_volume_flow,
             sheath_volume_flow=sheath_volume_flow,
-            opto_electronics=optics,
+            optics=optics,
+            electronics=electronics,
             digital_processing=processing,
             background_power=background_power,
         )

@@ -3,7 +3,8 @@
 from dataclasses import dataclass, field
 from .electronics import Photodiode, Amplifier, Digitizer
 from .optics import Aperture, SingleModeFiber, PhotonicLantern, GaussianBeam, mode_parameters
-from .opto_electronics import Detector, OptoElectronics
+from FlowCyPy.optics import Detector
+from FlowCyPy import Optics, Electronics
 from .digital_processing import DigitalProcessing, discriminator, peak_locator
 from .units import ureg
 
@@ -94,10 +95,11 @@ class Configuration:
         beam = self.illumination.build()
         amplifier = self.amplifier or Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=2 * ureg.MHz)
         digitizer = self.digitizer or Digitizer(bit_depth=14, sampling_rate=10 * ureg.MHz, use_auto_range=True)
-        optics = OptoElectronics(detectors=detectors, source=beam, amplifier=amplifier, digitizer=digitizer, analog_processing=list(self.analog_processing))
+        optics = Optics(detectors=detectors, source=beam)
+        electronics = Electronics(amplifier=amplifier, digitizer=digitizer, analog_processing=list(self.analog_processing))
         processing = self.processing
         if processing is None:
             trigger = discriminator.DynamicWindow(trigger_channel=detectors[0].name, threshold="4sigma", pre_buffer=20, post_buffer=20, max_triggers=-1)
             locator = peak_locator.GlobalPeakLocator(compute_width=False)
             processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
-        return self.fluidics.build(), optics, processing
+        return self.fluidics.build(), optics, electronics, processing

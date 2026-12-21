@@ -1,8 +1,10 @@
 """Photodetection and common readout settings."""
 
 from dataclasses import dataclass
-from .units import ureg
-from .opto_electronics import Amplifier, Digitizer, circuits
+from ..units import ureg
+from .amplifier import Amplifier
+from .digitizer import Digitizer
+from . import circuits
 
 __all__ = ["Photodiode", "Amplifier", "Digitizer", "circuits"]
 

@@ -73,7 +73,7 @@ All lines share the spot center, waist radii, polarization and pulse profile.
 
 .. code-block:: python
 
-   from FlowCyPy.opto_electronics import Laser, source
+   from FlowCyPy.optics import Laser, source
    from FlowCyPy.units import ureg
 
    lasers = [

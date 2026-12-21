@@ -7,7 +7,7 @@ import FlowCyPy._utils
 import FlowCyPy.digital_processing.pipeline
 import FlowCyPy.fluidics.population_events
 import FlowCyPy.fluidics.scatterer_collection
-import FlowCyPy.opto_electronics.coupling_model
+import FlowCyPy.optics.coupling_model
 
 
 def test_native_exports_share_their_defining_classes():
@@ -16,7 +16,7 @@ def test_native_exports_share_their_defining_classes():
     assert FlowCyPy.DigitalProcessing is pipeline.DigitalProcessing
     assert pipeline.__file__.endswith(tuple(EXTENSION_SUFFIXES))
     fluidics = FlowCyPy.fluidics
-    optics = FlowCyPy.opto_electronics
+    optics = FlowCyPy.optics
     assert fluidics.Fluidics is fluidics.system.Fluidics
     assert fluidics.system.__file__.endswith(tuple(EXTENSION_SUFFIXES))
     assert fluidics.PopulationEvents is fluidics.population_events.PopulationEvents
@@ -24,8 +24,9 @@ def test_native_exports_share_their_defining_classes():
         fluidics.ScattererCollection
         is fluidics.scatterer_collection.ScattererCollection
     )
-    assert FlowCyPy.OptoElectronics is optics.system.OptoElectronics
-    assert optics.system.__file__.endswith(tuple(EXTENSION_SUFFIXES))
+    assert FlowCyPy.Optics is FlowCyPy._acquisition.Optics
+    assert FlowCyPy.Electronics is FlowCyPy._acquisition.Electronics
+    assert FlowCyPy._acquisition.__file__.endswith(tuple(EXTENSION_SUFFIXES))
     assert optics.ScatteringModel is optics.coupling_model.ScatteringModel
 
 
@@ -40,7 +41,7 @@ def test_native_classes_have_docs_and_repr():
     """Check that each native class documents itself and defines its representation."""
     for package in (
         FlowCyPy.fluidics,
-        FlowCyPy.opto_electronics,
+        FlowCyPy.optics,
         FlowCyPy.digital_processing,
     ):
         for entry in iter_modules(package.__path__):

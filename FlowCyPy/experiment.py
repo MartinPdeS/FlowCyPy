@@ -55,9 +55,9 @@ class Experiment:
 
     def validate(self):
         """Check labels, channels and optical model assumptions."""
-        if self.cytometer.opto_electronics is None:
+        if self.cytometer.optics is None:
             raise ValueError("Expected configured optics.")
-        names = [d.name for d in self.cytometer.opto_electronics.detectors]
+        names = [d.name for d in self.cytometer.optics.detectors]
         if not names or len(set(names)) != len(names):
             raise ValueError("Expected unique channels.")
         self.cytometer._validate_background_power()
@@ -131,7 +131,7 @@ class Experiment:
             seed = int(np.random.SeedSequence().generate_state(1)[0])
         if seed is not None and (isinstance(seed, bool) or not isinstance(seed, (int, np.integer)) or seed < 0):
             raise ValueError("Seed must be a nonnegative integer.")
-        optics = self.cytometer.opto_electronics
+        optics = self.cytometer.optics
         supported = optics is not None and not optics.source._has_multiple_lasers and all(list(item.signals) == ["scatter"] and item.optical_filter is None for item in optics.detectors) and all(isinstance(p.sampling_method, ExplicitModel) and not p.labels for p in self.sample.populations)
         if supported:
             runner = Pipeline(experiment=self, duration=duration, seed=seed, cache=cache, noise=noise, complex_fields=complex_fields)
@@ -176,7 +176,8 @@ def _vary(*, component, path, value):
         raise ValueError(f"Unknown component parameter {name!r}.")
     target = getattr(component, name)
     if rest and target is None and name in ("amplifier", "digitizer"):
-        target = getattr(component.build()[1], name)
+        _, _, electronics, _ = component.build()
+        target = getattr(electronics, name)
     updated = _vary(component=target, path=rest, value=value) if rest else value
     return replace(component, **{name: updated})
 

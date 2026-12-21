@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from FlowCyPy.opto_electronics.amplifier import Amplifier
+from FlowCyPy.electronics.amplifier import Amplifier
 from pint import UnitRegistry
 from pint.errors import DimensionalityError
 

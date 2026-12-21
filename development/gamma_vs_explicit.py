@@ -13,7 +13,9 @@ from FlowCyPy.fluidics import (
     distributions,
     populations,
 )
-from FlowCyPy.opto_electronics import Amplifier, Detector, Digitizer, OptoElectronics, source
+from FlowCyPy.electronics import Amplifier, Digitizer
+from FlowCyPy.optics import Detector, source
+from FlowCyPy import Optics, Electronics
 from FlowCyPy.units import  ureg
 
 
@@ -85,17 +87,12 @@ def run_model(label, sampling_method, concentration, run_time, source_name):
         channel_range_mode="shared",
     )
 
-    opto_electronics = OptoElectronics(
-        detectors=[detector],
-        source=source_model,
-        amplifier=amplifier,
-        digitizer=digitizer,
-        analog_processing=tuple(),
-    )
+    optics = Optics(detectors=[detector], source=source_model)
+    electronics = Electronics(amplifier=amplifier, digitizer=digitizer, analog_processing=tuple())
 
     run_record = cytometer.acquire(
         run_time=run_time,
-        opto_electronics=opto_electronics,
+        optics=optics, electronics=electronics,
     )
 
     population_events = next(iter(run_record.event_collection))

@@ -17,7 +17,7 @@ import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.digital_processing import DigitalProcessing, discriminator, peak_locator
 from FlowCyPy.fluidics import distributions
-from FlowCyPy.opto_electronics import circuits
+from FlowCyPy.electronics import circuits
 from FlowCyPy.plotting import panels
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.systems.bd import facs_canto
@@ -66,10 +66,11 @@ for name, aperture, background in designs:
         sampling=200,
     )
 
-    optics = instrument.opto_electronics
+    optics = instrument.optics
+    electronics = instrument.electronics
     optics.detectors = [forward, side]
 
-    optics.analog_processing = [
+    electronics.analog_processing = [
         circuits.BesselLowPass(cutoff_frequency=2 * ureg.MHz, order=4, gain=1)
     ]
 
@@ -113,9 +114,9 @@ for name, aperture, background in designs:
     # Auto-range the bright control separately. Use the same fixed ADC ranges
     # for the small-particle runs so the two scatter plots are comparable.
 
-    optics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
-    optics.digitizer.set_channel_voltage_range("SSC", -0.1 * ureg.nV, 10 * ureg.nV)
-    optics.digitizer.set_channel_voltage_range("FSC", -0.1 * ureg.nV, 14 * ureg.nV)
+    electronics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
+    electronics.digitizer.set_channel_voltage_range("SSC", -0.1 * ureg.nV, 10 * ureg.nV)
+    electronics.digitizer.set_channel_voltage_range("FSC", -0.1 * ureg.nV, 14 * ureg.nV)
     collection.populations = []
 
     for size in sizes:

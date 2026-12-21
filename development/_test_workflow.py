@@ -94,14 +94,9 @@ fluidics = Fluidics(scatterer_collection=scatterer_collection, flow_cell=flow_ce
 # %%
 # Step 2: Define Optical Subsystem
 # --------------------------------
-from FlowCyPy.opto_electronics import (
-    Detector,
-    Digitizer,
-    OptoElectronics,
-    Amplifier,
-    source,
-    circuits,
-)
+from FlowCyPy.optics import Detector, source
+from FlowCyPy.electronics import Digitizer, Amplifier, circuits
+from FlowCyPy import Optics, Electronics
 
 analog_processing = [
     circuits.BaselineRestorationServo(time_constant=100 * ureg.microsecond),
@@ -147,13 +142,8 @@ amplifier = Amplifier(
     current_noise_density=0.0 * ureg.femtoampere / ureg.sqrt_hertz,
 )
 
-opto_electronics = OptoElectronics(
-    digitizer=digitizer,
-    detectors=detectors,
-    source=source,
-    amplifier=amplifier,
-    analog_processing=analog_processing,
-)
+optics = Optics(detectors=detectors, source=source)
+electronics = Electronics(digitizer=digitizer, amplifier=amplifier, analog_processing=analog_processing)
 
 
 # %%
@@ -191,7 +181,7 @@ cytometer = FlowCytometer(
 )
 
 run_record = cytometer.run(
-    opto_electronics=opto_electronics,
+    optics=optics, electronics=electronics,
     digital_processing=digital_processing,
     run_time=0.1 * ureg.millisecond,
 )

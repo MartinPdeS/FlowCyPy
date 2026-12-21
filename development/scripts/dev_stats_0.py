@@ -18,7 +18,7 @@ from FlowCyPy import (
     FlowCytometer,
     Fluidics,
     GaussianBeam,
-    OptoElectronics,
+    Optics,
     ScattererCollection,
     SimulationSettings,
     units,

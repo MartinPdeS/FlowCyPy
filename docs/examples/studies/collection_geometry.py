@@ -17,7 +17,7 @@ import numpy as np
 from FlowCyPy.units import ureg
 from FlowCyPy.systems import ScatterChannel, ScatterSystem
 from FlowCyPy.response import sphere_power
-from FlowCyPy.opto_electronics import Amplifier
+from FlowCyPy.electronics import Amplifier
 
 rng = np.random.default_rng(42)
 background = 10 * ureg.pW
@@ -38,11 +38,12 @@ for i, aperture in enumerate(apertures):
 
         instrument = system(optical_power=20 * ureg.mW)
 
-        optics = instrument.opto_electronics
+        optics = instrument.optics
+        electronics = instrument.electronics
         optics.source.include_rin_noise = False
         optics.source.include_shot_noise = True
-        optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
-        optics.digitizer.sampling_rate = 1 * ureg.MHz
+        electronics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
+        electronics.digitizer.sampling_rate = 1 * ureg.MHz
 
         power = sphere_power(
             instrument=instrument,
@@ -53,7 +54,7 @@ for i, aperture in enumerate(apertures):
 
         sampled = np.interp(diameters.ravel(), grid, power.m_as("pW")) * ureg.pW
         trace = {"Time": np.arange(sampled.size) * ureg.us, "Scatter": background + sampled}
-        voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)
+        voltage = electronics.convert_optical_power_to_voltage(trace, optics=optics, random_generator=rng)
         readings = voltage["Scatter"].m_as("nV").reshape(diameters.shape)
         cutoff = np.percentile(readings[:250, 0], 95)
         scores[i, j] = 100 * np.mean(readings[250:, 1] > cutoff)

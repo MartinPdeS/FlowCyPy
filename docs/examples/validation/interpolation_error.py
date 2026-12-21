@@ -43,7 +43,7 @@ blocks = instrument.fluidics.generate_event_collection(
     run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=31
 )
 
-optics = instrument.opto_electronics
+optics = instrument.optics
 
 optics.add_coupling_to_dataframe(event_collection=blocks)
 reference = blocks[0]["forward"].m_as("W").copy()

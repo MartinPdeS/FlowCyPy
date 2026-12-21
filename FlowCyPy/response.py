@@ -4,7 +4,7 @@ import numpy as np
 from ._utils import _bilinear
 from .arrays import Block
 from importlib.metadata import version
-from .opto_electronics import ScatteringModel
+from FlowCyPy.optics import ScatteringModel
 from .units import ureg
 
 
@@ -41,7 +41,7 @@ def sphere_power(
         Collected power in watts with the broadcast shape of the particle and
         medium parameters. Every particle is placed at the beam center.
     """
-    optics = instrument.opto_electronics
+    optics = instrument.optics
     channel = next((item for item in optics.detectors if item.name == detector), None)
     if channel is None:
         raise ValueError(f"Unknown detector {detector!r}.")
@@ -113,7 +113,7 @@ class OpticalResponseTable:
     """
 
     def __init__(self, *, instrument, diameter, refractive_index, medium=1.33, rtol=0.01):
-        self._optics = instrument.opto_electronics
+        self._optics = instrument.optics
         self._key = _configuration(optics=self._optics)
         self._axes = (
             np.array(diameter.m_as("m"), dtype=float),

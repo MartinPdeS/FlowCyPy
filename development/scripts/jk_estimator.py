@@ -90,14 +90,13 @@ detector_0 = Detector(
 # %%
 # Step 4: Assemble the Cytometer
 # ------------------------------
-from FlowCyPy import FlowCytometer, OptoElectronics
+from FlowCyPy import FlowCytometer, Optics
 
-opto_electronics = OptoElectronics(
-    detectors=[detector_0], digitizer=digitizer, source=source, amplifier=amplifier
-)
+optics = Optics(detectors=[detector_0], source=source)
+electronics = Electronics(digitizer=digitizer, amplifier=amplifier)
 
 flow_cytometer = FlowCytometer(
-    opto_electronics=opto_electronics,
+    optics=optics, electronics=electronics,
     fluidics=fluidics,
     background_power=source.optical_power * 0.00,
 )
