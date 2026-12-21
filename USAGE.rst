@@ -282,7 +282,11 @@ Replay and compare studies
     print(measurements.summary())
 
     trials = study.run(duration=200 * ureg.us, repetitions=2, checkpoint="runs")
-    print(trials.best(objective=lambda result: result.optical["FSC"].power.m_as("W").mean()))
+    for trial in trials:
+        forward_power = trial.result.optical["FSC"].power.to("pW")
+        print(trial.parameters, forward_power.mean())
+
+
     print(study.cache.hits)
     benchmark = fcp.Benchmark(experiment=restored).run(duration=200 * ureg.us, memory=True)
     print(benchmark.events_per_second, benchmark.peak_bytes)
@@ -318,8 +322,12 @@ Evaluate rare-event classification
         validation=validation.optical.dataset(),
         maximum=3,
     )
-    for channels, scores in sorted(candidates.items(), key=lambda item: -item[1].average_precision)[:4]:
-        print(channels, scores.average_precision)
+
+    precision = {channels: scores.average_precision for channels, scores in candidates.items()}
+
+    for channels in sorted(precision, key=precision.get, reverse=True)[:4]:
+        print(channels, precision[channels])
+
     print(evaluation.confidence_intervals(threshold=0))
     figure = evaluation.plot.abundance_sensitivity(threshold=0)
 

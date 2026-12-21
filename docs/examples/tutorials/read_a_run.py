@@ -21,6 +21,7 @@ instrument = facs_canto(
     background_power=0.1 * ureg.nW,
     include_rin_noise=False,
 )
+
 sample = microbeads(
     name="Reference",
     diameter=100 * ureg.nm,
@@ -32,8 +33,11 @@ instrument.fluidics.scatterer_collection.add_population(sample)
 record = instrument.run(run_time=10 * ureg.ms, random_state=42)
 
 analog = record.signal.analog
+
 digital = record.signal.digital
+
 peaks = record.peaks.xs("forward", level="Detector")
+
 truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
 arrival = truth.events.loc[truth.events.Matched].iloc[0]
 segment = int(arrival.SegmentID)
@@ -43,6 +47,7 @@ selected = abs(time) < 5
 window = digital.loc[segment]
 offset = (window["Time"].to_numpy() * digital.attrs["units"]["Time"]).m_as("us") - center
 peak = peaks.loc[segment].iloc[0]
+
 print(truth.events.head(), window.head(), peaks.head(), sep="\n")
 
 # %%

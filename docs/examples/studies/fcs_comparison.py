@@ -27,6 +27,7 @@ instrument = cytek.reference(
     sheath_volume_flow=SheathFlowRate.LOW,
     threshold="2.8sigma",
 )
+
 mixture = rosetta_beads()
 instrument.fluidics.scatterer_collection.add_population(*mixture)
 
@@ -65,6 +66,7 @@ figure, (left, right) = panels(rows=1, columns=2)
 # Move the lower SSC threshold while holding the FSC gate fixed. Include
 # every FCS row in the denominator, even negative forward heights.
 thresholds = np.geomspace(10, 5e6, 200)
+
 for table, label in [(loaded, "Simulated"), (observed, "Measured")]:
     x, y = table["FSC-H"], table["SSC-H"]
     left.series(x, y, mode="markers", name=label, size=3.0, opacity=0.26)
@@ -72,7 +74,9 @@ for table, label in [(loaded, "Simulated"), (observed, "Measured")]:
     retained = (len(selected) - np.searchsorted(selected, thresholds)) / len(table)
     right.axes(xscale="log")
     right.series(thresholds, 100 * retained, name=label, width=2)
+
     print(label, "inside forward gate", len(selected), "of", len(table))
+
 left.signed_scale(axis="x", cofactor=1000, ticks=[-10000, 0, 10000, 100000, 1000000])
 left.reference(axis="x", start=np.arcsinh(1), stop=np.arcsinh(10), color="#3458ae", opacity=0.12)
 left.axes(title="Shared forward gate", xlabel="FSC-H (counts)", yscale="log", ylabel="SSC-H (counts)")
@@ -81,4 +85,5 @@ right.axes(
     xlabel="Lower SSC-H threshold (counts)",
     ylabel="All FCS rows retained (%)",
 )
+
 figure.show()

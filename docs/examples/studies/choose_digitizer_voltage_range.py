@@ -39,6 +39,7 @@ settings = [(8, 100), (8, 500), (12, 500)]
 
 # %%
 figure, axes = panels(rows=1, columns=2)
+
 for axis in axes:
     axis.series(time_us, voltage.m_as("mV"), name="Analog input")
 
@@ -51,22 +52,27 @@ for bits, upper_mv in settings:
         use_auto_range=False,
         output_signed_codes=False,
     )
+
     codes = digitizer.digitize_signal(voltage)
     step_mv = upper_mv / (2**bits - 1)
     reconstructed = codes * step_mv
     dim_peak = reconstructed[time_us < 20].max()
     bright_peak = reconstructed[time_us >= 20].max()
     clipped = np.count_nonzero(voltage.m_as("mV") > upper_mv)
+
     print(
         f"{bits} bits, 0–{upper_mv} mV: {step_mv:.3f} mV/code; "
         f"peaks {dim_peak:.2f} and {bright_peak:.2f} mV; {clipped} samples clipped"
     )
+
     for axis in axes:
         axis.series(time_us, reconstructed, name=f"{bits} bits, 0–{upper_mv} mV", shape="hvh")
 
 for axis, center, title in zip(axes, (10, 30), ("3 mV pulse", "160 mV pulse"), strict=True):
     axis.axes(xlim=(center - 4, center + 4), xlabel="Time (µs)", ylabel="Voltage (mV)", title=title)
+
 axes[0].axes(ylim=(-0.2, 4.5))
+
 figure.show()
 
 # %%

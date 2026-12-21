@@ -17,14 +17,17 @@ from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples import vesicles
 
 unit = ureg.particle / ureg.mL
+
 sample = vesicles.exosome(
     concentration=1e9 * unit, minimum_diameter=65 * ureg.nm, maximum_diameter=72 * ureg.nm
 )
+
 instrument = facs_canto()
 instrument.fluidics.scatterer_collection.add_population(sample)
 events = instrument.fluidics.generate_event_collection(
     run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=42
 )
+
 sizes = np.sort(events[0]["Diameter"].m_as("nm"))
 lower, upper = 1 - np.exp(-((np.array([65.0, 72.0]) / 70) ** 20))
 expected = (1 - np.exp(-((sizes / 70) ** 20)) - lower) / (upper - lower)

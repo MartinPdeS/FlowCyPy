@@ -19,9 +19,11 @@ from FlowCyPy.response import sphere_power
 instrument = facs_canto()
 sizes = np.linspace(50, 250, 51)
 thicknesses = [1, 2, 3, 4, 5, 6, 7, 8]
+
 baseline = sphere_power(
     instrument=instrument, detector="side", diameter=sizes * ureg.nm, refractive_index=1.39
 ).m_as("pW")
+
 control = sphere_power(
     instrument=instrument,
     detector="side",
@@ -39,6 +41,7 @@ powers = sphere_power(
     shell_thickness=np.array(thicknesses)[:, None] * ureg.nm,
     shell_index=1.46,
 ).m_as("pW")
+
 relative = 100 * (powers - baseline) / np.where(baseline > 1e-9, baseline, np.nan)
 
 # %%
@@ -51,8 +54,10 @@ grid = left.add(
 )
 grid.update(colorbar_title="Power change (%)")
 left.axes(title="Shell index 1.46", xlabel="Outer diameter (nm)", ylabel="Shell thickness (nm)")
+
 for row in [0, 3, 7]:
     right.series(sizes, relative[row], name=f"{thicknesses[row]} nm")
+
 right.axes(
     title="Change from homogeneous sphere",
     xlabel="Outer diameter (nm)",

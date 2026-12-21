@@ -26,6 +26,7 @@ figure, (left, right) = panels(rows=1, columns=2)
 for size in [75, 150]:
     fractions = []
     variation = []
+
     for power in powers:
         instrument = facs_canto(
             optical_power=power * ureg.mW,
@@ -33,7 +34,9 @@ for size in [75, 150]:
             include_rin_noise=True,
             include_shot_noise=True,
         )
-        instrument.opto_electronics.analog_processing = []
+
+        instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
         beads = microbeads(
             name="Beads",
             diameter=size * ureg.nm,
@@ -41,13 +44,17 @@ for size in [75, 150]:
             concentration=1e7 * ureg.particle / ureg.mL,
         )
         instrument.fluidics.scatterer_collection.add_population(beads)
+
         record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)
+
         peaks = record.analog_peaks(
             detector="forward", half_window=2 * ureg.us, minimum_separation=8 * ureg.us
         )
+
         maxima = peaks["Height"].m_as("nV")
         fractions.append(100 * np.mean(maxima > limits[int(size == 150)]))
         variation.append(50 * np.diff(np.percentile(maxima, [16, 84]))[0] / np.median(maxima))
+
     left.axes(xscale="log")
     left.series(
         powers,
@@ -58,8 +65,10 @@ for size in [75, 150]:
     )
     right.axes(xscale="log")
     right.series(powers, variation, mode="lines+markers", name=f"{size} nm", symbol="circle")
+
 left.axes(title="Threshold 0.4 nV · ceiling 15 nV", ylabel="Isolated arrivals (%)", ylim=(-3, 110))
 right.axes(title="Before clipping", ylabel="Robust CV (%)")
+
 for axis in [left, right]:
     axis.axes(xlabel="Laser power (mW)")
 

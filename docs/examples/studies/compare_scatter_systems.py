@@ -20,14 +20,18 @@ from FlowCyPy.systems.nanofcm import nanoanalyzer
 sizes = [80, 100, 150, 200, 250, 300]
 powers = []
 voltages = []
+
 for factory in (facs_canto_ii, nanoanalyzer):
     optical = []
     electrical = []
+
     for size in sizes:
         instrument = factory(optical_power=20 * ureg.mW)
+
         source = instrument.opto_electronics.source
         source.include_shot_noise = False
         source.include_rin_noise = False
+
         sample = microbeads(
             name="Beads",
             diameter=size * ureg.nm,
@@ -35,13 +39,16 @@ for factory in (facs_canto_ii, nanoanalyzer):
             concentration=1e7 * ureg.particle / ureg.mL,
         )
         instrument.fluidics.scatterer_collection.add_population(sample)
+
         record = instrument.acquire(run_time=2 * ureg.ms, random_state=42)
         block = record.event_collection[0]
         optical.append(np.median(block.get_quantity("SSC").m_as("pW")))
+
         peaks = record.analog_peaks(
             detector="SSC", half_window=2 * ureg.us, minimum_separation=2 * ureg.us
         )
         electrical.append(np.median(peaks["Height"].m_as("uV")))
+
     powers.append(optical)
     voltages.append(electrical)
 
@@ -55,6 +62,7 @@ figure, (left, right) = panels(rows=1, columns=2)
 for i, name in enumerate(["FACSCanto II", "NanoAnalyzer"]):
     left.axes(yscale="log")
     left.series(sizes, powers[i], mode="lines+markers", name=name, symbol="circle")
+
 left.axes(
     title="Optical collection", ylabel="Median side scatter (pW)", xlabel="Bead diameter (nm)"
 )
@@ -74,4 +82,5 @@ right.axes(
     ylabel="FACSCanto II / NanoAnalyzer",
     xlabel="Bead diameter (nm)",
 )
+
 figure.show()

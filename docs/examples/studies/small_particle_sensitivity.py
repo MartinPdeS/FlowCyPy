@@ -37,8 +37,10 @@ designs = [
     ("Stray light", 0.80, 3.0),
     ("Clean optics", 0.80, 0.022),
 ]
+
 sizes = [90, 110, 130, 150, 170, 190, 210, 230]
 results = {}
+
 for name, aperture, background in designs:
     instrument = facs_canto(
         optical_power=100 * ureg.mW,
@@ -46,6 +48,7 @@ for name, aperture, background in designs:
         include_shot_noise=True,
         include_rin_noise=False,
     )
+
     forward = pmt(
         name="FSC",
         phi_angle=0 * ureg.degree,
@@ -54,6 +57,7 @@ for name, aperture, background in designs:
         dark_current=0 * ureg.pA,
         sampling=200,
     )
+
     side = pmt(
         name="SSC",
         phi_angle=90 * ureg.degree,
@@ -61,28 +65,37 @@ for name, aperture, background in designs:
         dark_current=0 * ureg.pA,
         sampling=200,
     )
+
     optics = instrument.opto_electronics
     optics.detectors = [forward, side]
+
     optics.analog_processing = [
         circuits.BesselLowPass(cutoff_frequency=2 * ureg.MHz, order=4, gain=1)
     ]
+
     blank = microbeads(
         name="Blank",
         diameter=130 * ureg.nm,
         refractive_index=1.39,
         concentration=0 * ureg.particle / ureg.mL,
     )
+
     collection = instrument.fluidics.scatterer_collection
     collection.add_population(blank)
+
     calibration = instrument.run(
         run_time=10 * ureg.ms, random_state=11, digital_processing=DigitalProcessing()
     )
+
     threshold = np.quantile(calibration.signal.analog["SSC"].m_as("nV"), 0.99995) * ureg.nV
+
     trigger = discriminator.FixedWindow(
         trigger_channel="SSC", threshold=threshold, pre_buffer=10, post_buffer=65, max_triggers=-1
     )
+
     locator = peak_locator.GlobalPeakLocator(compute_width=False)
     instrument.digital_processing = DigitalProcessing(discriminator=trigger, peak_locator=locator)
+
     validation_blank = instrument.run(run_time=20 * ureg.ms, random_state=12)
 
     large = microbeads(
@@ -91,17 +104,20 @@ for name, aperture, background in designs:
         refractive_index=1.39,
         concentration=1e7 * ureg.particle / ureg.mL,
     )
+
     collection.populations = [large]
+
     control = instrument.run(run_time=5 * ureg.ms, random_state=21)
     large_truth = control.match_ground_truth(detector="SSC", tolerance=0.8 * ureg.us)
 
     # Auto-range the bright control separately. Use the same fixed ADC ranges
     # for the small-particle runs so the two scatter plots are comparable.
 
-    optics.digitizer.use_auto_range = False
+    optics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
     optics.digitizer.set_channel_voltage_range("SSC", -0.1 * ureg.nV, 10 * ureg.nV)
     optics.digitizer.set_channel_voltage_range("FSC", -0.1 * ureg.nV, 14 * ureg.nV)
     collection.populations = []
+
     for size in sizes:
         beads = microbeads(
             name=f"{size} nm",
@@ -114,9 +130,12 @@ for name, aperture, background in designs:
             concentration=2e6 * ureg.particle / ureg.mL,
         )
         collection.add_population(beads)
+
     record = instrument.run(run_time=60 * ureg.ms, random_state=42)
+
     truth = record.match_ground_truth(detector="SSC", tolerance=0.8 * ureg.us)
     recall = truth.efficiency().loc["130 nm", "Recall"]
+
     print(
         f"{name}: {validation_blank.number_of_triggers or 0} blank triggers in 20 ms, "
         f"5 µm recall {large_truth.summary()['Recall']:.1%}, 130 nm recall {recall:.1%}"
@@ -143,6 +162,7 @@ figure.update_coloraxes(
     colorbar_tickvals=np.array(sizes) * 1e-9,
     colorbar_ticktext=sizes,
 )
+
 figure.show()
 
 # %%
@@ -153,9 +173,11 @@ figure.show()
 # can cost matches even for bright particles.
 
 figure, (axis,) = panels(columns=1)
+
 for name, truth in results.items():
     by_size = truth.efficiency().loc[[f"{size} nm" for size in sizes]]
     axis.series(sizes, 100 * by_size["Recall"], name=name, mode="lines+markers")
+
 axis.reference(axis="x", start=130, color="#64748b", dash="dash")
 axis.axes(
     title="Which arrivals produced a matched SSC peak?",
@@ -164,6 +186,7 @@ axis.axes(
     xticks=sizes,
     ylim=(-3, 104),
 )
+
 figure.show()
 
 # %%

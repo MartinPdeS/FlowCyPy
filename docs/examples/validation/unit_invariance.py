@@ -17,11 +17,13 @@ from FlowCyPy.samples.beads import microbeads
 
 
 runs = []
+
 for diameter, flow in [
     (100 * ureg.nm, 60 * ureg.uL / ureg.minute),
     (0.1 * ureg.um, 0.06 * ureg.mL / ureg.minute),
 ]:
     instrument = facs_canto(sample_volume_flow=flow)
+
     sample = microbeads(
         name="Beads",
         diameter=diameter,

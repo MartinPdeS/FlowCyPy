@@ -28,6 +28,7 @@ instrument = cytek.reference(
     sheath_volume_flow=SheathFlowRate.LOW,
     threshold="2.8sigma",
 )
+
 mixture = rosetta_beads()
 instrument.fluidics.scatterer_collection.add_population(*mixture)
 
@@ -41,12 +42,16 @@ instrument.fluidics.scatterer_collection.add_population(*mixture)
 # Pool four independent acquisitions at the original concentration.
 batches = []
 matched_batches = []
+
 for seed in range(42, 46):
     record = instrument.run(run_time=100 * ureg.millisecond, random_state=seed)
+
     peaks = record.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
+
     truth = record.match_ground_truth(detector="SSC", tolerance=1 * ureg.us)
     matched_batches.append(truth.peaks["TimingError"].reindex(peaks.index).notna().to_numpy(dtype=bool))
     batches.append(peaks[["FSC-H", "SSC-H"]].to_numpy())
+
 matched = np.concatenate(matched_batches)
 simulated = np.concatenate(batches)
 
@@ -69,6 +74,7 @@ measured = pd.read_csv(data_path)
 # experimental file contains only recorded events, with no arrival truth.
 
 figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
+
 for selected, label, color, alpha in [
     (~matched, "Unmatched", "#78899d", 0.15),
     (matched, "Matched", "#007d79", 0.65),
@@ -81,13 +87,17 @@ for selected, label, color, alpha in [
         size=3.8,
         opacity=alpha,
     )
+
 axes[1].series(
     measured["FSC-H"], measured["SSC-H"], mode="markers", color="#007d79", size=3.0, opacity=0.24
 )
 axes[0].axes(title=f"Simulation · {len(simulated):,} peaks")
 axes[1].axes(title=f"Cytek measurement · {len(measured):,} peaks")
+
 for axis in axes:
     axis.signed_scale(axis="x", cofactor=1000, ticks=[-10000, 0, 10000, 100000, 1000000])
     axis.axes(yscale="log", xlabel="FSC-H (counts)")
+
 axes[0].axes(ylabel="SSC-H (counts)")
+
 figure.show()

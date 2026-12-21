@@ -23,12 +23,15 @@ instrument = facs_canto()
 size_grid = np.linspace(70, 170, 41)
 index_grid = np.linspace(1.37, 1.49, 13)
 start = perf_counter()
+
 table = OpticalResponseTable(
     instrument=instrument, diameter=size_grid * ureg.nm, refractive_index=index_grid, rtol=0.03
 ).build()
+
 build_time = perf_counter() - start
 distribution = distributions.Uniform(lower_bound=71 * ureg.nm, upper_bound=169 * ureg.nm)
 indices = distributions.Uniform(lower_bound=1.371 * ureg.RIU, upper_bound=1.489 * ureg.RIU)
+
 beads = microbeads(
     name="Test",
     diameter=distribution,
@@ -39,6 +42,7 @@ instrument.fluidics.scatterer_collection.add_population(beads)
 blocks = instrument.fluidics.generate_event_collection(
     run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=31
 )
+
 optics = instrument.opto_electronics
 
 optics.add_coupling_to_dataframe(event_collection=blocks)
@@ -52,6 +56,7 @@ approximate = frame["forward"].m_as("W")
 relative = 100 * abs(approximate / reference - 1)
 cells = (np.searchsorted(size_grid, diameter) - 1, np.searchsorted(index_grid, index) - 1)
 fallback = table.validate().max(axis=2)[cells] > 0.03
+
 print("Direct fallback rows", int(fallback.sum()), "Maximum error (%)", relative.max())
 
 # %%

@@ -47,8 +47,10 @@ marker_counts = {140: 1_000, 380: round(1_000 * reference_ratios[1])}
 dye = fitc()
 
 instrument = facs_canto_ii(background_power=4 * ureg.picowatt)
+
 optics = instrument.opto_electronics
 optical_filter = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
+
 green_detector = pmt(
     name="Green",
     phi_angle=90 * ureg.degree,
@@ -56,6 +58,7 @@ green_detector = pmt(
     signals=("fluorescence",),
     optical_filter=optical_filter,
 )
+
 optics.detectors = [*optics.detectors, green_detector]
 
 for diameter_nm in diameters_nm:
@@ -70,6 +73,7 @@ for diameter_nm in diameters_nm:
         mean=diameter,
         standard_deviation=0.08 * diameter,
     )
+
     population = populations.SpherePopulation(
         name=f"{diameter_nm} nm",
         diameter=diameter_distribution,
@@ -93,11 +97,14 @@ for diameter_nm in diameters_nm:
 
 peak_blocks = []
 population_names = []
+
 for seed in range(42, 66):
     record = instrument.acquire(run_time=5 * ureg.millisecond, random_state=seed)
+
     scatter = record.analog_peaks(
         detector="SSC", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
     )
+
     green = record.analog_peaks(
         detector="Green", half_window=1 * ureg.us, minimum_separation=4 * ureg.us
     )
@@ -106,6 +113,7 @@ for seed in range(42, 66):
 
 peaks = np.asarray(peak_blocks)
 population_names = np.asarray(population_names)
+
 marker_peaks = np.array(
     [np.median(peaks[population_names == f"{size} nm"], axis=0) for size in marker_counts]
 )
@@ -119,6 +127,7 @@ directory = Path(globals().get("__file__", "example.py")).resolve().parent
 data_path = directory / "rosetta_cal003_measured_peaks.npz"
 if not data_path.is_file():
     data_path = directory.parents[1] / "data" / data_path.name
+
 with np.load(data_path) as data:
     measured = np.column_stack((data["lals_peak"], data["green_peak"]))
 
@@ -127,6 +136,7 @@ with np.load(data_path) as data:
 # because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
 figure, axes = panels(rows=1, columns=2, sharex=True, sharey=True)
+
 for axis, values, title, opacity in zip(
     axes,
     (measured / reference_peaks[0], peaks / marker_peaks[0]),
@@ -135,6 +145,7 @@ for axis, values, title, opacity in zip(
     strict=True,
 ):
     positive = (values > 0).all(axis=1)
+
     print(title, "nonpositive pairs", (~positive).sum())
     axis.series(*values[positive].T, mode="markers", color="#006f73", size=2.7, opacity=opacity)
     axis.series(
@@ -151,11 +162,14 @@ for axis, values, title, opacity in zip(
         xlabel="Scatter peak / dim marker",
         title=f"{title} · {positive.sum():,} events",
     )
+
 axes[0].axes(ylabel="Green peak / dim marker")
+
 figure.show()
 
 # %%
 simulated_ratios = marker_peaks[1] / marker_peaks[0]
+
 for channel, reference, prediction in zip(
     ("Scatter", "Green"), reference_ratios, simulated_ratios, strict=True
 ):

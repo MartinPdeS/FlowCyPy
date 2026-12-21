@@ -32,6 +32,7 @@ table = pd.read_csv(
 600,4
 640,0""")
 )
+
 wavelength = table.nm.to_numpy()
 density = table.intensity.to_numpy()
 assert np.all(np.diff(wavelength) > 0) and np.all(density >= 0)
@@ -63,6 +64,7 @@ right.reference(axis="x", start=grid[start], stop=grid[stop], color=colors[1], o
 right.axes(
     title=f"{fraction[stop] - fraction[start]:.1%} inside the band", ylabel="Cumulative photons (%)"
 )
+
 for axis in (left, right):
     axis.axes(xlabel="Wavelength (nm)")
 

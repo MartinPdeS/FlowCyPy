@@ -21,14 +21,17 @@ from FlowCyPy.units import ureg
 concentration = 1e8 * ureg.particle / ureg.mL
 vesicles = fcp.samples.EV(concentration=concentration)
 lipoproteins = fcp.samples.VLDL(concentration=concentration)
+
 sample = fcp.Sample(populations=[vesicles, lipoproteins], medium_refractive_index=1.33)
 
 cell = fcp.fluidics.CellGeometry(width=250 * ureg.um, height=250 * ureg.um)
+
 flow = fcp.fluidics.FlowSettings(
     flow_cell=cell,
     sample_flow=60 * ureg.uL / ureg.minute,
     sheath_flow=30 * ureg.mL / ureg.minute,
 )
+
 beam = fcp.optics.GaussianBeam(
     wavelength=488 * ureg.nm,
     power=20 * ureg.mW,
@@ -46,13 +49,17 @@ beam = fcp.optics.GaussianBeam(
 diode = fcp.electronics.Photodiode(responsivity=0.4 * ureg.A / ureg.W)
 aperture = fcp.optics.Aperture(angle=0 * ureg.degree, numerical_aperture=0.2, obscuration=0.03)
 forward = fcp.Channel(name="FSC", collection=aperture, detector=diode)
+
 lantern = fcp.optics.PhotonicLantern(
     angle=90 * ureg.degree,
     numerical_aperture=0.3,
     modes=("LP01", "LP11a", "LP11b"),
 )
+
 side = lantern.channels(prefix="SSC", detector=diode)
+
 instrument = fcp.FlowCytometer(fluidics=flow, illumination=beam, channels=[forward, *side])
+
 experiment = fcp.Experiment(sample=sample, cytometer=instrument)
 
 # %%
@@ -64,9 +71,11 @@ experiment = fcp.Experiment(sample=sample, cytometer=instrument)
 
 run = experiment.configured(duration=2 * ureg.ms, seed=42)
 noise = fcp.NoiseModel(bandwidth=2 * ureg.MHz)
+
 optical = run.run(model="optical")
 measured = run.run(model="statistical", noise=noise)
 np.testing.assert_array_equal(optical.events.position.m_as("m"), measured.events.position.m_as("m"))
+
 print(optical.dataset().feature_names)
 print(measured.statistics.shape)
 
@@ -82,7 +91,9 @@ print(measured.statistics.shape)
 power = optical.optical["FSC"].power
 gain = instrument.opto_electronics.amplifier.gain
 ideal = (power * diode.responsivity * gain).to("pV")
+
 figure = go.Figure()
+
 for population, color in zip(sample.populations, ("#007F7B", "#C84D15"), strict=True):
     selected = optical.events.population == population.name
     figure.add_scatter(
@@ -93,6 +104,7 @@ for population, color in zip(sample.populations, ("#007F7B", "#C84D15"), strict=
         marker_color=color,
         marker_opacity=0.55,
     )
+
 figure.add_scatter(x=[0, power.m_as("pW").max()], y=[0, ideal.magnitude.max()], mode="lines", line_color="#243B5A", name="Ideal")
 figure.update_layout(
     template="plotly_white",
@@ -102,4 +114,5 @@ figure.update_layout(
     legend_orientation="h",
     legend_y=1.1,
 )
+
 figure.show()

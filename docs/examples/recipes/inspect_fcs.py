@@ -27,9 +27,11 @@ measured = pd.read_csv(data_path)
 
 with TemporaryDirectory() as directory:
     path = Path(directory) / "measured.fcs"
+
     features = measured[["FSC-H", "SSC-H", "FSC-A", "SSC-A"]]
     write_fcs(path=path, data=features, preserve_dtype=True)
     data = read_fcs(path=path).to_dataframe()
+
 print(data.describe().T)
 
 # %%

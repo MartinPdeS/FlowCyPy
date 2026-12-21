@@ -25,6 +25,7 @@ from FlowCyPy.units import ureg
 # time for the tail to decay before the periodic trace repeats.
 
 optics = facs_canto(include_shot_noise=False, include_rin_noise=False).opto_electronics
+
 detector = pmt(
     name="fluorescence",
     phi_angle=90 * ureg.degree,
@@ -32,6 +33,7 @@ detector = pmt(
     signals=("fluorescence",),
     dark_current=0 * ureg.ampere,
 )
+
 optics.detectors = [detector]
 optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
 
@@ -45,23 +47,28 @@ optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
 
 # Use an instantaneous response at the FITC wavelength as the reference.
 responses = [("Prompt", fitc.emission_maximum, 0 * ureg.ns)]
+
 for preset in (fitc, atto_647n):
     responses.append((preset.name, preset.emission_maximum, preset.lifetime))
 
 # %%
 figure, axes = panels(rows=1, columns=2, sharey=True)
+
 for axis, bin_ns in zip(axes, (1, 4), strict=True):
     time_ns = np.arange(0, 128, bin_ns)
     edges_ns = np.append(time_ns, 128)
     in_gate = (time_ns >= 16) & (time_ns < 20)
     excitation = in_gate.astype(float) * ureg.nanowatt
     optics.digitizer.sampling_rate = 1 / (bin_ns * ureg.ns)
+
     for name, wavelength, lifetime in responses:
         lifetime_ns = lifetime.m_as("ns")
         power = {"Time": time_ns * ureg.ns, "fluorescence": np.zeros(time_ns.size) * ureg.watt}
+
         voltage = optics.convert_optical_power_to_voltage(
             power, emission={("fluorescence", wavelength.m_as("nm"), lifetime.m_as("s")): excitation}
         )["fluorescence"].m_as("nV")
+
         full_area = voltage.sum() * bin_ns
         gate_fraction = voltage[in_gate].sum() * bin_ns / full_area
         axis.series(
@@ -69,10 +76,14 @@ for axis, bin_ns in zip(axes, (1, 4), strict=True):
         )
         expected = 1 + lifetime_ns / 4 * np.expm1(-4 / lifetime_ns) if lifetime_ns else 1.0
         np.testing.assert_allclose(gate_fraction, expected)
+
         print(f"{name}, {bin_ns} ns bins: {gate_fraction:.1%} in gate, {full_area:.2f} nV ns total")
+
     axis.reference(axis="x", start=16, stop=20, opacity=0.15, name="Open gate")
     axis.axes(xlim=(8, 44), xlabel="Time (ns)", title=f"{bin_ns} ns sampling interval")
+
 axes[0].axes(ylabel="Mean voltage per bin (nV)")
+
 figure.show()
 
 # %%

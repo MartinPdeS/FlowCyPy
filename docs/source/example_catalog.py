@@ -49,24 +49,9 @@ EXAMPLES = {
 
 for script in paths:
     tree = ast.parse(script.read_text(encoding="utf-8"), filename=str(script))
-    references = Counter(
-        node.id for node in ast.walk(tree) if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
-    )
-    for definition in tree.body:
-        if not isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)) or definition.decorator_list:
-            continue
-        # A function passed to an API as a callback has no direct call in the script.
-        direct_call = any(
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id == definition.name
-            for node in ast.walk(tree)
-        )
-        if references[definition.name] == 0 or (direct_call and references[definition.name] == 1):
-            raise ValueError(
-                f"{script.name}:{definition.lineno} — inline or remove {definition.name} "
-                "so readers can follow the example in order."
-            )
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            raise ValueError(f"{script.name}:{node.lineno} — show the steps directly in the example.")
 
 
 def render_gallery(app, pagename, templatename, context, doctree):

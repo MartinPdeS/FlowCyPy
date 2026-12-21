@@ -34,21 +34,28 @@ for wavelength in [405, 488]:
     channel = ScatterChannel(
         name="Scatter", phi_angle=90 * ureg.degree, numerical_aperture=0.65, sampling=400
     )
+
     system = ScatterSystem(wavelength=wavelength * ureg.nm, channels=(channel,))
+
     instrument = system(optical_power=20 * ureg.mW)
+
     optics = instrument.opto_electronics
     optics.source.include_rin_noise = False
     optics.source.include_shot_noise = True
     optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
     optics.digitizer.sampling_rate = 1 * ureg.MHz
+
     power = sphere_power(
         instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
     )
+
     signal = np.r_[np.zeros(blank_samples), np.repeat(power.m_as("pW"), trials)] * ureg.pW
     trace = {"Time": np.arange(signal.size) * ureg.us, "Scatter": background + signal}
+
     voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)["Scatter"].m_as(
         "nV"
     )
+
     threshold = np.percentile(voltage[:blank_samples], 99.9)
     samples = voltage[blank_samples:].reshape(len(sizes), trials)
     left.axes(yscale="log")
@@ -57,8 +64,10 @@ for wavelength in [405, 488]:
         sizes,
         100 * np.mean(samples > threshold, axis=1),
     )
+
 left.axes(title="20 mW at each wavelength", ylabel="Side scatter (pW)")
 right.axes(title="Above the 99.9th blank percentile", ylabel="Trials above threshold (%)")
+
 for axis in [left, right]:
     axis.axes(xlabel="Sphere diameter (nm)")
 

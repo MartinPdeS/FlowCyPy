@@ -31,6 +31,7 @@ violet.opto_electronics.digitizer.sampling_rate = 20 * ureg.megahertz
 # panel shows a separate simulated acquisition with its own voltage scale.
 
 figure, axes = panels(rows=2, columns=1, sharex=True)
+
 for system, axis in zip((violet, blue), axes):
     beads = SpherePopulation(
         name="200 nm beads",
@@ -40,6 +41,7 @@ for system, axis in zip((violet, blue), axes):
         concentration=1e8 * ureg.particle / ureg.milliliter,
     )
     system.fluidics.scatterer_collection.add_population(beads)
+
     acquisition = system.acquire(run_time=100 * ureg.microsecond, random_state=42)
 
     optics = system.opto_electronics
@@ -55,4 +57,5 @@ for system, axis in zip((violet, blue), axes):
     axis.axes(ylabel="Voltage (µV)")
 
 axes[-1].axes(xlabel="Time (µs)")
+
 figure.show()

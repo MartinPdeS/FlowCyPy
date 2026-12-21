@@ -25,6 +25,7 @@ instrument = facs_canto(
 )
 
 densities = np.array([1e4, 1e5, 1e6, 1e7, 1e8])
+
 for density in densities:
     beads = microbeads(
         name=f"{density:.0e}",
@@ -33,12 +34,16 @@ for density in densities:
         concentration=density * ureg.particle / ureg.mL,
     )
     instrument.fluidics.scatterer_collection.add_population(beads)
+
 duration = 2 * ureg.ms
 volume = (instrument.fluidics.flow_cell.sample.volume_flow * duration).m_as("mL")
+
 blocks = instrument.fluidics.generate_event_collection(
     run_time=duration, sampling_rate=10 * ureg.MHz, random_state=42
 )
+
 generated = np.array([len(block) for block in blocks])
+
 print(pd.DataFrame({"Stock / mL": densities, "Expected": densities * volume, "Generated": generated}))
 
 # %%

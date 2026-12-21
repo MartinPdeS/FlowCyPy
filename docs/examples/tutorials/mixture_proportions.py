@@ -24,11 +24,13 @@ instrument = facs_canto(
     include_rin_noise=True,
     include_shot_noise=True,
 )
+
 small_beads_diameter = distributions.Normal(
     mean=70 * ureg.nm,
     standard_deviation=70 * 0.045 * ureg.nm,
     low_cutoff=70 * 0.8 * ureg.nm,
 )
+
 small_beads = microbeads(
     name="70 nm",
     diameter=small_beads_diameter,
@@ -41,6 +43,7 @@ large_beads_diameter = distributions.Normal(
     standard_deviation=110 * 0.045 * ureg.nm,
     low_cutoff=110 * 0.8 * ureg.nm,
 )
+
 large_beads = microbeads(
     name="110 nm",
     diameter=large_beads_diameter,
@@ -49,23 +52,30 @@ large_beads = microbeads(
 )
 
 instrument.fluidics.scatterer_collection.add_population(small_beads, large_beads)
+
 result = instrument.run(run_time=25 * ureg.ms, random_state=42)
+
 truth = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
 counts = truth.efficiency()
 counts["stock"] = {"70 nm": 3, "110 nm": 1}
+
 print(counts)
 
 # %%
 # Compare the mixture at each stage using the same population order as the scatter plot.
 
 composition = counts[["stock", "Arrivals", "Matched"]].T
+
 composition.index = [
     "Stock",
     f"Arrivals ({len(truth.events)})",
     f"Matched ({truth.summary()['Matched']})",
 ]
+
 fractions = composition.div(composition.sum(axis=1), axis=0)
+
 figure = go.Figure()
+
 for population, shares in fractions.items():
     figure.add_bar(
         y=fractions.index,
@@ -75,6 +85,7 @@ for population, shares in fractions.items():
         texttemplate="%{x:.0%}",
         textposition="inside",
     )
+
 figure.update_layout(
     template="plotly_white",
     colorway=colors,
@@ -82,6 +93,7 @@ figure.update_layout(
     xaxis_tickformat=".0%",
     title="Population composition through the acquisition",
 )
+
 figure.show()
 
 # %%

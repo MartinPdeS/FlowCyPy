@@ -24,6 +24,7 @@ instrument = facs_canto(
     include_shot_noise=True,
     include_rin_noise=True,
 )
+
 concentration = 5e7 * ureg.particle / ureg.milliliter
 exosomes = vesicles.exosome(concentration=concentration)
 vldl = lipoproteins.vldl(concentration=concentration)
@@ -40,8 +41,10 @@ record = instrument.run(run_time=15 * ureg.millisecond, random_state=42)
 # includes any filter delay. Choose it from timing calibration for your system.
 
 truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.microsecond)
+
 print(truth.summary())
 print(truth.efficiency())
+
 figure, (left, right) = panels(rows=1, columns=2)
 pairs = record.peaks.get_flattened_dataframe().set_index(["SegmentID", "PeakID"])
 record.plot_peaks(
@@ -49,6 +52,7 @@ record.plot_peaks(
 )
 rates = truth.efficiency()
 positions = np.arange(len(rates))
+
 for label, offset, color in [("Capture", -0.17, "#3458ae"), ("Recall", 0.17, "#007d79")]:
     bars = right.add(
         go.Bar(
@@ -62,6 +66,7 @@ for label, offset, color in [("Capture", -0.17, "#3458ae"), ("Recall", 0.17, "#0
         )
     )
     bars.update(texttemplate="%{x:.1f}%", textposition="outside")
+
 right.axes(
     yticks=positions,
     yticklabels=rates.index,
@@ -69,6 +74,7 @@ right.axes(
     title="All simulated arrivals",
     xlabel="Fraction of arrivals (%)",
 )
+
 figure.show()
 
 # %%
@@ -96,9 +102,11 @@ right.series(
     errors, pairs.loc[errors.index, "forward-H"], mode="markers", color="#007d79", size=4.7, opacity=0.5
 )
 right.axes(title="Timing and brightness", ylabel="Forward height (counts)")
+
 for axis in (left, right):
     axis.reference(axis="x", start=0, color="#c55520", dash="dash")
     axis.axes(xlabel="Peak minus arrival (µs)", xlim=(-0.5, 0.5))
+
 figure.show()
 
 # %%
@@ -112,7 +120,9 @@ figure.show()
 with TemporaryDirectory() as directory:
     path = Path(directory) / "mixture.FCS"
     record.export_fcs(path=path, cytometer="FACSCanto simulation")
+
     dataset = read_fcs(path=path)
     measured = dataset.to_dataframe()
+
     print(measured.head())
     np.testing.assert_array_equal(measured.to_numpy(), record.peaks.get_flattened_dataframe().to_numpy())

@@ -17,9 +17,11 @@ from FlowCyPy.response import sphere_power
 
 instrument = facs_canto()
 sizes = np.linspace(50, 350, 120)
+
 homogeneous = sphere_power(
     instrument=instrument, detector="side", diameter=sizes * ureg.nm, refractive_index=1.39
 ).m_as("pW")
+
 coated = sphere_power(
     instrument=instrument,
     detector="side",

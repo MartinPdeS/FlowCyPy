@@ -76,6 +76,7 @@ globals()["sphinx_gallery_conf"].update(
 def configure_examples(app, pagename, templatename, context, doctree):
     """Load interactive figures on example pages and keep homepage artwork separate."""
     if pagename.startswith("gallery/"):
+        app.add_css_file("examples.css")
         app.add_js_file("flowcypy-plotly.min.js", priority=100, loading_method="blocking")
         app.add_js_file("flowcypy-figures.js", loading_method="defer")
     if pagename == "examples":

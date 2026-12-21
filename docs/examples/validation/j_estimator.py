@@ -19,6 +19,7 @@ from FlowCyPy.samples.beads import microbeads
 # %%
 # Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
 rows = []
+
 for setting in [40, 60, 80, 100, 140, 180, 220]:
     for seed in range(3):
         instrument = facs_canto(
@@ -27,7 +28,9 @@ for setting in [40, 60, 80, 100, 140, 180, 220]:
             include_rin_noise=False,
             include_shot_noise=True,
         )
-        instrument.opto_electronics.analog_processing = []
+
+        instrument.opto_electronics.analog_processing = []  # Measure noise before analog filtering.
+
         beads = microbeads(
             name="Beads",
             diameter=100 * ureg.nm,
@@ -35,15 +38,21 @@ for setting in [40, 60, 80, 100, 140, 180, 220]:
             concentration=2e7 * ureg.particle / ureg.mL,
         )
         instrument.fluidics.scatterer_collection.add_population(beads)
+
         run = instrument.acquire(run_time=5 * ureg.ms, random_state=seed)
+
         measured = run.analog_peaks(
             detector="forward", half_window=1 * ureg.us, minimum_separation=6 * ureg.us
         )
+
         baseline = np.median(run.signal.analog["forward"].m_as("nV"))
+
         peaks = measured["Height"].m_as("nV") - baseline
         low, median, high = np.percentile(peaks, [16, 50, 84])
         rows.append([median, (high - low) / 2, len(peaks)])
+
 signal, spread, counts = np.array(rows).T
+
 print("Isolated peaks per run", counts.min(), counts.max())
 x, y = 1 / np.sqrt(signal), spread / signal
 coefficient = (x @ y) / (x @ x)

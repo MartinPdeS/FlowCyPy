@@ -28,9 +28,11 @@ figure, (left, right) = panels(rows=1, columns=2)
 
 for bits, marker in [(8, "o"), (12, "s"), (16, "^")]:
     errors = []
+
     for rate in rates:
         times = np.arange(10 * rate) / rate
         input_signal = amplitude * np.exp(-0.5 * ((times - center) / width) ** 2)
+
         digitizer = Digitizer(
             sampling_rate=int(rate) * ureg.MHz,
             bit_depth=bits,
@@ -39,6 +41,7 @@ for bits, marker in [(8, "o"), (12, "s"), (16, "^")]:
             use_auto_range=False,
             output_signed_codes=False,
         )
+
         reconstructed = digitizer.digitize_signal(input_signal * ureg.mV) * (100 / (2**bits - 1))
         errors.append(
             [
@@ -47,7 +50,9 @@ for bits, marker in [(8, "o"), (12, "s"), (16, "^")]:
                 100 * abs(reconstructed.max() / amplitude - 1),
             ]
         )
+
     timing, area, height = np.array(errors).T
+
     print(bits, "bits · absolute height error (%)", height)
     left.series(
         1000 / rates,
@@ -62,8 +67,10 @@ for bits, marker in [(8, "o"), (12, "s"), (16, "^")]:
         mode="lines+markers",
         symbol={"o": "circle", "s": "square", "^": "triangle-up", "x": "x"}[marker],
     )
+
 left.axes(title="Time of largest sample", ylabel="Absolute timing error (ns)")
 right.axes(title="Rectangle-rule integral", ylabel="Absolute area error (%)", yscale="log")
+
 for axis in (left, right):
     axis.axes(xlabel="Sample spacing (ns)", xscale="log")
 

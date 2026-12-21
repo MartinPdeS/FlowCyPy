@@ -25,7 +25,9 @@ instrument = facs_canto(
     include_rin_noise=False,
     include_shot_noise=True,
 )
-instrument.opto_electronics.analog_processing = []
+
+instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+
 beads = microbeads(
     name="Beads",
     diameter=85 * ureg.nm,
@@ -33,20 +35,27 @@ beads = microbeads(
     concentration=1e7 * ureg.particle / ureg.mL,
 )
 instrument.fluidics.scatterer_collection.add_population(beads)
+
 sample = instrument.acquire(run_time=20 * ureg.ms, random_state=42)
+
 trigger = discriminator.FixedWindow(
     trigger_channel="forward",
     threshold=0.351 * ureg.nV,
     pre_buffer=5,
     post_buffer=60,
-    max_triggers=-1,
+    max_triggers=-1,  # Record every trigger.
 )
+
 global_locator = peak_locator.GlobalPeakLocator(compute_width=False)
+
 processing = DigitalProcessing(discriminator=trigger, peak_locator=global_locator)
+
 result = sample.process(digital_processing=processing)
+
 probability = result.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us).summary()[
     "Recall"
 ]
+
 generator = np.random.default_rng(42)
 volumes = np.geomspace(0.1, 10, 40)
 mean_targets = 5 * volumes
@@ -62,12 +71,14 @@ figure, (left, right) = panels(rows=1, columns=2)
 
 for minimum in (1, 5, 10):
     left.series(volumes, 100 * (matches >= minimum).mean(axis=0), name=f"At least {minimum}")
+
 left.axes(
     title=f"Reference recovery · {probability:.0%}", ylabel="Runs reaching target (%)", xscale="log"
 )
 right.series(volumes, matches.mean(axis=0), name="Matched targets")
 right.series(volumes, false_events.mean(axis=0), name="False positives", dash="dash")
 right.axes(title="Illustrative gate contamination", ylabel="Mean count per run")
+
 for panel in (left, right):
     panel.axes(xlabel="Sample volume (µL)")
 
