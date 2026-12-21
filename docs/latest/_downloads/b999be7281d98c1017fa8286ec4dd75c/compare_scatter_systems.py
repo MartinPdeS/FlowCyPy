@@ -28,7 +28,7 @@ for factory in (facs_canto_ii, nanoanalyzer):
     for size in sizes:
         instrument = factory(optical_power=20 * ureg.mW)
 
-        source = instrument.opto_electronics.source
+        source = instrument.optics.source
         source.include_shot_noise = False
         source.include_rin_noise = False
 

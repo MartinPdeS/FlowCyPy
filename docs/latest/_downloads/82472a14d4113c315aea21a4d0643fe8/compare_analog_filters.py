@@ -9,7 +9,7 @@ detector noise identical across the comparison.
 
 from FlowCyPy.plotting import panels
 from FlowCyPy.fluidics import distributions, populations
-from FlowCyPy.opto_electronics import circuits
+from FlowCyPy.electronics import circuits
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
 
@@ -32,7 +32,7 @@ instrument.fluidics.scatterer_collection.add_population(population)
 record = instrument.acquire(run_time=100 * ureg.microsecond, random_state=42)
 signal = record.signal.analog["forward"].to("volt")
 time = record.signal.analog["Time"].m_as("microsecond")
-sampling_rate = instrument.opto_electronics.digitizer.sampling_rate
+sampling_rate = instrument.electronics.digitizer.sampling_rate
 
 # %%
 figure, (axis,) = panels(rows=1, columns=1)

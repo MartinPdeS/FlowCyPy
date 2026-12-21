@@ -51,7 +51,7 @@ statistic includes coincidence and threshold selection.
             include_rin_noise=False,
         )
 
-        instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+        instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
         sample = microbeads(
             name="Beads",
@@ -130,7 +130,7 @@ window.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 11.631 seconds)
+   **Total running time of the script:** (0 minutes 13.698 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_flow_throughput.py:

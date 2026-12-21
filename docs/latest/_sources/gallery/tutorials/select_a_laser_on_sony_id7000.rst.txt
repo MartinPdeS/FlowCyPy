@@ -58,7 +58,7 @@ default 100 ns interval.
 
     violet = id7000_405(optical_power=20 * ureg.milliwatt)
     blue = id7000_488(optical_power=20 * ureg.milliwatt)
-    violet.opto_electronics.digitizer.sampling_rate = 20 * ureg.megahertz
+    violet.electronics.digitizer.sampling_rate = 20 * ureg.megahertz
 
 
 
@@ -74,7 +74,7 @@ Acquire a bead sample on each system
 Use the same bead properties and random seed in both acquisitions. Each
 panel shows a separate simulated acquisition with its own voltage scale.
 
-.. GENERATED FROM PYTHON SOURCE LINES 32-62
+.. GENERATED FROM PYTHON SOURCE LINES 32-63
 
 .. code-block:: Python
 
@@ -93,10 +93,11 @@ panel shows a separate simulated acquisition with its own voltage scale.
 
         acquisition = system.acquire(run_time=100 * ureg.microsecond, random_state=42)
 
-        optics = system.opto_electronics
+        optics = system.optics
+        electronics = system.electronics
         channel = optics.detectors[0].name
         wavelength = optics.source.wavelength.m_as("nanometer")
-        sampling_rate = optics.digitizer.sampling_rate.m_as("megahertz")
+        sampling_rate = electronics.digitizer.sampling_rate.m_as("megahertz")
         trace = acquisition.signal.analog
         axis.series(
             trace["Time"].m_as("microsecond"),
@@ -129,7 +130,7 @@ panel shows a separate simulated acquisition with its own voltage scale.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.201 seconds)
+   **Total running time of the script:** (0 minutes 0.236 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_select_a_laser_on_sony_id7000.py:

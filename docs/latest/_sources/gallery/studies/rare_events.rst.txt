@@ -49,7 +49,7 @@ ignores coincidence.
         include_shot_noise=True,
     )
 
-    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+    instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
     beads = microbeads(
         name="Beads",
@@ -140,7 +140,7 @@ abundances externally if modeling counting fluctuations.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.967 seconds)
+   **Total running time of the script:** (0 minutes 1.136 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_rare_events.py:

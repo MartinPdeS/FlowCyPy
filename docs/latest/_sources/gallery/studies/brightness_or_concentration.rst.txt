@@ -48,12 +48,12 @@ independent test data with fixed ADC ranges so both samples share the same heigh
         include_shot_noise=True,
     )
 
-    optics = instrument.opto_electronics
+    electronics = instrument.electronics
 
-    optics.analog_processing = []  # Bypass the preset analog filters.
-    optics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
-    optics.digitizer.set_channel_voltage_range("forward", 0 * ureg.nV, 2 * ureg.nV)
-    optics.digitizer.set_channel_voltage_range("side", 0 * ureg.nV, 1 * ureg.nV)
+    electronics.analog_processing = []  # Bypass the preset analog filters.
+    electronics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
+    electronics.digitizer.set_channel_voltage_range("forward", 0 * ureg.nV, 2 * ureg.nV)
+    electronics.digitizer.set_channel_voltage_range("side", 0 * ureg.nV, 1 * ureg.nV)
 
     trigger = discriminator.FixedWindow(
         trigger_channel="forward",
@@ -195,7 +195,7 @@ Use shared bins so the forward distributions are comparable.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.824 seconds)
+   **Total running time of the script:** (0 minutes 2.214 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_brightness_or_concentration.py:

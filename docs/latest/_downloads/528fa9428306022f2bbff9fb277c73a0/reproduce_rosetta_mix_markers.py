@@ -48,7 +48,7 @@ dye = fitc()
 
 instrument = facs_canto_ii(background_power=4 * ureg.picowatt)
 
-optics = instrument.opto_electronics
+optics = instrument.optics
 optical_filter = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
 
 green_detector = pmt(

@@ -27,7 +27,7 @@ on and off. Two PMTs collect 405 nm scatter at different angles and a
 third collects 488 nm scatter at 90 degrees. Each narrow bandpass
 isolates one excitation line.
 
-.. GENERATED FROM PYTHON SOURCE LINES 11-21
+.. GENERATED FROM PYTHON SOURCE LINES 11-22
 
 .. code-block:: Python
 
@@ -36,7 +36,8 @@ isolates one excitation line.
     import numpy as np
     from FlowCyPy.detectors.photomultipliers import pmt
     from FlowCyPy.fluorescence import Bandpass
-    from FlowCyPy.opto_electronics import Amplifier, Laser
+    from FlowCyPy.electronics import Amplifier
+    from FlowCyPy.optics import Laser
     from FlowCyPy.samples.beads import microbeads
     from FlowCyPy.systems.bd import facs_canto
     from FlowCyPy.units import ureg
@@ -48,13 +49,13 @@ isolates one excitation line.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 22-25
+.. GENERATED FROM PYTHON SOURCE LINES 23-26
 
 Use illustrative RIN densities that make the effect visible. With a 10 MHz
 sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 7.1% and 2.2% RMS fractional intensity noise, respectively.
 
-.. GENERATED FROM PYTHON SOURCE LINES 25-65
+.. GENERATED FROM PYTHON SOURCE LINES 26-67
 
 .. code-block:: Python
 
@@ -64,7 +65,8 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
     instrument = facs_canto(lasers=[violet, blue], include_shot_noise=False)
 
-    optics = instrument.opto_electronics
+    optics = instrument.optics
+    electronics = instrument.electronics
 
     detectors = []
 
@@ -86,7 +88,7 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
     optics.detectors = detectors
     # An ideal transimpedance amplifier preserves the sample-by-sample fluctuations.
-    optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=None)
+    electronics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere, bandwidth=None)
 
     beads = microbeads(
         name="Beads",
@@ -105,7 +107,7 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 66-68
+.. GENERATED FROM PYTHON SOURCE LINES 68-70
 
 .. code-block:: Python
 
@@ -129,7 +131,7 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 69-75
+.. GENERATED FROM PYTHON SOURCE LINES 71-77
 
 .. code-block:: Python
 
@@ -146,13 +148,13 @@ sampling rate and 5 MHz noise bandwidth, −90 and −100 dB/Hz give about
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 76-79
+.. GENERATED FROM PYTHON SOURCE LINES 78-81
 
 Compare the two side-scatter channels around an isolated bead. The quiet
 acquisition uses identical particle arrivals. Each subplot uses its own
 voltage scale since the two lasers deliver different scatter powers.
 
-.. GENERATED FROM PYTHON SOURCE LINES 79-86
+.. GENERATED FROM PYTHON SOURCE LINES 81-88
 
 .. code-block:: Python
 
@@ -170,7 +172,7 @@ voltage scale since the two lasers deliver different scatter powers.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 87-98
+.. GENERATED FROM PYTHON SOURCE LINES 89-100
 
 .. code-block:: Python
 
@@ -203,14 +205,14 @@ voltage scale since the two lasers deliver different scatter powers.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 99-103
+.. GENERATED FROM PYTHON SOURCE LINES 101-105
 
 For all pulses, calculate the fractional change at each sample. Keep
 samples above 10% of the reference peak in every channel to avoid dividing
 by a near-zero signal. A shared laser gives the same fractional change at
 both detectors. The two separate lasers give an uncorrelated cloud.
 
-.. GENERATED FROM PYTHON SOURCE LINES 103-110
+.. GENERATED FROM PYTHON SOURCE LINES 105-112
 
 .. code-block:: Python
 
@@ -228,7 +230,7 @@ both detectors. The two separate lasers give an uncorrelated cloud.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 111-123
+.. GENERATED FROM PYTHON SOURCE LINES 113-125
 
 .. code-block:: Python
 
@@ -265,7 +267,7 @@ both detectors. The two separate lasers give an uncorrelated cloud.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.074 seconds)
+   **Total running time of the script:** (0 minutes 2.319 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_laser_intensity_noise.py:

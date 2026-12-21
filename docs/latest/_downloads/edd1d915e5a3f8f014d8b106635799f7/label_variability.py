@@ -33,7 +33,7 @@ for shot in (False, True):
             dark_current=0 * ureg.ampere,
         )
 
-        optics = instrument.opto_electronics
+        optics = instrument.optics
         optics.detectors = [*optics.detectors, detector]
 
         settings = (

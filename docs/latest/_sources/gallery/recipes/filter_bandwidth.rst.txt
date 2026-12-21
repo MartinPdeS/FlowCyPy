@@ -37,7 +37,7 @@ peaks separated from their neighbors by more than 10 µs.
     from FlowCyPy.units import ureg
     from FlowCyPy.systems.bd import facs_canto
     from FlowCyPy.samples.beads import microbeads
-    from FlowCyPy.opto_electronics import circuits
+    from FlowCyPy.electronics import circuits
 
     instrument = facs_canto(
         optical_power=200 * ureg.mW,
@@ -46,7 +46,7 @@ peaks separated from their neighbors by more than 10 µs.
         include_shot_noise=True,
     )
 
-    instrument.opto_electronics.analog_processing = []  # Apply the test filter separately.
+    instrument.electronics.analog_processing = []  # Apply the test filter separately.
 
     beads = microbeads(
         name="Beads",
@@ -73,7 +73,7 @@ peaks separated from their neighbors by more than 10 µs.
         circuit = circuits.BesselLowPass(cutoff_frequency=cutoff * ureg.MHz, order=4, gain=1)
 
         filtered = circuit.process(
-            signal=raw.copy(), sampling_rate=instrument.opto_electronics.digitizer.sampling_rate
+            signal=raw.copy(), sampling_rate=instrument.electronics.digitizer.sampling_rate
         )
 
         peaks = run.analog_peaks(
@@ -152,7 +152,7 @@ Identify settings that suppress noise without excessive amplitude loss.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.346 seconds)
+   **Total running time of the script:** (0 minutes 0.357 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_filter_bandwidth.py:

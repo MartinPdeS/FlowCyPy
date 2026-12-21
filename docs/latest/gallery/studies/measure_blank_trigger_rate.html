@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Measure false triggers with particle-free blanks &#8212; FlowCyPy 2.0.1 documentation</title>
+    <title>Measure false triggers with particle-free blanks &#8212; FlowCyPy 3.0.0 documentation</title>
   
   
   
@@ -49,7 +49,7 @@
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/flowcypy-plotly.min.js"></script>
-    <script src="../../_static/documentation_options.js?v=d0b5b16e"></script>
+    <script src="../../_static/documentation_options.js?v=6b33f912"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -59,13 +59,13 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.0.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
-    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="icon" href="../../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="How much fluorescence arrives after the gate closes?" href="measure_fluorescence_gate_loss.html" />
@@ -73,7 +73,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.0.1" />
+  <meta name="docsearch:version" content="3.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -692,7 +692,7 @@ and its shot noise. Disable optional analog processing circuits so that
 calibration and triggering both use the amplifier output directly.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer" title="FlowCyPy.FlowCytometer"><span class="n">instrument</span></a> <span class="o">=</span> <span class="n">facs_canto</span><span class="p">(</span><span class="n">background_power</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanowatt</span><span class="p">,</span> <span class="n">include_rin_noise</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.OptoElectronics.analog_processing" title="FlowCyPy.OptoElectronics.analog_processing"><span class="n">instrument</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">analog_processing</span></a> <span class="o">=</span> <span class="p">[</span><span class="p">]</span>  <span class="c1"># Bypass the preset analog filters.</span><span class="w">
+</span><a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/electronics.html#FlowCyPy.Electronics.analog_processing" title="FlowCyPy.Electronics.analog_processing"><span class="n">instrument</span><span class="o">.</span><span class="n">electronics</span><span class="o">.</span><span class="n">analog_processing</span></a> <span class="o">=</span> <span class="p">[</span><span class="p">]</span>  <span class="c1"># Bypass the preset analog filters.</span><span class="w">
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">blank</span></a> <span class="o">=</span> <span class="n">microbeads</span><span class="p">(</span><span class="w">
 </span>    <span class="n">name</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">blank</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
@@ -772,7 +772,7 @@ rate because neighboring high samples can belong to one trigger.</p>
 milliseconds. Longer blanks can resolve rarer false triggers. To measure
 the sensitivity cost of raising a threshold, apply the same voltage levels
 to a sample with known particles.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.201 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.253 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-studies-measure-blank-trigger-rate-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/7250d23a88b70eae3bf7ca20b70aed40/measure_blank_trigger_rate.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">measure_blank_trigger_rate.ipynb</span></code></a></p>

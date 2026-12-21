@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Choose a workflow &#8212; FlowCyPy 2.0.1 documentation</title>
+    <title>Choose a workflow &#8212; FlowCyPy 3.0.0 documentation</title>
   
   
   
@@ -47,7 +47,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=d0b5b16e"></script>
+    <script src="_static/documentation_options.js?v=6b33f912"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/sg-tags.js?v=d80f6fa4"></script>
@@ -56,13 +56,13 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.0.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="_static/martinpdes_ui.js?v=30bbec54"></script>
-    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="icon" href="_static/favicon.svg"/>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Theory" href="theory.html" />
@@ -70,7 +70,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.0.1" />
+  <meta name="docsearch:version" content="3.0.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -617,7 +617,7 @@ a fresh FlowCytometer. Edit its components, add your sample and run the acquisit
 <span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.units</span><span class="w"> </span><span class="kn">import</span> <span class="n">ureg</span>
 
 <span class="n">system</span> <span class="o">=</span> <span class="n">facs_canto_ii</span><span class="p">(</span><span class="n">optical_power</span><span class="o">=</span><span class="mi">30</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">)</span>
-<span class="n">system</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">bit_depth</span> <span class="o">=</span> <span class="mi">16</span>
+<span class="n">system</span><span class="o">.</span><span class="n">electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">bit_depth</span> <span class="o">=</span> <span class="mi">16</span>
 <span class="n">beads</span> <span class="o">=</span> <span class="n">SpherePopulation</span><span class="p">(</span>
     <span class="n">name</span><span class="o">=</span><span class="s2">"beads"</span><span class="p">,</span> <span class="n">diameter</span><span class="o">=</span><span class="mi">200</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nanometer</span><span class="p">,</span> <span class="n">refractive_index</span><span class="o">=</span><span class="mf">1.59</span><span class="p">,</span>
     <span class="n">medium_refractive_index</span><span class="o">=</span><span class="mf">1.33</span><span class="p">,</span> <span class="n">concentration</span><span class="o">=</span><span class="mf">1e8</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">particle</span> <span class="o">/</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliliter</span><span class="p">,</span>
@@ -642,7 +642,7 @@ stratedigm and thermo_fisher modules. When scatter channels use different lasers
 a wavelength suffix selects a single-laser acquisition, for example <code class="docutils literal notranslate"><span class="pre">sony.id7000_405</span></code>.
 Apogee geometries require angular weighting and a rectangular blocker that the
 detector model does not implement.</p>
-<p>For your own instrument, pass the fluidics, opto_electronics and digital_processing
+<p>For your own instrument, pass the fluidics, optics, electronics and digital_processing
 components to <code class="docutils literal notranslate"><span class="pre">FlowCytometer</span></code>. To use the shared reference electronics,
 define a <code class="docutils literal notranslate"><span class="pre">ScatterSystem</span></code> with a wavelength and a tuple of <code class="docutils literal notranslate"><span class="pre">ScatterChannel</span></code> objects.
 The first channel is the default trigger. Follow <a class="reference internal" href="gallery/tutorials/build_a_reusable_scatter_system.html"><span class="doc">Define two scatter detectors</span></a>
@@ -705,7 +705,7 @@ FITC absorption at 488 nm by its peak value at 494 nm.</p>
     <span class="n">signals</span><span class="o">=</span><span class="p">(</span><span class="s2">"fluorescence"</span><span class="p">,),</span>
     <span class="n">optical_filter</span><span class="o">=</span><span class="n">Bandpass</span><span class="p">(</span><span class="n">center</span><span class="o">=</span><span class="mi">530</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nm</span><span class="p">,</span> <span class="n">width</span><span class="o">=</span><span class="mi">30</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">nm</span><span class="p">),</span>
 <span class="p">)</span>
-<span class="n">optics</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">opto_electronics</span>
+<span class="n">optics</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">optics</span>
 <span class="n">optics</span><span class="o">.</span><span class="n">detectors</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">optics</span><span class="o">.</span><span class="n">detectors</span><span class="p">,</span> <span class="n">green</span><span class="p">]</span>
 <span class="n">record</span> <span class="o">=</span> <span class="n">instrument</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">millisecond</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
 <span class="n">voltage</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">signal</span><span class="o">.</span><span class="n">analog</span><span class="p">[</span><span class="s2">"green"</span><span class="p">]</span>

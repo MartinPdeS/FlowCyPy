@@ -35,7 +35,7 @@ for loading in loadings:
         current_noise_density=0.707 * ureg.femtoampere / ureg.hertz**0.5,
     )
 
-    optics = instrument.opto_electronics
+    optics = instrument.optics
     optics.detectors = [*optics.detectors, detector]
     settings = {"molecules_per_area": loading / (np.pi * (300 * ureg.nm) ** 2)}
     labels = [Label(fluorophore=fitc(), **settings)] if loading else []

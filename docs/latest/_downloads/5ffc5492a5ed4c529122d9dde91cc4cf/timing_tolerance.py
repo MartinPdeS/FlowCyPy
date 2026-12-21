@@ -29,7 +29,7 @@ instrument = facs_canto(
     include_shot_noise=True,
 )
 
-instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 collection = instrument.fluidics.scatterer_collection
 
 beads = microbeads(

@@ -35,7 +35,7 @@ for size in [75, 150]:
             include_shot_noise=True,
         )
 
-        instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+        instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
         beads = microbeads(
             name="Beads",

@@ -28,7 +28,7 @@ for power in [20, 50, 80, 110, 150, 200, 300]:
             include_shot_noise=True,
         )
 
-        instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+        instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
         beads = microbeads(
             name="Beads",

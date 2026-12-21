@@ -51,7 +51,7 @@ Use a persistent directory to retain the CSV after the script exits.
                 include_shot_noise=True,
             )
 
-            instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+            instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
             beads = microbeads(
                 name="Beads",
@@ -153,7 +153,7 @@ Verify that a colleague can recover the plotted data without rerunning the optic
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.013 seconds)
+   **Total running time of the script:** (0 minutes 2.433 seconds)
 
 
 .. _sphx_glr_download_gallery_recipes_save_parameter_sweep.py:

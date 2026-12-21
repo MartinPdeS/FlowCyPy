@@ -65,7 +65,7 @@ Take isolated pulse maxima in voltage units to avoid ADC auto-ranging.
                 include_shot_noise=True,
             )
 
-            instrument.opto_electronics.analog_processing = []  # Measure noise before analog filtering.
+            instrument.electronics.analog_processing = []  # Measure noise before analog filtering.
 
             beads = microbeads(
                 name="Beads",
@@ -155,7 +155,7 @@ Look for systematic deviations from zero rather than relying on a fitted slope a
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.838 seconds)
+   **Total running time of the script:** (0 minutes 3.371 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_j_estimator.py:

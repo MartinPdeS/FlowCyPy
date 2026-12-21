@@ -89,7 +89,7 @@ print(measured.statistics.shape)
 # to study missed or overlapping pulses.
 
 power = optical.optical["FSC"].power
-gain = instrument.opto_electronics.amplifier.gain
+gain = instrument.electronics.amplifier.gain
 ideal = (power * diode.responsivity * gain).to("pV")
 
 figure = go.Figure()

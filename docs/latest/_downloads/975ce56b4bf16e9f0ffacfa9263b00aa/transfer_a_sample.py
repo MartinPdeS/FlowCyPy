@@ -42,13 +42,13 @@ for factory, label in [(facs_canto_ii, "FACSCanto II"), (nanoanalyzer, "NanoAnal
         )
         instrument.fluidics.scatterer_collection.add_population(beads)
 
-    detector = next(item for item in instrument.opto_electronics.detectors if item.name == "SSC")
+    detector = next(item for item in instrument.optics.detectors if item.name == "SSC")
 
     print(
         label,
         detector.phi_angle,
         detector.numerical_aperture,
-        instrument.opto_electronics.digitizer.bit_depth,
+        instrument.electronics.digitizer.bit_depth,
     )
 
     record = instrument.acquire(run_time=10 * ureg.ms, random_state=42)

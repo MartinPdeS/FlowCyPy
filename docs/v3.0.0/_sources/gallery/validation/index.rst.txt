@@ -1,0 +1,208 @@
+:orphan:
+
+Examples: Validation
+====================
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Repeat a known pulse with finer sampling and greater bit depth. Keep the physical analysis interval fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_adc_convergence_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/adc_convergence`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Verify time sampling and digitization convergence</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use a small hand-labeled set of arrival and peak times, including duplicate candidates, missed events and false peaks.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_assignment_oracle_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/assignment_oracle`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Verify one-to-one matching in ambiguous windows</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use replicate uniform backgrounds at several powers. Keep bandwidth and gains fixed and isolate the modeled shot-noise contribution.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_background_variance_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/background_variance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Check shot-noise scaling</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Draw from a bounded distribution. Calculate the expected conditional cumulative probability independently.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_conditional_distribution_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/conditional_distribution`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Check the sampled diameter distribution</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Set the core and shell indices equal and compare with a homogeneous sphere of the same outer diameter.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_homogeneous_limit_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/homogeneous_limit`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Verify a homogeneous core-shell limit</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare direct calculations with predictions at independent off-grid diameters and indices, including rapidly changing regions.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_interpolation_error_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/interpolation_error`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Check interpolation between response-table nodes</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use one bead type, vary power and compare robust CV with inverse square root of the median signal.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_j_estimator_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/j_estimator`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Test the J estimate across illumination powers</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Vary bead size with fixed settings and estimate robust spread versus square root of the median signal.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_k_estimator_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/k_estimator`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Test the K estimate across bead sizes</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Disable noise, hold particle position fixed and sweep source power before digitization.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_linear_power_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/linear_power`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Test power scaling in a linear model</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Repeat an identical acquisition using nm versus µm, and µL/min versus mL/min. Keep the seed fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/validation/images/thumb/sphx_glr_unit_invariance_thumb.png
+    :alt:
+
+  :doc:`/gallery/validation/unit_invariance`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Verify unit invariance</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /gallery/validation/adc_convergence
+   /gallery/validation/assignment_oracle
+   /gallery/validation/background_variance
+   /gallery/validation/conditional_distribution
+   /gallery/validation/homogeneous_limit
+   /gallery/validation/interpolation_error
+   /gallery/validation/j_estimator
+   /gallery/validation/k_estimator
+   /gallery/validation/linear_power
+   /gallery/validation/unit_invariance
+

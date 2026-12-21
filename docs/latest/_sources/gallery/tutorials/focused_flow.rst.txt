@@ -116,7 +116,7 @@ Locate the fastest particles and relate speed to pulse duration.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.678 seconds)
+   **Total running time of the script:** (0 minutes 1.145 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_focused_flow.py:

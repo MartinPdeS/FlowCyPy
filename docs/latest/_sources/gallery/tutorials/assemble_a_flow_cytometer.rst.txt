@@ -25,7 +25,7 @@ Build the flow cell, illumination, collection optics and acquisition electronics
 individually. Compare both analog channels and inspect the peak heights
 retained by the side-scatter trigger.
 
-.. GENERATED FROM PYTHON SOURCE LINES 9-37
+.. GENERATED FROM PYTHON SOURCE LINES 9-32
 
 .. code-block:: Python
 
@@ -41,14 +41,9 @@ retained by the side-scatter trigger.
         SheathFlowRate,
     )
     from FlowCyPy.fluidics import distributions
-    from FlowCyPy.opto_electronics import (
-        Detector,
-        Digitizer,
-        OptoElectronics,
-        Amplifier,
-        source,
-        circuits,
-    )
+    from FlowCyPy.optics import Detector, source
+    from FlowCyPy.electronics import Digitizer, Amplifier, circuits
+    from FlowCyPy import Optics, Electronics
     from FlowCyPy.digital_processing import (
         DigitalProcessing,
         peak_locator,
@@ -64,12 +59,12 @@ retained by the side-scatter trigger.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 38-40
+.. GENERATED FROM PYTHON SOURCE LINES 33-35
 
 Step 1: Define Flow Cell and Fluidics
 -------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 40-104
+.. GENERATED FROM PYTHON SOURCE LINES 35-99
 
 .. code-block:: Python
 
@@ -144,12 +139,12 @@ Step 1: Define Flow Cell and Fluidics
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 105-107
+.. GENERATED FROM PYTHON SOURCE LINES 100-102
 
 Step 2: Define Optical Subsystem
 --------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-161
+.. GENERATED FROM PYTHON SOURCE LINES 102-151
 
 .. code-block:: Python
 
@@ -198,13 +193,8 @@ Step 2: Define Optical Subsystem
         current_noise_density=0.0 * ureg.femtoampere / ureg.sqrt_hertz,
     )
 
-    opto_electronics = OptoElectronics(
-        digitizer=digitizer,
-        detectors=detectors,
-        source=source,
-        amplifier=amplifier,
-        analog_processing=analog_processing,
-    )
+    optics = Optics(detectors=detectors, source=source)
+    electronics = Electronics(digitizer=digitizer, amplifier=amplifier, analog_processing=analog_processing)
 
 
 
@@ -214,12 +204,12 @@ Step 2: Define Optical Subsystem
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 162-164
+.. GENERATED FROM PYTHON SOURCE LINES 152-154
 
 Step 3: Signal Processing Configuration
 ---------------------------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 164-180
+.. GENERATED FROM PYTHON SOURCE LINES 154-170
 
 .. code-block:: Python
 
@@ -246,19 +236,20 @@ Step 3: Signal Processing Configuration
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 181-183
+.. GENERATED FROM PYTHON SOURCE LINES 171-173
 
 Step 4: Run Simulation
 ----------------------
 
-.. GENERATED FROM PYTHON SOURCE LINES 183-194
+.. GENERATED FROM PYTHON SOURCE LINES 173-185
 
 .. code-block:: Python
 
 
     cytometer = FlowCytometer(
         fluidics=fluidics,
-        opto_electronics=opto_electronics,
+        optics=optics,
+        electronics=electronics,
         digital_processing=digital_processing,
         background_power=0.001 * ureg.milliwatt,
     )
@@ -273,11 +264,11 @@ Step 4: Run Simulation
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 195-196
+.. GENERATED FROM PYTHON SOURCE LINES 186-187
 
 Compare the two detectors on the same recorded windows.
 
-.. GENERATED FROM PYTHON SOURCE LINES 196-209
+.. GENERATED FROM PYTHON SOURCE LINES 187-200
 
 .. code-block:: Python
 
@@ -315,7 +306,7 @@ Compare the two detectors on the same recorded windows.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.701 seconds)
+   **Total running time of the script:** (0 minutes 0.736 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_assemble_a_flow_cytometer.py:

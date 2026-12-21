@@ -188,7 +188,7 @@ Compare the overlap along the two axes before choosing a detector.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.234 seconds)
+   **Total running time of the script:** (0 minutes 4.880 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_first_acquisition.py:

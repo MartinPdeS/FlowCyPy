@@ -1,0 +1,4 @@
+/* Give code more breathing room while keeping numeric output compact. */
+.bd-article .highlight-Python .highlight pre {
+    line-height: 1.7;
+}

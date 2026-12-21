@@ -32,7 +32,7 @@ detector noise identical across the comparison.
 
     from FlowCyPy.plotting import panels
     from FlowCyPy.fluidics import distributions, populations
-    from FlowCyPy.opto_electronics import circuits
+    from FlowCyPy.electronics import circuits
     from FlowCyPy.systems.bd import facs_canto
     from FlowCyPy.units import ureg
 
@@ -68,7 +68,7 @@ Compare the three analog processing chains
     record = instrument.acquire(run_time=100 * ureg.microsecond, random_state=42)
     signal = record.signal.analog["forward"].to("volt")
     time = record.signal.analog["Time"].m_as("microsecond")
-    sampling_rate = instrument.opto_electronics.digitizer.sampling_rate
+    sampling_rate = instrument.electronics.digitizer.sampling_rate
 
 
 
@@ -117,7 +117,7 @@ Compare the three analog processing chains
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.182 seconds)
+   **Total running time of the script:** (0 minutes 0.229 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_analog_filters.py:

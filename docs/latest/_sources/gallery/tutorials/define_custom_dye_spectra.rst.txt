@@ -159,7 +159,7 @@ when predicting the ratio from the spectra.
         "orange": orange_filter,
     }
 
-    instrument.opto_electronics.detectors = [
+    instrument.optics.detectors = [
         pmt(
             name=channel,
             phi_angle=90 * ureg.degree,
@@ -277,7 +277,7 @@ With zero optical background, normalize each dye by its primary channel.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.329 seconds)
+   **Total running time of the script:** (0 minutes 0.391 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_define_custom_dye_spectra.py:

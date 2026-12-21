@@ -55,7 +55,7 @@ the same native build and worker count.
     instrument.fluidics.scatterer_collection.add_population(sample)
 
     # Lock the ADC scale before comparing heights between acquisitions.
-    digitizer = instrument.opto_electronics.digitizer
+    digitizer = instrument.electronics.digitizer
     digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
 
     for channel in ("forward", "side"):
@@ -148,7 +148,7 @@ Separate repeatability of a run from variation between runs.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.188 seconds)
+   **Total running time of the script:** (0 minutes 1.421 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_repeat_acquisitions.py:

@@ -1,12 +1,12 @@
 Core components
 ===============
 
-FlowCyPy models a simulation as four cooperating layers:
+FlowCyPy models a simulation as four processing stages and an instrument:
 
 * ``fluidics`` defines the flow cell, particle populations, concentrations,
   and population-resolved event blocks.
-* ``opto_electronics`` converts those events into detector signals through the
-  configured source, detectors, amplifier, and digitizer.
+* ``optics`` defines the source and detector channels.
+* ``electronics`` amplifies, filters and digitizes the signals.
 * ``digital_processing`` detects and characterizes events in the sampled
   traces.
 * ``FlowCytometer`` connects the layers into a complete run.

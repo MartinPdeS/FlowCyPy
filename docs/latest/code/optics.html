@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="../" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Optics &#8212; FlowCyPy 3.0.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="../_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_layout.css?v=47ef99a5" />
+    <link rel="stylesheet" type="text/css" href="../_static/martinpdes_brand.css?v=050412cf" />
+    <link rel="stylesheet" type="text/css" href="../_static/homepage.css?v=10b023ef" />
+    <link rel="stylesheet" type="text/css" href="../_static/explorer.css?v=dc23d1a2" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="../_static/documentation_options.js?v=6b33f912"></script>
+    <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'code/optics';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.0.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="../_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="../_static/favicon.svg"/>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Electronics" href="electronics.html" />
+    <link rel="prev" title="Fluidics" href="fluidics.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="3.0.0" />
+  
+    
+    <script src="../_static/searchtools.js"></script>
+    <script src="../_static/language_data.js"></script>
+    <script src="../searchindex.js"></script>
+  
+  </head>
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="../search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="../index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="../_static/logo-light.svg" class="logo__image only-light" alt="FlowCyPy logo"/>
+    <img src="../_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="FlowCyPy logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button type="button" class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page" aria-expanded="false" aria-controls="pst-secondary-sidebar-modal">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../examples.html">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="../code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="../resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button type="button" id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar">
+  <svg class="pst-icon" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+  
+
+
+
+<nav class="bd-docs-nav bd-links" aria-label="API reference">
+  <p class="bd-links__title">
+    
+    <a href="../code.html">API reference</a>
+    
+  </p>
+  <div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="flow_cytometer.html">Flow cytometer</a></li>
+<li class="toctree-l1"><a class="reference internal" href="fluidics.html">Fluidics</a></li>
+<li class="toctree-l1 current active"><a aria-current="page" class="current reference internal" href="#">Optics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="electronics.html">Electronics</a></li>
+<li class="toctree-l1"><a class="reference internal" href="digital_processing.html">Digital processing</a></li>
+</ul></div>
+  
+  <ul class="nav flex-column compact-api-links">
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.Optics">Optics</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.optics.coupling_model.ScatteringModel">ScatteringModel</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.fluorescence.Fluorophore">Fluorophore</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.fluorescence.Label">Label</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.fluorescence.Bandpass">Bandpass</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.optics.source.Gaussian">Gaussian</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.optics.source.FlatTop">FlatTop</a></li>
+    
+    <li class="nav-item"><a class="nav-link" href="#FlowCyPy.optics.detector.Detector">Detector</a></li>
+    
+  </ul>
+  
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../code.html" class="nav-link">API reference</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Optics</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  
+  
+  
+  <section class="reference-page" id="optics">
+<h1>Optics<a class="headerlink" href="#optics" title="Link to this heading">#</a></h1>
+<p>Use <code class="docutils literal notranslate"><span class="pre">instrument.optics</span></code> to configure the illumination source and detector channels.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.Optics">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Optics</span></span><a class="headerlink" href="#FlowCyPy.Optics" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>Illumination source and optical detector channels.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.Optics.add_coupling_to_dataframe">
+<span class="sig-name descname"><span class="pre">add_coupling_to_dataframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.Optics" title="FlowCyPy._acquisition.Optics"><span class="pre">FlowCyPy._acquisition.Optics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_collection</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_cross_section</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.Optics.add_coupling_to_dataframe" title="Link to this definition">#</a></dt>
+<dd><p>Computes the detected signal for each scatterer in the provided DataFrame and updates it in place.
+This method iterates over the list of detectors and computes the detected signal for each scatterer
+using the <cite>compute_detected_signal</cite> function.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>event_collection</strong> (<em>EventCollection</em>)</p></td>
+<td><p>Collection of population event blocks containing scatterer properties.
+Sphere populations use <code class="docutils literal notranslate"><span class="pre">SpherePopulation</span></code> fields and core-shell
+populations use <code class="docutils literal notranslate"><span class="pre">CoreShellPopulation</span></code> fields.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>compute_cross_section</strong> (<em>bool</em><em>, </em><em>optional</em>)</p></td>
+<td><p>If True, the scattering cross section (Csca) is computed and added to the DataFrame under the
+column ‘Csca’. Default is False.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/reuse_response_table.html">Reuse a sphere response table</a> · <a class="reference internal" href="../gallery/validation/interpolation_error.html">Check interpolation between response-table nodes</a></p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.Optics.detectors">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">detectors</span></span><a class="headerlink" href="#FlowCyPy.Optics.detectors" title="Link to this definition">#</a></dt>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.Optics.initialize_optical_signal_dict">
+<span class="sig-name descname"><span class="pre">initialize_optical_signal_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.Optics" title="FlowCyPy._acquisition.Optics"><span class="pre">FlowCyPy._acquisition.Optics</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">time</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">background_power</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span></span></span><a class="headerlink" href="#FlowCyPy.Optics.initialize_optical_signal_dict" title="Link to this definition">#</a></dt>
+<dd><p>Initialize detector optical power traces.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>time</strong> (<em>Time</em>)</p></td>
+<td><p>Digitizer sample times.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>background_power</strong> (<em>Power</em>)</p></td>
+<td><p>Constant optical background added to every detector channel.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Optical power signal dictionary.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.Optics.source">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">source</span></span><a class="headerlink" href="#FlowCyPy.Optics.source" title="Link to this definition">#</a></dt>
+<dd><p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a></p>
+</dd></dl>
+
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/recipes/reuse_response_table.html">Reuse a sphere response table</a> · <a class="reference internal" href="../gallery/studies/collection_geometry.html">Which collection angles separate two populations best?</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a> · <a class="reference internal" href="../gallery/studies/wavelength_comparison.html">Would a shorter wavelength help this assay?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/select_a_laser_on_sony_id7000.html">Choose a laser on the Sony ID7000</a> · <a class="reference internal" href="../gallery/validation/interpolation_error.html">Check interpolation between response-table nodes</a></p>
+</dd></dl>
+
+<section id="scattering-model">
+<h2>Scattering model<a class="headerlink" href="#scattering-model" title="Link to this heading">#</a></h2>
+<p>The native scattering model connects a configured source and detector to the
+population event data and computes the detected optical response.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.optics.coupling_model.ScatteringModel">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">ScatteringModel</span></span><a class="headerlink" href="#FlowCyPy.optics.coupling_model.ScatteringModel" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>Compute PyMieSim scattering signals for FlowCyPy event frames.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>source</strong> (<em>BaseSource</em>)</p></td>
+<td><p>Source model used to evaluate illumination amplitudes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>detector</strong> (<a class="reference internal" href="#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.detector.Detector"><em>Detector</em></a>)</p></td>
+<td><p>Detector model used to construct the PyMieSim photodiode set.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p><code class="docutils literal notranslate"><span class="pre">run</span></code> updates each non-empty event frame in place. Empty frames are
+skipped. PyMieSim remains responsible for the scattering physics and
+its sequential setup validation.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.coupling_model.ScatteringModel.cross_section">
+<span class="sig-name descname"><span class="pre">cross_section</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.coupling_model.ScatteringModel" title="FlowCyPy.optics.coupling_model.ScatteringModel"><span class="pre">FlowCyPy.optics.coupling_model.ScatteringModel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.optics.coupling_model.ScatteringModel.cross_section" title="Link to this definition">#</a></dt>
+<dd><p>Return scattering cross sections in square meters for a nonempty population block.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.coupling_model.ScatteringModel.run">
+<span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.coupling_model.ScatteringModel" title="FlowCyPy.optics.coupling_model.ScatteringModel"><span class="pre">FlowCyPy.optics.coupling_model.ScatteringModel</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_frames</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compute_cross_section</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.optics.coupling_model.ScatteringModel.run" title="Link to this definition">#</a></dt>
+<dd><p>Compute scattering for each event frame in place.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>event_frames</strong> (<em>iterable</em><em> of </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.population_events.PopulationEvents" title="FlowCyPy.fluidics.population_events.PopulationEvents"><em>PopulationEvents</em></a>)</p></td>
+<td><p>Population blocks containing spatial coordinates and scatterer
+properties.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>compute_cross_section</strong> (<em>bool</em><em>, </em><em>optional</em>)</p></td>
+<td><p>If true, also writes the <code class="docutils literal notranslate"><span class="pre">Csca</span></code> column in square meters.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If an event frame has an unsupported scatterer type.</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+<section id="fluorescence-and-spectral-filtering">
+<h2>Fluorescence and spectral filtering<a class="headerlink" href="#fluorescence-and-spectral-filtering" title="Link to this heading">#</a></h2>
+<p>Attach a label to an explicit population and a bandpass to a detector channel.
+See <a class="reference internal" href="../fluorescence_model.html"><span class="doc">Fluorescence from a labeled particle</span></a> for the power and time conventions.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Fluorophore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">absorption_cross_section</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantum_yield</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">emission_wavelengths</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">photon_weights</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lifetime</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Fluorophore"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Fluorophore with a discrete photon-emission spectrum.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>name</strong> (<em>str</em>)</p></td>
+<td><p>Dye identifier, unique among labels on a population.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>absorption_cross_section</strong> (<em>area quantity</em><em> or </em><em>mapping</em><em> of </em><em>wavelength to area</em>)</p></td>
+<td><p>Molecular absorption cross section at the configured laser wavelength.
+With multiple lasers, supply one wavelength-keyed value per line.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>quantum_yield</strong> (<em>float</em>)</p></td>
+<td><p>Mean emitted photons per absorbed photon, between zero and one.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>emission_wavelengths</strong> (<em>length quantity</em><em>, </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler.shape" title="FlowCyPy.fluidics.distributions.RosinRammler.shape"><em>shape</em></a><em> (</em><em>n</em><em>,</em><em>)</em>)</p></td>
+<td><p>Representative wavelength of each emission bin.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>photon_weights</strong> (<em>array-like</em><em>, </em><a class="reference internal" href="fluidics.html#FlowCyPy.fluidics.distributions.RosinRammler.shape" title="FlowCyPy.fluidics.distributions.RosinRammler.shape"><em>shape</em></a><em> (</em><em>n</em><em>,</em><em>)</em>)</p></td>
+<td><p>Relative integrated photon counts per bin. Weights are normalized internally.
+For a continuous spectrum, refine the bins near filter edges.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>lifetime</strong> (<em>time quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Mean delay from absorption to emission for a single exponential decay.
+Omission or a zero duration gives prompt emission.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore.absorption_cross_section">
+<span class="sig-name descname"><span class="pre">absorption_cross_section</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">Mapping</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.absorption_cross_section" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore.emission_wavelengths">
+<span class="sig-name descname"><span class="pre">emission_wavelengths</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.emission_wavelengths" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore.lifetime">
+<span class="sig-name descname"><span class="pre">lifetime</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.lifetime" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.name" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore.photon_weights">
+<span class="sig-name descname"><span class="pre">photon_weights</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.photon_weights" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Fluorophore.quantum_yield">
+<span class="sig-name descname"><span class="pre">quantum_yield</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">float</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Fluorophore.quantum_yield" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/filter_selection.html">Which emission filter gives the cleanest separation?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Label</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fluorophore</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">molecules_per_particle</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">molecules_per_area</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">molecules_per_volume</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Label"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Label" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Fluorescent labeling of one population.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>fluorophore</strong> (<a class="reference internal" href="#FlowCyPy.fluorescence.Fluorophore" title="FlowCyPy.fluorescence.Fluorophore"><em>Fluorophore</em></a>)</p></td>
+<td><p>Optical properties shared by the labeled particles.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>molecules_per_particle</strong> (<em>int</em><em> or </em><em>BaseDistribution</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Fixed count or dimensionless count distribution, sampled once per event.
+Distribution samples are rounded to the nearest integer.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>molecules_per_area</strong> (<em>inverse area quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Mean surface density of bound fluorophores. Counts are Poisson draws
+with mean density times the individual particle’s outer surface area.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>molecules_per_volume</strong> (<em>inverse volume quantity</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Mean density throughout the sphere enclosed by the outer diameter.
+Counts are Poisson draws with mean density times particle volume.
+Supply exactly one loading parameter per label.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label.column_name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">column_name</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.column_name" title="Link to this definition">#</a></dt>
+<dd><p>Event column containing this dye’s molecule count.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/label_density.html">Compare surface and volume labeling</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label.fluorophore">
+<span class="sig-name descname"><span class="pre">fluorophore</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#FlowCyPy.fluorescence.Fluorophore" title="FlowCyPy.fluorescence.Fluorophore"><span class="pre">Fluorophore</span></a></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.fluorophore" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label.molecules_per_area">
+<span class="sig-name descname"><span class="pre">molecules_per_area</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.molecules_per_area" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label.molecules_per_particle">
+<span class="sig-name descname"><span class="pre">molecules_per_particle</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">BaseDistribution</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.molecules_per_particle" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Label.molecules_per_volume">
+<span class="sig-name descname"><span class="pre">molecules_per_volume</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Label.molecules_per_volume" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/label_density.html">Compare surface and volume labeling</a> · <a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Bandpass">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Bandpass</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">center</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Bandpass"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Ideal rectangular optical filter with inclusive edges.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>center</strong> (<em>length quantity</em>)</p></td>
+<td><p>Central wavelength and full passband width.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>width</strong> (<em>length quantity</em>)</p></td>
+<td><p>Central wavelength and full passband width.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Bandpass.center">
+<span class="sig-name descname"><span class="pre">center</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass.center" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Bandpass.transmits">
+<span class="sig-name descname"><span class="pre">transmits</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">wavelength</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/FlowCyPy/fluorescence.html#Bandpass.transmits"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass.transmits" title="Link to this definition">#</a></dt>
+<dd><p>Return a boolean transmission mask for scalar or array wavelengths.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/import_emission_spectrum.html">Import an emission spectrum from CSV</a> · <a class="reference internal" href="../gallery/studies/filter_selection.html">Which emission filter gives the cleanest separation?</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a></p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="FlowCyPy.fluorescence.Bandpass.width">
+<span class="sig-name descname"><span class="pre">width</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Quantity</span></span><a class="headerlink" href="#FlowCyPy.fluorescence.Bandpass.width" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/import_emission_spectrum.html">Import an emission spectrum from CSV</a> · <a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/filter_selection.html">Which emission filter gives the cleanest separation?</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/tutorials/define_custom_dye_spectra.html">Define custom dyes and predict spectral spillover</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a></p>
+</dd></dl>
+
+</section>
+<section id="light-sources">
+<h2>Light sources<a class="headerlink" href="#light-sources" title="Link to this heading">#</a></h2>
+<p>Source classes define the spatial profile and optical properties of the illuminating beam.</p>
+<p>They specify quantities such as wavelength, optical power, beam waist, and relative intensity noise, which together determine the incident optical field seen by particles traversing the interrogation region.</p>
+<section id="gaussian-source">
+<h3>Gaussian source<a class="headerlink" href="#gaussian-source" title="Link to this heading">#</a></h3>
+<p>The Gaussian source models a focused beam with Gaussian transverse intensity profiles.</p>
+<p>It is suitable for most tightly focused flow cytometry illumination geometries.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.Gaussian">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Gaussian</span></span><a class="headerlink" href="#FlowCyPy.optics.source.Gaussian" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSource</span></code></p>
+<p>Gaussian beam source model.</p>
+<p>This source uses a Gaussian transverse intensity profile with
+potentially different waists along the y and z directions.</p>
+<p>It is appropriate for focused illumination geometries in which the
+field amplitude decays smoothly away from the beam center.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.Gaussian.set_waist">
+<span class="sig-name descname"><span class="pre">set_waist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.source.Gaussian" title="FlowCyPy.optics.source.Gaussian"><span class="pre">FlowCyPy.optics.source.Gaussian</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.optics.source.Gaussian.set_waist" title="Link to this definition">#</a></dt>
+<dd><p>Update the Gaussian beam waists.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>waist_y</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam waist along the y direction.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>waist_z</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam waist along the z direction.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.Gaussian.waist_y">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">waist_y</span></span><a class="headerlink" href="#FlowCyPy.optics.source.Gaussian.waist_y" title="Link to this definition">#</a></dt>
+<dd><p>Gaussian beam waist along the y direction.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.Gaussian.waist_z">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">waist_z</span></span><a class="headerlink" href="#FlowCyPy.optics.source.Gaussian.waist_z" title="Link to this definition">#</a></dt>
+<dd><p>Gaussian beam waist along the z direction.</p>
+</dd></dl>
+
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_scatter_systems.html">Which differences between two presets come from the optics?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/beam_position.html">Place a laser at the interrogation point</a></p>
+</dd></dl>
+
+</section>
+<section id="flat-top-source">
+<h3>Flat-top source<a class="headerlink" href="#flat-top-source" title="Link to this heading">#</a></h3>
+<p>The flat-top source models an illumination profile with a more uniform intensity over the beam cross-section.</p>
+<p>It is useful when approximating excitation geometries that are intentionally homogenized across the interrogation region.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.FlatTop">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">FlatTop</span></span><a class="headerlink" href="#FlowCyPy.optics.source.FlatTop" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseSource</span></code></p>
+<p>Flat top beam source model.</p>
+<p>This source approximates an illumination profile with a more uniform
+intensity across the beam support than a Gaussian beam.</p>
+<p>It is useful when modeling excitation geometries intended to produce
+a relatively homogeneous optical field over the interrogation region.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.FlatTop.set_waist">
+<span class="sig-name descname"><span class="pre">set_waist</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.source.FlatTop" title="FlowCyPy.optics.source.FlatTop"><span class="pre">FlowCyPy.optics.source.FlatTop</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">waist_z</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.optics.source.FlatTop.set_waist" title="Link to this definition">#</a></dt>
+<dd><p>Update the effective flat top beam extents.</p>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>waist_y</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam extent along the y direction.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>waist_z</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>New beam extent along the z direction.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.FlatTop.waist_y">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">waist_y</span></span><a class="headerlink" href="#FlowCyPy.optics.source.FlatTop.waist_y" title="Link to this definition">#</a></dt>
+<dd><p>Effective flat top beam extent along the y direction.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.source.FlatTop.waist_z">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">waist_z</span></span><a class="headerlink" href="#FlowCyPy.optics.source.FlatTop.waist_z" title="Link to this definition">#</a></dt>
+<dd><p>Effective flat top beam extent along the z direction.</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+</section>
+<section id="detectors">
+<h2>Detectors<a class="headerlink" href="#detectors" title="Link to this heading">#</a></h2>
+<p>Detector classes describe how scattered light is collected and converted into electrical current.</p>
+<p>A detector typically defines its angular position, numerical aperture, and responsivity.</p>
+<p>These parameters determine the optical collection efficiency and the conversion from collected optical power to photocurrent.</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">Detector</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>Detector model for a flow cytometry acquisition channel.</p>
+<p>A <a class="reference internal" href="#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.detector.Detector"><code class="xref py py-class docutils literal notranslate"><span class="pre">Detector</span></code></a> represents the collection geometry and electrical
+response of a single detector channel.</p>
+<p>It stores the angular placement of the detector, its numerical
+aperture, optional obscuration by a central cache, the current
+responsivity, the dark current level, an optional additive current
+noise density, and an optional bandwidth used for bandwidth
+dependent noise calculations.</p>
+<p>In a typical FlowCyPy workflow, detector objects are assembled into an
+<a class="reference internal" href="#FlowCyPy.Optics" title="FlowCyPy.Optics"><code class="xref py py-class docutils literal notranslate"><span class="pre">FlowCyPy.Optics</span></code></a> configuration and are used to convert channel
+specific optical power into detector current prior to amplification and
+digitization.</p>
+<p class="rubric">Notes</p>
+<p>This class represents the detector level response of the acquisition
+chain.</p>
+<p>It does not model downstream analog amplification or digitization.
+Those stages are handled by the amplifier and digitizer components.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.apply_dark_current_noise">
+<span class="sig-name descname"><span class="pre">apply_dark_current_noise</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.detector.Detector"><span class="pre">FlowCyPy.optics.detector.Detector</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">signal</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bandwidth</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">seed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">SupportsInt</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">SupportsIndex</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">object</span></span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.apply_dark_current_noise" title="Link to this definition">#</a></dt>
+<dd><p>Add dark current noise to a detector current signal.</p>
+<p>Dark current noise depends on the effective bandwidth used for the
+calculation. The bandwidth is resolved in the following order:</p>
+<ol class="arabic simple">
+<li><p>the method argument <code class="docutils literal notranslate"><span class="pre">bandwidth</span></code>, when provided</p></li>
+<li><p>the detector attribute <a class="reference internal" href="#FlowCyPy.optics.detector.Detector.bandwidth" title="FlowCyPy.optics.detector.Detector.bandwidth"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bandwidth</span></code></a></p></li>
+<li><p>no finite bandwidth, in which case the input signal is returned unchanged</p></li>
+</ol>
+<dl class="field-list">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><div class="pst-scrollable-table-container"><table class="api-fields api-parameters table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<th class="head"><p>Description</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><strong>signal</strong> (<em>pint.Quantity</em>)</p></td>
+<td><p>Input current trace expressed in amperes.</p></td>
+</tr>
+<tr class="row-odd"><td><p><strong>bandwidth</strong> (<em>pint.Quantity</em><em> or </em><em>None</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Bandwidth to use for the noise calculation. If omitted, the detector stored bandwidth is used.</p></td>
+</tr>
+<tr class="row-even"><td><p><strong>seed</strong> (<em>int</em><em>, </em><em>optional</em>)</p></td>
+<td><p>Seed for this realization with a fixed worker count.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Output current trace with dark current noise added.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pint.Quantity</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<p>This method operates directly on detector current, before any
+downstream amplifier or digitizer stage.</p>
+<p>The total RMS current noise is computed from the quadrature sum of
+dark-current shot noise and additive current-noise density.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.bandwidth">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">bandwidth</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.bandwidth" title="Link to this definition">#</a></dt>
+<dd><p>Optional detector bandwidth.</p>
+<p>When defined, this bandwidth is used as the default bandwidth for
+bandwidth dependent detector operations. Setting this attribute to <code class="docutils literal notranslate"><span class="pre">None</span></code> removes the stored bandwidth.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.cache_numerical_aperture">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">cache_numerical_aperture</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.cache_numerical_aperture" title="Link to this definition">#</a></dt>
+<dd><p>Numerical aperture of the central obscuration.</p>
+<p>This value can be used to represent a masked or blocked central
+region in the detector collection geometry, such as the obscuration
+often present in forward scatter configurations.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.clear_bandwidth">
+<span class="sig-name descname"><span class="pre">clear_bandwidth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.detector.Detector"><span class="pre">FlowCyPy.optics.detector.Detector</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.clear_bandwidth" title="Link to this definition">#</a></dt>
+<dd><p>Remove the stored detector bandwidth.</p>
+<p>After calling this method, bandwidth dependent operations require an
+explicit method level bandwidth argument in order to use a finite
+bandwidth.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.current_noise_density">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">current_noise_density</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.current_noise_density" title="Link to this definition">#</a></dt>
+<dd><p>Detector current-noise density.</p>
+<p>This value represents an additive current-noise spectral density
+expressed in <code class="docutils literal notranslate"><span class="pre">ampere</span> <span class="pre">/</span> <span class="pre">sqrt(hertz)</span></code>.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.dark_current">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">dark_current</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.dark_current" title="Link to this definition">#</a></dt>
+<dd><p>Mean detector dark current.</p>
+<p>This value is used to model detector dark-current shot noise and
+the mean dark-current offset when a valid bandwidth is available.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.gamma_angle">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">gamma_angle</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.gamma_angle" title="Link to this definition">#</a></dt>
+<dd><p>Longitudinal detector angle.</p>
+<p>This angle complements <a class="reference internal" href="#FlowCyPy.optics.detector.Detector.phi_angle" title="FlowCyPy.optics.detector.Detector.phi_angle"><code class="xref py py-attr docutils literal notranslate"><span class="pre">phi_angle</span></code></a> and defines the detector
+orientation relative to the optical axis.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.has_bandwidth">
+<span class="sig-name descname"><span class="pre">has_bandwidth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.detector.Detector"><span class="pre">FlowCyPy.optics.detector.Detector</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.has_bandwidth" title="Link to this definition">#</a></dt>
+<dd><p>Return whether the detector has a stored bandwidth.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">True</span></code> if <a class="reference internal" href="#FlowCyPy.optics.detector.Detector.bandwidth" title="FlowCyPy.optics.detector.Detector.bandwidth"><code class="xref py py-attr docutils literal notranslate"><span class="pre">bandwidth</span></code></a> is defined, otherwise <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.name">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.name" title="Link to this definition">#</a></dt>
+<dd><p>Detector identifier.</p>
+<p>This name is typically used to label detector channels in the
+acquisition pipeline and in exported results.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a></p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.numerical_aperture">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">numerical_aperture</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.numerical_aperture" title="Link to this definition">#</a></dt>
+<dd><p>Numerical aperture of the detector collection cone.</p>
+<p>Larger values correspond to a wider collection angle and therefore
+a larger accepted range of scattered directions.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.optical_filter">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">optical_filter</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.optical_filter" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.phi_angle">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">phi_angle</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.phi_angle" title="Link to this definition">#</a></dt>
+<dd><p>Azimuthal detector angle.</p>
+<p>This angle defines the detector position around the optical axis
+in the transverse plane.</p>
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.responsivity">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">responsivity</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.responsivity" title="Link to this definition">#</a></dt>
+<dd><p>Detector responsivity.</p>
+<p>Responsivity defines the conversion factor between collected optical
+power and detector current.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.sampling">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">sampling</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.sampling" title="Link to this definition">#</a></dt>
+<dd><p>Internal sampling density used to represent the detector support.</p>
+<p>Increasing this value may improve geometric resolution at the cost
+of additional computation.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="FlowCyPy.optics.detector.Detector.signals">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">signals</span></span><a class="headerlink" href="#FlowCyPy.optics.detector.Detector.signals" title="Link to this definition">#</a></dt>
+<dd></dd></dl>
+
+<p class="mpd-used-by"><strong>Examples  </strong><a class="reference internal" href="../gallery/recipes/label_variability.html">Separate labeling variability from detector noise</a> · <a class="reference internal" href="../gallery/studies/compare_laser_intensity_noise.html">Compare intensity noise from two co-located lasers</a> · <a class="reference internal" href="../gallery/studies/label_detection.html">How dim can a labeled population be and still separate from controls?</a> · <a class="reference internal" href="../gallery/studies/measure_fluorescence_gate_loss.html">How much fluorescence arrives after the gate closes?</a> · <a class="reference internal" href="../gallery/studies/reproduce_rosetta_mix_markers.html">Compare Rosetta Mix marker peaks with CAL003</a> · <a class="reference internal" href="../gallery/studies/small_particle_sensitivity.html">Why can a cytometer see cells but miss 130 nm particles?</a> · <a class="reference internal" href="../gallery/tutorials/assemble_a_flow_cytometer.html">Assemble a flow cytometer from components</a> · <a class="reference internal" href="../gallery/tutorials/detect_labeled_beads.html">Detect fluorescent beads alongside unlabeled beads</a> · <a class="reference internal" href="../gallery/tutorials/excite_one_bead_with_two_lasers.html">Excite the same bead with two lasers</a> · <a class="reference internal" href="../gallery/tutorials/transfer_a_sample.html">Transfer a sample between instrument presets</a></p>
+</dd></dl>
+
+</section>
+</section>
+
+
+  
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal" tabindex="-1"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.Optics"><code class="docutils literal notranslate"><span class="pre">Optics</span></code></a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.Optics.add_coupling_to_dataframe"><code class="docutils literal notranslate"><span class="pre">Optics.add_coupling_to_dataframe()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.Optics.detectors"><code class="docutils literal notranslate"><span class="pre">Optics.detectors</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.Optics.initialize_optical_signal_dict"><code class="docutils literal notranslate"><span class="pre">Optics.initialize_optical_signal_dict()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.Optics.source"><code class="docutils literal notranslate"><span class="pre">Optics.source</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scattering-model">Scattering model</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.coupling_model.ScatteringModel"><code class="docutils literal notranslate"><span class="pre">ScatteringModel</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.coupling_model.ScatteringModel.cross_section"><code class="docutils literal notranslate"><span class="pre">ScatteringModel.cross_section()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.coupling_model.ScatteringModel.run"><code class="docutils literal notranslate"><span class="pre">ScatteringModel.run()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#fluorescence-and-spectral-filtering">Fluorescence and spectral filtering</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore"><code class="docutils literal notranslate"><span class="pre">Fluorophore</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore.absorption_cross_section"><code class="docutils literal notranslate"><span class="pre">Fluorophore.absorption_cross_section</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore.emission_wavelengths"><code class="docutils literal notranslate"><span class="pre">Fluorophore.emission_wavelengths</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore.lifetime"><code class="docutils literal notranslate"><span class="pre">Fluorophore.lifetime</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore.name"><code class="docutils literal notranslate"><span class="pre">Fluorophore.name</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore.photon_weights"><code class="docutils literal notranslate"><span class="pre">Fluorophore.photon_weights</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Fluorophore.quantum_yield"><code class="docutils literal notranslate"><span class="pre">Fluorophore.quantum_yield</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Label"><code class="docutils literal notranslate"><span class="pre">Label</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Label.column_name"><code class="docutils literal notranslate"><span class="pre">Label.column_name</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Label.fluorophore"><code class="docutils literal notranslate"><span class="pre">Label.fluorophore</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Label.molecules_per_area"><code class="docutils literal notranslate"><span class="pre">Label.molecules_per_area</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Label.molecules_per_particle"><code class="docutils literal notranslate"><span class="pre">Label.molecules_per_particle</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Label.molecules_per_volume"><code class="docutils literal notranslate"><span class="pre">Label.molecules_per_volume</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Bandpass"><code class="docutils literal notranslate"><span class="pre">Bandpass</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Bandpass.center"><code class="docutils literal notranslate"><span class="pre">Bandpass.center</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Bandpass.transmits"><code class="docutils literal notranslate"><span class="pre">Bandpass.transmits()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.fluorescence.Bandpass.width"><code class="docutils literal notranslate"><span class="pre">Bandpass.width</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#light-sources">Light sources</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#gaussian-source">Gaussian source</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.Gaussian"><code class="docutils literal notranslate"><span class="pre">Gaussian</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.Gaussian.set_waist"><code class="docutils literal notranslate"><span class="pre">Gaussian.set_waist()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.Gaussian.waist_y"><code class="docutils literal notranslate"><span class="pre">Gaussian.waist_y</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.Gaussian.waist_z"><code class="docutils literal notranslate"><span class="pre">Gaussian.waist_z</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#flat-top-source">Flat-top source</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.FlatTop"><code class="docutils literal notranslate"><span class="pre">FlatTop</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.FlatTop.set_waist"><code class="docutils literal notranslate"><span class="pre">FlatTop.set_waist()</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.FlatTop.waist_y"><code class="docutils literal notranslate"><span class="pre">FlatTop.waist_y</span></code></a></li>
+<li class="toc-h5 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.source.FlatTop.waist_z"><code class="docutils literal notranslate"><span class="pre">FlatTop.waist_z</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#detectors">Detectors</a><ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector"><code class="docutils literal notranslate"><span class="pre">Detector</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.apply_dark_current_noise"><code class="docutils literal notranslate"><span class="pre">Detector.apply_dark_current_noise()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.bandwidth"><code class="docutils literal notranslate"><span class="pre">Detector.bandwidth</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.cache_numerical_aperture"><code class="docutils literal notranslate"><span class="pre">Detector.cache_numerical_aperture</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.clear_bandwidth"><code class="docutils literal notranslate"><span class="pre">Detector.clear_bandwidth()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.current_noise_density"><code class="docutils literal notranslate"><span class="pre">Detector.current_noise_density</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.dark_current"><code class="docutils literal notranslate"><span class="pre">Detector.dark_current</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.gamma_angle"><code class="docutils literal notranslate"><span class="pre">Detector.gamma_angle</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.has_bandwidth"><code class="docutils literal notranslate"><span class="pre">Detector.has_bandwidth()</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.name"><code class="docutils literal notranslate"><span class="pre">Detector.name</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.numerical_aperture"><code class="docutils literal notranslate"><span class="pre">Detector.numerical_aperture</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.optical_filter"><code class="docutils literal notranslate"><span class="pre">Detector.optical_filter</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.phi_angle"><code class="docutils literal notranslate"><span class="pre">Detector.phi_angle</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.responsivity"><code class="docutils literal notranslate"><span class="pre">Detector.responsivity</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.sampling"><code class="docutils literal notranslate"><span class="pre">Detector.sampling</span></code></a></li>
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#FlowCyPy.optics.detector.Detector.signals"><code class="docutils literal notranslate"><span class="pre">Detector.signals</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

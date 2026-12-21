@@ -50,7 +50,7 @@ noise and no analog filtering. The intercept is fitted, not constrained.
                 include_shot_noise=True,
             )
 
-            instrument.opto_electronics.analog_processing = []  # Measure noise before analog filtering.
+            instrument.electronics.analog_processing = []  # Measure noise before analog filtering.
 
             beads = microbeads(
                 name="Beads",
@@ -126,7 +126,7 @@ Separate the intercept from the signal-dependent term.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.734 seconds)
+   **Total running time of the script:** (0 minutes 0.942 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_background_variance.py:

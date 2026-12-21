@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="3 8 180 180" role="img" aria-label="FlowCyPy">
+  <title>FlowCyPy — Flow cytometry simulations</title>
+  <defs>
+    <radialGradient id="blue" cx=".23" cy=".2" r=".88">
+      <stop stop-color="#e1fbff"/>
+      <stop offset=".48" stop-color="#6fcdfb"/>
+      <stop offset="1" stop-color="#007dc1"/>
+    </radialGradient>
+    <radialGradient id="red" cx=".23" cy=".2" r=".88">
+      <stop stop-color="#ffe5de"/>
+      <stop offset=".48" stop-color="#ff867f"/>
+      <stop offset="1" stop-color="#de263b"/>
+    </radialGradient>
+    <linearGradient id="accent" x2=".8" y2="1">
+      <stop stop-color="#007b9f"/>
+      <stop offset=".48" stop-color="#00b4bd"/>
+      <stop offset="1" stop-color="#00769c"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke-linecap="round">
+    <path d="M13.5 44V166Q13.5 176 23.5 176H169.5" stroke="#0a285d" stroke-width="4.5"/>
+    <path d="M70.5 57.5L127.5 131" stroke="#824dce" stroke-width="3"/>
+  </g>
+  <g fill="url(#blue)">
+    <circle cx="33" cy="156" r="7"/>
+    <circle cx="55" cy="160" r="5.4"/>
+    <circle cx="31" cy="131" r="5.5"/>
+    <circle cx="44" cy="116" r="6"/>
+    <circle cx="51" cy="97" r="5.4"/>
+    <circle cx="71" cy="87" r="5.2"/>
+    <circle cx="86" cy="109.5" r="9.5"/>
+    <circle cx="99" cy="127" r="5.3"/>
+    <circle cx="86" cy="140" r="5"/>
+    <circle cx="69" cy="148" r="6"/>
+    <circle cx="49" cy="140" r="10.5"/>
+    <circle cx="70" cy="104" r="7.2"/>
+    <circle cx="62" cy="123" r="8"/>
+    <circle cx="60" cy="114" r="6.6"/>
+    <circle cx="71" cy="123" r="12"/>
+  </g>
+  <g fill="url(#red)">
+    <circle cx="139" cy="23" r="5.4"/>
+    <circle cx="165" cy="26" r="5"/>
+    <circle cx="123" cy="39" r="5"/>
+    <circle cx="150" cy="41" r="7.7"/>
+    <circle cx="114" cy="49" r="5"/>
+    <circle cx="100" cy="62" r="5.2"/>
+    <circle cx="134" cy="53" r="7.5"/>
+    <circle cx="169" cy="53.5" r="5.4"/>
+    <circle cx="150" cy="63" r="9.3"/>
+    <circle cx="162" cy="78" r="5.2"/>
+    <circle cx="147" cy="93" r="5"/>
+    <circle cx="127" cy="101" r="5.3"/>
+    <circle cx="112" cy="82" r="8.5"/>
+    <circle cx="121" cy="66" r="8.8"/>
+    <circle cx="134" cy="77" r="10.5"/>
+  </g>
+</svg>

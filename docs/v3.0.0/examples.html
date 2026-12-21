@@ -1,0 +1,1436 @@
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" data-theme="auto">
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Examples &#8212; FlowCyPy 3.0.0 documentation</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "auto";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "auto";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+    <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/default.css?v=23ad2d7b" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_layout.css?v=47ef99a5" />
+    <link rel="stylesheet" type="text/css" href="_static/martinpdes_brand.css?v=050412cf" />
+    <link rel="stylesheet" type="text/css" href="_static/homepage.css?v=10b023ef" />
+    <link rel="stylesheet" type="text/css" href="_static/explorer.css?v=dc23d1a2" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
+
+    <script src="_static/documentation_options.js?v=6b33f912"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'examples';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.0.0';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            true;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script defer="defer" src="_static/explorer.js?v=ad91c4ba"></script>
+    <script src="_static/martinpdes_ui.js?v=30bbec54"></script>
+    <link rel="icon" href="_static/favicon.svg"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Examples: Tutorials" href="gallery/tutorials/index.html" />
+    <link rel="prev" title="Fluorescence from a labeled particle" href="fluorescence_model.html" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light dark"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="3.0.0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  </head>
+  
+    
+    <body data-default-mode="auto"
+          data-mpd-layout="docs"
+          >
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+    
+    <div class="mpd-masthead d-print-none">
+      <div class="mpd-masthead-inner bd-page-width">
+        <span class="mpd-byline">
+          <span class="mpd-mark" aria-hidden="true"></span>
+          <span>Martin Poinsinet de Sivry-Houle</span>
+        </span>
+        
+          <a class="mpd-projects-link" href="https://github.com/MartinPdeS?tab=repositories">
+            Projects <span aria-hidden="true">↗</span>
+          </a>
+        
+      </div>
+    </div>
+  
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button type="button" class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation" aria-expanded="false" aria-controls="pst-primary-sidebar-modal">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="index.html">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo-light.svg" class="logo__image only-light" alt="FlowCyPy logo"/>
+    <img src="_static/logo-dark.svg" class="logo__image only-dark pst-js-only" alt="FlowCyPy logo"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button type="button" class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+</div>
+
+    </header>
+  
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal" tabindex="-1"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar hide-on-wide">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="getting_started.html">
+    Start
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="guide.html">
+    Guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#" aria-current="page">
+    Examples
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="code.html">
+    API
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="resources.html">
+    Resources
+  </a>
+</li>
+
+  </ul>
+</nav></div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button type="button" class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg me-1"></i>System Settings</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg me-1"></i>Light</button></li>
+    <li><button type="button" class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/MartinPdeS/FlowCyPy" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/FlowCyPy/" title="PyPI" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-solid fa-box fa-lg" aria-hidden="true"></i><span class="visually-hidden">PyPI</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://anaconda.org/MartinPdeS/FlowCyPy" title="Anaconda" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i><span class="visually-hidden">Anaconda</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+<nav aria-label="Breadcrumb" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="index.html" class="nav-link" aria-label="Home">
+        <i class="fa-solid fa-house"></i>
+      </a>
+    </li>
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Examples</span></li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  
+  
+  
+  <section id="examples">
+<h1>Examples<a class="headerlink" href="#examples" title="Link to this heading">#</a></h1>
+<div class="toctree-wrapper compound">
+</div>
+</section>
+
+
+<div class="fc-library mpd-explorer" style="--mpd-card:278px">
+  <section id="explore">
+    <form class="fc-filters" role="search" hidden>
+      <label>Search<input type="search" name="q" placeholder="Try Cytek or peak height"></label>
+      <label>Topic<select name="topic"><option value="">All topics</option><option>Samples &amp; populations</option><option>Fluidics</option><option>Optical systems</option><option>Fluorescence</option><option>Electronics &amp; noise</option><option>Triggering &amp; peak detection</option><option>Data analysis</option><option>Ground truth</option><option>Instruments &amp; calibration</option><option>Applications</option><option>Performance</option><option>Validation</option></select></label>
+      <label>Level<select name="level"><option value="">All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+      <label>Type<select name="type"><option value="">All types</option><option>Tutorial</option><option>Recipe</option><option>Study</option><option>Validation</option></select></label>
+      <output aria-live="polite"></output><button type="reset">Clear filters</button>
+    </form>
+    
+    <section class="fc-topic" data-topic="Samples &amp; populations">
+      <h2>Samples &amp; populations <span>8</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/sample_volume.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/sample_volume Choose physical units and a sample volume">
+  <img loading="lazy" src="_images/sphx_glr_sample_volume_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Choose physical units and a sample volume</strong>
+    <p>Convert a sample flow rate and acquisition time into a volume.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/stock_counts.html" class="mpd-card" data-type="Recipe" data-level="Beginner" data-search="gallery/recipes/stock_counts Check a stock concentration before acquisition">
+  <img loading="lazy" src="_images/sphx_glr_stock_counts_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Beginner</span></div>
+    <strong>Check a stock concentration before acquisition</strong>
+    <p>Compare the expected particle count with the generated sample.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/size_spread.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/size_spread Create a distribution of particle diameters">
+  <img loading="lazy" src="_images/sphx_glr_size_spread_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Create a distribution of particle diameters</strong>
+    <p>See how diameter variability broadens the collected power distribution.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/index_contrast.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/index_contrast Specify particle and medium indices">
+  <img loading="lazy" src="_images/sphx_glr_index_contrast_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Specify particle and medium indices</strong>
+    <p>Change the refractive index contrast between a particle and its medium.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/mixture_proportions.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/mixture_proportions Build a mixture with known proportions">
+  <img loading="lazy" src="_images/sphx_glr_mixture_proportions_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Build a mixture with known proportions</strong>
+    <p>Follow a 3:1 bead mixture from stock concentrations to matched peaks.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/serial_dilution.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/serial_dilution Prepare a serial dilution">
+  <img loading="lazy" src="_images/sphx_glr_serial_dilution_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Prepare a serial dilution</strong>
+    <p>Predict how many particles of each size remain after dilution.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/truncate_a_population.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/truncate_a_population Compare a truncated sample with its parent">
+  <img loading="lazy" src="_images/sphx_glr_truncate_a_population_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Compare a truncated sample with its parent</strong>
+    <p>Restrict a population to a specified diameter range.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/coated_particles.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/coated_particles Describe a particle with a core and shell">
+  <img loading="lazy" src="_images/sphx_glr_coated_particles_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Describe a particle with a core and shell</strong>
+    <p>Compare the scattering of coated and homogeneous spheres.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Fluidics">
+      <h2>Fluidics <span>3</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/focused_flow.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/focused_flow Follow particles through the flow cell">
+  <img loading="lazy" src="_images/sphx_glr_focused_flow_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Follow particles through the flow cell</strong>
+    <p>Trace particles across the focused stream and compare their transit times.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/map_particle_velocities_in_the_flow_cell.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/map_particle_velocities_in_the_flow_cell Map particle velocities across a focused flow cell">
+  <img loading="lazy" src="_images/sphx_glr_map_particle_velocities_in_the_flow_cell_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Map particle velocities across a focused flow cell</strong>
+    <p>Map the velocity profile across the sample and sheath regions.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/flow_throughput.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/flow_throughput How does sample flow affect throughput and precision?">
+  <img loading="lazy" src="_images/sphx_glr_flow_throughput_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>How does sample flow affect throughput and precision?</strong>
+    <p>Compare event throughput with peak variability as sample flow increases.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Optical systems">
+      <h2>Optical systems <span>9</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/compare_detector_noise.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/compare_detector_noise Compare optical power with detector noise">
+  <img loading="lazy" src="_images/sphx_glr_compare_detector_noise_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Compare optical power with detector noise</strong>
+    <p>Compare ideal and noisy signals for the same particles with a four-channel instrument.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/beam_position.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/beam_position Place a laser at the interrogation point">
+  <img loading="lazy" src="_images/sphx_glr_beam_position_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Place a laser at the interrogation point</strong>
+    <p>See how beam position and particle velocity shape the pulse.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/build_a_reusable_scatter_system.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/build_a_reusable_scatter_system Define two scatter detectors">
+  <img loading="lazy" src="_images/sphx_glr_build_a_reusable_scatter_system_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Define two scatter detectors</strong>
+    <p>Set the collection angles for forward and side scatter.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/assemble_a_flow_cytometer.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/assemble_a_flow_cytometer Assemble a flow cytometer from components">
+  <img loading="lazy" src="_images/sphx_glr_assemble_a_flow_cytometer_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Assemble a flow cytometer from components</strong>
+    <p>Connect the flow cell, illumination, detectors and electronics.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/excite_one_bead_with_two_lasers.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/excite_one_bead_with_two_lasers Excite the same bead with two lasers">
+  <img loading="lazy" src="_images/sphx_glr_excite_one_bead_with_two_lasers_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Excite the same bead with two lasers</strong>
+    <p>Separate the contributions of two excitation wavelengths.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/illumination_range.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/illumination_range How much laser power is enough?">
+  <img loading="lazy" src="_images/sphx_glr_illumination_range_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>How much laser power is enough?</strong>
+    <p>Find where an increase in laser power starts clipping bright peaks.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/small_particle_sensitivity.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/small_particle_sensitivity Why can a cytometer see cells but miss 130 nm particles?">
+  <img loading="lazy" src="_images/sphx_glr_small_particle_sensitivity_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Why can a cytometer see cells but miss 130 nm particles?</strong>
+    <p>Compare SSC recall and blank trigger counts across aperture and background settings.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/collection_geometry.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/collection_geometry Which collection angles separate two populations best?">
+  <img loading="lazy" src="_images/sphx_glr_collection_geometry_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Which collection angles separate two populations best?</strong>
+    <p>Compare angular acceptance using target and control populations.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/wavelength_comparison.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/wavelength_comparison Would a shorter wavelength help this assay?">
+  <img loading="lazy" src="_images/sphx_glr_wavelength_comparison_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Would a shorter wavelength help this assay?</strong>
+    <p>Evaluate how excitation wavelength changes the detected signal.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Fluorescence">
+      <h2>Fluorescence <span>8</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/detect_labeled_beads.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/detect_labeled_beads Detect fluorescent beads alongside unlabeled beads">
+  <img loading="lazy" src="_images/sphx_glr_detect_labeled_beads_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Detect fluorescent beads alongside unlabeled beads</strong>
+    <p>Identify the fluorescent beads in a mixed sample.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/import_emission_spectrum.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/import_emission_spectrum Import an emission spectrum from CSV">
+  <img loading="lazy" src="_images/sphx_glr_import_emission_spectrum_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Import an emission spectrum from CSV</strong>
+    <p>Load a dye spectrum and integrate the emission inside a passband.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/define_custom_dye_spectra.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/define_custom_dye_spectra Define custom dyes and predict spectral spillover">
+  <img loading="lazy" src="_images/sphx_glr_define_custom_dye_spectra_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Define custom dyes and predict spectral spillover</strong>
+    <p>Predict spillover between green and orange channels.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/label_density.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/label_density Compare surface and volume labeling">
+  <img loading="lazy" src="_images/sphx_glr_label_density_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Compare surface and volume labeling</strong>
+    <p>Compare label counts that scale with surface area or particle volume.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/label_variability.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/label_variability Separate labeling variability from detector noise">
+  <img loading="lazy" src="_images/sphx_glr_label_variability_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Separate labeling variability from detector noise</strong>
+    <p>Use repeated simulations to separate label variability from shot noise.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/filter_selection.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/filter_selection Which emission filter gives the cleanest separation?">
+  <img loading="lazy" src="_images/sphx_glr_filter_selection_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Which emission filter gives the cleanest separation?</strong>
+    <p>Compare filter center wavelengths and bandwidths.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/label_detection.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/label_detection How dim can a labeled population be and still separate from controls?">
+  <img loading="lazy" src="_images/sphx_glr_label_detection_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>How dim can a labeled population be and still separate from controls?</strong>
+    <p>Compare dim labeled populations with the tail of a negative control.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/measure_fluorescence_gate_loss.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/measure_fluorescence_gate_loss How much fluorescence arrives after the gate closes?">
+  <img loading="lazy" src="_images/sphx_glr_measure_fluorescence_gate_loss_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>How much fluorescence arrives after the gate closes?</strong>
+    <p>Estimate how much delayed emission falls outside the acquisition gate.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Electronics &amp; noise">
+      <h2>Electronics &amp; noise <span>6</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/recipes/baseline_drift.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/baseline_drift Recover a drifting baseline">
+  <img loading="lazy" src="_images/sphx_glr_baseline_drift_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Recover a drifting baseline</strong>
+    <p>Measure the residual drift after baseline correction.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/filter_bandwidth.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/filter_bandwidth Choose a low-pass bandwidth">
+  <img loading="lazy" src="_images/sphx_glr_filter_bandwidth_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Choose a low-pass bandwidth</strong>
+    <p>Balance noise suppression against pulse delay.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/compare_analog_filters.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/compare_analog_filters Compare baseline restoration and low-pass filtering">
+  <img loading="lazy" src="_images/sphx_glr_compare_analog_filters_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Compare baseline restoration and low-pass filtering</strong>
+    <p>Compare two analog processing choices on the same waveform.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/choose_digitizer_voltage_range.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/choose_digitizer_voltage_range Choose a digitizer range for dim and bright pulses">
+  <img loading="lazy" src="_images/sphx_glr_choose_digitizer_voltage_range_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Choose a digitizer range for dim and bright pulses</strong>
+    <p>Check digitization and clipping at two voltage ranges.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/compare_laser_intensity_noise.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/compare_laser_intensity_noise Compare intensity noise from two co-located lasers">
+  <img loading="lazy" src="_images/sphx_glr_compare_laser_intensity_noise_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Compare intensity noise from two co-located lasers</strong>
+    <p>Compare noise shared across detectors with noise from independent lasers.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/background_approximation.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/background_approximation When is an unresolved background a good approximation?">
+  <img loading="lazy" src="_images/sphx_glr_background_approximation_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>When is an unresolved background a good approximation?</strong>
+    <p>Compare explicit and approximate background fluctuations.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Triggering &amp; peak detection">
+      <h2>Triggering &amp; peak detection <span>7</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/trigger_from_blank.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/trigger_from_blank Set a trigger from a blank">
+  <img loading="lazy" src="_images/sphx_glr_trigger_from_blank_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Set a trigger from a blank</strong>
+    <p>Estimate a trigger level from a blank and test it on fresh data.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/peak_features.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/peak_features Measure peak height, area and width">
+  <img loading="lazy" src="_images/sphx_glr_peak_features_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Measure peak height, area and width</strong>
+    <p>Inspect the sample interval used for height, area and width.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/replay_thresholds.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/replay_thresholds Change the trigger without repeating the simulation">
+  <img loading="lazy" src="_images/sphx_glr_replay_thresholds_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Change the trigger without repeating the simulation</strong>
+    <p>Process a single acquisition at several trigger levels.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/measure_blank_trigger_rate.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/measure_blank_trigger_rate Measure false triggers with particle-free blanks">
+  <img loading="lazy" src="_images/sphx_glr_measure_blank_trigger_rate_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Measure false triggers with particle-free blanks</strong>
+    <p>Count false triggers per second across independent blanks.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/compare_peak_locators.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/compare_peak_locators Compare peak locators on identical samples">
+  <img loading="lazy" src="_images/sphx_glr_compare_peak_locators_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Compare peak locators on identical samples</strong>
+    <p>Compare global and local peaks in the same recorded windows.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/threshold_sensitivity.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/threshold_sensitivity How much recovery does a quieter blank cost?">
+  <img loading="lazy" src="_images/sphx_glr_threshold_sensitivity_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>How much recovery does a quieter blank cost?</strong>
+    <p>Measure the tradeoff between background triggers and bead recovery.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/trigger_window_bias.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/trigger_window_bias Can bright particles trigger too early to be measured?">
+  <img loading="lazy" src="_images/sphx_glr_trigger_window_bias_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Can bright particles trigger too early to be measured?</strong>
+    <p>Check whether the recording window includes the maximum of a bright pulse.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Data analysis">
+      <h2>Data analysis <span>9</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/studies/select_detector_channels.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/select_detector_channels Choose detectors for a rare population">
+  <img loading="lazy" src="_images/sphx_glr_select_detector_channels_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Choose detectors for a rare population</strong>
+    <p>Rank forward and side scatter channels and evaluate the selected combination on new particles.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/first_acquisition.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/first_acquisition From a bead mixture to a scatter plot">
+  <img loading="lazy" src="_images/sphx_glr_first_acquisition_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>From a bead mixture to a scatter plot</strong>
+    <p>Plot forward and side heights for two bead sizes, then reveal their identities.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/read_a_run.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/read_a_run Read the three tables in a run">
+  <img loading="lazy" src="_images/sphx_glr_read_a_run_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Read the three tables in a run</strong>
+    <p>Connect a simulated arrival to its recorded samples and peak row.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/peak_height_distribution.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/peak_height_distribution Interpret a peak-height histogram">
+  <img loading="lazy" src="_images/sphx_glr_peak_height_distribution_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Interpret a peak-height histogram</strong>
+    <p>Compare the central 80% of peak heights with the paired detector readings.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/paired_detectors.html" class="mpd-card" data-type="Recipe" data-level="Beginner" data-search="gallery/recipes/paired_detectors Reuse one set of arrivals for several detectors">
+  <img loading="lazy" src="_images/sphx_glr_paired_detectors_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Beginner</span></div>
+    <strong>Reuse one set of arrivals for several detectors</strong>
+    <p>Compare optical power at arrival with the detected peak heights.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/first_gate.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/first_gate Draw and evaluate your first gate">
+  <img loading="lazy" src="_images/sphx_glr_first_gate_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Draw and evaluate your first gate</strong>
+    <p>Draw a gate from a control and measure purity and recovery in a mixture.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/inspect_fcs.html" class="mpd-card" data-type="Recipe" data-level="Beginner" data-search="gallery/recipes/inspect_fcs Inspect measured peaks after FCS conversion">
+  <img loading="lazy" src="_images/sphx_glr_inspect_fcs_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Beginner</span></div>
+    <strong>Inspect measured peaks after FCS conversion</strong>
+    <p>Write four measured peak features to FCS, read them back and inspect their distributions.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/repeat_acquisitions.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/repeat_acquisitions Repeat an experiment with a random seed">
+  <img loading="lazy" src="_images/sphx_glr_repeat_acquisitions_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Repeat an experiment with a random seed</strong>
+    <p>Check reproducibility with fixed seeds and variability across independent runs.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/cluster_particles_by_scatter.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/cluster_particles_by_scatter Does a scatter cluster correspond to a real population?">
+  <img loading="lazy" src="_images/sphx_glr_cluster_particles_by_scatter_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Does a scatter cluster correspond to a real population?</strong>
+    <p>Train a clustering model and check its predictions on a new acquisition.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Ground truth">
+      <h2>Ground truth <span>6</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/studies/match_arrivals_and_export_peaks.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/match_arrivals_and_export_peaks Match individual particles and exchange peak tables">
+  <img loading="lazy" src="_images/sphx_glr_match_arrivals_and_export_peaks_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Match individual particles and exchange peak tables</strong>
+    <p>Match arrivals to peaks, inspect timing errors and export the detector table to FCS.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/timing_tolerance.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/timing_tolerance Choose a timing tolerance from isolated beads">
+  <img loading="lazy" src="_images/sphx_glr_timing_tolerance_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Choose a timing tolerance from isolated beads</strong>
+    <p>Measure how the matching tolerance changes the number of assigned peaks.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/peak_rank_pairing.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/peak_rank_pairing Do not pair unrelated peaks across channels">
+  <img loading="lazy" src="_images/sphx_glr_peak_rank_pairing_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Do not pair unrelated peaks across channels</strong>
+    <p>Check whether equal peak ranks correspond to the same arrival.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/concentration_sweep.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/concentration_sweep When does doubling the concentration stop doubling the count?">
+  <img loading="lazy" src="_images/sphx_glr_concentration_sweep_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>When does doubling the concentration stop doubling the count?</strong>
+    <p>Trace lost counts to windows containing several particles.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/size_selection.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/size_selection Does the trigger change the apparent size distribution?">
+  <img loading="lazy" src="_images/sphx_glr_size_selection_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Does the trigger change the apparent size distribution?</strong>
+    <p>Compare the size distribution before and after triggering.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/false_dual_positives.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/false_dual_positives Can dual positivity arise from coincident single-positive particles?">
+  <img loading="lazy" src="_images/sphx_glr_false_dual_positives_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Can dual positivity arise from coincident single-positive particles?</strong>
+    <p>Estimate how often coincident particles appear positive in both channels.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Instruments &amp; calibration">
+      <h2>Instruments &amp; calibration <span>8</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/acquire_scatter_on_facs_canto.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/acquire_scatter_on_facs_canto Acquire bead scatter on the FACSCanto">
+  <img loading="lazy" src="_images/sphx_glr_acquire_scatter_on_facs_canto_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Acquire bead scatter on the FACSCanto</strong>
+    <p>Simulate bead scatter with a FACSCanto preset.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/select_a_laser_on_sony_id7000.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/select_a_laser_on_sony_id7000 Choose a laser on the Sony ID7000">
+  <img loading="lazy" src="_images/sphx_glr_select_a_laser_on_sony_id7000_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Choose a laser on the Sony ID7000</strong>
+    <p>Select an excitation laser on the Sony ID7000.</p>
+  </div>
+</a>
+
+<a href="gallery/tutorials/transfer_a_sample.html" class="mpd-card" data-type="Tutorial" data-level="Intermediate" data-search="gallery/tutorials/transfer_a_sample Transfer a sample between instrument presets">
+  <img loading="lazy" src="_images/sphx_glr_transfer_a_sample_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Intermediate</span></div>
+    <strong>Transfer a sample between instrument presets</strong>
+    <p>Compare the same four bead sizes on two instruments.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/compare_scatter_systems.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/compare_scatter_systems Which differences between two presets come from the optics?">
+  <img loading="lazy" src="_images/sphx_glr_compare_scatter_systems_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Which differences between two presets come from the optics?</strong>
+    <p>Separate optical collection from the effects of amplification.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/bead_equivalent_size.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/bead_equivalent_size What size would a bead calibration assign to a vesicle?">
+  <img loading="lazy" src="_images/sphx_glr_bead_equivalent_size_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>What size would a bead calibration assign to a vesicle?</strong>
+    <p>Relate signal intensity to an equivalent calibration bead diameter.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/compare_scatter_with_cytek_bead_data.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/compare_scatter_with_cytek_bead_data Compare simulated scatter with Cytek bead measurements">
+  <img loading="lazy" src="_images/sphx_glr_compare_scatter_with_cytek_bead_data_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Compare simulated scatter with Cytek bead measurements</strong>
+    <p>Compare a 488 nm simulation with measured Cytek bead peaks.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/reproduce_rosetta_mix_markers.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/reproduce_rosetta_mix_markers Compare Rosetta Mix marker peaks with CAL003">
+  <img loading="lazy" src="_images/sphx_glr_reproduce_rosetta_mix_markers_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Compare Rosetta Mix marker peaks with CAL003</strong>
+    <p>Compare two fluorescent marker populations with measured Rosetta Mix data.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/fcs_comparison.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/fcs_comparison Does the same analysis work on simulated and measured FCS data?">
+  <img loading="lazy" src="_images/sphx_glr_fcs_comparison_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Does the same analysis work on simulated and measured FCS data?</strong>
+    <p>Apply a common gate to simulated and measured FCS data.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Applications">
+      <h2>Applications <span>8</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/tutorials/simulate_ev_lipoprotein_mixture.html" class="mpd-card" data-type="Tutorial" data-level="Beginner" data-search="gallery/tutorials/simulate_ev_lipoprotein_mixture Simulate an EV and lipoprotein mixture">
+  <img loading="lazy" src="_images/sphx_glr_simulate_ev_lipoprotein_mixture_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Tutorial</span><span>Beginner</span></div>
+    <strong>Simulate an EV and lipoprotein mixture</strong>
+    <p>Inspect detector signals and peak pairs from an extracellular vesicle and VLDL mixture.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/platelets_and_debris.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/platelets_and_debris Mix a platelet preset with cellular debris">
+  <img loading="lazy" src="_images/sphx_glr_platelets_and_debris_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Mix a platelet preset with cellular debris</strong>
+    <p>Explore scatter signals from platelets and smaller debris.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/limit_of_detection.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/limit_of_detection Which particles disappear below the trigger?">
+  <img loading="lazy" src="_images/sphx_glr_limit_of_detection_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>Which particles disappear below the trigger?</strong>
+    <p>Compare recovery across diameters for two refractive indices.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/rare_events.html" class="mpd-card" data-type="Study" data-level="Intermediate" data-search="gallery/studies/rare_events How long must I acquire to see a rare population?">
+  <img loading="lazy" src="_images/sphx_glr_rare_events_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Intermediate</span></div>
+    <strong>How long must I acquire to see a rare population?</strong>
+    <p>Estimate the acquisition volume needed to observe rare particles.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/vesicle_gate.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/vesicle_gate What is actually inside my EV gate?">
+  <img loading="lazy" src="_images/sphx_glr_vesicle_gate_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>What is actually inside my EV gate?</strong>
+    <p>Test an extracellular vesicle gate against lipoprotein contamination.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/compare_size_exclusion_cutoffs.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/compare_size_exclusion_cutoffs Does a stricter size cutoff improve the recovered sample?">
+  <img loading="lazy" src="_images/sphx_glr_compare_size_exclusion_cutoffs_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Does a stricter size cutoff improve the recovered sample?</strong>
+    <p>Compare vesicle yield and purity across size exclusion cutoffs.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/brightness_or_concentration.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/brightness_or_concentration Can I distinguish more vesicles from brighter vesicles?">
+  <img loading="lazy" src="_images/sphx_glr_brightness_or_concentration_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Can I distinguish more vesicles from brighter vesicles?</strong>
+    <p>Distinguish a concentration change from a change in particle brightness.</p>
+  </div>
+</a>
+
+<a href="gallery/studies/membrane_response.html" class="mpd-card" data-type="Study" data-level="Advanced" data-search="gallery/studies/membrane_response Can a homogeneous sphere represent a membrane-bound particle?">
+  <img loading="lazy" src="_images/sphx_glr_membrane_response_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Study</span><span>Advanced</span></div>
+    <strong>Can a homogeneous sphere represent a membrane-bound particle?</strong>
+    <p>Quantify the effect of replacing a membrane with a homogeneous sphere.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Performance">
+      <h2>Performance <span>3</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/recipes/independent_batches.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/independent_batches Pool independent acquisition batches">
+  <img loading="lazy" src="_images/sphx_glr_independent_batches_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Pool independent acquisition batches</strong>
+    <p>Pool short independent runs and account for the exposure of each batch.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/save_parameter_sweep.html" class="mpd-card" data-type="Recipe" data-level="Intermediate" data-search="gallery/recipes/save_parameter_sweep Export a reproducible parameter sweep">
+  <img loading="lazy" src="_images/sphx_glr_save_parameter_sweep_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Intermediate</span></div>
+    <strong>Export a reproducible parameter sweep</strong>
+    <p>Save acquisition settings and results so a sweep can be analyzed again.</p>
+  </div>
+</a>
+
+<a href="gallery/recipes/reuse_response_table.html" class="mpd-card" data-type="Recipe" data-level="Advanced" data-search="gallery/recipes/reuse_response_table Reuse a sphere response table">
+  <img loading="lazy" src="_images/sphx_glr_reuse_response_table_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Recipe</span><span>Advanced</span></div>
+    <strong>Reuse a sphere response table</strong>
+    <p>Measure when a reusable optical response table saves computation time.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <section class="fc-topic" data-topic="Validation">
+      <h2>Validation <span>10</span></h2>
+      <div class="mpd-cards">
+<a href="gallery/validation/unit_invariance.html" class="mpd-card" data-type="Validation" data-level="Beginner" data-search="gallery/validation/unit_invariance Verify unit invariance">
+  <img loading="lazy" src="_images/sphx_glr_unit_invariance_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Beginner</span></div>
+    <strong>Verify unit invariance</strong>
+    <p>Check identical physical inputs expressed in different units.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/conditional_distribution.html" class="mpd-card" data-type="Validation" data-level="Intermediate" data-search="gallery/validation/conditional_distribution Check the sampled diameter distribution">
+  <img loading="lazy" src="_images/sphx_glr_conditional_distribution_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Intermediate</span></div>
+    <strong>Check the sampled diameter distribution</strong>
+    <p>Compare a truncated diameter distribution with its conditional CDF.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/homogeneous_limit.html" class="mpd-card" data-type="Validation" data-level="Intermediate" data-search="gallery/validation/homogeneous_limit Verify a homogeneous core-shell limit">
+  <img loading="lazy" src="_images/sphx_glr_homogeneous_limit_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Intermediate</span></div>
+    <strong>Verify a homogeneous core-shell limit</strong>
+    <p>Check the core–shell model when both layers have the same index.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/linear_power.html" class="mpd-card" data-type="Validation" data-level="Intermediate" data-search="gallery/validation/linear_power Test power scaling in a linear model">
+  <img loading="lazy" src="_images/sphx_glr_linear_power_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Intermediate</span></div>
+    <strong>Test power scaling in a linear model</strong>
+    <p>Test proportionality between detector response and illumination power.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/background_variance.html" class="mpd-card" data-type="Validation" data-level="Intermediate" data-search="gallery/validation/background_variance Check shot-noise scaling">
+  <img loading="lazy" src="_images/sphx_glr_background_variance_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Intermediate</span></div>
+    <strong>Check shot-noise scaling</strong>
+    <p>Compare shot noise variance with the expected linear trend.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/adc_convergence.html" class="mpd-card" data-type="Validation" data-level="Intermediate" data-search="gallery/validation/adc_convergence Verify time sampling and digitization convergence">
+  <img loading="lazy" src="_images/sphx_glr_adc_convergence_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Intermediate</span></div>
+    <strong>Verify time sampling and digitization convergence</strong>
+    <p>Check peak timing and integrated area across sampling rates and bit depths.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/interpolation_error.html" class="mpd-card" data-type="Validation" data-level="Advanced" data-search="gallery/validation/interpolation_error Check interpolation between response-table nodes">
+  <img loading="lazy" src="_images/sphx_glr_interpolation_error_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Advanced</span></div>
+    <strong>Check interpolation between response-table nodes</strong>
+    <p>Check interpolation errors against independent optical calculations.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/assignment_oracle.html" class="mpd-card" data-type="Validation" data-level="Advanced" data-search="gallery/validation/assignment_oracle Verify one-to-one matching in ambiguous windows">
+  <img loading="lazy" src="_images/sphx_glr_assignment_oracle_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Advanced</span></div>
+    <strong>Verify one-to-one matching in ambiguous windows</strong>
+    <p>Compare the matching algorithm with an exhaustive assignment.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/j_estimator.html" class="mpd-card" data-type="Validation" data-level="Advanced" data-search="gallery/validation/j_estimator Test the J estimate across illumination powers">
+  <img loading="lazy" src="_images/sphx_glr_j_estimator_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Advanced</span></div>
+    <strong>Test the J estimate across illumination powers</strong>
+    <p>Test the relationship between relative variability and peak height.</p>
+  </div>
+</a>
+
+<a href="gallery/validation/k_estimator.html" class="mpd-card" data-type="Validation" data-level="Advanced" data-search="gallery/validation/k_estimator Test the K estimate across bead sizes">
+  <img loading="lazy" src="_images/sphx_glr_k_estimator_thumb.png" alt="">
+  <div class="mpd-caption">
+    <div class="fc-badges"><span>Validation</span><span>Advanced</span></div>
+    <strong>Test the K estimate across bead sizes</strong>
+    <p>Examine the dependence of peak spread on signal level.</p>
+  </div>
+</a>
+</div>
+      <a href="#explore">Back to filters ↑</a>
+    </section>
+    
+    <p id="fc-empty" hidden>No examples match these filters. Try a broader search or clear the filters.</p>
+  </section>
+</div>
+
+  
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
+
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+  
+    <div class="footer-items__center">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright Martin Poinsinet de Sivry-Houle.
+      <br/>
+    
+  </p>
+</div>
+      
+    </div>
+  
+  
+</div>
+
+  </footer>
+  </body>
+</html>

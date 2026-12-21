@@ -1,0 +1,604 @@
+:orphan:
+
+Examples: Studies
+=================
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare explicit VLDL arrivals with a gamma approximation using 500 sampled particles. Switch off laser and shot noise so the voltage variation comes from the background model.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_background_approximation_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/background_approximation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">When is an unresolved background a good approximation?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Build a scatter-to-diameter curve for reference beads. Apply it to spheres of known lower refractive index and compare with truth.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_bead_equivalent_size_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/bead_equivalent_size`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">What size would a bead calibration assign to a vesicle?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Can a smaller number of larger spheres produce a similar count to many dim spheres? Compare two monodisperse samples under the same threshold.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_brightness_or_concentration_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/brightness_or_concentration`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Can I distinguish more vesicles from brighter vesicles?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A narrow voltage range resolves small changes but can clip bright peaks. Digitize the same two pulses with three settings to see which peak information survives. Known input voltages let us measure the errors directly.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_choose_digitizer_voltage_range_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/choose_digitizer_voltage_range`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choose a digitizer range for dim and bright pulses</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Vary aperture and collection angle independently for two populations with overlapping sizes. Hold wavelength, gain and flow fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_collection_geometry_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/collection_geometry`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Which collection angles separate two populations best?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Acquire one forward-scatter waveform on the FACSCanto preset and apply two analog filters to it. Using the same waveform keeps particle arrivals and detector noise identical across the comparison.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_compare_analog_filters_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/compare_analog_filters`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare baseline restoration and low-pass filtering</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Can a fluctuation in a bead pulse be traced back to one laser? Acquire the same beads twice, switching relative intensity noise (RIN) on and off. Two PMTs collect 405 nm scatter at different angles and a third collects 488 nm scatter at 90 degrees. Each narrow bandpass isolates one excitation line.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_compare_laser_intensity_noise_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/compare_laser_intensity_noise`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare intensity noise from two co-located lasers</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare the same simulated beads through two collection presets. Use the known arrival times to measure peak voltage before triggering.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_compare_scatter_systems_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/compare_scatter_systems`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Which differences between two presets come from the optics?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Where do six simulated Rosetta bead sizes fall in the measured forward- and side-scatter peak-height distribution? Use FlowCyPy&#x27;s 488 nm Cytek reference preset and compare individual peaks on shared axes. The model uses illustrative detector settings. The measured file has no simulated arrival labels.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_compare_scatter_with_cytek_bead_data_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/compare_scatter_with_cytek_bead_data`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare simulated scatter with Cytek bead measurements</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Sweep an ideal lower size cutoff on a known vesicle and VLDL mixture. Compare retained particles before detection with the subset later measured.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_compare_size_exclusion_cutoffs_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/compare_size_exclusion_cutoffs`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Does a stricter size cutoff improve the recovered sample?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Run a dilution series of one bright bead population. Keep flow, thresholds and timing fixed.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_concentration_sweep_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/concentration_sweep`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">When does doubling the concentration stop doubling the count?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Count time bins containing both colors in a simulated stream of single-positive beads.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_false_dual_positives_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/false_dual_positives`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Can dual positivity arise from coincident single-positive particles?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Simulate six bead populations and export their peak table. Convert the measured Cytek CSV to FCS, then read both with FCSBridge.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_fcs_comparison_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/fcs_comparison`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Does the same analysis work on simulated and measured FCS data?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Choose a filter for green beads in a sample containing orange beads of equal brightness.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_filter_selection_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/filter_selection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Which emission filter gives the cleanest separation?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Sweep sample flow at fixed sheath flow and concentration. Compare the recorded window rate and the variation in forward peak heights.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_flow_throughput_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/flow_throughput`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How does sample flow affect throughput and precision?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Sweep laser power with shot noise and laser intensity noise enabled. Reuse the same arrival seed for both bead sizes.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_illumination_range_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/illumination_range`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How much laser power is enough?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Sweep dye loading on identical beads. Define the positive gate from unlabeled controls and apply it to paired simulations. Set the detector current noise density to 0.707 fA/√Hz, about 0.01 nV RMS at 2 MHz bandwidth and 10 V/A gain.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_label_detection_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/label_detection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How dim can a labeled population be and still separate from controls?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Sweep the diameter of two homogeneous sphere materials in the same medium. Use one voltage threshold fixed from a blank.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_limit_of_detection_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/limit_of_detection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Which particles disappear below the trigger?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="This example shows how to simulate particle trajectories in a rectangular flow cell and visualize their transverse positions.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_map_particle_velocities_in_the_flow_cell_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/map_particle_velocities_in_the_flow_cell`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Map particle velocities across a focused flow cell</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Several particles can share a trigger even when the peak finder returns only one maximum. Enable laser intensity noise and shot noise to test the timing match on a noisy signal. The 100 pV threshold is illustrative.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_match_arrivals_and_export_peaks_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/match_arrivals_and_export_peaks`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Match individual particles and exchange peak tables</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="A threshold crossing can come from the optical background alone. Estimate thresholds on one blank, then count triggered segments in four independent blanks. Reuse each acquired waveform across thresholds so every setting sees the same noise realization.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_measure_blank_trigger_rate_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/measure_blank_trigger_rate`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Measure false triggers with particle-free blanks</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Illuminate a dye for 4 ns and close the gate when the light switches off. Compare prompt emission with the FITC and ATTO 647N preset lifetimes. This controlled input isolates the detector chain from particle arrivals and beam geometry.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_measure_fluorescence_gate_loss_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/measure_fluorescence_gate_loss`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How much fluorescence arrives after the gate closes?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Match outer diameter and medium for homogeneous and core-shell spheres. Sweep shell thickness across a range of outer diameters.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_membrane_response_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/membrane_response`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Can a homogeneous sphere represent a membrane-bound particle?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Estimate recovery from a FlowCyPy bead run, then propagate random rare-particle counts outside the simulator. The false-positive rate here is an assumption to replace with a negative control.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_rare_events_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/rare_events`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How long must I acquire to see a rare population?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The RosettaX CAL003 standard contains twelve sizes of polystyrene bead in water. Ten sizes scatter light only. The 140 nm and 380 nm populations also emit green fluorescence. Simulate the whole mixture and compare the two marker populations with the RosettaX analysis of a measured CAL003 acquisition.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_reproduce_rosetta_mix_markers_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/reproduce_rosetta_mix_markers`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Compare Rosetta Mix marker peaks with CAL003</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Does side scatter improve the identification of extracellular vesicles (EVs) among very low-density lipoproteins (VLDL)? Compare detector subsets on a validation acquisition. Keep a third acquisition for the final estimate.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_select_detector_channels_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/select_detector_channels`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Choose detectors for a rare population</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Generate one broad size distribution. Reprocess the same waveform at three thresholds.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_size_selection_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/size_selection`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Does the trigger change the apparent size distribution?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Keep the 488 nm laser at 100 mW. Open the side-scatter aperture, then compare two backgrounds at the same aperture. Can a 5 µm sphere still give a convincing signal when most 130 nm particles go missing?">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_small_particle_sensitivity_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/small_particle_sensitivity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Why can a cytometer see cells but miss 130 nm particles?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Calibrate on one blank. Replay held-out blank and dim sample waveforms over the same absolute thresholds.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_threshold_sensitivity_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/threshold_sensitivity`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">How much recovery does a quieter blank cost?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Replay identical acquisitions with short and long post-trigger windows and the same pre-trigger buffer.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_trigger_window_bias_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/trigger_window_bias`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Can bright particles trigger too early to be measured?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Define a gate on single-population controls and freeze it. Apply it to a held-out vesicle and VLDL mixture at several mixing ratios.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_vesicle_gate_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/vesicle_gate`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">What is actually inside my EV gate?</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Compare 405 and 488 nm with identical angle, aperture, beam geometry and sample. Hold the incident power at 20 mW.">
+
+.. only:: html
+
+  .. image:: /gallery/studies/images/thumb/sphx_glr_wavelength_comparison_thumb.png
+    :alt:
+
+  :doc:`/gallery/studies/wavelength_comparison`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Would a shorter wavelength help this assay?</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /gallery/studies/background_approximation
+   /gallery/studies/bead_equivalent_size
+   /gallery/studies/brightness_or_concentration
+   /gallery/studies/choose_digitizer_voltage_range
+   /gallery/studies/collection_geometry
+   /gallery/studies/compare_analog_filters
+   /gallery/studies/compare_laser_intensity_noise
+   /gallery/studies/compare_scatter_systems
+   /gallery/studies/compare_scatter_with_cytek_bead_data
+   /gallery/studies/compare_size_exclusion_cutoffs
+   /gallery/studies/concentration_sweep
+   /gallery/studies/false_dual_positives
+   /gallery/studies/fcs_comparison
+   /gallery/studies/filter_selection
+   /gallery/studies/flow_throughput
+   /gallery/studies/illumination_range
+   /gallery/studies/label_detection
+   /gallery/studies/limit_of_detection
+   /gallery/studies/map_particle_velocities_in_the_flow_cell
+   /gallery/studies/match_arrivals_and_export_peaks
+   /gallery/studies/measure_blank_trigger_rate
+   /gallery/studies/measure_fluorescence_gate_loss
+   /gallery/studies/membrane_response
+   /gallery/studies/rare_events
+   /gallery/studies/reproduce_rosetta_mix_markers
+   /gallery/studies/select_detector_channels
+   /gallery/studies/size_selection
+   /gallery/studies/small_particle_sensitivity
+   /gallery/studies/threshold_sensitivity
+   /gallery/studies/trigger_window_bias
+   /gallery/studies/vesicle_gate
+   /gallery/studies/wavelength_comparison
+

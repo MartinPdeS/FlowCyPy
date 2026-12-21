@@ -67,7 +67,7 @@ Start with a vesicle-only control. Reuse the same gate for each mixture.
             include_rin_noise=True,
         )
 
-        adc = instrument.opto_electronics.digitizer
+        adc = instrument.electronics.digitizer
         adc.use_auto_range = False  # Keep the ADC scale fixed across runs.
 
         for name in ("forward", "side"):
@@ -193,7 +193,7 @@ populations.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 15.434 seconds)
+   **Total running time of the script:** (0 minutes 18.071 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_vesicle_gate.py:

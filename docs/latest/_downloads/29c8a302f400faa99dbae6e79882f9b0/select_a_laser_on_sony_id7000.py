@@ -22,7 +22,7 @@ from FlowCyPy.units import ureg
 
 violet = id7000_405(optical_power=20 * ureg.milliwatt)
 blue = id7000_488(optical_power=20 * ureg.milliwatt)
-violet.opto_electronics.digitizer.sampling_rate = 20 * ureg.megahertz
+violet.electronics.digitizer.sampling_rate = 20 * ureg.megahertz
 
 # %%
 # Acquire a bead sample on each system
@@ -44,10 +44,11 @@ for system, axis in zip((violet, blue), axes):
 
     acquisition = system.acquire(run_time=100 * ureg.microsecond, random_state=42)
 
-    optics = system.opto_electronics
+    optics = system.optics
+    electronics = system.electronics
     channel = optics.detectors[0].name
     wavelength = optics.source.wavelength.m_as("nanometer")
-    sampling_rate = optics.digitizer.sampling_rate.m_as("megahertz")
+    sampling_rate = electronics.digitizer.sampling_rate.m_as("megahertz")
     trace = acquisition.signal.analog
     axis.series(
         trace["Time"].m_as("microsecond"),

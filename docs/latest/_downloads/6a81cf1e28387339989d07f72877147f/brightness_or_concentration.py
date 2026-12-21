@@ -25,12 +25,12 @@ instrument = facs_canto(
     include_shot_noise=True,
 )
 
-optics = instrument.opto_electronics
+electronics = instrument.electronics
 
-optics.analog_processing = []  # Bypass the preset analog filters.
-optics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
-optics.digitizer.set_channel_voltage_range("forward", 0 * ureg.nV, 2 * ureg.nV)
-optics.digitizer.set_channel_voltage_range("side", 0 * ureg.nV, 1 * ureg.nV)
+electronics.analog_processing = []  # Bypass the preset analog filters.
+electronics.digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
+electronics.digitizer.set_channel_voltage_range("forward", 0 * ureg.nV, 2 * ureg.nV)
+electronics.digitizer.set_channel_voltage_range("side", 0 * ureg.nV, 1 * ureg.nV)
 
 trigger = discriminator.FixedWindow(
     trigger_channel="forward",

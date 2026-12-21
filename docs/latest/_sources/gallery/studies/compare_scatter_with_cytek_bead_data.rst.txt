@@ -197,7 +197,7 @@ experimental file contains only recorded events, with no arrival truth.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 12.588 seconds)
+   **Total running time of the script:** (0 minutes 15.508 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_scatter_with_cytek_bead_data.py:

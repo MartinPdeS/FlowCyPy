@@ -11,7 +11,7 @@ from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.detectors.photomultipliers import pmt
 from FlowCyPy.dyes import atto_647n, fitc
-from FlowCyPy.opto_electronics import Amplifier
+from FlowCyPy.electronics import Amplifier
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.units import ureg
 
@@ -24,7 +24,9 @@ from FlowCyPy.units import ureg
 # amplifier gain to isolate the dye response. The 128 ns window leaves ample
 # time for the tail to decay before the periodic trace repeats.
 
-optics = facs_canto(include_shot_noise=False, include_rin_noise=False).opto_electronics
+instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
+optics = instrument.optics
+electronics = instrument.electronics
 
 detector = pmt(
     name="fluorescence",
@@ -35,7 +37,7 @@ detector = pmt(
 )
 
 optics.detectors = [detector]
-optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
+electronics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
 
 # %%
 # Compare two sampling intervals
@@ -59,14 +61,14 @@ for axis, bin_ns in zip(axes, (1, 4), strict=True):
     edges_ns = np.append(time_ns, 128)
     in_gate = (time_ns >= 16) & (time_ns < 20)
     excitation = in_gate.astype(float) * ureg.nanowatt
-    optics.digitizer.sampling_rate = 1 / (bin_ns * ureg.ns)
+    electronics.digitizer.sampling_rate = 1 / (bin_ns * ureg.ns)
 
     for name, wavelength, lifetime in responses:
         lifetime_ns = lifetime.m_as("ns")
         power = {"Time": time_ns * ureg.ns, "fluorescence": np.zeros(time_ns.size) * ureg.watt}
 
-        voltage = optics.convert_optical_power_to_voltage(
-            power, emission={("fluorescence", wavelength.m_as("nm"), lifetime.m_as("s")): excitation}
+        voltage = electronics.convert_optical_power_to_voltage(
+            power, optics=optics, emission={("fluorescence", wavelength.m_as("nm"), lifetime.m_as("s")): excitation}
         )["fluorescence"].m_as("nV")
 
         full_area = voltage.sum() * bin_ns

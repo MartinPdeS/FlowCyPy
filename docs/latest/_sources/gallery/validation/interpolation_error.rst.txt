@@ -66,7 +66,7 @@ within each cell. The table switches to direct calculations for rejected cells.
         run_time=5 * ureg.ms, sampling_rate=10 * ureg.MHz, random_state=31
     )
 
-    optics = instrument.opto_electronics
+    optics = instrument.optics
 
     optics.add_coupling_to_dataframe(event_collection=blocks)
     reference = blocks[0]["forward"].m_as("W").copy()
@@ -144,7 +144,7 @@ Test whether midpoint checks miss larger errors elsewhere in a cell.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.344 seconds)
+   **Total running time of the script:** (0 minutes 0.410 seconds)
 
 
 .. _sphx_glr_download_gallery_validation_interpolation_error.py:

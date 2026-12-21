@@ -141,7 +141,8 @@ The detector's numerical aperture and angular position set the collected portion
 .. code-block:: python
 
    from FlowCyPy.units import ureg
-   from FlowCyPy.opto_electronics import Detector, Digitizer
+   from FlowCyPy.optics import Detector
+   from FlowCyPy.electronics import Digitizer
 
    side_detector = Detector(
        name="side",

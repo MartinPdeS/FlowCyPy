@@ -25,7 +25,7 @@ from FlowCyPy.units import ureg
 
 instrument = facs_canto(background_power=1 * ureg.nanowatt, include_rin_noise=False)
 
-instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
 blank = microbeads(
     name="blank",

@@ -258,7 +258,7 @@ and may refer to different particles. Indices are local sample positions.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.172 seconds)
+   **Total running time of the script:** (0 minutes 4.904 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_match_arrivals_and_export_peaks.py:

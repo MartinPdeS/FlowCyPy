@@ -86,7 +86,7 @@ filters = {
     "orange": orange_filter,
 }
 
-instrument.opto_electronics.detectors = [
+instrument.optics.detectors = [
     pmt(
         name=channel,
         phi_angle=90 * ureg.degree,

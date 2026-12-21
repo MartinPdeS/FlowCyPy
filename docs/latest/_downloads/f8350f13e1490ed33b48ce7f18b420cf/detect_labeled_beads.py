@@ -64,7 +64,7 @@ green = pmt(
     dark_current=0 * ureg.ampere,
 )
 
-optics = instrument.opto_electronics
+optics = instrument.optics
 optics.detectors = [*optics.detectors, green]
 
 record = instrument.acquire(run_time=200 * ureg.microsecond, random_state=42)

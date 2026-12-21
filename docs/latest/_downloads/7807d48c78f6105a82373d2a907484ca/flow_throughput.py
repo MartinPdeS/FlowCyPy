@@ -28,7 +28,7 @@ for flow in flows:
         include_rin_noise=False,
     )
 
-    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+    instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
     sample = microbeads(
         name="Beads",

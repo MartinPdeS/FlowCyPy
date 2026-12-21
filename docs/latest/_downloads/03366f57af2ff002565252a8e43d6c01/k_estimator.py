@@ -29,7 +29,7 @@ for setting in [85, 90, 95, 100, 105, 110, 115]:
             include_shot_noise=True,
         )
 
-        instrument.opto_electronics.analog_processing = []  # Measure noise before analog filtering.
+        instrument.electronics.analog_processing = []  # Measure noise before analog filtering.
 
         beads = microbeads(
             name="Beads",

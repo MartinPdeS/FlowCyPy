@@ -6,7 +6,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FlowCyPy.flow_cytometer &#8212; FlowCyPy 2.0.1 documentation</title>
+    <title>FlowCyPy.flow_cytometer &#8212; FlowCyPy 3.0.0 documentation</title>
   
   
   
@@ -46,7 +46,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=d0b5b16e"></script>
+    <script src="../../_static/documentation_options.js?v=6b33f912"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -55,19 +55,19 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.0.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
-    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="icon" href="../../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.0.1" />
+  <meta name="docsearch:version" content="3.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -539,9 +539,9 @@
     <span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.run_record</span><span class="w"> </span><span class="kn">import</span> <span class="n">RunRecord</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.fluidics</span><span class="w"> </span><span class="kn">import</span> <span class="n">Fluidics</span><span class="p">,</span> <span class="n">FlowSettings</span><span class="p">,</span> <span class="n">populations</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.instrument</span><span class="w"> </span><span class="kn">import</span> <span class="n">Configuration</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.opto_electronics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScatteringModel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.opto_electronics</span><span class="w"> </span><span class="kn">import</span> <span class="n">OptoElectronics</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.opto_electronics.system</span><span class="w"> </span><span class="kn">import</span> <span class="n">_next_noise_seed</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy.optics</span><span class="w"> </span><span class="kn">import</span> <span class="n">ScatteringModel</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optics</span><span class="p">,</span> <span class="n">Electronics</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">FlowCyPy._acquisition</span><span class="w"> </span><span class="kn">import</span> <span class="n">_next_noise_seed</span>
 
 
 <div class="viewcode-block" id="FlowCytometer">
@@ -562,8 +562,10 @@
 <span class="sd">        Common amplifier, digitizer and ordered analog circuits.</span>
 <span class="sd">    background_power : pint.Quantity, optional</span>
 <span class="sd">        Constant optical background added to every detector channel.</span>
-<span class="sd">    opto_electronics : OptoElectronics, optional</span>
-<span class="sd">        Default optical and electronic components for acquisitions.</span>
+<span class="sd">    optics : Optics, optional</span>
+<span class="sd">        Illumination source and detector channels.</span>
+<span class="sd">    electronics : Electronics, optional</span>
+<span class="sd">        Amplifier, analog filters and digitizer.</span>
 <span class="sd">    digital_processing : DigitalProcessing, optional</span>
 <span class="sd">        Default processing applied by run().</span>
 <span class="sd">    """</span>
@@ -574,7 +576,8 @@
         <span class="n">fluidics</span><span class="p">:</span> <span class="n">Fluidics</span> <span class="o">|</span> <span class="n">FlowSettings</span><span class="p">,</span>
         <span class="n">background_power</span><span class="p">:</span> <span class="n">Power</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">milliwatt</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">optics</span><span class="p">:</span> <span class="n">Optics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">electronics</span><span class="p">:</span> <span class="n">Electronics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">digital_processing</span><span class="p">:</span> <span class="n">DigitalProcessing</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">illumination</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">channels</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -585,20 +588,21 @@
     <span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">configuration</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">fluidics</span><span class="p">,</span> <span class="n">FlowSettings</span><span class="p">):</span>
-            <span class="k">if</span> <span class="n">opto_electronics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">digital_processing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">illumination</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">channels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">optics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">electronics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">digital_processing</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">illumination</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">channels</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Use FlowSettings with illumination, channels and optional processing."</span><span class="p">)</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">configuration</span> <span class="o">=</span> <span class="n">Configuration</span><span class="p">(</span>
                 <span class="n">fluidics</span><span class="o">=</span><span class="n">fluidics</span><span class="p">,</span> <span class="n">illumination</span><span class="o">=</span><span class="n">illumination</span><span class="p">,</span> <span class="n">channels</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">channels</span><span class="p">),</span> <span class="n">processing</span><span class="o">=</span><span class="n">processing</span><span class="p">,</span>
                 <span class="n">amplifier</span><span class="o">=</span><span class="n">amplifier</span><span class="p">,</span> <span class="n">digitizer</span><span class="o">=</span><span class="n">digitizer</span><span class="p">,</span> <span class="n">analog_processing</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">analog_processing</span><span class="p">),</span>
             <span class="p">)</span>
-            <span class="n">fluidics</span><span class="p">,</span> <span class="n">opto_electronics</span><span class="p">,</span> <span class="n">digital_processing</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
+            <span class="n">fluidics</span><span class="p">,</span> <span class="n">optics</span><span class="p">,</span> <span class="n">electronics</span><span class="p">,</span> <span class="n">digital_processing</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">configuration</span><span class="o">.</span><span class="n">build</span><span class="p">()</span>
         <span class="k">elif</span> <span class="nb">any</span><span class="p">(</span><span class="n">item</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="p">(</span><span class="n">illumination</span><span class="p">,</span> <span class="n">channels</span><span class="p">,</span> <span class="n">processing</span><span class="p">,</span> <span class="n">amplifier</span><span class="p">,</span> <span class="n">digitizer</span><span class="p">))</span> <span class="ow">or</span> <span class="n">analog_processing</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Component configuration requires FlowSettings."</span><span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span> <span class="o">=</span> <span class="n">opto_electronics</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">optics</span> <span class="o">=</span> <span class="n">optics</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">electronics</span> <span class="o">=</span> <span class="n">electronics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">digital_processing</span> <span class="o">=</span> <span class="n">digital_processing</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">fluidics</span> <span class="o">=</span> <span class="n">fluidics</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">background_power</span> <span class="o">=</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span> <span class="k">if</span> <span class="n">background_power</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">background_power</span>
-        <span class="k">if</span> <span class="n">opto_electronics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">optics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_validate_background_power</span><span class="p">()</span>
 
 <div class="viewcode-block" id="FlowCytometer.summary">
@@ -608,12 +612,13 @@
         <span class="n">cell</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">flow_cell</span>
         <span class="n">lines</span><span class="o">=</span><span class="p">[</span><span class="s2">"FlowCytometer"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Cell </span><span class="si">{</span><span class="n">cell</span><span class="o">.</span><span class="n">width</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'um'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2"> × </span><span class="si">{</span><span class="n">cell</span><span class="o">.</span><span class="n">height</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'um'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
                <span class="sa">f</span><span class="s2">"Sample </span><span class="si">{</span><span class="n">cell</span><span class="o">.</span><span class="n">sample</span><span class="o">.</span><span class="n">volume_flow</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'uL/min'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2"> · sheath </span><span class="si">{</span><span class="n">cell</span><span class="o">.</span><span class="n">sheath</span><span class="o">.</span><span class="n">volume_flow</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'mL/min'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span>
-        <span class="n">optics</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span>
+        <span class="n">optics</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">optics</span>
         <span class="k">if</span> <span class="n">optics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Beam </span><span class="si">{</span><span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">wavelength</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'nm'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2"> · </span><span class="si">{</span><span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">optical_power</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'mW'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">optics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
                 <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">channel</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> · </span><span class="si">{</span><span class="nb">getattr</span><span class="p">(</span><span class="n">channel</span><span class="p">,</span><span class="s1">'mode_number'</span><span class="p">,</span><span class="s1">'Aperture'</span><span class="p">)</span><span class="si">}</span><span class="s2"> · NA </span><span class="si">{</span><span class="n">channel</span><span class="o">.</span><span class="n">numerical_aperture</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> · </span><span class="si">{</span><span class="n">channel</span><span class="o">.</span><span class="n">phi_angle</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'deg'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ADC </span><span class="si">{</span><span class="n">optics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">bit_depth</span><span class="si">}</span><span class="s2"> bits · </span><span class="si">{</span><span class="n">optics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">sampling_rate</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'MHz'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">electronics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"ADC </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">bit_depth</span><span class="si">}</span><span class="s2"> bits · </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">sampling_rate</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="s1">'MHz'</span><span class="p">)</span><span class="si">:</span><span class="s2">.6g~P</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
 
 
@@ -630,7 +635,7 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">event_collection</span><span class="p">:</span> <span class="s2">"EventCollection"</span><span class="p">,</span>
         <span class="n">signal_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span><span class="p">,</span>
+        <span class="n">optics</span><span class="p">:</span> <span class="n">Optics</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Add explicit model detector signals to the optical power dictionary.</span>
@@ -643,8 +648,8 @@
 <span class="sd">            Uniform sample times under "Time" and one optical power array per</span>
 <span class="sd">            detector, all of shape (n_samples,). Detector powers are incremented</span>
 <span class="sd">            in place.</span>
-<span class="sd">        opto_electronics : OptoElectronics</span>
-<span class="sd">            Opto electronic configuration.</span>
+<span class="sd">        optics : Optics</span>
+<span class="sd">            Illumination source and detector channels.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -672,7 +677,7 @@
 
             <span class="n">event_times</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="s2">"Time"</span><span class="p">)</span>
             <span class="n">velocities</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="s2">"Velocity"</span><span class="p">)</span>
-            <span class="n">support_margin</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">get_particle_width</span><span class="p">(</span><span class="n">velocities</span><span class="p">)</span>
+            <span class="n">support_margin</span> <span class="o">=</span> <span class="mi">4</span> <span class="o">*</span> <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">get_particle_width</span><span class="p">(</span><span class="n">velocities</span><span class="p">)</span>
 
             <span class="c1"># A pulse within four widths of an edge also contributes on the</span>
             <span class="c1"># opposite side of the periodic acquisition window.</span>
@@ -691,18 +696,18 @@
                 <span class="p">(</span><span class="n">late_events</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">event_times</span><span class="o">.</span><span class="n">size</span><span class="p">),</span> <span class="n">early_events</span><span class="p">)</span>
             <span class="p">)</span>
             <span class="n">generate_pulse</span> <span class="o">=</span> <span class="n">partial</span><span class="p">(</span>
-                <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">generate_pulses</span><span class="p">,</span>
+                <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">generate_pulses</span><span class="p">,</span>
                 <span class="n">velocities</span><span class="o">=</span><span class="n">velocities</span><span class="p">[</span><span class="n">event_indices</span><span class="p">],</span>
                 <span class="n">pulse_centers</span><span class="o">=</span><span class="n">pulse_centers</span><span class="p">,</span>
                 <span class="n">time_array</span><span class="o">=</span><span class="n">sample_times</span><span class="p">,</span>
                 <span class="n">base_level</span><span class="o">=</span><span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">,</span>
             <span class="p">)</span>
-            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">optics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
                 <span class="n">name</span> <span class="o">=</span> <span class="n">detector</span><span class="o">.</span><span class="n">name</span>
                 <span class="n">components</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"FluorescencePower"</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
                 <span class="n">needs_spectral_trace</span> <span class="o">=</span> <span class="n">components</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
-                    <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">include_shot_noise</span>
-                    <span class="ow">or</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span>
+                    <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">include_shot_noise</span>
+                    <span class="ow">or</span> <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span>
                     <span class="ow">or</span> <span class="nb">any</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">dye</span><span class="p">)</span> <span class="o">==</span> <span class="mi">3</span> <span class="k">for</span> <span class="n">dye</span> <span class="ow">in</span> <span class="n">components</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
                 <span class="p">)</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">needs_spectral_trace</span><span class="p">:</span>
@@ -728,7 +733,8 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">run_time</span><span class="p">:</span> <span class="n">Time</span><span class="p">,</span>
         <span class="n">event_collection</span><span class="p">:</span> <span class="s2">"EventCollection"</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span><span class="p">,</span>
+        <span class="n">optics</span><span class="p">:</span> <span class="n">Optics</span><span class="p">,</span>
+        <span class="n">electronics</span><span class="p">:</span> <span class="n">Electronics</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">random_generator</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">current_only</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
@@ -742,8 +748,10 @@
 <span class="sd">            Acquisition duration.</span>
 <span class="sd">        event_collection : EventCollection</span>
 <span class="sd">            Population event blocks with optical coupling already evaluated.</span>
-<span class="sd">        opto_electronics : OptoElectronics</span>
-<span class="sd">            Opto electronic configuration.</span>
+<span class="sd">        optics : Optics</span>
+<span class="sd">            Illumination source and detector channels.</span>
+<span class="sd">        electronics : Electronics</span>
+<span class="sd">            Amplifier, analog filters and digitizer.</span>
 <span class="sd">        random_generator : numpy.random.Generator, optional</span>
 <span class="sd">            Random stream for analog signal generation.</span>
 <span class="sd">        current_only : bool, optional</span>
@@ -755,15 +763,15 @@
 <span class="sd">            Channel traces in volts, or amperes when current_only is true.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_validate_run_time</span><span class="p">(</span><span class="n">run_time</span><span class="p">)</span>
-        <span class="n">power_signal_dict</span> <span class="o">=</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">initialize_optical_signal_dict</span><span class="p">(</span>
-            <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span>
+        <span class="n">power_signal_dict</span> <span class="o">=</span> <span class="n">optics</span><span class="o">.</span><span class="n">initialize_optical_signal_dict</span><span class="p">(</span>
+            <span class="n">time</span><span class="o">=</span><span class="n">electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">get_time_series</span><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">),</span>
             <span class="n">background_power</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">background_power</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">spectral_traces</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_add_explicit_model_signals</span><span class="p">(</span>
             <span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span>
             <span class="n">signal_dict</span><span class="o">=</span><span class="n">power_signal_dict</span><span class="p">,</span>
-            <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="n">gamma_rng</span><span class="p">,</span> <span class="n">noise_rng</span> <span class="o">=</span> <span class="p">(</span>
@@ -782,10 +790,10 @@
             <span class="k">if</span> <span class="n">expected_number_of_particles</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
                 <span class="k">continue</span>
 
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"opto_electronics must contain at least one detector."</span><span class="p">)</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">optics</span><span class="o">.</span><span class="n">detectors</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"optics must contain at least one detector."</span><span class="p">)</span>
 
-            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">optics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
                 <span class="n">reference_mean_amplitude</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
                 <span class="k">if</span> <span class="n">reference_mean_amplitude</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span><span class="p">:</span>
                     <span class="k">break</span>
@@ -793,7 +801,7 @@
                 <span class="c1"># A population invisible to every channel still has an occupancy trace.</span>
                 <span class="n">reference_mean_amplitude</span> <span class="o">=</span> <span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">watt</span>
 
-            <span class="n">reference_power_trace</span> <span class="o">=</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">get_gamma_trace</span><span class="p">(</span>
+            <span class="n">reference_power_trace</span> <span class="o">=</span> <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">get_gamma_trace</span><span class="p">(</span>
                 <span class="n">time_array</span><span class="o">=</span><span class="n">power_signal_dict</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">],</span>
                 <span class="n">shape</span><span class="o">=</span><span class="n">expected_number_of_particles</span><span class="p">,</span>
                 <span class="n">scale</span><span class="o">=</span><span class="n">reference_mean_amplitude</span><span class="p">,</span>
@@ -806,10 +814,10 @@
             <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"ParticleTrace"</span><span class="p">]</span> <span class="o">=</span> <span class="n">particle_trace</span>
             <span class="n">events</span><span class="o">.</span><span class="n">metadata</span><span class="p">[</span><span class="s2">"TimeTrace"</span><span class="p">]</span> <span class="o">=</span> <span class="n">power_signal_dict</span><span class="p">[</span><span class="s2">"Time"</span><span class="p">]</span>
 
-            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
+            <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">optics</span><span class="o">.</span><span class="n">detectors</span><span class="p">:</span>
                 <span class="n">mean_amplitude</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-                <span class="k">if</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span><span class="p">:</span>
-                    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">laser</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">lasers</span><span class="p">):</span>
+                <span class="k">if</span> <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span><span class="p">:</span>
+                    <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">laser</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">lasers</span><span class="p">):</span>
                         <span class="n">nm</span> <span class="o">=</span> <span class="n">laser</span><span class="o">.</span><span class="n">wavelength</span><span class="o">.</span><span class="n">m_as</span><span class="p">(</span><span class="s2">"nm"</span><span class="p">)</span>
                         <span class="n">line_mean</span> <span class="o">=</span> <span class="n">events</span><span class="o">.</span><span class="n">get_quantity</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">[</span><span class="si">{</span><span class="n">nm</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2"> nm]"</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
                         <span class="n">key</span> <span class="o">=</span> <span class="p">(</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">,</span> <span class="n">nm</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span>
@@ -817,8 +825,8 @@
                 <span class="k">else</span><span class="p">:</span>
                     <span class="n">power_signal_dict</span><span class="p">[</span><span class="n">detector</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">+=</span> <span class="n">particle_trace</span> <span class="o">*</span> <span class="n">mean_amplitude</span>
 
-        <span class="k">return</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">convert_optical_power_to_voltage</span><span class="p">(</span>
-            <span class="n">power_signal_dict</span><span class="p">,</span> <span class="n">random_generator</span><span class="o">=</span><span class="n">noise_rng</span><span class="p">,</span> <span class="n">emission</span><span class="o">=</span><span class="n">spectral_traces</span><span class="p">,</span> <span class="n">current_only</span><span class="o">=</span><span class="n">current_only</span>
+        <span class="k">return</span> <span class="n">electronics</span><span class="o">.</span><span class="n">convert_optical_power_to_voltage</span><span class="p">(</span>
+            <span class="n">power_signal_dict</span><span class="p">,</span> <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">,</span> <span class="n">random_generator</span><span class="o">=</span><span class="n">noise_rng</span><span class="p">,</span> <span class="n">emission</span><span class="o">=</span><span class="n">spectral_traces</span><span class="p">,</span> <span class="n">current_only</span><span class="o">=</span><span class="n">current_only</span>
         <span class="p">)</span></div>
 
 
@@ -830,7 +838,8 @@
         <span class="n">event_collection</span><span class="p">:</span> <span class="s2">"EventCollection"</span><span class="p">,</span>
         <span class="n">analog_dict</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span>
         <span class="n">digital_processing</span><span class="p">:</span> <span class="n">DigitalProcessing</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span><span class="p">,</span>
+        <span class="n">optics</span><span class="p">:</span> <span class="n">Optics</span><span class="p">,</span>
+        <span class="n">electronics</span><span class="p">:</span> <span class="n">Electronics</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"RunRecord"</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Process an existing analog acquisition through the downstream signal</span>
@@ -846,8 +855,10 @@
 <span class="sd">            Analog voltage signal dictionary.</span>
 <span class="sd">        digital_processing : DigitalProcessing</span>
 <span class="sd">            Signal processing configuration.</span>
-<span class="sd">        opto_electronics : OptoElectronics</span>
-<span class="sd">            Opto electronic configuration associated with the analog signal.</span>
+<span class="sd">        optics : Optics</span>
+<span class="sd">            Illumination source and detector channels.</span>
+<span class="sd">        electronics : Electronics</span>
+<span class="sd">            Amplifier, analog filters and digitizer.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -861,9 +872,10 @@
         <span class="n">acquisition</span> <span class="o">=</span> <span class="n">RunRecord</span><span class="p">(</span>
             <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span>
             <span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span>
-            <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">,</span>
+            <span class="n">electronics</span><span class="o">=</span><span class="n">electronics</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">processed</span> <span class="o">=</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">apply_analog_processing</span><span class="p">(</span><span class="n">analog_dict</span><span class="o">=</span><span class="n">analog_dict</span><span class="p">)</span>
+        <span class="n">processed</span> <span class="o">=</span> <span class="n">electronics</span><span class="o">.</span><span class="n">apply_analog_processing</span><span class="p">(</span><span class="n">analog_dict</span><span class="o">=</span><span class="n">analog_dict</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">acquisition</span><span class="o">.</span><span class="n">_process_filtered</span><span class="p">(</span>
             <span class="n">analog</span><span class="o">=</span><span class="n">AcquisitionDataFrame</span><span class="o">.</span><span class="n">_construct_from_signal_dict</span><span class="p">(</span><span class="n">processed</span><span class="p">),</span>
             <span class="n">digital_processing</span><span class="o">=</span><span class="n">digital_processing</span><span class="p">,</span>
@@ -875,7 +887,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">acquire</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">run_time</span><span class="p">:</span> <span class="n">Time</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">optics</span><span class="p">:</span> <span class="n">Optics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">electronics</span><span class="p">:</span> <span class="n">Electronics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">random_state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
         <span class="n">response_table</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -889,8 +902,10 @@
 <span class="sd">        ----------</span>
 <span class="sd">        run_time : Time</span>
 <span class="sd">            Acquisition duration.</span>
-<span class="sd">        opto_electronics : OptoElectronics, optional</span>
-<span class="sd">            Override the optics configured on this instrument for this acquisition.</span>
+<span class="sd">        optics : Optics, optional</span>
+<span class="sd">            Illumination source and detector channels.</span>
+<span class="sd">        electronics : Electronics, optional</span>
+<span class="sd">            Amplifier, analog filters and digitizer.</span>
 
 <span class="sd">        until : str, optional</span>
 <span class="sd">            Stop at sampling, fluidics, scattering, collection, photodetection or amplification.</span>
@@ -906,13 +921,13 @@
 <span class="sd">        -------</span>
 <span class="sd">        RunRecord</span>
 <span class="sd">            Run record containing the event collection, analog voltage</span>
-<span class="sd">            waveforms, and the opto electronic configuration used to produce</span>
+<span class="sd">            waveforms, and the optical and electronic settings used to produce</span>
 <span class="sd">            them.</span>
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_validate_run_time</span><span class="p">(</span><span class="n">run_time</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">until</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"sampling"</span><span class="p">,</span><span class="s2">"fluidics"</span><span class="p">,</span><span class="s2">"scattering"</span><span class="p">,</span><span class="s2">"collection"</span><span class="p">,</span><span class="s2">"photodetection"</span><span class="p">,</span><span class="s2">"amplification"</span><span class="p">}:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Unknown acquisition stage."</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">optics</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">_validate_background_power</span><span class="p">()</span>
             <span class="n">sample</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">populations</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">sample</span><span class="p">:</span>
@@ -922,15 +937,19 @@
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Each population must have a non-empty name."</span><span class="p">)</span>
             <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Population names must be unique."</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">opto_electronics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">opto_electronics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">opto_electronics</span>
-        <span class="k">if</span> <span class="n">opto_electronics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">optics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">optics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">optics</span>
+        <span class="k">if</span> <span class="n">optics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"Set opto_electronics on the instrument or pass it to acquire or run."</span>
+                <span class="s2">"Set optics on the instrument or pass it to acquire or run."</span>
             <span class="p">)</span>
-        <span class="n">detectors</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">opto_electronics</span><span class="p">,</span> <span class="s2">"detectors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">electronics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">electronics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">electronics</span>
+        <span class="k">if</span> <span class="n">electronics</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Set electronics on the instrument or supply it for this run."</span><span class="p">)</span>
+        <span class="n">detectors</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">optics</span><span class="p">,</span> <span class="s2">"detectors"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">detectors</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"opto_electronics must contain at least one detector."</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"optics must contain at least one detector."</span><span class="p">)</span>
 
         <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="nb">getattr</span><span class="p">(</span><span class="n">detector</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="k">for</span> <span class="n">detector</span> <span class="ow">in</span> <span class="n">detectors</span><span class="p">]</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">name</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">):</span>
@@ -942,7 +961,7 @@
             <span class="n">random_state</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">random_state</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">iinfo</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">uint32</span><span class="p">)</span><span class="o">.</span><span class="n">max</span><span class="p">))</span>
         <span class="n">event_collection</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">generate_event_collection</span><span class="p">(</span>
             <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span>
-            <span class="n">sampling_rate</span><span class="o">=</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">sampling_rate</span><span class="p">,</span>
+            <span class="n">sampling_rate</span><span class="o">=</span><span class="n">electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">sampling_rate</span><span class="p">,</span>
             <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">,</span>
             <span class="n">properties_only</span><span class="o">=</span><span class="n">until</span> <span class="o">==</span> <span class="s2">"sampling"</span><span class="p">,</span>
         <span class="p">)</span>
@@ -952,7 +971,8 @@
         <span class="n">run_record</span> <span class="o">=</span> <span class="n">RunRecord</span><span class="p">(</span>
             <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span>
             <span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span>
-            <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">,</span>
+            <span class="n">electronics</span><span class="o">=</span><span class="n">electronics</span><span class="p">,</span>
         <span class="p">)</span>
         <span class="k">if</span> <span class="n">medium_refractive_index</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">event_collection</span><span class="p">:</span>
@@ -961,21 +981,21 @@
         <span class="k">if</span> <span class="n">until</span> <span class="ow">in</span> <span class="p">{</span><span class="s2">"sampling"</span><span class="p">,</span> <span class="s2">"fluidics"</span><span class="p">}:</span>
             <span class="k">return</span> <span class="n">run_record</span>
         <span class="k">if</span> <span class="n">until</span> <span class="o">==</span> <span class="s2">"scattering"</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="o">.</span><span class="n">_has_multiple_lasers</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Cross-section-only results require one wavelength."</span><span class="p">)</span>
-            <span class="n">model</span> <span class="o">=</span> <span class="n">ScatteringModel</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">detector</span><span class="o">=</span><span class="n">detectors</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+            <span class="n">model</span> <span class="o">=</span> <span class="n">ScatteringModel</span><span class="p">(</span><span class="n">source</span><span class="o">=</span><span class="n">optics</span><span class="o">.</span><span class="n">source</span><span class="p">,</span> <span class="n">detector</span><span class="o">=</span><span class="n">detectors</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
             <span class="k">for</span> <span class="n">block</span> <span class="ow">in</span> <span class="n">event_collection</span><span class="p">:</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">block</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
                     <span class="n">block</span><span class="o">.</span><span class="n">set_quantity_column</span><span class="p">(</span><span class="s2">"Csca"</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">cross_section</span><span class="p">(</span><span class="n">frame</span><span class="o">=</span><span class="n">block</span><span class="p">))</span>
             <span class="k">return</span> <span class="n">run_record</span>
 
         <span class="k">if</span> <span class="n">response_table</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">opto_electronics</span><span class="o">.</span><span class="n">add_coupling_to_dataframe</span><span class="p">(</span>
+            <span class="n">optics</span><span class="o">.</span><span class="n">add_coupling_to_dataframe</span><span class="p">(</span>
                 <span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span>
                 <span class="n">compute_cross_section</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
             <span class="p">)</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">response_table</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span> <span class="n">optics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">)</span>
+            <span class="n">response_table</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span> <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="n">until</span> <span class="o">==</span> <span class="s2">"collection"</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">run_record</span>
@@ -984,7 +1004,8 @@
             <span class="n">current_only</span><span class="o">=</span><span class="n">until</span> <span class="o">==</span> <span class="s2">"photodetection"</span><span class="p">,</span>
             <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span>
             <span class="n">event_collection</span><span class="o">=</span><span class="n">event_collection</span><span class="p">,</span>
-            <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">,</span>
+            <span class="n">electronics</span><span class="o">=</span><span class="n">electronics</span><span class="p">,</span>
             <span class="n">random_generator</span><span class="o">=</span><span class="p">(</span>
                 <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="n">random_state</span><span class="p">)</span> <span class="k">if</span> <span class="n">random_state</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
             <span class="p">),</span>
@@ -1017,7 +1038,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">run</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">run_time</span><span class="p">:</span> <span class="n">Time</span><span class="p">,</span>
-        <span class="n">opto_electronics</span><span class="p">:</span> <span class="n">OptoElectronics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">optics</span><span class="p">:</span> <span class="n">Optics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">electronics</span><span class="p">:</span> <span class="n">Electronics</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">digital_processing</span><span class="p">:</span> <span class="n">DigitalProcessing</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="n">random_state</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">Generator</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
         <span class="o">*</span><span class="p">,</span>
@@ -1030,8 +1052,10 @@
 <span class="sd">        ----------</span>
 <span class="sd">        run_time : Time</span>
 <span class="sd">            Acquisition duration.</span>
-<span class="sd">        opto_electronics : OptoElectronics, optional</span>
-<span class="sd">            Override the optics configured on this instrument for this acquisition.</span>
+<span class="sd">        optics : Optics, optional</span>
+<span class="sd">            Illumination source and detector channels.</span>
+<span class="sd">        electronics : Electronics, optional</span>
+<span class="sd">            Amplifier, analog filters and digitizer.</span>
 <span class="sd">        digital_processing : DigitalProcessing, optional</span>
 <span class="sd">            Override the configured processing for this run. If neither is supplied,</span>
 <span class="sd">            use the default DigitalProcessing settings.</span>
@@ -1054,7 +1078,8 @@
 
         <span class="n">acquired_run_record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">acquire</span><span class="p">(</span>
             <span class="n">run_time</span><span class="o">=</span><span class="n">run_time</span><span class="p">,</span>
-            <span class="n">opto_electronics</span><span class="o">=</span><span class="n">opto_electronics</span><span class="p">,</span>
+            <span class="n">optics</span><span class="o">=</span><span class="n">optics</span><span class="p">,</span>
+            <span class="n">electronics</span><span class="o">=</span><span class="n">electronics</span><span class="p">,</span>
             <span class="n">response_table</span><span class="o">=</span><span class="n">response_table</span><span class="p">,</span>
             <span class="n">random_state</span><span class="o">=</span><span class="n">random_state</span><span class="p">,</span>
         <span class="p">)</span>

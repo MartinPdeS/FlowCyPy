@@ -32,7 +32,7 @@ sample = microbeads(
 instrument.fluidics.scatterer_collection.add_population(sample)
 
 # Lock the ADC scale before comparing heights between acquisitions.
-digitizer = instrument.opto_electronics.digitizer
+digitizer = instrument.electronics.digitizer
 digitizer.use_auto_range = False  # Keep the ADC scale fixed across runs.
 
 for channel in ("forward", "side"):

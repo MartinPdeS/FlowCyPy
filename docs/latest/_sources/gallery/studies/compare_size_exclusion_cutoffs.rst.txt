@@ -66,7 +66,7 @@ with source noise disabled.
             include_rin_noise=False,
         )
 
-        adc = instrument.opto_electronics.digitizer
+        adc = instrument.electronics.digitizer
         adc.use_auto_range = False  # Keep the ADC scale fixed across runs.
 
         for name in ("forward", "side"):
@@ -166,7 +166,7 @@ idealization of sample preparation.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.399 seconds)
+   **Total running time of the script:** (0 minutes 1.656 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_compare_size_exclusion_cutoffs.py:

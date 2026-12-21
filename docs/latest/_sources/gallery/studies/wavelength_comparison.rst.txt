@@ -39,7 +39,7 @@ from transit dynamics and triggering. Material dispersion is excluded.
     from FlowCyPy.units import ureg
     from FlowCyPy.systems import ScatterChannel, ScatterSystem
     from FlowCyPy.response import sphere_power
-    from FlowCyPy.opto_electronics import Amplifier
+    from FlowCyPy.electronics import Amplifier
 
     rng = np.random.default_rng(42)
     background = 10 * ureg.pW
@@ -59,7 +59,7 @@ from transit dynamics and triggering. Material dispersion is excluded.
 Isolate wavelength from collection geometry. Comparing two different factory channels
 changes both.
 
-.. GENERATED FROM PYTHON SOURCE LINES 30-75
+.. GENERATED FROM PYTHON SOURCE LINES 30-76
 
 .. code-block:: Python
 
@@ -75,11 +75,12 @@ changes both.
 
         instrument = system(optical_power=20 * ureg.mW)
 
-        optics = instrument.opto_electronics
+        optics = instrument.optics
+        electronics = instrument.electronics
         optics.source.include_rin_noise = False
         optics.source.include_shot_noise = True
-        optics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
-        optics.digitizer.sampling_rate = 1 * ureg.MHz
+        electronics.amplifier = Amplifier(gain=10 * ureg.volt / ureg.ampere)
+        electronics.digitizer.sampling_rate = 1 * ureg.MHz
 
         power = sphere_power(
             instrument=instrument, detector="Scatter", diameter=sizes * ureg.nm, refractive_index=1.39
@@ -88,7 +89,7 @@ changes both.
         signal = np.r_[np.zeros(blank_samples), np.repeat(power.m_as("pW"), trials)] * ureg.pW
         trace = {"Time": np.arange(signal.size) * ureg.us, "Scatter": background + signal}
 
-        voltage = optics.convert_optical_power_to_voltage(trace, random_generator=rng)["Scatter"].m_as(
+        voltage = electronics.convert_optical_power_to_voltage(trace, optics=optics, random_generator=rng)["Scatter"].m_as(
             "nV"
         )
 
@@ -129,7 +130,7 @@ changes both.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.224 seconds)
+   **Total running time of the script:** (0 minutes 0.264 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_wavelength_comparison.py:

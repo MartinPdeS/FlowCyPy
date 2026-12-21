@@ -7,7 +7,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Transfer a sample between instrument presets &#8212; FlowCyPy 2.0.1 documentation</title>
+    <title>Transfer a sample between instrument presets &#8212; FlowCyPy 3.0.0 documentation</title>
   
   
   
@@ -49,7 +49,7 @@
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/flowcypy-plotly.min.js"></script>
-    <script src="../../_static/documentation_options.js?v=d0b5b16e"></script>
+    <script src="../../_static/documentation_options.js?v=6b33f912"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -59,13 +59,13 @@
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.25.0';
         DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/documentation_page/version_switcher.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0.1';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '3.0.0';
         DOCUMENTATION_OPTIONS.show_version_warning_banner =
             true;
         </script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
     <script src="../../_static/martinpdes_ui.js?v=30bbec54"></script>
-    <link rel="icon" href="../../_static/favicon.ico"/>
+    <link rel="icon" href="../../_static/favicon.svg"/>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
     <link rel="next" title="Set a trigger from a blank" href="trigger_from_blank.html" />
@@ -73,7 +73,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="2.0.1" />
+  <meta name="docsearch:version" content="3.0.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -704,13 +704,13 @@ instruments.</p>
 </span>        <span class="p">)</span><span class="w">
 </span>        <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.system.Fluidics.scatterer_collection" title="FlowCyPy.Fluidics.scatterer_collection"><span class="n">instrument</span><span class="o">.</span><span class="n">fluidics</span><span class="o">.</span><span class="n">scatterer_collection</span><span class="o">.</span><span class="n">add_population</span></a><span class="p">(</span><a class="sphx-glr-backref-module-FlowCyPy-fluidics-populations sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/fluidics.html#FlowCyPy.fluidics.populations.SpherePopulation" title="FlowCyPy.fluidics.populations.SpherePopulation"><span class="n">beads</span></a><span class="p">)</span><span class="w">
 </span><span class="w">
-</span>    <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.Detector"><span class="n">detector</span></a> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.OptoElectronics.detectors" title="FlowCyPy.OptoElectronics.detectors"><span class="n">instrument</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">detectors</span></a> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-FlowCyPy-optics sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/optics.html#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.Detector"><span class="n">detector</span></a> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/optics.html#FlowCyPy.Optics.detectors" title="FlowCyPy.Optics.detectors"><span class="n">instrument</span><span class="o">.</span><span class="n">optics</span><span class="o">.</span><span class="n">detectors</span></a> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <span class="nb">print</span><span class="p">(</span><span class="w">
 </span>        <span class="n">label</span><span class="p">,</span><span class="w">
-</span>        <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-property reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector.phi_angle" title="FlowCyPy.opto_electronics.Detector.phi_angle"><span class="n">detector</span><span class="o">.</span><span class="n">phi_angle</span></a><span class="p">,</span><span class="w">
-</span>        <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-property reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector.numerical_aperture" title="FlowCyPy.opto_electronics.Detector.numerical_aperture"><span class="n">detector</span><span class="o">.</span><span class="n">numerical_aperture</span></a><span class="p">,</span><span class="w">
-</span>        <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.OptoElectronics.digitizer" title="FlowCyPy.OptoElectronics.digitizer"><span class="n">instrument</span><span class="o">.</span><span class="n">opto_electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">bit_depth</span></a><span class="p">,</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-FlowCyPy-optics sphx-glr-backref-type-py-property reference internal" href="../../code/optics.html#FlowCyPy.optics.detector.Detector.phi_angle" title="FlowCyPy.optics.Detector.phi_angle"><span class="n">detector</span><span class="o">.</span><span class="n">phi_angle</span></a><span class="p">,</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-FlowCyPy-optics sphx-glr-backref-type-py-property reference internal" href="../../code/optics.html#FlowCyPy.optics.detector.Detector.numerical_aperture" title="FlowCyPy.optics.Detector.numerical_aperture"><span class="n">detector</span><span class="o">.</span><span class="n">numerical_aperture</span></a><span class="p">,</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-property reference internal" href="../../code/electronics.html#FlowCyPy.Electronics.digitizer" title="FlowCyPy.Electronics.digitizer"><span class="n">instrument</span><span class="o">.</span><span class="n">electronics</span><span class="o">.</span><span class="n">digitizer</span><span class="o">.</span><span class="n">bit_depth</span></a><span class="p">,</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <span class="n">record</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy sphx-glr-backref-type-py-method reference internal" href="../../code/flow_cytometer.html#FlowCyPy.flow_cytometer.FlowCytometer.acquire" title="FlowCyPy.FlowCytometer.acquire"><span class="n">instrument</span><span class="o">.</span><span class="n">acquire</span></a><span class="p">(</span><span class="n">run_time</span><span class="o">=</span><span class="mi">10</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">ms</span><span class="p">,</span> <span class="n">random_state</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span><span class="w">
@@ -727,7 +727,7 @@ instruments.</p>
 </span>    <span class="c1"># Exclude nearby arrivals from every population before measuring a</span><span class="w">
 </span>    <span class="c1"># local maximum in the two microseconds around each 120 nm bead.</span><span class="w">
 </span>    <span class="n">peaks</span> <span class="o">=</span> <a class="sphx-glr-backref-module-FlowCyPy-run_record sphx-glr-backref-type-py-method reference internal" href="../../code/flow_cytometer.html#FlowCyPy.run_record.RunRecord.analog_peaks" title="FlowCyPy.run_record.RunRecord.analog_peaks"><span class="n">record</span><span class="o">.</span><span class="n">analog_peaks</span></a><span class="p">(</span><span class="w">
-</span>        <a class="sphx-glr-backref-module-FlowCyPy-opto_electronics sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/opto_electronics.html#FlowCyPy.opto_electronics.detector.Detector" title="FlowCyPy.opto_electronics.Detector"><span class="n">detector</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">half_window</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="p">,</span> <span class="n">minimum_separation</span><span class="o">=</span><span class="mi">4</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="w">
+</span>        <a class="sphx-glr-backref-module-FlowCyPy-optics sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../code/optics.html#FlowCyPy.optics.detector.Detector" title="FlowCyPy.optics.Detector"><span class="n">detector</span></a><span class="o">=</span><span class="s2">&quot;</span><span class="s2">SSC</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">half_window</span><span class="o">=</span><span class="mi">1</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="p">,</span> <span class="n">minimum_separation</span><span class="o">=</span><span class="mi">4</span> <span class="o">*</span> <span class="n">ureg</span><span class="o">.</span><span class="n">us</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span><span class="w">
 </span>    <span class="n">selected</span> <span class="o">=</span> <span class="n">peaks</span><span class="o">.</span><span class="n">xs</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">120</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">level</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">Population</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
@@ -756,7 +756,7 @@ instruments.</p>
 NanoAnalyzer 1.5707963267948966 radian 0.85 14
 </pre></div>
 </div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 1.767 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.077 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-gallery-tutorials-transfer-a-sample-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/5f69e753d827c2adc4e86228e671cd43/transfer_a_sample.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">transfer_a_sample.ipynb</span></code></a></p>

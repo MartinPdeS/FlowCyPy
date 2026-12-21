@@ -34,7 +34,7 @@ input isolates the detector chain from particle arrivals and beam geometry.
     import numpy as np
     from FlowCyPy.detectors.photomultipliers import pmt
     from FlowCyPy.dyes import atto_647n, fitc
-    from FlowCyPy.opto_electronics import Amplifier
+    from FlowCyPy.electronics import Amplifier
     from FlowCyPy.systems.bd import facs_canto
     from FlowCyPy.units import ureg
 
@@ -55,12 +55,14 @@ the gate fractions depend only on lifetime. Disable noise and use a constant
 amplifier gain to isolate the dye response. The 128 ns window leaves ample
 time for the tail to decay before the periodic trace repeats.
 
-.. GENERATED FROM PYTHON SOURCE LINES 26-40
+.. GENERATED FROM PYTHON SOURCE LINES 26-42
 
 .. code-block:: Python
 
 
-    optics = facs_canto(include_shot_noise=False, include_rin_noise=False).opto_electronics
+    instrument = facs_canto(include_shot_noise=False, include_rin_noise=False)
+    optics = instrument.optics
+    electronics = instrument.electronics
 
     detector = pmt(
         name="fluorescence",
@@ -71,7 +73,7 @@ time for the tail to decay before the periodic trace repeats.
     )
 
     optics.detectors = [detector]
-    optics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
+    electronics.amplifier = Amplifier(gain=1 * ureg.volt / ureg.ampere)
 
 
 
@@ -80,7 +82,7 @@ time for the tail to decay before the periodic trace repeats.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 41-47
+.. GENERATED FROM PYTHON SOURCE LINES 43-49
 
 Compare two sampling intervals
 ------------------------------
@@ -89,7 +91,7 @@ The low-level emission key holds the channel name, wavelength in nm, and
 lifetime in seconds. Each plotted step is the mean over one sampling bin.
 Multiplying the summed voltage by the bin width gives the voltage-time area.
 
-.. GENERATED FROM PYTHON SOURCE LINES 47-54
+.. GENERATED FROM PYTHON SOURCE LINES 49-56
 
 .. code-block:: Python
 
@@ -107,7 +109,7 @@ Multiplying the summed voltage by the bin width gives the voltage-time area.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 55-89
+.. GENERATED FROM PYTHON SOURCE LINES 57-91
 
 .. code-block:: Python
 
@@ -118,14 +120,14 @@ Multiplying the summed voltage by the bin width gives the voltage-time area.
         edges_ns = np.append(time_ns, 128)
         in_gate = (time_ns >= 16) & (time_ns < 20)
         excitation = in_gate.astype(float) * ureg.nanowatt
-        optics.digitizer.sampling_rate = 1 / (bin_ns * ureg.ns)
+        electronics.digitizer.sampling_rate = 1 / (bin_ns * ureg.ns)
 
         for name, wavelength, lifetime in responses:
             lifetime_ns = lifetime.m_as("ns")
             power = {"Time": time_ns * ureg.ns, "fluorescence": np.zeros(time_ns.size) * ureg.watt}
 
-            voltage = optics.convert_optical_power_to_voltage(
-                power, emission={("fluorescence", wavelength.m_as("nm"), lifetime.m_as("s")): excitation}
+            voltage = electronics.convert_optical_power_to_voltage(
+                power, optics=optics, emission={("fluorescence", wavelength.m_as("nm"), lifetime.m_as("s")): excitation}
             )["fluorescence"].m_as("nV")
 
             full_area = voltage.sum() * bin_ns
@@ -174,7 +176,7 @@ Multiplying the summed voltage by the bin width gives the voltage-time area.
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 90-96
+.. GENERATED FROM PYTHON SOURCE LINES 92-98
 
 Interpret the gate fraction
 ---------------------------
@@ -186,7 +188,7 @@ sampling boundaries. The finer grid resolves more of the rise and decay.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.187 seconds)
+   **Total running time of the script:** (0 minutes 0.243 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_measure_fluorescence_gate_loss.py:

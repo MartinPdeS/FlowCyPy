@@ -12,7 +12,7 @@ Phase and quantization can make errors nonmonotone.
 from FlowCyPy.plotting import panels
 import numpy as np
 from FlowCyPy.units import ureg
-from FlowCyPy.opto_electronics import Digitizer
+from FlowCyPy.electronics import Digitizer
 
 
 rates = np.array([2, 4, 8, 16, 32, 64, 128])

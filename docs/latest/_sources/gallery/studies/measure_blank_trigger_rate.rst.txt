@@ -61,7 +61,7 @@ calibration and triggering both use the amplifier output directly.
 
     instrument = facs_canto(background_power=1 * ureg.nanowatt, include_rin_noise=False)
 
-    instrument.opto_electronics.analog_processing = []  # Bypass the preset analog filters.
+    instrument.electronics.analog_processing = []  # Bypass the preset analog filters.
 
     blank = microbeads(
         name="blank",
@@ -193,7 +193,7 @@ to a sample with known particles.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.201 seconds)
+   **Total running time of the script:** (0 minutes 0.253 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_measure_blank_trigger_rate.py:

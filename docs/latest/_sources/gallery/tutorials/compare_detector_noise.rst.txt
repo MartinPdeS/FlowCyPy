@@ -171,7 +171,7 @@ to study missed or overlapping pulses.
 
 
     power = optical.optical["FSC"].power
-    gain = instrument.opto_electronics.amplifier.gain
+    gain = instrument.electronics.amplifier.gain
     ideal = (power * diode.responsivity * gain).to("pV")
 
     figure = go.Figure()
@@ -219,7 +219,7 @@ to study missed or overlapping pulses.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.318 seconds)
+   **Total running time of the script:** (0 minutes 0.362 seconds)
 
 
 .. _sphx_glr_download_gallery_tutorials_compare_detector_noise.py:

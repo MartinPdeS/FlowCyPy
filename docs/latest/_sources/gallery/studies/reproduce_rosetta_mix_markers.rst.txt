@@ -97,7 +97,7 @@ has its own surface density, with Poisson labeling on individual beads.
 
     instrument = facs_canto_ii(background_power=4 * ureg.picowatt)
 
-    optics = instrument.opto_electronics
+    optics = instrument.optics
     optical_filter = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
 
     green_detector = pmt(
@@ -307,7 +307,7 @@ because they have no logarithm. Crosses mark the fitted CAL003 centers.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 27.845 seconds)
+   **Total running time of the script:** (0 minutes 34.430 seconds)
 
 
 .. _sphx_glr_download_gallery_studies_reproduce_rosetta_mix_markers.py:
