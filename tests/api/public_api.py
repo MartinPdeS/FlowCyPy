@@ -16,12 +16,29 @@ def test_top_level_public_api_is_explicit():
         "circuits",
         "source",
         "DigitalProcessing",
-        "classifier",
         "discriminator",
         "peak_locator",
         "ureg",
         "debug_mode",
         "DetectionAnalyzer",
+        "Sample",
+        "Channel",
+        "Experiment",
+        "Result",
+        "Study",
+        "samples",
+        "systems",
+        "fluidics",
+        "optics",
+        "electronics",
+        "NoiseModel",
+        "JointDistribution",
+        "Pipeline",
+        "StageCache",
+        "Benchmark",
+        "validate_numerics",
+        "interfere",
+        "classification",
     ]
 
 
@@ -76,4 +93,18 @@ def test_public_subsystems_initialize_native_units(export):
         check=True,
         capture_output=True,
         text=True,
+    )
+
+
+def test_classification_imports_without_dataframe_stack():
+    """Both NumPy classifiers and native clustering should load independently."""
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.modules['pandas'] = sys.modules['scipy'] = None; "
+            "from FlowCyPy.classification import KMeans, DBSCAN, LinearDiscriminant; "
+            "assert KMeans(number_of_clusters=1).fit_predict(features=[[1.0]]).tolist() == [0]",
+        ],
+        check=True,
     )

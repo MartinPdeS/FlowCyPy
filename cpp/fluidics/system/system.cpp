@@ -48,12 +48,12 @@ public:
     }
 
     py::object generate_event_collection(
-        const py::object& run_time, const py::object& sampling_rate, const py::object& random_state
+        const py::object& run_time, const py::object& sampling_rate, const py::object& random_state, bool properties_only
     ) const;
 };
 
 py::object Fluidics::generate_event_collection(
-    const py::object& run_time, const py::object& sampling_rate, const py::object& random_state
+    const py::object& run_time, const py::object& sampling_rate, const py::object& random_state, bool properties_only
 ) const {
     if (!random_state.is_none()) {
         const auto generator = py::module_::import("numpy").attr("random").attr("Generator");
@@ -119,6 +119,9 @@ py::object Fluidics::generate_event_collection(
                                        label.attr("_sample")(py::arg("size") = count, py::arg("properties") = properties));
         }
 
+        if (properties_only)
+            continue;
+
         auto [x, y, speeds] = cell.sample_transverse_profile(count);
         block->set_quantity_column("x", vector_move_from_numpy(x, x.size()) * units.attr("meter"));
         block->set_quantity_column("y", vector_move_from_numpy(y, y.size()) * units.attr("meter"));
@@ -163,12 +166,14 @@ PYBIND11_MODULE(system, module) {
         .def("seed", &Fluidics::seed, py::arg("value"),
              "Seed the flow cell and all population samplers with a non-negative integer.")
         .def("generate_event_collection", &Fluidics::generate_event_collection,
-             py::arg("run_time"), py::arg("sampling_rate"), py::arg("random_state") = py::none(),
+             py::arg("run_time"), py::arg("sampling_rate"), py::arg("random_state") = py::none(), py::kw_only(), py::arg("properties_only") = false,
              R"doc(
                  Generate an event collection for all configured populations.
 
                  Parameters
                  ----------
+                 properties_only : bool, optional
+                     Stop before sampling positions and arrival times.
                  run_time : time quantity
                      Acquisition duration for explicit arrivals.
                  sampling_rate : frequency quantity

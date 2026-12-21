@@ -196,7 +196,8 @@ PYBIND11_MODULE(flow_cell, module) {
             N_terms : int, optional
                 Number of odd terms to use in the Fourier series solution.
             n_int : int, optional
-                Number of grid points per axis for numerical integration.
+                Legacy grid size (at least 2), retained for compatibility. Flow is integrated
+                analytically for the selected N_terms, independently of this value.
             event_scheme : str, optional
                 Default event sampling scheme. Must be one of
                 ``"uniform-random"``, ``"linear"``, or ``"poisson"``.
@@ -402,7 +403,7 @@ PYBIND11_MODULE(flow_cell, module) {
         &FlowCell::compute_channel_flow,
         py::arg("dpdx_input"),
         R"pbdoc(
-            Numerically compute the total volumetric flow rate in the channel for a given pressure gradient.
+            Integrate the velocity series to obtain the total volumetric flow rate in the channel for a given pressure gradient.
 
             The volumetric flow rate is defined as the integral of the local velocity field over the
             rectangular channel cross section.

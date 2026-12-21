@@ -4,6 +4,24 @@ debug_mode = False
 
 
 _LAZY_EXPORTS = {
+    "interfere": (".fields", "interfere"),
+    "Benchmark": (".benchmark", "Benchmark"),
+    "validate_numerics": (".validation", "validate_numerics"),
+    "StageCache": (".pipeline", "StageCache"),
+    "Pipeline": (".pipeline", "Pipeline"),
+    "JointDistribution": (".joint", "JointDistribution"),
+    "NoiseModel": (".noise", "NoiseModel"),
+    "fluidics": (".", "fluidics"),
+    "classification": (".", "classification"),
+    "electronics": (".", "electronics"),
+    "optics": (".", "optics"),
+    "samples": (".", "samples"),
+    "systems": (".", "systems"),
+    "Sample": (".samples", "Sample"),
+    "Result": (".results", "Result"),
+    "Study": (".experiment", "Study"),
+    "Experiment": (".experiment", "Experiment"),
+    "Channel": (".instrument", "Channel"),
     "FlowCytometer": (".flow_cytometer", "FlowCytometer"),
     "EventCollection": (".event_collection", "EventCollection"),
     "Fluidics": (".fluidics", "Fluidics"),
@@ -13,7 +31,6 @@ _LAZY_EXPORTS = {
     "circuits": (".opto_electronics", "circuits"),
     "source": (".opto_electronics", "source"),
     "DigitalProcessing": (".digital_processing", "DigitalProcessing"),
-    "classifier": (".digital_processing", "classifier"),
     "discriminator": (".digital_processing", "discriminator"),
     "peak_locator": (".digital_processing", "peak_locator"),
     "ureg": (".units", "ureg"),
@@ -30,7 +47,7 @@ def __getattr__(name: str):
 
     from importlib import import_module
 
-    value = getattr(import_module(module_name, __name__), attribute_name)
+    value = import_module("." + name, __name__) if module_name == "." else getattr(import_module(module_name, __name__), attribute_name)
     globals()[name] = value
     return value
 
@@ -46,10 +63,27 @@ __all__ = [  # noqa: RUF022
     "circuits",
     "source",
     "DigitalProcessing",
-    "classifier",
     "discriminator",
     "peak_locator",
     "ureg",
     "debug_mode",
     "DetectionAnalyzer",
+    "Sample",
+    "Channel",
+    "Experiment",
+    "Result",
+    "Study",
+    "samples",
+    "systems",
+    "fluidics",
+    "optics",
+    "electronics",
+    "NoiseModel",
+    "JointDistribution",
+    "Pipeline",
+    "StageCache",
+    "Benchmark",
+    "validate_numerics",
+    "interfere",
+    "classification",
 ]

@@ -111,7 +111,7 @@ void FlowCell::initialize() {
     const double sample_width = sample_core_scale * width;
     const double sample_height = sample_core_scale * height;
     const double sample_area = sample_width * sample_height;
-    const double sample_average_flow_speed = sample_volume_flow / sample_area;
+    const double sample_average_flow_speed = sample_area > 0.0 ? sample_volume_flow / sample_area : 0.0;
     const double sample_max_flow_speed = this->get_velocity(0.0, 0.0, dpdx);
 
     this->sample = FluidRegion(
@@ -248,8 +248,11 @@ double FlowCell::get_velocity(double y, double z, double dpdx_local) const {
         (4.0 * height * height / (std::pow(M_PI, 3) * viscosity)) * (-dpdx_local);
 
     for (int n = 1; n < 2 * N_terms; n += 2) {
-        const double term_y =
-            1.0 - std::cosh((n * M_PI * y) / height) / std::cosh((n * M_PI * width / 2.0) / height);
+        // Scale the cosh ratio before evaluating it for wide channels.
+        const double wavenumber = n * M_PI / height;
+        const double wall = wavenumber * (width / 2.0);
+        const double position = wavenumber * std::abs(y);
+        const double term_y = 1.0 - std::exp(position - wall) * (1.0 + std::exp(-2.0 * position)) / (1.0 + std::exp(-2.0 * wall));
 
         const double term_z =
             std::sin((n * M_PI * (z + height / 2.0)) / height);
@@ -286,26 +289,24 @@ double FlowCell::compute_region_flow(
         return 0.0;
     }
 
-    const double y_min = -region_width / 2.0;
-    const double y_max = region_width / 2.0;
-    const double z_min = -region_height / 2.0;
-    const double z_max = region_height / 2.0;
-
-    const double dy = (y_max - y_min) / static_cast<double>(n_int - 1);
-    const double dz = (z_max - z_min) / static_cast<double>(n_int - 1);
-
+    // Integrate each separable velocity term over the centered rectangle.
+    // The shifted sine alternates sign at z = 0 for successive odd harmonics.
+    const double prefactor = -4.0 * height * height * dpdx_input / (std::pow(M_PI, 3) * viscosity);
     double sum = 0.0;
 
-    for (int i = 0; i < n_int; ++i) {
-        const double y = y_min + static_cast<double>(i) * dy;
-
-        for (int j = 0; j < n_int; ++j) {
-            const double z = z_min + static_cast<double>(j) * dz;
-            sum += this->get_velocity(y, z, dpdx_input);
-        }
+    for (int n = 1; n < 2 * N_terms; n += 2) {
+        const double wavenumber = n * M_PI / height;
+        const double wall = wavenumber * (width / 2.0);
+        const double boundary = wavenumber * (region_width / 2.0);
+        // Scaled sinh(boundary) / cosh(wall) stays finite even for large harmonics.
+        const double ratio = std::exp(boundary - wall) * (-std::expm1(-2.0 * boundary)) / (1.0 + std::exp(-2.0 * wall));
+        const double integral_y = region_width - 2.0 * ratio / wavenumber;
+        const double sign = n % 4 == 1 ? 1.0 : -1.0;
+        const double integral_z = sign * 2.0 * std::sin(wavenumber * region_height / 2.0) / wavenumber;
+        sum += integral_y * integral_z / std::pow(static_cast<double>(n), 3);
     }
 
-    return sum * dy * dz;
+    return prefactor * sum;
 }
 
 double FlowCell::compute_channel_flow(double dpdx_input) const {

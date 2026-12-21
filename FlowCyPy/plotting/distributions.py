@@ -1,11 +1,41 @@
 """Histograms and linked projections of detector or population data."""
 
 import numpy as np
-import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
-from scipy.stats import gaussian_kde
+from .._utils import _gaussian_sum
 from .layout import COLORS, Panel, finish, style
+
+
+def _density(*, samples, points, weights=None, bandwidth_adjust=1.0):
+    """Evaluate a weighted Gaussian KDE with Scott's bandwidth.
+
+    Samples and queries are columns in one or two dimensions. Whitening
+    uses the unbiased weighted covariance, including axis correlations.
+    """
+    samples = np.atleast_2d(np.asarray(samples, dtype=float))
+    points = np.atleast_2d(np.asarray(points, dtype=float))
+    dimensions, count = samples.shape
+    if weights is None:
+        weights = np.ones(count)
+    weights = np.asarray(weights, dtype=float)
+    if weights.shape != (count,) or not np.isfinite(weights).all() or np.any(weights < 0):
+        raise ValueError("Expected finite nonnegative weights per sample.")
+    if np.count_nonzero(weights) <= dimensions:
+        raise ValueError("Too few independent samples for density estimation.")
+    if not np.isfinite(bandwidth_adjust) or bandwidth_adjust <= 0:
+        raise ValueError("Bandwidth adjustment must be finite and positive.")
+    weights = weights / weights.sum()
+    factor = bandwidth_adjust * (weights @ weights) ** (1 / (dimensions + 4))
+    covariance = np.atleast_2d(np.cov(samples, aweights=weights))
+    transform = np.linalg.cholesky(covariance) * factor
+    center = (samples @ weights)[:, None]
+    density = _gaussian_sum(
+        np.linalg.solve(transform, samples - center),
+        np.linalg.solve(transform, points - center),
+        weights,
+    )
+    return density / ((2 * np.pi) ** (dimensions / 2) * transform.diagonal().prod())
 
 
 def _edges(*, values, bins, scale, limits=None):
@@ -13,9 +43,7 @@ def _edges(*, values, bins, scale, limits=None):
     if np.ndim(bins):
         return np.asarray(bins)
     if scale == "log":
-        edges = 10 ** np.histogram_bin_edges(
-            np.log10(values), bins=bins, range=None if limits is None else np.log10(limits)
-        )
+        edges = 10 ** np.histogram_bin_edges(np.log10(values), bins=bins, range=None if limits is None else np.log10(limits))
         if limits is not None:
             edges[0], edges[-1] = limits
         else:
@@ -41,8 +69,7 @@ def histogram(*, values, edges, horizontal=False, weights=None, per_width=False,
         marker_line_width=0.5,
         marker_line_color="white",
         customdata=np.column_stack([edges[:-1], edges[1:]]),
-        hovertemplate="%{customdata[0]:.4g} – %{customdata[1]:.4g}<br>"
-        + ("%{x}" if horizontal else "%{y}"),
+        hovertemplate="%{customdata[0]:.4g} – %{customdata[1]:.4g}<br>" + ("%{x}" if horizontal else "%{y}"),
         **options,
     )
 
@@ -51,6 +78,7 @@ def distribution(
     *,
     data,
     axes,
+    keys=None,
     labels=None,
     color=None,
     color_title=None,
@@ -88,13 +116,15 @@ def distribution(
 
     Parameters
     ----------
-    data : pandas.DataFrame
+    data : mapping or table
         Rows are observations in display units. The index identifies each point.
     axes : sequence of str
         One to three numeric column names, in display order.
-    labels : pandas.Series, optional
+    keys : array_like, optional
+        Segment and peak identifiers with shape (observations, 2).
+    labels : array_like, optional
         Categories aligned by index. Missing labels remain visible.
-    color : str, dict or pandas.Series, optional
+    color : str, dict or array_like, optional
         Fixed color, category palette or continuous measurement per row.
     scale : str, optional
         Set both axes to linear or log.
@@ -121,21 +151,46 @@ def distribution(
             yscale = scale
     if plot_type not in ("scatter", "kde", "density"):
         raise ValueError("Choose scatter, kde or density.")
-    if labels is not None and not labels.index.is_unique:
-        raise ValueError("Each observation must have a unique label index.")
-    numeric = data[list(axes)].astype(float)
-    valid = np.isfinite(numeric).all(axis=1)
+    numeric = {name: np.asarray(data[name], dtype=float) for name in axes}
+    count = len(numeric[axes[0]])
+    valid = np.ones(count, dtype=bool)
+    for name, values in numeric.items():
+        if values.shape != (count,):
+            raise ValueError("Provide one aligned vector per axis.")
+        valid &= np.isfinite(values)
     for name, kind in zip(axes, (xscale, yscale)):
         if kind == "log":
             valid &= numeric[name] > 0
-    frame = numeric.loc[valid].copy()
-    if frame.empty:
+    if not valid.any():
         raise ValueError("No valid data points remain after scale filtering.")
-    frame["_group"] = (
-        "Measurements"
-        if labels is None
-        else labels.reindex(frame.index).astype("string").fillna("Unassigned")
-    )
+    frame = {name: values[valid] for name, values in numeric.items()}
+    row_index = getattr(data, "index", None)
+    if keys is None and getattr(row_index, "names", None) is not None and list(row_index.names) == ["SegmentID", "PeakID"]:
+        keys = row_index.to_frame(index=False).to_numpy()
+    if keys is not None:
+        keys = np.asarray(keys)
+        if keys.shape != (count, 2):
+            raise ValueError("Expected one segment and peak rank per observation.")
+        keys = keys[valid]
+    continuous = color is not None and not isinstance(color, (str, dict))
+    if continuous:
+        color_title = color_title or getattr(color, "name", None) or "Value"
+    for column, vector in (("_group", labels), ("_value", color if continuous else None), ("_weight", weights)):
+        if vector is None:
+            continue
+        if row_index is not None and hasattr(vector, "reindex"):
+            if not vector.index.is_unique:
+                raise ValueError("Each observation must have a unique label index.")
+            vector = vector.reindex(row_index)
+            if column == "_group":
+                vector = vector.astype("string").fillna("Unassigned")
+        array = np.asarray(vector, dtype=object if column == "_group" else float)
+        if array.shape != (count,):
+            raise ValueError("Expected one value per observation.")
+        frame[column] = array[valid]
+    groups = frame.get("_group", np.full(valid.sum(), "Measurements"))
+    if labels is not None:
+        groups = np.asarray(["Unassigned" if item is None or item != item else str(item) for item in groups])
     if marginals is None:
         marginals = show_marginals if show_marginals is not None else panel is None
     joint = dimensions == 2 and marginals
@@ -197,16 +252,14 @@ def distribution(
         )
     if joint:
         yedges = _edges(values=frame[axes[1]], bins=marginal_nbins, scale=yscale)
-    continuous = isinstance(color, pd.Series)
     if continuous:
-        frame["_value"] = color.reindex(frame.index).astype(float)
         if labels is not None:
             raise ValueError("Choose either categorical labels or a continuous color variable.")
-        frame["_group"] = np.where(np.isfinite(frame["_value"]), "Matched", "Unassigned")
-        figure.update_layout(
-            coloraxis=dict(colorscale="Viridis", colorbar_title=color_title or color.name)
-        )
-    for index, (name, group) in enumerate(frame.groupby("_group", sort=True)):
+        groups = np.where(np.isfinite(frame["_value"]), "Matched", "Unassigned")
+        figure.update_layout(coloraxis=dict(colorscale="Viridis", colorbar_title=color_title))
+    for index, name in enumerate(np.unique(groups)):
+        selected = groups == name
+        group = {key: values[selected] for key, values in frame.items()}
         shade = COLORS[index % len(COLORS)]
         if isinstance(color, str):
             shade = color
@@ -215,13 +268,13 @@ def distribution(
         if name == "Unassigned":
             shade = "#8995a5"
         options = dict(
-            name=f"{name} ({len(group):,})",
+            name=f"{name} ({len(group[axes[0]]):,})",
             legendgroup=name,
             showlegend=labels is not None or (continuous and name == "Unassigned"),
         )
-        x = group[axes[0]].to_numpy()
+        x = group[axes[0]]
         if dimensions == 1:
-            sample_weights = None if weights is None else weights.reindex(group.index).to_numpy()
+            sample_weights = None if weights is None else group["_weight"]
             main.add(
                 histogram(
                     values=x,
@@ -234,7 +287,7 @@ def distribution(
             )
             if kde and np.ptp(x) > 0:
                 centers = (xedges[1:] + xedges[:-1]) / 2
-                density = gaussian_kde(x, weights=sample_weights)(centers)
+                density = _density(samples=x, weights=sample_weights, points=centers)
                 density *= len(x) if sample_weights is None else sample_weights.sum()
                 main.add(
                     go.Scatter(
@@ -247,7 +300,7 @@ def distribution(
                     )
                 )
             continue
-        y = group[axes[1]].to_numpy()
+        y = group[axes[1]]
         if joint:
             for values, edges, row, col in ((x, xedges, 1, 1), (y, yedges, 2, 2)):
                 figure.add_trace(
@@ -276,33 +329,27 @@ def distribution(
             )
         if plot_type == "kde":
             samples = np.vstack([x, y])
-            estimator = gaussian_kde(samples)
-            estimator.set_bandwidth(estimator.factor * bandwidth_adjust)
-            grid_x, grid_y = np.meshgrid(
-                np.linspace(x.min(), x.max(), grid_size), np.linspace(y.min(), y.max(), grid_size)
-            )
-            density = estimator(np.vstack([grid_x.ravel(), grid_y.ravel()])).reshape(grid_x.shape)
-            main.add(
-                go.Contour(
-                    x=grid_x[0], y=grid_y[:, 0], z=density, colorscale="Viridis", showscale=show_colorbar
-                )
-            )
+            grid_x, grid_y = np.meshgrid(np.linspace(x.min(), x.max(), grid_size), np.linspace(y.min(), y.max(), grid_size))
+            density = _density(
+                samples=samples,
+                points=np.vstack([grid_x.ravel(), grid_y.ravel()]),
+                bandwidth_adjust=bandwidth_adjust,
+            ).reshape(grid_x.shape)
+            main.add(go.Contour(x=grid_x[0], y=grid_y[:, 0], z=density, colorscale="Viridis", showscale=show_colorbar))
         if plot_type != "scatter" and not show_scatter:
             continue
-        marker = dict(
-            size=scatter_size, opacity=alpha if scatter_alpha is None else scatter_alpha, color=shade
-        )
+        marker = dict(size=scatter_size, opacity=alpha if scatter_alpha is None else scatter_alpha, color=shade)
         if continuous and name != "Unassigned":
             marker.update(color=group["_value"], coloraxis="coloraxis")
         if dimensions == 3:
             main.add(go.Scatter3d(x=x, y=y, z=group[axes[2]], marker=marker, mode="markers", **options))
             continue
-        trace = go.Scattergl if len(group) > 2500 else go.Scatter
+        trace = go.Scattergl if len(group[axes[0]]) > 2500 else go.Scatter
         hover = f"{xlabel or axes[0]} %{{x:.5g}}<br>{ylabel or axes[1]} %{{y:.5g}}"
-        if list(group.index.names) == ["SegmentID", "PeakID"]:
-            options["customdata"] = group.index.to_frame(index=False).to_numpy()
+        if keys is not None:
+            options["customdata"] = keys[selected]
             hover += "<br>Window %{customdata[0]} · Peak %{customdata[1]}"
         if continuous and name != "Unassigned":
-            hover += f"<br>{color_title or color.name} %{{marker.color:.5g}}"
+            hover += f"<br>{color_title} %{{marker.color:.5g}}"
         main.add(trace(x=x, y=y, mode="markers", marker=marker, hovertemplate=hover, **options))
     return finish(figure=figure, save_as=save_as, show=show)

@@ -1,9 +1,13 @@
 """Shared definition for populations with a distributed sphere diameter."""
 
 from dataclasses import dataclass
+from weakref import WeakKeyDictionary
 from FlowCyPy.fluidics import distributions
 from FlowCyPy.fluidics.populations import ExplicitModel, SpherePopulation
 from FlowCyPy.units import ureg
+
+
+_recipes = WeakKeyDictionary()
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -68,7 +72,7 @@ class SpherePreset:
             low_cutoff=minimum_diameter,
             high_cutoff=maximum_diameter,
         )
-        return SpherePopulation(
+        population = SpherePopulation(
             name=self.name if name is None else name,
             concentration=concentration,
             diameter=diameter,
@@ -82,3 +86,7 @@ class SpherePreset:
             else sampling_method,
             labels=labels,
         )
+
+        if not labels and (sampling_method is None or isinstance(sampling_method, ExplicitModel)):
+            _recipes[population] = (self,dict(minimum_diameter=minimum_diameter,maximum_diameter=maximum_diameter,medium_refractive_index=medium_refractive_index))
+        return population

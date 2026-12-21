@@ -48,6 +48,10 @@
     ]
   },
   "Optical systems": {
+    "compare_detector_noise": [
+      "Intermediate",
+      "Compare ideal and noisy signals for the same particles with a four-channel instrument."
+    ],
     "beam_position": [
       "Beginner",
       "See how beam position and particle velocity shape the pulse."
@@ -172,6 +176,10 @@
     ]
   },
   "Data analysis": {
+    "select_detector_channels": [
+      "Intermediate",
+      "Rank forward and side scatter channels and evaluate the selected combination on new particles."
+    ],
     "first_acquisition": [
       "Beginner",
       "Plot forward and side heights for two bead sizes, then reveal their identities."

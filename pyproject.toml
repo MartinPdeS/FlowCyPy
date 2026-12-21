@@ -45,14 +45,10 @@ classifiers = [
 ]
 
 dependencies = [
-    'pandas >=2.2,<4.0',
     'plotly >=6.3,<7',
-    "pydantic ~=2.9",
     "numpy >=2.0",
     'pint >=0.24,<0.26',
     "PyMieSim>=6.0.4,<6.4",
-    "FCSBridge>=0.4,<0.5",
-    "scipy>=1.10",
     "TypedUnit>=0.2.9"
 ]
 
@@ -67,14 +63,18 @@ keywords = [
 
 
 [project.optional-dependencies]
+tables = ["pandas>=2.2,<4"]
+fcs = ["FCSBridge>=0.4,<0.5"]
 release = ["martinpdes-maintenance==0.2.5"]
-testing = ["martinpdes-maintenance[testing]==0.2.5"]
+testing = ["pandas>=2.2,<4", "FCSBridge>=0.4,<0.5", "martinpdes-maintenance[testing]==0.2.5"]
 export = ["kaleido>=1.5,<2"]
 documentation = [
+    "pandas>=2.2,<4",
+    "FCSBridge>=0.4,<0.5",
     "kaleido>=1.5,<2",
     "MartinPdeS-docs>=0.11.3",
 ]
-dev = ["martinpdes-maintenance[dev]==0.2.5"]
+dev = ["pandas>=2.2,<4", "FCSBridge>=0.4,<0.5", "martinpdes-maintenance[dev]==0.2.5"]
 
 [tool.cibuildwheel]
 build-frontend = "build"

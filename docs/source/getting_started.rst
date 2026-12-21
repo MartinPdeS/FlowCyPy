@@ -9,6 +9,16 @@ Install and verify
    $ python -m pip install FlowCyPy
    $ python -c "import FlowCyPy; print(FlowCyPy.__version__)"
 
+Choose a walkthrough
+--------------------
+
+* :doc:`Run your first acquisition <gallery/tutorials/first_acquisition>`
+  to compare measured bead peaks with the known particle identities.
+* :doc:`Build a four-channel instrument <gallery/tutorials/compare_detector_noise>`
+  to see how shot noise changes a detector reading.
+* :doc:`Choose detectors for a rare population <gallery/studies/select_detector_channels>`
+  to compare forward and side scatter on independent acquisitions.
+
 Configure the flow cell
 -----------------------
 

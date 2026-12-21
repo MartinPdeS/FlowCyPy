@@ -14,7 +14,6 @@ import pandas as pd
 from FlowCyPy.units import ureg
 from FlowCyPy.fluorescence import Bandpass
 from io import StringIO
-from scipy.integrate import cumulative_trapezoid
 
 
 # Replace this illustrative export with a CSV of photon density per nm.
@@ -38,7 +37,7 @@ density = table.intensity.to_numpy()
 assert np.all(np.diff(wavelength) > 0) and np.all(density >= 0)
 grid = np.arange(480, 641)
 spectrum = np.interp(grid, wavelength, density)
-area = cumulative_trapezoid(spectrum, grid, initial=0)
+area = np.r_[0.0, np.cumsum(np.diff(grid) * (spectrum[1:] + spectrum[:-1]) / 2)]
 fraction = area / area[-1]
 band = Bandpass(center=530 * ureg.nm, width=30 * ureg.nm)
 passed = band.transmits(wavelength=grid * ureg.nm)

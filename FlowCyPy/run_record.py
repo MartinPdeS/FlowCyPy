@@ -33,6 +33,8 @@ class SignalRecord:
 
     analog: Any = None
     digital: Any = None
+    current: Any = None
+    triggered: Any = None
 
 
 @dataclass
@@ -78,7 +80,7 @@ class RunRecord:
         default=None, init=False, repr=False, compare=False
     )
 
-    def process(self, *, digital_processing: DigitalProcessing) -> "RunRecord":
+    def process(self, *, digital_processing: DigitalProcessing, until="peaks") -> "RunRecord":
         """Process this acquisition using the supplied trigger and peak settings.
 
         Parameters
@@ -93,6 +95,8 @@ class RunRecord:
             The analog circuits are applied on the first call. Subsequent calls
             reuse that filtered waveform and the original particle events.
         """
+        if until not in {"triggering", "digitization", "peaks"}:
+            raise ValueError("Expected triggering, digitization or peaks.")
         if self.opto_electronics is None:
             raise ValueError("Processing requires the acquisition's opto_electronics.")
         if self.signal is None or self.signal.analog is None:
@@ -106,11 +110,11 @@ class RunRecord:
             else:
                 self._filtered_analog = self.signal.analog
         return self._process_filtered(
-            analog=self._filtered_analog, digital_processing=digital_processing
+            analog=self._filtered_analog, digital_processing=digital_processing, until=until
         )
 
     def _process_filtered(
-        self, *, analog: AcquisitionDataFrame, digital_processing: DigitalProcessing
+        self, *, analog: AcquisitionDataFrame, digital_processing: DigitalProcessing, until="peaks"
     ) -> "RunRecord":
         """Trigger, digitize and locate peaks on an already filtered waveform."""
         # Plotting can rescale dataframe columns. Give each result its own units
@@ -133,6 +137,10 @@ class RunRecord:
         if triggered_analog_dict is None:
             return run_record
 
+        if until == "triggering":
+            run_record.signal.triggered = triggered_analog_dict
+            return run_record
+
         if len(triggered_analog_dict["segment_id"]) == 0:
             logger.debug(
                 "No triggers detected. Returning analog signal without digital processing."
@@ -147,7 +155,7 @@ class RunRecord:
             triggered_digital_dict,
         )
 
-        if digital_processing.peak_locator is not None:
+        if until == "peaks" and digital_processing.peak_locator is not None:
             peaks_dict = digital_processing.peak_locator.run(triggered_digital_dict)
 
             run_record.peaks = PeakDataFrame._construct_from_dict(peaks_dict)
@@ -191,9 +199,10 @@ class RunRecord:
             Number of unique triggered segments if digital data are available,
             otherwise ``None``.
         """
+        if self.signal.triggered is not None:
+            return len(np.unique(self.signal.triggered["segment_id"]))
         if self.signal.digital is None:
             return None
-
         return len(self.signal.digital.groupby("SegmentID"))
 
     @property

@@ -70,15 +70,15 @@ def facs_canto(
     detector_0 = pmt(
         name="forward",
         phi_angle=0 * ureg.degree,
-        numerical_aperture=1.2 * ureg.AU,
+        numerical_aperture=1.2,
         dark_current=0 * ureg.picoampere,
     )
 
     detector_1 = pmt(
         name="side",
         phi_angle=0 * ureg.degree,
-        numerical_aperture=0.3 * ureg.AU,
-        cache_numerical_aperture=0.1 * ureg.AU,
+        numerical_aperture=0.3,
+        cache_numerical_aperture=0.1,
         dark_current=0 * ureg.picoampere,
     )
 
@@ -113,13 +113,22 @@ def facs_canto(
         discriminator=triggering,
         peak_locator=peak_algo,
     )
-    return assemble(
+    instrument=assemble(
         sample_volume_flow=sample_volume_flow,
         sheath_volume_flow=sheath_volume_flow,
         opto_electronics=optics,
         digital_processing=processing,
         background_power=background_power,
     )
+
+    if lasers is None:
+        instrument._preset_settings=dict(
+            sample_volume_flow=getattr(sample_volume_flow,"value",sample_volume_flow),
+            sheath_volume_flow=getattr(sheath_volume_flow,"value",sheath_volume_flow),
+            optical_power=optical_power,background_power=background_power,threshold=threshold,
+            include_shot_noise=include_shot_noise,include_rin_noise=include_rin_noise,
+        )
+    return instrument
 
 
 facs_calibur = ScatterSystem(

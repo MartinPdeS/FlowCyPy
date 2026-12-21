@@ -15,6 +15,8 @@ class ScatteringModel {
 public:
     ScatteringModel(py::object source, py::object detector);
 
+    py::object cross_section(const py::object &frame);
+
     py::str repr() const;
 
     /** Compute detector coupling for every non-empty event frame in place. */

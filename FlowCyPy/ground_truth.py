@@ -4,8 +4,7 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 import plotly.express as px
-from scipy.sparse import csr_matrix
-from scipy.sparse.csgraph import min_weight_full_bipartite_matching
+from .matching import match_samples
 from .analysis import DetectionAnalyzer
 from .plotting.layout import style
 
@@ -26,7 +25,7 @@ class GroundTruth:
 
     events: pd.DataFrame
     peaks: pd.DataFrame
-    _peak_frame: pd.DataFrame | None = field(default=None,repr=False,compare=False)
+    _peak_frame: pd.DataFrame | None = field(default=None, repr=False, compare=False)
 
     def population_labels(self) -> pd.Series:
         """Label matched peaks in single-arrival trigger windows.
@@ -137,11 +136,7 @@ class GroundTruth:
         """
         if self._peak_frame is None:
             raise ValueError("Match ground truth on a run record before plotting paired peaks.")
-        values = (
-            self.peaks["EventID"]
-            .map(pd.DataFrame(self.events)[color])
-            .where(self.peaks["WindowArrivals"] == 1)
-        )
+        values = self.peaks["EventID"].map(pd.DataFrame(self.events)[color]).where(self.peaks["WindowArrivals"] == 1)
         if pd.api.types.is_numeric_dtype(values):
             unit = self.events.attrs.get("units", {}).get(color)
             title = f"{color} [{unit:~P}]" if unit is not None else color
@@ -164,11 +159,7 @@ class GroundTruth:
 
     def plot_timing_error(self):
         """Plot signed peak timing errors in seconds."""
-        return style(
-            figure=px.histogram(
-                x=self.peaks["TimingError"].dropna().to_numpy(), labels={"x": "Timing error (s)"}
-            )
-        )
+        return style(figure=px.histogram(x=self.peaks["TimingError"].dropna().to_numpy(), labels={"x": "Timing error (s)"}))
 
     def plot_confusion_matrix(self, *, predictions):
         """Plot population counts using predictions indexed by segment and peak."""
@@ -185,9 +176,7 @@ class GroundTruth:
         counts = pd.crosstab(self.events["TriggerID"], self.events["Population"])
         pairs = counts.T @ counts
         for population in counts:
-            pairs.loc[population, population] = (
-                pairs.loc[population, population] - counts[population].sum()
-            ) // 2
+            pairs.loc[population, population] = (pairs.loc[population, population] - counts[population].sum()) // 2
         return style(figure=px.imshow(pairs, text_auto=True, color_continuous_scale="Blues"))
 
 
@@ -216,18 +205,12 @@ def match_ground_truth(*, record, detector, tolerance):
     digital = record.signal.digital
     if record.detector_names and detector not in record.detector_names:
         raise KeyError(detector)
-    if (
-        digital is None
-        and record.opto_electronics is not None
-        and (record.digital_processing is None or record.digital_processing.discriminator is None)
-    ):
+    if digital is None and record.opto_electronics is not None and (record.digital_processing is None or record.digital_processing.discriminator is None):
         raise ValueError("Process the acquisition with a discriminator first.")
     if digital is not None and record.peaks is None and len(digital):
         raise ValueError("Process the acquisition with a peak locator first.")
     if record.peaks is None or record.peaks.empty:
-        peaks = pd.DataFrame(columns=["SegmentID", "PeakID", "Index", "Height"]).set_index(
-            ["SegmentID", "PeakID"]
-        )
+        peaks = pd.DataFrame(columns=["SegmentID", "PeakID", "Index", "Height"]).set_index(["SegmentID", "PeakID"])
         if digital is not None and detector not in digital:
             raise KeyError(detector)
     else:
@@ -237,71 +220,32 @@ def match_ground_truth(*, record, detector, tolerance):
         selected = valid_peaks.index.get_level_values("Detector") == detector
         peaks = pd.DataFrame(valid_peaks.loc[selected].droplevel("Detector")).copy()
 
-    event_times = (
-        analyzer._time_quantity(
-            values=events["Time"], unit=events.attrs.get("units", {}).get("Time", "second")
-        ).magnitude
-        if len(events)
-        else np.array([])
+    event_times = analyzer._time_quantity(values=events["Time"], unit=events.attrs.get("units", {}).get("Time", "second")).magnitude if len(events) else np.array([])
+    times = analyzer._time_quantity(values=digital["Time"], unit=digital.attrs.get("units", {}).get("Time", "second")).magnitude if digital is not None else np.empty(0)
+    matched_samples = match_samples(
+        event_times=event_times,
+        times=times,
+        segments=digital.index.get_level_values("SegmentID").to_numpy() if digital is not None else np.empty(0, dtype=int),
+        peak_segments=peaks.index.get_level_values("SegmentID").to_numpy(),
+        indices=peaks["Index"].to_numpy(dtype=float),
+        limit=limit,
     )
-    assignments = np.full(len(peaks), -1)
-    peak_times = np.empty(len(peaks))
-    window_arrivals = np.empty(len(peaks), dtype=int)
-    candidates = rows = np.array([], dtype=int)
-    if len(peaks):
-        times = analyzer._time_quantity(
-            values=digital["Time"], unit=digital.attrs.get("units", {}).get("Time", "second")
-        ).magnitude
-        samples = pd.Series(times, index=digital.index)
-        segments = samples.groupby(level="SegmentID", observed=True, sort=False)
-        bounds = segments.agg(["min", "max"]).loc[peaks.index.get_level_values("SegmentID")]
-        indices = peaks["Index"].to_numpy()
-        if not np.isfinite(indices).all() or (indices != np.floor(indices)).any():
-            raise ValueError("Peak indices must be finite integers.")
-        sample_keys = pd.MultiIndex.from_arrays([samples.index, segments.cumcount()])
-        positions = sample_keys.get_indexer(pd.MultiIndex.from_arrays([bounds.index, indices]))
-        if (positions < 0).any() or not np.isfinite(times[positions]).all():
-            raise ValueError("Peak index outside valid digital samples.")
-        peak_times = times[positions]
-        order = np.argsort(event_times, kind="stable")
-        arrivals = event_times[order]
-        # An arrival can belong to multiple overlapping windows, while
-        # TriggerID records only its first window.
-        window_arrivals = np.searchsorted(arrivals, bounds["max"], side="right") - np.searchsorted(
-            arrivals, bounds["min"]
-        )
-        left = np.searchsorted(arrivals, np.maximum(peak_times - limit, bounds["min"]))
-        right = np.searchsorted(arrivals, np.minimum(peak_times + limit, bounds["max"]), side="right")
-        counts = right - left
-        rows = np.repeat(np.arange(len(peaks)), counts)
-        candidates = order[np.arange(len(rows)) + np.repeat(left - counts.cumsum() + counts, counts)]
-        errors = np.abs(peak_times[rows] - event_times[candidates])
-        # Each peak gets a private unmatched column. Its penalty exceeds the
-        # combined normalized error of every possible real match.
-        numbers = np.arange(len(peaks))
-        costs = csr_matrix(
-            (
-                np.r_[1 + errors / (limit or 1), np.full(len(peaks), len(peaks) + 2.0)],
-                (np.r_[rows, numbers], np.r_[candidates, len(events) + numbers]),
-            ),
-            shape=(len(peaks), len(events) + len(peaks)),
-        )
-        _, assignments = min_weight_full_bipartite_matching(costs)
-
+    assignments = matched_samples.event_ids
+    peak_times = matched_samples.times
     valid = (assignments >= 0) & (assignments < len(events))
     matched = assignments[valid]
     peaks["TimeSeconds"] = peak_times
-    peaks["WindowArrivals"] = window_arrivals
-    peaks["Candidates"] = np.bincount(rows, minlength=len(peaks))
+    peaks["WindowArrivals"] = matched_samples.window_arrivals
+    peaks["Candidates"] = matched_samples.peak_candidates
     peaks["EventID"] = pd.array(np.where(valid, assignments, -1), dtype="Int64")
     peaks.loc[~valid, "EventID"] = pd.NA
     peaks["Population"] = pd.Series(index=peaks.index, dtype=object)
     peaks.loc[valid, "Population"] = events.loc[matched, "Population"].to_numpy()
     peaks["TimingError"] = np.nan
     peaks.loc[valid, "TimingError"] = peak_times[valid] - event_times[matched]
-    events["Candidates"] = np.bincount(candidates, minlength=len(events))
+    events["Candidates"] = matched_samples.event_candidates
     events["Matched"] = events.index.isin(matched)
     paired = peaks.reset_index().loc[valid].set_axis(matched)
     for name in ("Height", "TimingError", "SegmentID", "PeakID"):
         events[name] = paired[name].reindex(events.index)
-    return GroundTruth(events=events, peaks=peaks,_peak_frame=record.peaks)
+    return GroundTruth(events=events, peaks=peaks, _peak_frame=record.peaks)

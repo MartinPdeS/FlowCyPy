@@ -21,18 +21,21 @@ def timeline(
 ):
     """Render a shared time axis with separate detector and optional arrival rows."""
     data = record.signal.digital if digital else record.signal.analog
-    if data is None or data.empty:
-        raise ValueError(
-            f"No {'digital' if digital else 'analog'} signal is available in this run record."
-        )
+    if data is None or not len(data["Time"]):
+        raise ValueError(f"No {'digital' if digital else 'analog'} signal is available in this run record.")
     names = record.detector_names if detectors is None else list(detectors)
     if not names or not set(names).issubset(record.detector_names):
         raise ValueError("Select one or more acquired detector names.")
     if digital:
-        unit = data.get_units("Time")
-        time_unit = (data["Time"].max() * unit).to_compact().units
-        times = data["Time"].to_numpy(dtype=float) * (1 * unit).m_as(time_unit)
-        segments = data.index.get_level_values("SegmentID")
+        if isinstance(data, dict):
+            time_unit = data["Time"].max().to_compact().units
+            times = data["Time"].m_as(time_unit)
+            segments = np.asarray(data["segment_id"])
+        else:
+            unit = data.get_units("Time")
+            time_unit = (data["Time"].max() * unit).to_compact().units
+            times = data["Time"].to_numpy(dtype=float) * (1 * unit).m_as(time_unit)
+            segments = data.index.get_level_values("SegmentID")
         breaks = np.flatnonzero(segments[1:] != segments[:-1]) + 1
         times = np.insert(times, breaks, np.nan)
         label = "ADC counts"
@@ -42,19 +45,13 @@ def timeline(
         signal_unit = max(abs(data[name]).max() for name in names).to_compact().units
         label = f"{signal_unit:~P}"
     rows = len(names) + int(show_arrivals)
-    figure, cells = panels(
-        rows=rows, columns=1, sharex=True, row_heights=[1] * len(names) + [0.55] * int(show_arrivals)
-    )
+    figure, cells = panels(rows=rows, columns=1, sharex=True, row_heights=[1] * len(names) + [0.55] * int(show_arrivals))
     figure.update_layout(title_text=title, hovermode="x unified")
     if figure_size:
         figure.update_layout(width=round(100 * figure_size[0]), height=round(100 * figure_size[1]))
     for index, name in enumerate(names):
         cell = cells[index]
-        values = (
-            np.insert(data[name].to_numpy(dtype=float), breaks, np.nan)
-            if digital
-            else data[name].m_as(signal_unit)
-        )
+        values = np.insert(np.asarray(data[name], dtype=float), breaks, np.nan) if digital else data[name].m_as(signal_unit)
         trace = go.Scattergl if len(times) > 10000 else go.Scatter
         cell.add(
             trace(

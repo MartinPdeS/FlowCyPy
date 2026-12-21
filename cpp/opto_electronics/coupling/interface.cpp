@@ -49,6 +49,7 @@ PYBIND11_MODULE(coupling_model, module) {
             )pdoc"
         )
         .def("__repr__", &ScatteringModel::repr)
+        .def("cross_section", &ScatteringModel::cross_section, py::arg("frame"), "Return scattering cross sections in square meters for a nonempty population block.")
         .def(
             "run",
             &ScatteringModel::run,

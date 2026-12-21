@@ -5,6 +5,7 @@ from .flow_cell import FlowCell
 from .population_events import PopulationEvents
 from .scatterer_collection import ScattererCollection
 from .system import Fluidics
+from .settings import CellGeometry, FlowSettings
 
 
 class SheathFlowRate(Enum):
@@ -25,6 +26,8 @@ class SampleFlowRate(Enum):
 
 
 __all__ = [
+    "CellGeometry",
+    "FlowSettings",
     "FlowCell",
     "Fluidics",
     "PopulationEvents",

@@ -71,8 +71,7 @@ public:
     /**
      * @brief Construct a new FlowCell object with specified parameters.
      * This constructor initializes the flow cell with the given dimensions,
-     * flow rates, viscosity, number of terms for series expansion, number of integration points
-     * for numerical integration, and the default event sampling scheme.
+     * flow rates, viscosity, number of terms for series expansion, and the default event sampling scheme.
      *
      * @param width Width of the flow cell in meters.
      * @param height Height of the flow cell in meters.
@@ -80,7 +79,7 @@ public:
      * @param sheath_volume_flow Volume flow rate of the sheath fluid in m^3/s.
      * @param viscosity Viscosity of the fluid in Pa.s.
      * @param N_terms Number of odd terms used in the Fourier series expansion.
-     * @param n_int Number of integration points per axis used for numerical integration.
+     * @param n_int Legacy grid size (at least 2). Analytical integration ignores this value.
      * @param event_scheme Default event sampling scheme. Supported values are "uniform-random", "linear", and "poisson".
      * @param transverse_sampling_scheme Transverse position sampling scheme. Supported values are "velocity-weighted" and "uniform-random".
      * @param perfectly_aligned If true, the sample stream is perfectly aligned with the center of the channel.
@@ -186,7 +185,7 @@ public:
 
     /**
      * @brief Compute the volumetric flow rate through a centered rectangular region.
-     * This method numerically integrates the velocity field over a centered rectangle
+     * This method analytically integrates the truncated velocity series over a centered rectangle
      * of dimensions `region_width` by `region_height`.
      *
      * @param region_width Width of the centered region in meters.
@@ -202,7 +201,7 @@ public:
 
     /**
      * @brief Compute the channel volumetric flow rate for a given pressure gradient.
-     * This method numerically integrates the velocity field over the rectangular channel
+     * This method analytically integrates the truncated velocity series over the rectangular channel
      * cross section in order to estimate the total volumetric flow rate.
      *
      * @param dpdx_input The pressure gradient in Pa/m.

@@ -21,6 +21,11 @@ py::object get_column(const py::object& dataframe, const char* name) {
 ScatteringModel::ScatteringModel(py::object source, py::object detector)
     : source_(std::move(source)), detector_(std::move(detector)) {}
 
+py::object ScatteringModel::cross_section(const py::object &frame) {
+    auto ureg = py::module_::import("TypedUnit").attr("ureg");
+    return build_experiment(frame).attr("get_Csca_sequential")() * ureg.attr("meter**2");
+}
+
 void ScatteringModel::run(
     const py::object& event_frames,
     const bool compute_cross_section
@@ -96,14 +101,10 @@ py::object ScatteringModel::build_source_set(
         amplitude_keywords
     );
 
-    py::object typed_unit = py::module_::import("TypedUnit");
-    py::object ureg = typed_unit.attr("ureg");
-    py::object polarization = py::int_(0) * ureg.attr("degree");
-
     py::kwargs keywords;
     keywords["target_size"] = count;
     keywords["wavelength"] = source_.attr("wavelength");
-    keywords["polarization"] = polarization;
+    keywords["polarization"] = source_.attr("polarization");
     keywords["amplitude"] = amplitude;
 
     py::object source_set_module = py::module_::import(
@@ -130,6 +131,13 @@ py::object ScatteringModel::build_detector_set(const std::size_t count) {
     keywords["phi_offset"] = detector_.attr("phi_angle");
     keywords["sampling"] = detector_.attr("sampling");
     keywords["medium"] = 1.0;
+
+    if (py::hasattr(detector_, "mode_number")) {
+        keywords["mode_number"] = detector_.attr("mode_number");
+        keywords["rotation"] = detector_.attr("rotation");
+        keywords["mean_coupling"] = false;
+        return keyword_call(detector_set_module.attr("CoherentModeSet").attr("build_sequential"), keywords);
+    }
 
     return keyword_call(
         detector_set_module.attr("PhotodiodeSet").attr("build_sequential"),

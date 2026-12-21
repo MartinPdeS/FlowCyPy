@@ -111,7 +111,7 @@ struct OptoElectronics {
     }
 
     py::dict convert_optical_power_to_voltage(py::dict signals, const py::object& generator,
-                                             const py::dict& emission) const {
+                                             const py::dict& emission, bool current_only) const {
         py::sequence streams = generator.is_none()
             ? py::make_tuple(py::none(), py::none(), py::none()).cast<py::sequence>()
             : generator.attr("spawn")(3).cast<py::sequence>();
@@ -122,6 +122,10 @@ struct OptoElectronics {
         }
         signals = convert_optical_power_to_photocurrent(signals);
         signals = apply_detector_current_noise(signals, streams[1]);
+
+        if (current_only)
+            return signals;
+
         return convert_photocurrent_to_voltage(signals, streams[2]);
     }
 
@@ -309,7 +313,7 @@ Returns
 dict
     Analog voltage signal dictionary.)doc")
         .def("convert_optical_power_to_voltage", &OptoElectronics::convert_optical_power_to_voltage,
-             "power_signal_dict"_a, py::kw_only(), "random_generator"_a = py::none(), "emission"_a = py::dict(), R"doc(Convert optical power traces to analog voltage traces by applying the full optoelectronic chain.
+             "power_signal_dict"_a, py::kw_only(), "random_generator"_a = py::none(), "emission"_a = py::dict(), "current_only"_a = false, R"doc(Convert optical power traces to analog voltage traces by applying the full optoelectronic chain. Set current_only to stop before amplification.
 
 Parameters
 ----------

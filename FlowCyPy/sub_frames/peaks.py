@@ -1,13 +1,11 @@
 import plotly.graph_objects as go
 import numpy as np
 import pandas as pd
-import pint_pandas
 from TypedUnit import Quantity
 from FlowCyPy.plotting import distribution
-from .peak_metrics import PeakMetricsMixin
 
 
-class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
+class PeakDataFrame(pd.DataFrame):
     """
     DataFrame subclass storing detector peak metrics indexed by detector and segment.
 
@@ -265,8 +263,8 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
         return self._projection(coordinates=[x,y,z],**options)
 
     def clip_data(
-        self, signal: pint_pandas.PintArray, clip_value: str | Quantity = None
-    ) -> pint_pandas.PintArray:
+        self, signal: pd.Series, clip_value: str | Quantity = None
+    ) -> pd.Series:
         """
         Remove values above a threshold from a peak metric series.
 
@@ -277,7 +275,7 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
 
         Parameters
         ----------
-        signal : pint_pandas.PintArray
+        signal : pd.Series
             Series-like pint array to filter.
         clip_value : str or Quantity, optional
             Clipping threshold expressed either as a percentage string or an
@@ -285,7 +283,7 @@ class PeakDataFrame(PeakMetricsMixin, pd.DataFrame):
 
         Returns
         -------
-        pint_pandas.PintArray
+        pd.Series
             Filtered signal containing only values at or below the threshold.
         """
         if clip_value is None:

@@ -5,7 +5,10 @@
 
 namespace py = pybind11;
 
+void bind_numerics(py::module_ &module);
+
 PYBIND11_MODULE(_utils, module) {
+    bind_numerics(module);
     module.doc() = "Signal processing utility functions for filtering, noise, and pulse generation.";
 
     // ----------------------------

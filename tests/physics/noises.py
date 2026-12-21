@@ -69,11 +69,7 @@ def test_low_light_shot_noise_resolves_individual_photons():
     )
     counts = (powers / single_photon_power).m_as("dimensionless")
     assert np.all(counts >= 0)
-    observed_quantum = counts[counts > 0].min()
-    # The native model rounds c to 3e8 m/s, within 0.1% of the SI value.
-    assert abs(observed_quantum - 1) < 0.001
-    observed_counts = counts / observed_quantum
-    np.testing.assert_allclose(observed_counts, np.rint(observed_counts), rtol=1e-14, atol=0)
+    np.testing.assert_allclose(counts, np.rint(counts), rtol=1e-14, atol=0)
     zero_probability = np.exp(-expected_count)
     standard_error = np.sqrt(zero_probability * (1 - zero_probability) / SAMPLE_COUNT)
     assert abs(np.mean(counts == 0) - zero_probability) <= 5 * standard_error
@@ -86,7 +82,7 @@ def test_dark_current_noise():
     detector = Detector(
         name="TestDetector",
         responsivity=1 * ureg.ampere / ureg.watt,
-        numerical_aperture=0.2 * ureg.AU,
+        numerical_aperture=0.2,
         dark_current=dark_current,
         phi_angle=0 * ureg.degree,
     )
@@ -102,6 +98,28 @@ def test_dark_current_noise():
     assert_noise_statistics(
         signal=signal, expected_mean=dark_current, expected_std=expected_std
     )
+
+
+@pytest.mark.parametrize("bandwidth_mhz", [0.2, 2.0])
+def test_combined_detector_noise(bandwidth_mhz):
+    """Independent dark shot and input current noise add in variance."""
+    bandwidth = bandwidth_mhz * ureg.MHz
+    current = 5 * ureg.nA
+    density = 40 * ureg.fA / ureg.Hz**0.5
+    detector = Detector(
+        name="combined",
+        phi_angle=90 * ureg.degree,
+        numerical_aperture=0.25,
+        dark_current=current,
+        current_noise_density=density,
+    )
+    signal = detector.apply_dark_current_noise(
+        signal=np.zeros(SAMPLE_COUNT) * ureg.ampere,
+        bandwidth=bandwidth,
+        seed=916,
+    )
+    variance = (2 * ureg.elementary_charge * current + density**2) * bandwidth
+    assert_noise_statistics(signal=signal, expected_mean=current, expected_std=variance**0.5)
 
 
 if __name__ == "__main__":

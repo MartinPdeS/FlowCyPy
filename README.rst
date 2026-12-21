@@ -9,18 +9,18 @@ FlowCyPy
    :alt: FlowCyPy logo
    :width: 100%
 
-A package for light scattering computation.
-
 |mps-pypi| |mps-downloads| |mps-pypi-release|
 
 |mps-conda| |mps-conda-downloads| |mps-conda-release|
 
-Follow a particle population from the flow cell through illumination, optical
-scattering, analog electronics, and digitization. Inspect the detector waveform
-and extract peak heights from triggered segments.
+**FlowCyPy simulates flow cytometry in Python.** Define a particle mixture,
+choose an instrument and follow each particle from the laser beam to the
+recorded detector peaks. Use the known particle identities to check which
+events the instrument missed and which populations it can distinguish.
 
-See the `usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ for further examples and implementation details.
-Open the `project notebook in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__.
+`Usage guide <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/USAGE.rst>`__ ·
+`Example gallery <https://martinpdes.github.io/FlowCyPy/examples.html>`__ ·
+`Open in Colab <https://colab.research.google.com/github/MartinPdeS/FlowCyPy/blob/master/notebook.ipynb>`__
 
 |mps-docs| |mps-python|
 
@@ -41,37 +41,35 @@ Requires Python ``>=3.11``.
 
    conda install -c martinpdes flowcypy
 
-Can you distinguish two bead sizes by scatter alone?
-----------------------------------------------------
+Can scatter distinguish two bead sizes?
+---------------------------------------
 
-Mix equal concentrations of 90 nm and 110 nm beads. Give each population
-a spread of diameters and run the FACSCanto preset for 100 ms with shot
-noise and laser intensity noise enabled. Match the detected peaks to
-simulated arrivals to see where the populations overlap.
+Mix equal concentrations of 90 nm and 110 nm beads with the same refractive
+index. Run the FACSCanto preset for 100 ms, then match the recorded peaks
+to simulated arrivals. The colors reveal the bead identities.
 
 .. code-block:: python
 
-   from FlowCyPy.fluidics.distributions import Normal
+   import FlowCyPy as fcp
    from FlowCyPy.samples.beads import microbeads
-   from FlowCyPy.systems.bd import facs_canto
    from FlowCyPy.units import ureg
 
-   instrument = facs_canto(
+   concentration = 1e7 * ureg.particle / ureg.mL
+   small = fcp.distributions.Normal(mean=90 * ureg.nm, standard_deviation=4 * ureg.nm)
+   large = fcp.distributions.Normal(mean=110 * ureg.nm, standard_deviation=5 * ureg.nm)
+   beads_90 = microbeads(name="90 nm", diameter=small, refractive_index=1.39, concentration=concentration)
+   beads_110 = microbeads(name="110 nm", diameter=large, refractive_index=1.39, concentration=concentration)
+   sample = fcp.Sample(populations=[beads_90, beads_110])
+
+   instrument = fcp.systems.FACSCanto(
        optical_power=200 * ureg.mW,
        background_power=0.1 * ureg.nW,
        threshold=0.4 * ureg.nV,
-       include_shot_noise=True,
-       include_rin_noise=True,
    )
-   density = 1e7 * ureg.particle / ureg.mL
-   small = Normal(mean=90 * ureg.nm, standard_deviation=4 * ureg.nm)
-   large = Normal(mean=110 * ureg.nm, standard_deviation=5 * ureg.nm)
-   beads_90 = microbeads(name="90 nm", diameter=small, refractive_index=1.39, concentration=density)
-   beads_110 = microbeads(name="110 nm", diameter=large, refractive_index=1.39, concentration=density)
-   instrument.fluidics.scatterer_collection.add_population(beads_90, beads_110)
+   experiment = fcp.Experiment(sample=sample, cytometer=instrument)
+   result = experiment.run(duration=100 * ureg.ms, seed=42)
+   truth = result.ground_truth(detector="forward", tolerance=0.5 * ureg.us)
 
-   record = instrument.run(run_time=100 * ureg.ms, random_state=42)
-   truth = record.match_ground_truth(detector="forward", tolerance=0.5 * ureg.us)
    figure = truth.plot_peaks(
        x="forward",
        y="side",
@@ -84,18 +82,25 @@ simulated arrivals to see where the populations overlap.
 
 .. figure:: https://raw.githubusercontent.com/MartinPdeS/FlowCyPy/HEAD/docs/images/readme_bead_heights.png
 
-   Each dot pairs the forward and side peak heights from one trigger window.
-   The two populations overlap near 4,000 forward ADC counts. The histograms
-   show why forward scatter separates these beads more clearly than side
-   scatter. Gray points lack a unique single-arrival match within 0.5 µs.
+   Each point pairs the forward and side peak heights from one trigger
+   window. The top histogram shows less overlap than the histogram on
+   the right, so forward scatter separates these beads more clearly.
+   Gray points lack a unique match within 0.5 µs.
 
 `View the example source <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/readme_figures/workflow.py>`__.
 
 Documentation
 -------------
 
-Use the `FlowCyPy documentation <https://martinpdes.github.io/FlowCyPy/>`__ to work through
-examples and look up the inputs and return values of individual functions.
+* **Start with a measurement.** `Run your first acquisition <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/first_acquisition.py>`__
+  and compare the scatter plot before and after matching particle identities.
+* **Design an instrument.** `Build a four-channel detector <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/tutorials/compare_detector_noise.py>`__
+  and compare ideal optical power with noisy voltage readings.
+* **Evaluate a classifier.** `Compare detector combinations <https://github.com/MartinPdeS/FlowCyPy/blob/HEAD/docs/examples/studies/select_detector_channels.py>`__
+  and measure precision on an independent acquisition.
+
+See the `full documentation <https://martinpdes.github.io/FlowCyPy/>`__ for
+API details. For FCS file import and export, install ``FlowCyPy[fcs]``.
 
 Citation
 --------

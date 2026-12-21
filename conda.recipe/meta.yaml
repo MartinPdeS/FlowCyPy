@@ -39,16 +39,11 @@ requirements:
   run:
     - pip
     - python {{PY_VER}}*
-    - pandas ~=2.2  # [py<314]
-    - pandas >=2.3.3,<4  # [py>=314]
     - plotly >=6.3,<7
-    - pydantic ~=2.9
     - numpy >=2.0  # [py<314]
     - numpy >=2.3.3,<3  # [py>=314]
     - pint >=0.24,<0.26
     - martinpdes::pymiesim >=6.0.4,<6.4
-    - martinpdes::fcsbridge >=0.4,<0.5
-    - scipy >=1.10
     - martinpdes::typedunit >=0.2.9
 
 about:

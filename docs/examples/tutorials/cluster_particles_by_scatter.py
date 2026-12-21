@@ -20,7 +20,6 @@ from FlowCyPy.units import ureg
 from FlowCyPy.systems.bd import facs_canto
 from FlowCyPy.samples.beads import microbeads
 from FlowCyPy.fluidics import distributions
-from scipy.cluster.vq import kmeans2, vq
 
 
 def bead_population(*, diameter_nm):
@@ -95,12 +94,19 @@ features = ["forward-H", "side-H"]
 center = training[features].mean()
 scale = training[features].std()
 data = ((training[features] - center) / scale).to_numpy()
-centroids, groups = kmeans2(data, np.percentile(data, [25, 75], axis=0), minit="matrix", iter=30)
+centroids = np.percentile(data, [25, 75], axis=0)
+for _ in range(30):
+    groups = np.linalg.norm(data[:, None, :] - centroids, axis=2).argmin(axis=1)
+    for index in range(2):
+        members = data[groups == index]
+        if len(members):
+            centroids[index] = members.mean(axis=0)
 names = np.array(["90", "110"])
 agreement = np.sum(names[groups] == training.identity.to_numpy())
 if np.sum(names[1 - groups] == training.identity.to_numpy()) > agreement:
     names = names[::-1]
-test["cluster"] = names[vq(((test[features] - center) / scale).to_numpy(), centroids)[0]]
+test_data = ((test[features] - center) / scale).to_numpy()
+test["cluster"] = names[np.linalg.norm(test_data[:, None, :] - centroids, axis=2).argmin(axis=1)]
 table = pd.crosstab(test.identity, test.cluster).reindex(
     index=["90", "110", "Multiple", "Unassigned"], columns=["90", "110"], fill_value=0
 )

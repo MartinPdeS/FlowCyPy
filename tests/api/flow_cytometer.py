@@ -18,6 +18,9 @@ from FlowCyPy.opto_electronics import (
     Detector,
     Digitizer,
     OptoElectronics,
+    Photodiode,
+    PhotonicLantern,
+    SingleModeFiber,
     circuits,
     source,
 )
@@ -55,7 +58,7 @@ def digitizer():
 def detector_0():
     return Detector(
         name="default",
-        numerical_aperture=1 * ureg.AU,
+        numerical_aperture=1.0,
         phi_angle=90 * ureg.degree,
         responsivity=1 * ureg.ampere / ureg.watt,
     )
@@ -65,7 +68,7 @@ def detector_0():
 def detector_1():
     return Detector(
         name="default_bis",
-        numerical_aperture=1 * ureg.AU,
+        numerical_aperture=1.0,
         phi_angle=90 * ureg.degree,
         responsivity=1 * ureg.ampere / ureg.watt,
     )
@@ -647,3 +650,81 @@ def test_plotly_projection_modes_and_html(tmp_path):
     figure = record.plot_peaks(x="a", y="b", marginals=False)
     assert figure.data[0].type == "scattergl"
     np.testing.assert_array_equal(figure.data[0].y, values[::-1])
+
+
+@pytest.mark.parametrize("direction", ["forward", "side"])
+def test_mode_power_budget(flow_cytometer, opto_electronics, direction):
+    """Compare modal powers with a co-located integrating photodiode."""
+    settings = dict(direction=direction, numerical_aperture=0.3, sampling=1024)
+    diode = Photodiode(name="total", **settings)
+    fiber = SingleModeFiber(name="fiber", **settings)
+    lantern = PhotonicLantern(name="ports", modes=["LP01", "LP11a", "LP11b"], **settings)
+    opto_electronics.detectors = [diode, fiber, *lantern]
+    events = flow_cytometer.fluidics.generate_event_collection(
+        run_time=0.01 * ureg.millisecond,
+        sampling_rate=opto_electronics.digitizer.sampling_rate,
+        random_state=123,
+    )
+    opto_electronics.add_coupling_to_dataframe(event_collection=events)
+    total, fundamental, *ports = [
+        events[0].get_quantity(detector.name).m_as("W")
+        for detector in opto_electronics.detectors
+    ]
+    assert total.size > 0
+    assert np.all(total > 0)
+    np.testing.assert_allclose(fundamental, ports[0], rtol=1e-12, atol=0)
+    assert np.all(np.array(ports) >= 0)
+    assert np.all(np.sum(ports, axis=0) <= total)
+    if direction == "side":
+        assert np.max(np.abs(ports[1] - ports[2]) / total) > 0.01
+    else:
+        # Odd modes cancel for centered forward scatter up to mesh error.
+        assert np.max((ports[1] + ports[2]) / total) < 1e-5
+
+
+@pytest.mark.parametrize("modes", [[], ["LP00"], ["LP01b"], ["LP11", "LP11a"], ["LP11xxx"], ["LP01", "HG00"]])
+def test_invalid_lantern(modes):
+    """Reject ambiguous, repeated or invalid modes before native evaluation."""
+    with pytest.raises(ValueError):
+        PhotonicLantern(name="side", modes=modes, direction="side", numerical_aperture=0.25)
+
+
+def test_gaussian_power_integral(opto_electronics):
+    """Integrate peak-field irradiance over the asymmetric focal plane."""
+    beam = opto_electronics.source
+    y, z = np.meshgrid(np.linspace(-300, 300, 121), np.linspace(-50, 50, 121))
+    field = beam.get_amplitude_signal(
+        x=np.zeros(y.size) * ureg.um,
+        y=y.ravel() * ureg.um,
+        z=z.ravel() * ureg.um,
+    ).m_as("V/m")
+    impedance = 376.730313
+    pixel_area = (600e-6 / 120) * (100e-6 / 120)
+    power = np.sum(field**2) * pixel_area / (2 * impedance)
+    assert power == pytest.approx(beam.optical_power.m_as("W"), rel=1e-4)
+
+
+def test_four_channel_acquisition(flow_cytometer, opto_electronics):
+    """Carry a masked forward detector and three side ports through electronics."""
+    forward = Photodiode(
+        name="FSC",
+        direction="forward",
+        numerical_aperture=0.2,
+        cache_numerical_aperture=0.03,
+    )
+    side = PhotonicLantern(
+        name="SSC",
+        direction="side",
+        numerical_aperture=0.4,
+        modes=["LP01", "LP11a", "LP11b"],
+    )
+    opto_electronics.detectors = [forward, *side]
+    record = flow_cytometer.acquire(
+        run_time=0.05 * ureg.millisecond,
+        opto_electronics=opto_electronics,
+        random_state=123,
+    )
+    for name in ("FSC", "SSC.LP01", "SSC.LP11a", "SSC.LP11b"):
+        voltage = record.signal.analog[name].m_as("V")
+        assert voltage.size > 0
+        assert np.all(np.isfinite(voltage))
