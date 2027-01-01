@@ -65,8 +65,8 @@ keywords = [
 [project.optional-dependencies]
 tables = ["pandas>=2.2,<4"]
 fcs = ["FCSBridge>=0.4,<0.5"]
-release = ["martinpdes-maintenance==0.2.5"]
-testing = ["pandas>=2.2,<4", "FCSBridge>=0.4,<0.5", "martinpdes-maintenance[testing]==0.2.5"]
+release = ["martinpdes-maintenance==0.2.9"]
+testing = ["pandas>=2.2,<4", "FCSBridge>=0.4,<0.5", "martinpdes-maintenance[testing]==0.2.9"]
 export = ["kaleido>=1.5,<2"]
 documentation = [
     "pandas>=2.2,<4",
@@ -74,7 +74,7 @@ documentation = [
     "kaleido>=1.5,<2",
     "martinpdes-docs",
 ]
-dev = ["pandas>=2.2,<4", "FCSBridge>=0.4,<0.5", "martinpdes-maintenance[dev]==0.2.5"]
+dev = ["pandas>=2.2,<4", "FCSBridge>=0.4,<0.5", "martinpdes-maintenance[dev]==0.2.9"]
 
 [tool.cibuildwheel]
 build-frontend = "build"
