@@ -48,7 +48,7 @@ dependencies = [
     'plotly >=6.3,<7',
     "numpy >=2.0",
     'pint >=0.24,<0.26',
-    "PyMieSim>=6.0.4,<6.4",
+    "PyMieSim>=6.0.4,<7.1",
     "TypedUnit>=0.2.9"
 ]
 
