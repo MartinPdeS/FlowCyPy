@@ -45,7 +45,7 @@ classifiers = [
 ]
 
 dependencies = [
-    'plotly >=6.3,<7',
+    'plotly >=6.3,<8',
     "numpy >=2.0",
     'pint >=0.24,<0.26',
     "PyMieSim>=6.0.4,<6.4",
